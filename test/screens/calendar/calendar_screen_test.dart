@@ -599,11 +599,13 @@ void main() {
       // 오늘이 일정 기간 안이면 이미 선택돼 있다. 아니면 시작일을 눌러 연다.
       final todayDate = DateTime(today.year, today.month, today.day);
       if (todayDate.isBefore(start) || todayDate.isAfter(end)) {
-        if (start.month != today.month) {
-          await tester.tap(find.byIcon(Icons.chevron_right_rounded));
-        } else {
+        if (start.month == today.month) {
           await tester.tap(find.text('${start.day}').first);
+        } else if (start.isAfter(todayDate)) {
+          await tester.tap(find.byIcon(Icons.chevron_right_rounded));
         }
+        // 지난달에 시작한 일정은 이번 달에 머문다(테스트가 직접 옮긴다). 예전엔
+        // 이때도 다음 달로 넘어가서 매달 1~2일에 테스트가 실패했다.
         await tester.pumpAndSettle();
       }
     }
@@ -688,7 +690,8 @@ void main() {
             find.byIcon(Icons.chevron_left_rounded),
           ); // 지난달 말일이 어제
           await tester.pumpAndSettle();
-          await tester.tap(find.text('${yesterday.day}').first);
+          // 달력 첫 줄에 그 전달의 같은 날짜가 함께 보일 수 있어 뒤쪽을 누른다.
+          await tester.tap(find.text('${yesterday.day}').last);
         }
         await tester.pumpAndSettle();
 
