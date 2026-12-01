@@ -113,7 +113,7 @@ class PrivacyDetailsSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
                     Text(
-                      '내 정보는 이 휴대폰에만 있어요',
+                      '내 정보를 이렇게 다뤄요',
                       style: TextStyle(
                         color: AppColors.textStrong,
                         fontSize: 18,
@@ -123,7 +123,7 @@ class PrivacyDetailsSheet extends StatelessWidget {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      '이 앱에는 운영자의 서버가 없어요. 휴대폰이 학교 사이트와 직접 연결해요.',
+                      '학교 정보를 보관하는 운영자 서버가 없어요. 휴대폰이 학교 사이트와 직접 연결해요.',
                       style: TextStyle(
                         color: AppColors.textSub,
                         fontSize: 13,
@@ -146,7 +146,7 @@ class PrivacyDetailsSheet extends StatelessWidget {
                       icon: Icons.smartphone_rounded,
                       title: '저장 위치',
                       lines: [
-                        '모두 이 휴대폰 안에만 저장돼요',
+                        '위 정보는 이 휴대폰에 저장돼요',
                         '학번·비밀번호는 휴대폰의 암호화 보관함(아이폰 키체인, 안드로이드 키스토어)에 보관해요',
                       ],
                     ),
@@ -154,16 +154,18 @@ class PrivacyDetailsSheet extends StatelessWidget {
                       icon: Icons.swap_horiz_rounded,
                       title: '보내는 곳',
                       lines: [
-                        '로그인과 조회는 휴대폰에서 대진대학교 공식 사이트(dreams2·www·together.daejin.ac.kr)로만 직접 보내요',
-                        '앱 운영자의 서버가 없어서 운영자는 내 정보를 볼 수 없어요',
-                        '날씨·미세먼지는 학교 위치만으로 날씨 서비스(open-meteo)에 물어봐요. 내 정보는 보내지 않아요',
+                        '로그인과 조회 정보는 휴대폰에서 대진대학교 사이트(dreams2·www·together·nsso.daejin.ac.kr)로 직접 보내요',
+                        '앱 사용 기록, 앱별 고유 번호, 기기 정보, IP로 추정한 대략적인 위치는 통계를 위해 Google Firebase로 보내요. 학번·이름·성적은 통계에 넣지 않아요',
+                        '캠퍼스 지도는 카카오 지도를 사용해요. 위치 권한을 허용하면 현재 위치가 지도 화면에 전달되고, 위치를 알 수 있는 정보가 카카오에 전달될 수 있어요',
+                        '날씨·미세먼지는 학교 위치만으로 날씨 서비스(open-meteo)에 물어봐요. 현재 위치는 보내지 않아요',
                       ],
                     ),
                     _Section(
                       icon: Icons.delete_outline_rounded,
                       title: '지우는 법',
                       lines: [
-                        '로그아웃하면 학번·비밀번호, 학교에서 불러온 정보, 시간표·캘린더 일정, 예약 알림이 이 휴대폰에서 지워져요',
+                        '로그아웃하면 학번·비밀번호, 학교에서 불러온 정보, 저장한 시간표, 예약 알림이 이 휴대폰에서 지워져요',
+                        '캘린더 일정은 다시 로그인했을 때 볼 수 있도록 학번별로 남아요',
                         '다시 로그인할 때 약관·첫 안내를 또 보지 않도록 "봤다"는 기록만 학번별로 남아요',
                       ],
                     ),

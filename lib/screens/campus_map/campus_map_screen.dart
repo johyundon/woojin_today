@@ -7,6 +7,7 @@ import 'package:kakao_map_plugin/kakao_map_plugin.dart';
 import '../../services/class_schedule_parser.dart';
 import '../../services/session_cache.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/data_credit.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
 import 'campus_map_colors.dart';
@@ -780,6 +781,38 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                     onClose: () => _selectBuilding(null),
                     onSetOrigin: _startFromSelected,
                     onSetDestination: _showDirections,
+                  ),
+                ),
+              ),
+            // 길찾기에 쓰는 길 자료의 출처. 아래쪽 카카오 로고를 가리지 않게
+            // 위쪽 흰 카드 바로 아래 왼쪽에 둔다.
+            if (_isRouteMode && _pickerTarget == _PickerTarget.none)
+              Positioned(
+                top: _headerHeight + 16,
+                left: 16,
+                right: 76,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: KakaoMapPointerInterceptor(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const DataCredit(
+                        links: [
+                          (
+                            '길 자료: © OpenStreetMap 기여자',
+                            'https://www.openstreetmap.org/copyright',
+                          ),
+                          (
+                            'ODbL',
+                            'https://opendatacommons.org/licenses/odbl/1-0/',
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

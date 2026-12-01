@@ -4,6 +4,7 @@
 
 import 'package:daejin_app/screens/collection_screen.dart';
 import 'package:daejin_app/screens/home/widgets/home_top_icon_button.dart';
+import 'package:daejin_app/screens/search/app_features.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,8 +25,8 @@ void main() {
     expect(find.byType(HomeV7IconButton), findsNothing);
     expect(find.text('캠퍼스 · 도구'), findsNothing);
 
-    // 도구 4개는 목록 줄로 한 번씩만 나온다.
-    for (final label in ['날씨', '캠퍼스 지도', '파일공유', '상담 예약']) {
+    // 도구는 목록 줄로 한 번씩만 나온다(파일공유·상담 예약은 숨김).
+    for (final label in ['날씨', '캠퍼스 지도']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     expect(find.text('쌓은 점수와 내역'), findsOneWidget);
@@ -54,24 +55,23 @@ void main() {
     expect(find.text('캘린더'), findsOneWidget);
   });
 
-  testWidgets('파일공유는 준비 중이라 누르면 화면 대신 안내창이 뜬다', (tester) async {
+  testWidgets('파일공유·상담 예약은 많이 열었던 사람에게도 모아보기·검색에 나오지 않는다', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'feature_usage_counts': '{"파일공유": 9, "상담 예약": 8}',
+    });
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: CollectionScreen()));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('파일공유'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('파일공유'));
-    await tester.pumpAndSettle();
-    expect(find.text('준비 중인 기능이에요'), findsOneWidget);
-    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.text('파일공유'), findsNothing);
+    expect(find.text('상담 예약'), findsNothing);
+    expect(AppFeatures.all, isNot(contains(AppFeatures.fileShare)));
+    expect(AppFeatures.all, isNot(contains(AppFeatures.advisor)));
   });
 
-  testWidgets('넓은 화면(펼친 듀오)에서는 메뉴 카드가 폭을 채우고 목록이 두 줄로 나뉜다', (
-    tester,
-  ) async {
+  testWidgets('넓은 화면(펼친 듀오)에서는 메뉴 카드가 폭을 채우고 목록이 두 줄로 나뉜다', (tester) async {
     tester.view.physicalSize = const Size(951, 669);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -84,10 +84,10 @@ void main() {
     final lastRight = tester.getTopRight(cards.at(2)).dx;
     expect(lastRight, greaterThan(951 * 0.7));
 
-    // 모든 메뉴 목록은 왼쪽·오른쪽 두 줄로 나뉜다(공지사항은 왼쪽, 상담 예약은 오른쪽).
+    // 모든 메뉴 목록은 왼쪽·오른쪽 두 줄로 나뉜다(공지사항은 왼쪽, 캠퍼스 지도는 오른쪽).
     final notice = tester.getTopLeft(find.text('공지사항')).dx;
-    final advisor = tester.getTopLeft(find.text('상담 예약').last).dx;
-    expect(advisor, greaterThan(notice + 300));
+    final campusMap = tester.getTopLeft(find.text('캠퍼스 지도').last).dx;
+    expect(campusMap, greaterThan(notice + 300));
     expect(tester.takeException(), isNull);
   });
 

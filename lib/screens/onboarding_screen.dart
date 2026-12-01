@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../widgets/mascot_sticker.dart';
 import '../widgets/pressable.dart';
 import 'student_id_login_complete_screen.dart';
+import 'search/app_features.dart';
 
 /// 온보딩 화면 ("우진이의 하루" v7 디자인 09~11).
 /// 최초 로그인 후 이용약관 동의가 끝나면 학번별로 한 번 보여주는 3장짜리 소개
@@ -459,19 +460,20 @@ class _NotificationsPage extends StatelessWidget {
             subtitle: '학사일정에 등록했어요',
           ),
         ),
-        _Placed(
-          cx: 189.5,
-          cy: 336.5,
-          angle: -0.0175, // -1˚
-          child: _NotificationCard(
-            icon: Icons.forum_rounded,
-            iconBackground: AppColors.blue,
-            iconColor: Colors.white,
-            time: '1시간 전',
-            title: '상담 예약이 확정됐어요',
-            subtitle: '장윤석 교수님 · 10/28 14:00',
+        if (AppFeatures.advisorReady)
+          _Placed(
+            cx: 189.5,
+            cy: 336.5,
+            angle: -0.0175, // -1˚
+            child: _NotificationCard(
+              icon: Icons.forum_rounded,
+              iconBackground: AppColors.blue,
+              iconColor: Colors.white,
+              time: '1시간 전',
+              title: '상담 예약이 확정됐어요',
+              subtitle: '장윤석 교수님 · 10/28 14:00',
+            ),
           ),
-        ),
       ],
     );
   }

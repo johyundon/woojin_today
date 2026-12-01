@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../config/advisor_submit_config.dart';
 import '../advisor/advisor_consultation_screen.dart';
 import '../cafeteria/cafeteria_screen.dart';
 import '../calendar/calendar_screen.dart';
@@ -167,7 +168,7 @@ abstract final class AppFeatures {
     description: '친구와 파일 주고받기',
     icon: Icons.folder_shared_rounded,
     keywords: const ['파일', '공유', '자료'],
-    open: (context, links) => _fileShareReady
+    open: (context, links) => fileShareReady
         ? _push(context, FileShareScreen(userId2: links.userId2))
         : showTimetableNoticeDialog(
             context,
@@ -177,9 +178,15 @@ abstract final class AppFeatures {
           ),
   );
 
-  /// 파일공유 화면을 열지. 아직 준비 중이라 꺼 두고, 누르면 안내창만 띄운다
-  /// (사용자 요청 2026-11-26). 화면 코드는 지우지 않고 남겨 둔다.
-  static const bool _fileShareReady = false;
+  /// 파일공유를 보여 줄지. 완성되지 않은 기능이 메뉴에 있으면 앱스토어
+  /// 심사(2.1)에서 문제가 될 수 있어 모아보기·검색에서 숨긴다(2026-11-29).
+  /// 화면 코드는 지우지 않고 남겨 둔다. 다시 켤 때는 ios/Runner/Info.plist와
+  /// AndroidManifest.xml에 주석으로 남겨 둔 권한·공유 설정도 되살려야 한다.
+  static const bool fileShareReady = false;
+
+  /// 상담 예약을 보여 줄지. 실제 신청이 꺼져 있으면 완성되지 않은 기능이므로
+  /// 모아보기·검색·온보딩에서 숨긴다(2026-11-29). 화면 코드는 남겨 둔다.
+  static const bool advisorReady = kAllowRealAdvisorSubmit;
 
   static final advisor = AppFeature(
     label: '상담 예약',
@@ -200,7 +207,7 @@ abstract final class AppFeatures {
     mileage,
     weather,
     campusMap,
-    fileShare,
-    advisor,
+    if (fileShareReady) fileShare,
+    if (advisorReady) advisor,
   ];
 }

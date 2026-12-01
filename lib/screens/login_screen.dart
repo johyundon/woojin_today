@@ -326,13 +326,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.verified_rounded,
+                                    Icons.info_outline_rounded,
                                     size: 13,
                                     color: AppColors.blue,
                                   ),
                                   SizedBox(width: 3),
                                   Text(
-                                    '대진대 재학생 인증',
+                                    '학생이 만든 비공식 앱',
                                     style: TextStyle(
                                       color: AppColors.blue,
                                       fontSize: 12,

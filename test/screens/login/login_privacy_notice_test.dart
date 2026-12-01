@@ -34,15 +34,18 @@ void main() {
     await tester.tap(find.text('자세히'));
     await tester.pumpAndSettle();
 
-    expect(find.text('내 정보는 이 휴대폰에만 있어요'), findsOneWidget);
+    expect(find.text('내 정보를 이렇게 다뤄요'), findsOneWidget);
     for (final title in ['저장하는 정보', '저장 위치', '보내는 곳', '지우는 법']) {
       expect(find.text(title), findsOneWidget);
     }
-    expect(find.textContaining('together.daejin.ac.kr'), findsOneWidget);
+    expect(find.textContaining('nsso.daejin.ac.kr'), findsOneWidget);
+    expect(find.textContaining('Google Firebase'), findsOneWidget);
+    expect(find.textContaining('카카오 지도'), findsOneWidget);
+    expect(find.textContaining('캘린더 일정은 다시 로그인'), findsOneWidget);
 
     await tester.tap(find.text('확인'));
     await tester.pumpAndSettle();
-    expect(find.text('내 정보는 이 휴대폰에만 있어요'), findsNothing);
+    expect(find.text('내 정보를 이렇게 다뤄요'), findsNothing);
   });
 
   for (final keyboard in [0.0, 300.0]) {

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../services/air_quality_service.dart';
 import '../../services/weather_service.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/data_credit.dart';
 import '../../widgets/pressable.dart';
 import '../home/widgets/weather_indicator.dart' show weatherDisplay;
 
@@ -202,6 +203,14 @@ class WeatherScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 14),
+              const DataCredit(
+                links: [
+                  ('날씨·대기질 자료: Open-Meteo.com', 'https://open-meteo.com/'),
+                  ('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'),
+                ],
+                note: '앱에 맞게 바꿔 표시했어요',
               ),
             ],
           ),

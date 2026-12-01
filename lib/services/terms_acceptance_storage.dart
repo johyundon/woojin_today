@@ -14,7 +14,7 @@ class TermsAcceptanceStorage {
     : _prefs = prefs ?? SharedPreferencesAsync();
 
   /// 지금 앱에 들어 있는 약관의 버전. 약관 내용을 바꾸면 1 올린다.
-  static const currentTermsVersion = 1;
+  static const currentTermsVersion = 2;
 
   static const _termsVersionPrefix = 'daejin_terms_version_';
   static const _onboardingDonePrefix = 'daejin_onboarding_done_';

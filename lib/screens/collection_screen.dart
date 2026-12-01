@@ -120,18 +120,20 @@ class CollectionScreen extends StatelessWidget {
       iconColor: _CollectionColors.greenIcon,
       onTap: _opener(AppFeatures.campusMap),
     ),
-    _ListItem(
-      feature: AppFeatures.fileShare,
-      boxColor: _CollectionColors.blueBox,
-      iconColor: _CollectionColors.blueIcon,
-      onTap: _opener(AppFeatures.fileShare),
-    ),
-    _ListItem(
-      feature: AppFeatures.advisor,
-      boxColor: _CollectionColors.purpleBox,
-      iconColor: _CollectionColors.purpleIcon,
-      onTap: _opener(AppFeatures.advisor),
-    ),
+    if (AppFeatures.fileShareReady)
+      _ListItem(
+        feature: AppFeatures.fileShare,
+        boxColor: _CollectionColors.blueBox,
+        iconColor: _CollectionColors.blueIcon,
+        onTap: _opener(AppFeatures.fileShare),
+      ),
+    if (AppFeatures.advisorReady)
+      _ListItem(
+        feature: AppFeatures.advisor,
+        boxColor: _CollectionColors.purpleBox,
+        iconColor: _CollectionColors.purpleIcon,
+        onTap: _opener(AppFeatures.advisor),
+      ),
   ];
 
   /// "캠퍼스 · 도구" 아이콘 칸(숨김, [_showToolGrid]).
@@ -144,14 +146,16 @@ class CollectionScreen extends StatelessWidget {
       feature: AppFeatures.campusMap,
       onTap: _opener(AppFeatures.campusMap),
     ),
-    _ToolItem(
-      feature: AppFeatures.fileShare,
-      onTap: _opener(AppFeatures.fileShare),
-    ),
-    _ToolItem(
-      feature: AppFeatures.advisor,
-      onTap: _opener(AppFeatures.advisor),
-    ),
+    if (AppFeatures.fileShareReady)
+      _ToolItem(
+        feature: AppFeatures.fileShare,
+        onTap: _opener(AppFeatures.fileShare),
+      ),
+    if (AppFeatures.advisorReady)
+      _ToolItem(
+        feature: AppFeatures.advisor,
+        onTap: _opener(AppFeatures.advisor),
+      ),
   ];
 
   /// 통합 검색 화면. 홈의 돋보기와 같은 화면을 같은 값으로 연다.

@@ -55,6 +55,8 @@ void main() {
     expect(find.text('오늘 날씨 어때?'), findsOneWidget);
     expect(find.text('20%'), findsOneWidget);
     expect(find.text('보통'), findsOneWidget); // PM10 40 → 보통
+    expect(find.textContaining('Open-Meteo.com'), findsOneWidget);
+    expect(find.text('CC BY 4.0'), findsOneWidget);
   });
 
   testWidgets('미세먼지 조회가 실패해도 날씨 화면은 뜬다', (tester) async {

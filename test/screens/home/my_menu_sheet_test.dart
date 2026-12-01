@@ -20,7 +20,7 @@ void main() {
       ),
     );
 
-    for (final label in ['내 정보', '이용약관']) {
+    for (final label in ['내 정보', '이용약관', '개인정보 처리방침']) {
       final text = tester.widget<Text>(find.text(label));
       expect(text.style?.color, AppColors.textStrong, reason: label);
     }
@@ -56,5 +56,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(picked, AvatarMenuAction.terms);
+  });
+
+  testWidgets('개인정보 처리방침을 고를 수 있고, 작은 화면에서도 넘치지 않는다', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    AvatarMenuAction? picked;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () async {
+                picked = await showModalBottomSheet<AvatarMenuAction>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => const MyMenuSheet(),
+                );
+              },
+              child: const Text('열기'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('열기'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('개인정보 처리방침'));
+    await tester.pumpAndSettle();
+
+    expect(picked, AvatarMenuAction.privacy);
   });
 }

@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 캠퍼스 지도에 내 위치를 보여 주기 위해 -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -12,12 +13,24 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- "파일공유" 화면에서 다른 앱의 공유하기 메뉴로 이 앱을 골랐을 때 그
          파일을 실제로 받기 위한 권한(receive_sharing_intent 패키지 요구사항). -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- 파일공유를 숨긴 동안 쓰지 않아 꺼 둔다(AppFeatures.fileShareReady).
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" /> -->
     <!-- "파일공유" 화면의 "사용중" 토글 — 같은 와이파이 안에서 서로를
          찾는 mDNS 광고/탐색(nsd 패키지)에 필요하다. -->
-    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- 파일공유를 숨긴 동안 쓰지 않아 꺼 둔다.
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" /> -->
+    <!-- 앱에 광고가 없으므로 Firebase Analytics가 자동으로 넣는 광고 관련 권한을 뺀다. -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+        tools:node="remove" />
     <application
-        android:label="daejin_app"
+        android:label="우진이의 하루"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
@@ -46,6 +59,7 @@
             </intent-filter>
             <!-- "파일공유" 화면 — 다른 앱의 공유하기 메뉴에 이 앱이 뜨고,
                  선택하면 그 파일을 받아서 처리한다(receive_sharing_intent). -->
+            <!-- 파일공유를 숨긴 동안 다른 앱의 공유 목록에 뜨지 않게 꺼 둔다.
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -55,7 +69,7 @@
                 <action android:name="android.intent.action.SEND_MULTIPLE"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="*/*"/>
-            </intent-filter>
+            </intent-filter> -->
         </activity>
         <!-- 예약 알림을 정해진 시각에 실제로 띄우는 수신기(flutter_local_notifications
              설명서 요구사항). 이게 없으면 Android에서는 예약한 알림이 울리지 않는다.
