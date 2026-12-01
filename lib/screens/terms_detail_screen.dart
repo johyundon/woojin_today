@@ -13,11 +13,17 @@ class TermsDetailScreen extends StatelessWidget {
     required this.title,
     required this.body,
     this.agreedAt,
+    this.showPrivacyLink = false,
   });
 
   final String title;
   final String body;
   final String? agreedAt;
+
+  /// 글 위쪽에 "개인정보 처리방침 보기"를 둘지. MY → 이용약관에서만 켠다
+  /// (동의한 뒤에도 처리방침을 다시 볼 수 있게, 사용자 결정 2026-12-01). 약관
+  /// 동의 화면에는 처리방침 "보기"가 따로 있어 끈다.
+  final bool showPrivacyLink;
 
   static const String termsOfServiceBody = r'''
 제1조 (목적)
@@ -213,7 +219,7 @@ Firebase Analytics 정보의 보유기간은 Google의 정책과 운영자가 �
 본 앱은 14세 미만 아동을 대상으로 하지 않습니다.
 
 제11조 (처리방침의 공개 및 변경)
-본 처리방침은 약관 동의 화면, 앱의 MY → 개인정보 처리방침과 앱 마켓에 등록된 개인정보 처리방침 페이지에서 확인할 수 있습니다. 내용이 변경되면 시행일과 변경 내용을 공개하며, 중요한 변경은 이용자가 쉽게 확인할 수 있도록 별도로 안내합니다.
+본 처리방침은 약관 동의 화면, 앱의 MY → 이용약관 → 개인정보 처리방침 보기와 앱 마켓에 등록된 개인정보 처리방침 페이지에서 확인할 수 있습니다. 내용이 변경되면 시행일과 변경 내용을 공개하며, 중요한 변경은 이용자가 쉽게 확인할 수 있도록 별도로 안내합니다.
 
 부칙
   • 최종 개정일자: 2026.11.29
@@ -286,6 +292,10 @@ Firebase Analytics 정보의 보유기간은 Google의 정책과 운영자가 �
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          if (showPrivacyLink) ...[
+                            const _PrivacyPolicyLink(),
+                            const SizedBox(height: 20),
+                          ],
                           if (agreedAt != null) ...[
                             Text(
                               '동의 일시: $agreedAt',
@@ -381,5 +391,47 @@ Firebase Analytics 정보의 보유기간은 Google의 정책과 운영자가 �
       }
     }
     return widgets;
+  }
+}
+
+/// 이용약관 글 위쪽의 "개인정보 처리방침 보기" 줄. 누르면 처리방침 전문을 연다.
+class _PrivacyPolicyLink extends StatelessWidget {
+  const _PrivacyPolicyLink();
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const TermsDetailScreen(
+            title: '개인정보 처리방침',
+            body: TermsDetailScreen.privacyPolicyBody,
+          ),
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.fill,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Row(
+          children: [
+            Expanded(
+              child: Text(
+                '개인정보 처리방침 보기',
+                style: TextStyle(
+                  color: AppColors.textStrong,
+                  fontSize: 14,
+                  height: 1.4,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../home_enums.dart';
 
-/// MY 탭: 아바타 메뉴와 같은 항목(내 정보/이용약관/개인정보 처리방침/로그아웃)을 보여주는 바텀시트 본문.
+/// MY 탭: 아바타 메뉴와 같은 항목(내 정보/이용약관/로그아웃)을 보여주는 바텀시트 본문.
 /// 항목마다 연한 회색 칸 + 아이콘 칸 + 화살표로 보여주고, 로그아웃만 빨간색으로
 /// 구분한다.
 class MyMenuSheet extends StatelessWidget {
@@ -36,12 +36,6 @@ class MyMenuSheet extends StatelessWidget {
               icon: Icons.description_rounded,
               label: '이용약관',
               action: AvatarMenuAction.terms,
-            ),
-            const SizedBox(height: 10),
-            const _MenuTile(
-              icon: Icons.privacy_tip_rounded,
-              label: '개인정보 처리방침',
-              action: AvatarMenuAction.privacy,
             ),
             const SizedBox(height: 10),
             const _MenuTile(

@@ -478,15 +478,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             builder: (_) => const TermsDetailScreen(
               title: '이용약관',
               body: TermsDetailScreen.termsOfServiceBody,
-            ),
-          ),
-        );
-      case AvatarMenuAction.privacy:
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const TermsDetailScreen(
-              title: '개인정보 처리방침',
-              body: TermsDetailScreen.privacyPolicyBody,
+              showPrivacyLink: true,
             ),
           ),
         );
@@ -543,12 +535,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// MY 탭: 아바타 메뉴와 같은 항목(내 정보/이용약관/개인정보 처리방침/로그아웃)을 바텀시트로 보여준다.
+  /// MY 탭: 아바타 메뉴와 같은 항목(내 정보/이용약관/로그아웃)을 바텀시트로 보여준다.
   Future<void> _showMyMenu() async {
     final selected = await showModalBottomSheet<AvatarMenuAction>(
       context: context,
-      // 항목이 늘어 화면이 낮은 기기에서도 잘리지 않게 높이 제한을 푼다.
-      isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
