@@ -6,6 +6,7 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
 
 import 'host_cookie_jar.dart';
+import 'school_request_constants.dart';
 
 /// T-WIN 조회가 어디서 실패했는지.
 enum TwinFailure {
@@ -39,9 +40,7 @@ class TwinClient {
   TwinClient(this._client);
 
   static const base = 'https://together.daejin.ac.kr';
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36';
+  static const _userAgent = kMobileUserAgent;
   /// 비밀번호 3개월 미변경 안내 흐름은 모바일 UA로 가면 에러 페이지로 튕긴다(명세).
   static const _desktopUserAgent =
       'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '

@@ -12,7 +12,7 @@ import '../services/notice_watcher.dart';
 import '../services/service_factory.dart';
 import '../services/session_cache.dart';
 import '../services/student_info_service.dart';
-import '../services/weather_service.dart';
+import '../utils/current_semester.dart';
 import '../utils/weekday_labels.dart';
 import 'cafeteria/cafeteria_screen.dart';
 import 'calendar/calendar_screen.dart';
@@ -47,7 +47,6 @@ import 'timetable/timetable_screen.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
-    this.weatherService,
     this.jsessionId,
     this.wmonid,
     this.userId2,
@@ -58,11 +57,6 @@ class HomeScreen extends StatefulWidget {
     this.noticeWatcher,
   });
 
-  /// 테스트에서 [WeatherService]를 mock으로 주입하기 위한 옵션. 기본값은
-  /// `null`이며, 이 경우 `_HomeScreenState.initState`에서 실제
-  /// [WeatherService]를 생성한다.
-  final WeatherService? weatherService;
-
   /// 포털 로그인으로 얻은 세션 쿠키 값. 로그인 화면/스플래시 화면에서 로그인
   /// 완료 화면을 거쳐 그대로 전달된다. 셋 중 하나라도 null이면(세션 없음)
   /// 시간표 조회 자체를 하지 않는다 — 에러가 아니라 정상 상태로 취급한다.
@@ -71,15 +65,15 @@ class HomeScreen extends StatefulWidget {
   final String? userId2;
 
   /// 테스트에서 [MyTimetableService]를 mock으로 주입하기 위한 옵션.
-  /// [weatherService]와 동일한 패턴.
+  /// `null`이면 실제 서비스를 만든다.
   final MyTimetableServiceBase? myTimetableService;
 
   /// 테스트에서 [StudentInfoService]를 mock으로 주입하기 위한 옵션.
-  /// [weatherService]와 동일한 패턴.
+  /// `null`이면 실제 서비스를 만든다.
   final StudentInfoServiceBase? studentInfoService;
 
-  /// 테스트에서 학식 서비스를 mock으로 주입하기 위한 옵션. [weatherService]와
-  /// 동일한 패턴.
+  /// 테스트에서 학식 서비스를 mock으로 주입하기 위한 옵션. `null`이면 실제
+  /// 서비스를 만든다.
   final CafeteriaMenuServiceBase? cafeteriaMenuService;
 
   /// 테스트에서 "지금 시각"을 고정하기 위한 옵션. 기본값은 `null`이며, 이
@@ -95,23 +89,6 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-/// 현재 학기를 추정한다.
-///
-/// *** 추정 규칙 *** API 명세에 학기 계산 규칙이 정의돼 있지 않아 간단한
-/// 달력 기준 추정을 쓴다: 2~7월이면 1학기, 8~12월이면 2학기, 1월이면
-/// 전년도 2학기로 본다. 수강신청(2월·8월)이 끝나면 다음 학기 시간표를 바로
-/// 볼 수 있게 개강보다 한 달 먼저 바꾼다(사용자 결정, 2026-11-15).
-/// 시간표 화면의 같은 이름 함수(timetable_semester_mixin.dart)와 규칙을 맞춘다.
-({int year, int semester}) _estimateCurrentSemester(DateTime now) {
-  if (now.month >= 2 && now.month <= 7) {
-    return (year: now.year, semester: 1);
-  } else if (now.month >= 8) {
-    return (year: now.year, semester: 2);
-  } else {
-    return (year: now.year - 1, semester: 2);
-  }
-}
-
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final NoticeWatcher _noticeWatcher;
 
@@ -121,11 +98,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// 앱을 열 때의 새 공지 확인. 배너는 이게 끝난 뒤 공지를 읽어, 같은 목록을
   /// 학교에 두 번 묻지 않고 방금 저장된 것을 쓴다.
   Future<void>? _firstNoticeCheck;
-
-  late final WeatherService _weatherService;
-  WeatherResponse? _weatherData;
-  bool _weatherLoading = true;
-  bool _weatherHasError = false;
 
   late final MyTimetableServiceBase _myTimetableService;
   late final DateTime Function() _now;
@@ -152,7 +124,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    _weatherService = widget.weatherService ?? WeatherService();
     _myTimetableService =
         widget.myTimetableService ?? ServiceFactory.myTimetable();
     _studentInfoService =
@@ -161,7 +132,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _noticeWatcher = widget.noticeWatcher ?? NoticeWatcher();
     WidgetsBinding.instance.addObserver(this);
     _firstNoticeCheck = _checkNotices();
-    _loadWeather();
     _loadTodayClasses();
     _loadStudentInfo();
     _scheduleClockTick();
@@ -327,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
 
     try {
-      final semester = _estimateCurrentSemester(_now());
+      final semester = estimateCurrentSemester(_now());
       final myTimetable = await SessionCache.getMyTimetable(
         _myTimetableService,
         year: semester.year,
@@ -349,28 +319,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       debugPrint('[Home] 오늘 수업 조회 실패: $e');
       if (!mounted) return;
       setState(() => _timetableLoaded = true);
-    }
-  }
-
-  /// 홈 화면 헤드라인에 쓸 현재 날씨를 조회한다. 서버/네트워크/파싱 실패
-  /// 원인과 무관하게(날씨 서비스 레이어가 던지는 예외는 전부
-  /// [WeatherException] 하위 타입) 헤드라인 아이콘만 에러 상태로 바꾸고,
-  /// 예외가 화면 밖으로 전파되지 않게 한다.
-  Future<void> _loadWeather() async {
-    try {
-      final weather = await _weatherService.fetchWeather();
-      if (!mounted) return;
-      setState(() {
-        _weatherData = weather;
-        _weatherLoading = false;
-        _weatherHasError = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _weatherLoading = false;
-        _weatherHasError = true;
-      });
     }
   }
 

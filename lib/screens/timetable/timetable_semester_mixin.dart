@@ -1,20 +1,5 @@
 part of 'timetable_screen.dart';
 
-/// 현재 학기를 추정한다(2~7월 1학기, 8~12월 2학기, 1월 전년도 2학기 —
-/// 사용자 결정, 2026-11-15). home_screen.dart의 `_estimateCurrentSemester`와
-/// 로직이 같지만, 그쪽은 private(화면 파일 밖에서 재사용 불가)이라 이 화면
-/// 전용으로 똑같이 작게 복제했다 — 이 화면 하나를 위해 홈 화면 파일을
-/// 건드리고 싶지 않았다.
-({int year, int semester}) _estimateCurrentSemester(DateTime now) {
-  if (now.month >= 2 && now.month <= 7) {
-    return (year: now.year, semester: 1);
-  } else if (now.month >= 8) {
-    return (year: now.year, semester: 2);
-  } else {
-    return (year: now.year - 1, semester: 2);
-  }
-}
-
 ({int year, int semester}) _stepSemester(
   ({int year, int semester}) s,
   int steps,
@@ -54,7 +39,7 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
   /// 보고 있는 학기가 지금 기준으로 "지난 학기"/"이번 학기"/"다음 학기" 중
   /// 무엇인지(안내 문구에 쓴다).
   String get _semesterWord {
-    final current = _estimateCurrentSemester(_now());
+    final current = estimateCurrentSemester(_now());
     final viewing = _year * 10 + _semester;
     final now = current.year * 10 + current.semester;
     if (viewing < now) return '지난 학기';
@@ -82,7 +67,7 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
       Offset.zero & overlay.size,
     );
 
-    final current = _estimateCurrentSemester(_now());
+    final current = estimateCurrentSemester(_now());
     final options = [for (var i = 1; i >= -3; i--) _stepSemester(current, i)];
 
     final selected = await showMenu<({int year, int semester})>(

@@ -3,26 +3,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:daejin_app/screens/home/widgets/home_bottom_nav.dart';
 import 'package:daejin_app/screens/home_screen.dart';
-import 'package:daejin_app/services/weather_service.dart';
-
-const _weatherJson = '''
-{
-  "current": {"temperature_2m": 21.3, "apparent_temperature": 20.9,
-              "precipitation": 0.0, "weather_code": 0},
-  "hourly": {"time": ["2026-10-06T00:00"], "temperature_2m": [15.0],
-             "weather_code": [1]},
-  "daily": {"time": ["2026-10-06"], "temperature_2m_max": [20.1],
-            "temperature_2m_min": [10.2], "precipitation_sum": [0.0],
-            "precipitation_probability_max": [10], "weather_code": [3]}
-}
-''';
 
 Future<void> _openHome(WidgetTester tester) async {
   SharedPreferencesAsyncPlatform.instance =
@@ -30,15 +15,7 @@ Future<void> _openHome(WidgetTester tester) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      home: HomeScreen(
-        weatherService: WeatherService(
-          client: MockClient((_) async => http.Response(_weatherJson, 200)),
-        ),
-      ),
-    ),
-  );
+  await tester.pumpWidget(MaterialApp(home: HomeScreen()));
   await tester.pumpAndSettle();
 }
 

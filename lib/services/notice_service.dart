@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../screens/notice/models/notice_item.dart';
 import 'host_cookie_jar.dart';
+import 'school_request_constants.dart';
 
 /// 실제 데이터로 연결된 게시판(명세: 상세_2 "공지" 5·7번, 06 종합강의시간표).
 enum NoticeBoard {
@@ -152,9 +153,7 @@ class NoticeService implements NoticeServiceBase {
        ];
 
   static const _base = 'https://www.daejin.ac.kr';
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36';
+  static const _userAgent = kMobileUserAgent;
   static const cacheDuration = Duration(hours: 1);
   static const _prefsKeyPrefix = 'notice_list_';
   static const _maxRedirects = 10;

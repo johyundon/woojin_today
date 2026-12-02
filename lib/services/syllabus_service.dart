@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'course_catalog_service.dart';
 import 'department_codes.dart';
+import 'school_request_constants.dart';
 
 /// 강의계획서 상단 정보 한 칸(예: 담당교수 → 김교수).
 typedef SyllabusInfo = ({String label, String value});
@@ -139,20 +140,8 @@ class SyllabusService implements SyllabusServiceBase {
   static const _detailPrefsPrefix = 'syllabus_detail_';
 
   static const _base = 'https://dreams2.daejin.ac.kr/sugang/center/';
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36';
-  static const _fixedCookieFields =
-      'nm=8p13%2B7QRPNTh19POT6%2FJPw%3D%3D; '
-      'userFlag=M0KvE%2FndjQ2bDxDXFBSM6A%3D%3D; '
-      'userMjCd=AFkB9N2kRhFOtBPWa6nzxg%3D%3D; '
-      'resd1=kffK4oSHCEBxASZ5sQOZeQ%3D%3D; '
-      'resd2=KOXkLxIFhOL33Ka%2BYe1Yrw%3D%3D; '
-      'orgCd=ZjzT1v9Ax6ybAbmfZIWOsA%3D%3D; '
-      'seq=b%2B3V6U777TAsKzSC6a5IAA%3D%3D; '
-      'wkkdCd=AFkB9N2kRhFOtBPWa6nzxg%3D%3D; '
-      'passwd=AFkB9N2kRhFOtBPWa6nzxg%3D%3D; '
-      'cookWebUser=btH3g7sAv6imoh3YAJBUEA%3D%3D';
+  static const _userAgent = kMobileUserAgent;
+  static const _fixedCookieFields = kDreams2FixedCookieFields;
 
   /// "연도:학기:분류쿼리" → {"과목코드-분반": 상세 상대경로}. 공개 데이터라
   /// 로그인 사용자와 상관없이 앱 실행 동안 재사용한다.

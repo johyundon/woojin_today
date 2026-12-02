@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../utils/current_semester.dart';
+
 /// 마일리지 적립 내역(비교과 이수) 한 건.
 class MileageActivity {
   const MileageActivity({
@@ -43,19 +45,13 @@ class MileageNotice {
 ({int year, int semester, DateTime start, DateTime end}) semesterRangeOf(
   DateTime now,
 ) {
-  if (now.month >= 2 && now.month <= 7) {
-    return (
-      year: now.year,
-      semester: 1,
-      start: DateTime(now.year, 2),
-      end: DateTime(now.year, 8),
-    );
-  }
-  final year = now.month >= 8 ? now.year : now.year - 1;
+  final (:year, :semester) = estimateCurrentSemester(now);
+  // 1학기는 2월 1일부터, 2학기는 8월 1일부터 6개월(DateTime이 13월 이상을 다음 해로 넘긴다).
+  final start = DateTime(year, semester == 1 ? 2 : 8);
   return (
     year: year,
-    semester: 2,
-    start: DateTime(year, 8),
-    end: DateTime(year + 1, 2),
+    semester: semester,
+    start: start,
+    end: DateTime(year, start.month + 6),
   );
 }

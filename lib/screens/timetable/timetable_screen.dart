@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
+import '../../utils/current_semester.dart';
 import '../../services/class_schedule_parser.dart';
 import '../../services/course_catalog_service.dart';
 import '../../services/graduation_credit_service.dart';
@@ -444,7 +445,7 @@ class _TimetableScreenState extends State<TimetableScreen>
         widget.savedTimetableStorage ?? SavedTimetableStorage();
     _now = widget.now ?? DateTime.now;
 
-    final current = _estimateCurrentSemester(_now());
+    final current = estimateCurrentSemester(_now());
     _year = current.year;
     _semester = current.semester;
 

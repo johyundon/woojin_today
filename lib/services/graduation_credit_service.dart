@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../screens/graduation/models/graduation_credit.dart';
+import 'school_request_constants.dart';
 
 /// 네트워크 실패, 서버 오류(200 아님), 응답 형식이 예상과 다름을 구분한다.
 sealed class GraduationCreditException implements Exception {
@@ -57,10 +58,8 @@ class GraduationCreditService implements GraduationCreditServiceBase {
       'https://dreams2.daejin.ac.kr/sugang/sugang_wlsn0555.jsp';
   static const _reportUrl =
       'https://dreams2.daejin.ac.kr/ReportingServer/service';
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36';
-  static const _fixedOrgCd = 'orgCd=ZjzT1v9Ax6ybAbmfZIWOsA%3D%3D';
+  static const _userAgent = kMobileUserAgent;
+  static const _fixedOrgCd = kTwinOrgCd;
 
   static const cacheDuration = Duration(days: 7);
   static const _prefsKeyPrefix = 'graduation_credit_';

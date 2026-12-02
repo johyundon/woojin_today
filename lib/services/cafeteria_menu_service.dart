@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../screens/cafeteria/models/cafeteria_menu.dart';
+import 'school_request_constants.dart';
 
 /// 학식 조회 실패. 네트워크 오류, 서버 오류(200 아님)를 구분 없이 메시지로 전달한다.
 /// 표에서 메뉴를 못 찾는 것은 실패가 아니라 "메뉴 없음"으로 취급한다(명세).
@@ -93,9 +94,7 @@ class CafeteriaMenuService implements CafeteriaMenuServiceBase {
        _endpoint = 'https://www.daejin.ac.kr/diet/daejin/$boardNo/view.do';
 
   final String _endpoint;
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36';
+  static const _userAgent = kMobileUserAgent;
 
   /// 명세: 코너 이름이 없으면 쓰는 기본값.
   final String _defaultCorner;

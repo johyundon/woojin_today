@@ -61,7 +61,7 @@ mixin TimetableSessionMixin on State<TimetableScreen> {
   /// 지금 보고 있는 학기가 이번 학기인지. 강의시간 알림은 이번 학기 과목으로만
   /// 예약한다.
   bool get _isViewingCurrentSemester {
-    final current = _estimateCurrentSemester(_now());
+    final current = estimateCurrentSemester(_now());
     return current.year == _year && current.semester == _semester;
   }
 

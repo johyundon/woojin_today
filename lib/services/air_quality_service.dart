@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'weather_service.dart';
+
 /// 미세먼지 등급(한국 환경부 기준 4단계).
 enum AirGrade {
   good('좋음'),
@@ -58,8 +60,8 @@ class AirQualityService {
 
   // 날씨 조회와 같은 캠퍼스 좌표.
   static const _queryParameters = <String, String>{
-    'latitude': '37.8708627',
-    'longitude': '127.1568845',
+    'latitude': WeatherService.campusLatitude,
+    'longitude': WeatherService.campusLongitude,
     'current': 'pm10,pm2_5',
     'timezone': 'Asia/Seoul',
   };

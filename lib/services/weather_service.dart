@@ -142,10 +142,14 @@ class WeatherParseException extends WeatherException {
 class WeatherService {
   static const _endpoint = 'https://api.open-meteo.com/v1/forecast';
 
+  /// 캠퍼스 좌표. 미세먼지 조회(air_quality_service.dart)도 같은 값을 쓴다.
+  static const campusLatitude = '37.8708627';
+  static const campusLongitude = '127.1568845';
+
   // 캠퍼스 좌표 고정 — 명세에 정의된 고정 쿼리 파라미터.
   static const _queryParameters = <String, String>{
-    'latitude': '37.8708627',
-    'longitude': '127.1568845',
+    'latitude': campusLatitude,
+    'longitude': campusLongitude,
     'current':
         'temperature_2m,relative_humidity_2m,apparent_temperature,'
         'precipitation,weather_code,wind_speed_10m',

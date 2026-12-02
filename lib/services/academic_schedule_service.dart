@@ -6,6 +6,8 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'school_request_constants.dart';
+
 /// 학사일정 한 건(시작일~종료일, 제목). 하루짜리면 [start] == [end].
 class AcademicScheduleItem {
   const AcademicScheduleItem({
@@ -76,9 +78,7 @@ class AcademicScheduleService implements AcademicScheduleServiceBase {
 
   static const _endpoint =
       'https://www.daejin.ac.kr/schdulmanage/daejin/19/monthSchdul.do';
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36';
+  static const _userAgent = kMobileUserAgent;
   static const cacheDuration = Duration(days: 1);
   static const _prefsKeyPrefix = 'academic_schedule_';
 

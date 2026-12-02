@@ -1,6 +1,6 @@
-// 홈 화면의 날씨 표시 상태(로딩/성공/에러)와, 인사말/다음 수업 카드가
-// 오늘 남은 수업 여부에 따라 바뀌는 로직을 검증한다.
-// 실제 네트워크 호출 없이 WeatherService/MyTimetableService에 http.testing.MockClient를 주입해서 각 상태로 분기시킨다.
+// 홈 화면의 인사말/다음 수업 카드가 오늘 남은 수업 여부에 따라 바뀌는 로직과
+// "내 정보" 다이얼로그를 검증한다.
+// 실제 네트워크 호출 없이 MyTimetableService 등에 http.testing.MockClient를 주입해서 각 상태로 분기시킨다.
 
 import 'dart:async';
 import 'dart:io';
@@ -24,35 +24,6 @@ import 'package:daejin_app/services/my_timetable_service.dart';
 import 'package:daejin_app/services/session_cache.dart';
 import 'package:daejin_app/services/student_info_service.dart';
 import 'package:daejin_app/services/fakes/fake_cafeteria_menu_service.dart';
-import 'package:daejin_app/services/weather_service.dart';
-
-const _fixtureJson = '''
-{
-  "current": {
-    "temperature_2m": 21.3,
-    "relative_humidity_2m": 55,
-    "apparent_temperature": 20.9,
-    "precipitation": 0.0,
-    "weather_code": 0,
-    "wind_speed_10m": 4.2
-  },
-  "hourly": {
-    "time": ["2026-10-06T00:00"],
-    "temperature_2m": [15.0],
-    "precipitation": [0.0],
-    "precipitation_probability": [10],
-    "weather_code": [1]
-  },
-  "daily": {
-    "time": ["2026-10-06"],
-    "temperature_2m_max": [20.1],
-    "temperature_2m_min": [10.2],
-    "precipitation_sum": [0.0],
-    "precipitation_probability_max": [10],
-    "weather_code": [3]
-  }
-}
-''';
 
 void main() {
   // 여러 테스트가 같은 jsessionId/wmonid/userId2 값을 재사용하면서 서로 다른
@@ -65,19 +36,13 @@ void main() {
   });
 
   group('인사말(오늘은 수업 N개 남았어요!/오늘 하루도 화이팅 해요!)', () {
-    // 날씨 조회는 이 그룹의 관심사가 아니므로, 전부 같은 성공 응답으로 고정해
-    // 실제 네트워크 호출 없이 끝내고 greeting 로직만 분리해서 본다.
-    WeatherService fakeWeatherService() => WeatherService(
-      client: MockClient((request) async => http.Response(_fixtureJson, 200)),
-    );
-
     // "내 정보"는 이 그룹의 관심사가 아니므로, userId2를 쓰는 테스트마다
     // 실제 네트워크를 타지 않도록 항상 mock StudentInfoService를 주입한다.
     StudentInfoService fakeStudentInfoService() => StudentInfoService(
       client: MockClient((request) async => http.Response('Not Found', 404)),
     );
 
-    // 화요일(weekday=2) 10:00 — _estimateCurrentSemester/findCurrentClass가
+    // 화요일(weekday=2) 10:00 — estimateCurrentSemester/findCurrentClass가
     // 쓰는 "지금 시각"을 테스트에서 고정하기 위한 값. "화10:00-10:50" 시간표와
     // 매칭된다.
     final matchingNow = DateTime(2026, 10, 6, 10, 0);
@@ -112,7 +77,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: HomeScreen(
-            weatherService: fakeWeatherService(),
             jsessionId: 'JSESSION123',
             wmonid: 'WMONID123',
             userId2: 'REAL_USER_UID',
@@ -147,7 +111,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: HomeScreen(
-            weatherService: fakeWeatherService(),
             jsessionId: 'JSESSION123',
             wmonid: 'WMONID123',
             userId2: 'REAL_USER_UID',
@@ -180,7 +143,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: HomeScreen(
-            weatherService: fakeWeatherService(),
             jsessionId: 'JSESSION123',
             wmonid: 'WMONID123',
             userId2: 'REAL_USER_UID',
@@ -205,9 +167,7 @@ void main() {
     });
 
     testWidgets('왼쪽 작은 카드는 셔틀버스 대신 "다가오는 일정"이다', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(home: HomeScreen(weatherService: fakeWeatherService())),
-      );
+      await tester.pumpWidget(MaterialApp(home: HomeScreen()));
       await tester.pumpAndSettle();
 
       expect(find.text('다가오는 일정'), findsOneWidget);
@@ -218,9 +178,7 @@ void main() {
     testWidgets('세션이 없으면(jsessionId/wmonid/userId2 중 하나라도 null) 원래 문구 그대로다', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        MaterialApp(home: HomeScreen(weatherService: fakeWeatherService())),
-      );
+      await tester.pumpWidget(MaterialApp(home: HomeScreen()));
       await tester.pumpAndSettle();
 
       expect(find.text('오늘 하루도\n화이팅 해요!'), findsOneWidget);
@@ -234,7 +192,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: HomeScreen(
-            weatherService: fakeWeatherService(),
             jsessionId: 'JSESSION123',
             wmonid: 'WMONID123',
             userId2: 'REAL_USER_UID',
@@ -259,7 +216,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: HomeScreen(
-            weatherService: fakeWeatherService(),
             jsessionId: 'JSESSION123',
             wmonid: 'WMONID123',
             userId2: 'REAL_USER_UID',
@@ -286,7 +242,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: HomeScreen(
-            weatherService: fakeWeatherService(),
             jsessionId: 'JSESSION123',
             wmonid: 'WMONID123',
             userId2: 'REAL_USER_UID',
@@ -312,7 +267,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: HomeScreen(
-            weatherService: fakeWeatherService(),
             // 세션 캐시가 다른 테스트와 섞이지 않게 이 테스트만의 값을 쓴다.
             jsessionId: 'CLOCK_J',
             wmonid: 'CLOCK_W',
@@ -339,10 +293,6 @@ void main() {
   });
 
   group('내 정보 다이얼로그', () {
-    WeatherService fakeWeatherService() => WeatherService(
-      client: MockClient((request) async => http.Response(_fixtureJson, 200)),
-    );
-
     // StudentInfoService._parse가 찾는 라벨-값 쌍(`td.tr_chrm1_n` 다음
     // 형제 요소)만 최소로 갖춘 고정 응답. department row를 생략해 "일부
     // 필드가 null인 정상 케이스"도 같이 검증한다.
@@ -387,7 +337,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: HomeScreen(
-            weatherService: fakeWeatherService(),
             userId2: 'REAL_USER_UID',
             studentInfoService: StudentInfoService(client: mockClient),
             cafeteriaMenuService: FakeCafeteriaMenuService(),
@@ -421,7 +370,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: HomeScreen(
-            weatherService: fakeWeatherService(),
             userId2: 'REAL_USER_UID',
             studentInfoService: StudentInfoService(client: mockClient),
           ),
@@ -437,9 +385,7 @@ void main() {
     });
 
     testWidgets('userId2가 없으면(세션 정보 없음) 재로그인 안내를 보여준다', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(home: HomeScreen(weatherService: fakeWeatherService())),
-      );
+      await tester.pumpWidget(MaterialApp(home: HomeScreen()));
       await tester.pumpAndSettle();
 
       await openMyInfoDialog(tester);
@@ -461,7 +407,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: HomeScreen(
-            weatherService: fakeWeatherService(),
             userId2: 'REAL_USER_UID',
             studentInfoService: StudentInfoService(client: mockClient),
           ),
@@ -502,14 +447,7 @@ void main() {
     notices.items = [_notice('새 학사공지'), ...notices.items];
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: HomeScreen(
-          weatherService: WeatherService(
-            client: MockClient((_) async => http.Response(_fixtureJson, 200)),
-          ),
-          noticeWatcher: watcher,
-        ),
-      ),
+      MaterialApp(home: HomeScreen(noticeWatcher: watcher)),
     );
     await tester.pumpAndSettle();
     expect(bellDot(), isTrue);
@@ -550,14 +488,7 @@ void main() {
     bool bellDot() => tester.widget<HomeV7IconButton>(bell).dot;
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: HomeScreen(
-          weatherService: WeatherService(
-            client: MockClient((_) async => http.Response(_fixtureJson, 200)),
-          ),
-          noticeWatcher: watcher,
-        ),
-      ),
+      MaterialApp(home: HomeScreen(noticeWatcher: watcher)),
     );
     await tester.pumpAndSettle();
     // 처음 확인이라 "새로 들어온 공지"는 없지만 게시판 새 글을 안 읽었다.

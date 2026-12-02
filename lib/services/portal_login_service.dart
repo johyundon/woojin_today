@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'host_cookie_jar.dart';
+import 'school_request_constants.dart';
 
 /// `POST /subLogin/daejin/login.do` (+ 필요시 `GET /sugang/LinkPortal.jsp?dvd=P`
 /// 2단계 폴백) 호출 결과.
@@ -103,9 +104,7 @@ class PortalLoginService implements PortalLoginServiceBase {
   static final _homepage = Uri.parse('https://www.daejin.ac.kr/');
   static const _fallbackUrl =
       'https://dreams2.daejin.ac.kr/sugang/LinkPortal.jsp?dvd=P';
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36';
+  static const _userAgent = kMobileUserAgent;
 
   // 로그인 실패(계정없음 등)는 리다이렉트 1홉으로 끝나지만, 실제 로그인 성공
   // 시 SSO/세션 설정 과정에서 홉이 더 늘어날 수 있어 여유를 둔다.

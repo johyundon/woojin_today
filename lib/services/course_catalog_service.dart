@@ -7,6 +7,8 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'school_request_constants.dart';
+
 /// `GET /sugang/center/ProLsnAply06.jsp` 응답의 한 행(개설 과목 하나).
 class CourseCatalogItem {
   const CourseCatalogItem({
@@ -152,22 +154,10 @@ abstract class CourseCatalogServiceBase {
 class CourseCatalogService implements CourseCatalogServiceBase {
   static const _endpoint =
       'https://dreams2.daejin.ac.kr/sugang/center/ProLsnAply06.jsp';
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36';
+  static const _userAgent = kMobileUserAgent;
 
   // SUGANG_FULL_COOKIE 패턴(패턴 F)의 고정 상수 쿠키 필드.
-  static const _fixedCookieFields =
-      'nm=8p13%2B7QRPNTh19POT6%2FJPw%3D%3D; '
-      'userFlag=M0KvE%2FndjQ2bDxDXFBSM6A%3D%3D; '
-      'userMjCd=AFkB9N2kRhFOtBPWa6nzxg%3D%3D; '
-      'resd1=kffK4oSHCEBxASZ5sQOZeQ%3D%3D; '
-      'resd2=KOXkLxIFhOL33Ka%2BYe1Yrw%3D%3D; '
-      'orgCd=ZjzT1v9Ax6ybAbmfZIWOsA%3D%3D; '
-      'seq=b%2B3V6U777TAsKzSC6a5IAA%3D%3D; '
-      'wkkdCd=AFkB9N2kRhFOtBPWa6nzxg%3D%3D; '
-      'passwd=AFkB9N2kRhFOtBPWa6nzxg%3D%3D; '
-      'cookWebUser=btH3g7sAv6imoh3YAJBUEA%3D%3D';
+  static const _fixedCookieFields = kDreams2FixedCookieFields;
 
   static const _defaultUserId = 'guest';
 

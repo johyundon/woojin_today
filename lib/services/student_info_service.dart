@@ -6,6 +6,8 @@ import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
 
+import 'school_request_constants.dart';
+
 /// `GET /sugang/center/Bshr020101.jsp` 응답(지도교수/학생 개인정보 테이블).
 ///
 /// 지도교수 성함뿐 아니라 같은 테이블(`td.tr_chrm1_n` 라벨-값 쌍)에 있을 것으로
@@ -90,12 +92,10 @@ abstract class StudentInfoServiceBase {
 class StudentInfoService implements StudentInfoServiceBase {
   static const _endpoint =
       'https://dreams2.daejin.ac.kr/sugang/center/Bshr020101.jsp';
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36';
+  static const _userAgent = kMobileUserAgent;
 
   // SUGANG_SIMPLE_COOKIE 패턴(패턴 S)의 고정 상수 쿠키 필드.
-  static const _fixedOrgCd = 'orgCd=ZjzT1v9Ax6ybAbmfZIWOsA%3D%3D';
+  static const _fixedOrgCd = kTwinOrgCd;
 
   // 지도교수 라벨은 명세서 원문에 명시된 값("지도교수") — 추측 아님.
   static const _advisorLabels = ['지도교수'];

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'school_request_constants.dart';
+
 /// `POST /userInfoSearch/daejin/1/idSearch.do` 호출 결과.
 ///
 /// "학번 찾음 / 일치하는 학생 없음 / 네트워크·서버 오류"는 서로 다른 실패 사유이므로
@@ -45,9 +47,7 @@ abstract class StudentIdServiceBase {
 class StudentIdService implements StudentIdServiceBase {
   static const _endpoint =
       'https://www.daejin.ac.kr/userInfoSearch/daejin/1/idSearch.do';
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36';
+  static const _userAgent = kMobileUserAgent;
 
   /// 조회된 학번은 <strong>20211476</strong> 형태의 응답 HTML에서 학번만 뽑아낸다.
   static final _studentNoPattern = RegExp(
