@@ -128,34 +128,43 @@ class NoticeWatcher {
   Future<bool> hasUnread() async {
     try {
       final read = await (_readStorageArg ?? NoticeReadStorage()).load();
-      for (final board in NoticeBoard.values) {
-        if (board.requiresLogin || !board.listed) continue;
-        try {
-          final items = await _service.fetchNotices(board);
-          if (items.any((n) => n.isNew && !read.contains(n.key))) return true;
-        } catch (e) {
-          debugPrint('[NoticeWatcher] ${board.name} 안 읽은 공지 확인 실패: $e');
-        }
-      }
+      final byBoard = await _fetchBoards();
+      return byBoard.values.any(
+        (items) => items.any((n) => n.isNew && !read.contains(n.key)),
+      );
     } catch (e) {
       debugPrint('[NoticeWatcher] 안 읽은 공지 확인 실패: $e');
     }
     return false;
   }
 
+  /// 로그인 없이 읽을 수 있는 공지 게시판을 한꺼번에(동시에) 읽는다. 결과는
+  /// [NoticeBoard.values] 순서. 실패한 게시판은 이번에 건너뛴다(본 목록은 그대로).
+  Future<Map<NoticeBoard, List<NoticeItem>>> _fetchBoards() async {
+    // 로그인이 필요한 게시판은 로그인 정보 없이 읽을 수 없어 건너뛴다.
+    final boards = [
+      for (final board in NoticeBoard.values)
+        if (!board.requiresLogin && board.listed) board,
+    ];
+    Future<List<NoticeItem>?> fetch(NoticeBoard board) async {
+      try {
+        return await _service.fetchNotices(board);
+      } catch (e) {
+        debugPrint('[NoticeWatcher] ${board.name} 공지 확인 실패: $e');
+        return null;
+      }
+    }
+
+    final lists = await Future.wait(boards.map(fetch));
+    return {
+      for (var i = 0; i < boards.length; i++)
+        boards[i]: ?lists[i],
+    };
+  }
+
   Future<List<NoticeItem>> check() async {
     try {
-      final byBoard = <NoticeBoard, List<NoticeItem>>{};
-      for (final board in NoticeBoard.values) {
-        // 로그인이 필요한 게시판은 로그인 정보 없이 읽을 수 없어 건너뛴다.
-        if (board.requiresLogin || !board.listed) continue;
-        try {
-          byBoard[board] = await _service.fetchNotices(board);
-        } catch (e) {
-          // 한 게시판이 실패하면 그 게시판은 이번에 건너뛴다(본 목록은 그대로).
-          debugPrint('[NoticeWatcher] ${board.name} 공지 확인 실패: $e');
-        }
-      }
+      final byBoard = await _fetchBoards();
       if (byBoard.isEmpty) return const [];
 
       final stored = await _prefs.getStringList(_seenKey);

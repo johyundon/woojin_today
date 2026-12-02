@@ -178,16 +178,19 @@ class _TimetableScreenState extends State<TimetableScreen>
 
   /// 시간표 만들기를 열 때(과목 블록을 눌러 열 때도) 시트 높이.
   static const double _sheetStartFraction = 0.25;
-  double _sheetFraction = _sheetStartFraction;
+
+  /// 시트 높이. 끄는 동안 매 프레임 바뀌므로 화면 전체(setState) 대신 시트
+  /// 크기만 다시 잡게 따로 알린다. 격자 높이는 시트 최소 높이만 쓰므로 영향이 없다.
+  final _sheetFractionNotifier = ValueNotifier<double>(_sheetStartFraction);
+  double get _sheetFraction => _sheetFractionNotifier.value;
+  set _sheetFraction(double value) => _sheetFractionNotifier.value = value;
 
   void _onSheetDragUpdate(double dy) {
     final h = MediaQuery.sizeOf(context).height;
-    setState(() {
-      _sheetFraction = (_sheetFraction - dy / h).clamp(
-        _sheetMinFraction,
-        _sheetMaxFraction,
-      );
-    });
+    _sheetFraction = (_sheetFraction - dy / h).clamp(
+      _sheetMinFraction,
+      _sheetMaxFraction,
+    );
   }
 
   /// 펼친 과목 줄(담기·강의계획서 버튼 포함).
@@ -227,7 +230,7 @@ class _TimetableScreenState extends State<TimetableScreen>
         (a, b) => (a - current).abs() <= (b - current).abs() ? a : b,
       );
     }
-    setState(() => _sheetFraction = target);
+    _sheetFraction = target;
   }
 
   String get _creditsText {
@@ -467,6 +470,7 @@ class _TimetableScreenState extends State<TimetableScreen>
     _addPanelController.dispose();
     _resultsScroll.dispose();
     _gridScroll.dispose();
+    _sheetFractionNotifier.dispose();
     super.dispose();
   }
 
@@ -788,15 +792,15 @@ class _TimetableScreenState extends State<TimetableScreen>
                     final screenHeight = MediaQuery.sizeOf(context).height;
                     // 90%는 상단 바 아래 영역보다 클 수 있어, 손잡이가 잘리지
                     // 않게 그 영역 높이를 넘지 않게 한다.
-                    final panelHeight = _useFigmaTopBar
+                    double panelHeight(double sheetFraction) => _useFigmaTopBar
                         ? math.min(
-                            screenHeight * _sheetFraction,
+                            screenHeight * sheetFraction,
                             constraints.maxHeight,
                           )
                         : constraints.maxHeight * 0.75;
                     final reserveHeight = _useFigmaTopBar
                         ? screenHeight * _sheetMinFraction
-                        : panelHeight;
+                        : panelHeight(_sheetFraction);
                     final displayedGridHeight = _computedMaxGridViewportHeight(
                       filterPanelOpen: false,
                       extraReserve: _addPanelOpen ? reserveHeight : 0,
@@ -959,12 +963,19 @@ class _TimetableScreenState extends State<TimetableScreen>
                             left: 0,
                             right: 0,
                             bottom: 0,
-                            height: panelHeight,
-                            child: IgnorePointer(
-                              ignoring: !_addPanelOpen,
-                              child: SlideTransition(
-                                position: _addPanelOffset,
-                                child: _buildAddPanel(),
+                            child: ValueListenableBuilder<double>(
+                              valueListenable: _sheetFractionNotifier,
+                              builder: (context, sheetFraction, panel) =>
+                                  SizedBox(
+                                    height: panelHeight(sheetFraction),
+                                    child: panel,
+                                  ),
+                              child: IgnorePointer(
+                                ignoring: !_addPanelOpen,
+                                child: SlideTransition(
+                                  position: _addPanelOffset,
+                                  child: _buildAddPanel(),
+                                ),
                               ),
                             ),
                           ),
@@ -980,22 +991,43 @@ class _TimetableScreenState extends State<TimetableScreen>
     );
   }
 
+  /// 검색 필터 칸의 선택지(학년·이수구분·학점·영역). 개설과목 전체를 훑어야 해서
+  /// 목록이 바뀔 때만 다시 만든다. [_catalog]는 늘 새 리스트로 바꿔 끼우므로
+  /// 같은 객체면 내용도 같다.
+  ({
+    List<String> grades,
+    List<String> courseTypes,
+    List<double> credits,
+    List<String> areas,
+  })?
+  _filterOptions;
+  List<CourseCatalogItem>? _filterOptionsSource;
+
   Widget _buildAddPanel() {
-    final grades = _catalog.map((e) => e.targetGrade).toSet().toList()..sort();
-    final courseTypes = _catalog.map((e) => e.courseType).toSet().toList()
-      ..sort();
-    // 3.0 넘는 학점(복수전공/논문 등 예외적인 값)은 필터 옵션에서 숨긴다 —
-    // 사용자 요청.
-    final credits =
-        _catalog.map((e) => e.credit).where((c) => c <= 3.0).toSet().toList()
-          ..sort();
-    final areas =
-        _catalog
-            .map((e) => extractArea(e.courseType))
-            .whereType<String>()
-            .toSet()
-            .toList()
-          ..sort();
+    if (!identical(_filterOptionsSource, _catalog)) {
+      _filterOptionsSource = _catalog;
+      _filterOptions = (
+        grades: _catalog.map((e) => e.targetGrade).toSet().toList()..sort(),
+        courseTypes: _catalog.map((e) => e.courseType).toSet().toList()..sort(),
+        // 3.0 넘는 학점(복수전공/논문 등 예외적인 값)은 필터 옵션에서 숨긴다 —
+        // 사용자 요청.
+        credits:
+            _catalog
+                .map((e) => e.credit)
+                .where((c) => c <= 3.0)
+                .toSet()
+                .toList()
+              ..sort(),
+        areas:
+            _catalog
+                .map((e) => extractArea(e.courseType))
+                .whereType<String>()
+                .toSet()
+                .toList()
+              ..sort(),
+      );
+    }
+    final (:grades, :courseTypes, :credits, :areas) = _filterOptions!;
 
     return CourseAddPanel(
       onClose: () => _setAddPanelOpen(false),

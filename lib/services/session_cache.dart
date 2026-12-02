@@ -11,6 +11,8 @@ import 'student_info_service.dart';
 /// 세션의 캐시를 잘못 재사용하지 않게 방어한다(식별자가 다르면 캐시 미스).
 ///
 /// 실패한 요청(예외)은 캐시에 저장하지 않는다 — 다음 호출에서 다시 시도된다.
+/// 같은 요청이 아직 진행 중이면(홈과 시간표가 거의 동시에 여는 경우 등) 새로
+/// 보내지 않고 진행 중인 요청의 결과를 함께 기다린다.
 ///
 /// 로그아웃하면 다른 학생이 같은 기기로 재로그인할 수 있으므로, 로그아웃
 /// 처리 지점([home_screen.dart]의 `AvatarMenuAction.logout` 분기)에서 반드시
@@ -21,6 +23,26 @@ class SessionCache {
   static final Map<String, StudentInfoResponse> _studentInfoCache = {};
   static final Map<String, List<CourseCatalogItem>> _courseCatalogCache = {};
   static final Map<String, MyTimetableResponse> _myTimetableCache = {};
+
+  /// 아직 응답을 기다리는 요청. 끝나면(성공이든 실패든) 지운다.
+  static final Map<String, Future<Object>> _inFlight = {};
+
+  /// [key]로 진행 중인 요청이 있으면 그 결과를 같이 기다리고, 없으면 [load]를
+  /// 시작한다. [forceRefresh]면 진행 중인 요청에 끼지 않고 새로 보낸다.
+  static Future<T> _shareInFlight<T extends Object>(
+    String key,
+    bool forceRefresh,
+    Future<T> Function() load,
+  ) {
+    final pending = _inFlight[key];
+    if (!forceRefresh && pending != null) return pending as Future<T>;
+    final future = load();
+    _inFlight[key] = future;
+    future.whenComplete(() {
+      if (identical(_inFlight[key], future)) _inFlight.remove(key);
+    }).ignore();
+    return future;
+  }
 
   /// 로그인할 때 학교 홈페이지가 준 쿠키(`PortalLoginResult.homepageCookie`).
   /// 로그인한 사람만 보이는 홈페이지 게시판(종합강의시간표 공지)에 쓴다.
@@ -48,9 +70,11 @@ class SessionCache {
       final cached = _studentInfoCache[key];
       if (cached != null) return cached;
     }
-    final result = await service.fetchStudentInfo(userId2: userId2);
-    _studentInfoCache[key] = result;
-    return result;
+    return _shareInFlight('studentInfo:$key', forceRefresh, () async {
+      final result = await service.fetchStudentInfo(userId2: userId2);
+      _studentInfoCache[key] = result;
+      return result;
+    });
   }
 
   /// [CourseCatalogServiceBase.fetchCourseCatalog] 결과를 세션 식별자 +
@@ -78,19 +102,21 @@ class SessionCache {
       final cached = _courseCatalogCache[key];
       if (cached != null) return cached;
     }
-    final result = await service.fetchCourseCatalog(
-      year: year,
-      semester: semester,
-      jsessionId: jsessionId,
-      wmonid: wmonid,
-      icKwa: icKwa,
-      icKwa1: icKwa1,
-      userId: userId,
-      // 다시 시도처럼 새로 받으라는 요청이면 기기에 저장된 목록도 건너뛴다.
-      forceRefresh: forceRefresh,
-    );
-    _courseCatalogCache[key] = result;
-    return result;
+    return _shareInFlight('courseCatalog:$key', forceRefresh, () async {
+      final result = await service.fetchCourseCatalog(
+        year: year,
+        semester: semester,
+        jsessionId: jsessionId,
+        wmonid: wmonid,
+        icKwa: icKwa,
+        icKwa1: icKwa1,
+        userId: userId,
+        // 다시 시도처럼 새로 받으라는 요청이면 기기에 저장된 목록도 건너뛴다.
+        forceRefresh: forceRefresh,
+      );
+      _courseCatalogCache[key] = result;
+      return result;
+    });
   }
 
   /// [MyTimetableServiceBase.fetchMyTimetable] 결과를 세션 식별자 + 조회
@@ -109,16 +135,18 @@ class SessionCache {
       final cached = _myTimetableCache[key];
       if (cached != null) return cached;
     }
-    final result = await service.fetchMyTimetable(
-      year: year,
-      semester: semester,
-      jsessionId: jsessionId,
-      wmonid: wmonid,
-      userId2: userId2,
-    );
-    _myTimetableCache[key] = result;
-    lastMyTimetable = result;
-    return result;
+    return _shareInFlight('myTimetable:$key', forceRefresh, () async {
+      final result = await service.fetchMyTimetable(
+        year: year,
+        semester: semester,
+        jsessionId: jsessionId,
+        wmonid: wmonid,
+        userId2: userId2,
+      );
+      _myTimetableCache[key] = result;
+      lastMyTimetable = result;
+      return result;
+    });
   }
 
   /// 로그아웃 시 반드시 호출해야 한다 — 다음 로그인이 다른 학생일 수 있으므로
@@ -127,6 +155,7 @@ class SessionCache {
     _studentInfoCache.clear();
     _courseCatalogCache.clear();
     _myTimetableCache.clear();
+    _inFlight.clear();
     lastMyTimetable = null;
     homepageCookie = null;
     userId = null;
