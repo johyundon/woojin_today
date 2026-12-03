@@ -266,14 +266,16 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
 
   List<Widget> _content(GraduationCreditSummary summary) {
     final groups = GraduationCreditScreen.groupCategories(summary.categories);
-    // 기준이 있는 영역과 기준 칸이 빈 영역을 나눠 각각 카드로 보여준다.
-    final areasWithRule = [
-      for (final a in summary.areas)
-        if (a.required != null) a,
-    ];
-    final otherAreas = [
-      for (final a in summary.areas)
-        if (a.required == null) a,
+    // 이수구분(교필·교선·전필·전선)과 교양영역을 한 카드에 줄을 나눠 보여준다.
+    final kinds = [
+      for (final label in const ['교필', '교선', '전필', '전선'])
+        for (final c in summary.categories)
+          if (c.label == label)
+            GraduationAreaProgress(
+              label: c.label,
+              earned: c.earned,
+              required: c.required,
+            ),
     ];
 
     return [
@@ -300,15 +302,17 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
         ),
       ),
       const SizedBox(height: 12),
-      if (areasWithRule.isNotEmpty) ...[
-        _AreaProgressCard(title: '영역별 이수현황', items: areasWithRule),
+      if (kinds.isNotEmpty || summary.areas.isNotEmpty) ...[
+        _AreaProgressCard(
+          title: '영역별 이수현황',
+          rows: [
+            if (kinds.isNotEmpty) ('이수구분', kinds),
+            if (summary.areas.isNotEmpty) ('교양 영역', summary.areas),
+          ],
+        ),
         const SizedBox(height: 12),
       ],
       _GraduationRuleNotice(rules: summary.rules),
-      if (otherAreas.isNotEmpty) ...[
-        const SizedBox(height: 12),
-        _AreaProgressCard(title: '그 밖의 교양 영역', items: otherAreas),
-      ],
     ];
   }
 }
@@ -754,17 +758,6 @@ class _CategoryChip extends StatelessWidget {
                         letterSpacing: -0.88,
                       ),
                     ),
-                    if (category.required != null) ...[
-                      const WidgetSpan(child: SizedBox(width: 2)),
-                      TextSpan(
-                        text: '/${category.required}',
-                        style: TextStyle(
-                          color: faded,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -1013,61 +1006,65 @@ class _FilterRow extends StatelessWidget {
   }
 }
 
-/// "영역별 이수현황" / 하단 세부영역 줄 — 항목마다 둥근 칸 하나씩, 기준을
-/// 채우면 회색 글자 + "완료", 모자라면 진한 글자 + 파란 "N 남음"을 보여준다.
-/// 칸은 카드 폭을 균등하게 나눠 쓴다.
+/// "영역별 이수현황" — 이수구분(교필·교선·전필·전선) 줄과 교양영역 줄에 칸을
+/// 늘어놓고, 넘치면 줄마다 옆으로 민다. 기준을 채우면 회색 글자 + "완료", 모자라면
+/// 진한 글자 + 파란 "N 남음", 기준이 없으면 학점만 보여준다.
 class _AreaProgressCard extends StatelessWidget {
-  const _AreaProgressCard({this.title, required this.items});
+  const _AreaProgressCard({required this.title, required this.rows});
 
-  final String? title;
-  final List<GraduationAreaProgress> items;
+  final String title;
 
-  static List<List<GraduationAreaProgress>> _rows(
-    List<GraduationAreaProgress> items,
-  ) {
-    if (items.isEmpty) return [];
-    final rowCount = (items.length / 5).ceil();
-    final perRow = (items.length / rowCount).ceil();
-    return [
-      for (var i = 0; i < items.length; i += perRow)
-        items.sublist(i, math.min(i + perRow, items.length)),
-    ];
-  }
+  /// (줄 제목, 칸들). 줄 제목이 null이면 제목 없이 칸만 보여준다.
+  final List<(String?, List<GraduationAreaProgress>)> rows;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 18, 14, 16),
+      padding: const EdgeInsets.fromLTRB(0, 18, 0, 16),
       decoration: _cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (title != null) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                title!,
-                style: const TextStyle(
-                  color: AppColors.textStrong,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: AppColors.textStrong,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
               ),
             ),
+          ),
+          for (final (rowTitle, items) in rows) ...[
             const SizedBox(height: 14),
-          ],
-          // 한 줄에 5칸까지. 넘치면 줄 수를 늘리고 칸을 줄마다 고르게 나눈다.
-          for (final (index, row) in _rows(items).indexed) ...[
-            if (index > 0) const SizedBox(height: 12),
-            Row(
-              children: [
-                for (var i = 0; i < row.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  Expanded(child: _AreaTile(area: row[i])),
+            if (rowTitle != null) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Text(
+                  rowTitle,
+                  style: const TextStyle(
+                    color: AppColors.textSub,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                children: [
+                  for (final (i, item) in items.indexed) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    SizedBox(width: 64, child: _AreaTile(area: item)),
+                  ],
                 ],
-              ],
+              ),
             ),
           ],
         ],

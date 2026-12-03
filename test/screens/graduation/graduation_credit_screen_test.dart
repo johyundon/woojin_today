@@ -138,7 +138,7 @@ void main() {
     expect(groups.map((g) => g.label), ['주전공', '교양']);
   });
 
-  testWidgets('총 이수학점·졸업평점·구분 칩·교양영역·안내문을 보여준다', (tester) async {
+  testWidgets('총 이수학점·졸업평점·구분 칩·영역별 이수현황·안내문을 보여준다', (tester) async {
     await tester.pumpWidget(_app(_FakeService([_summary])));
     await tester.pumpAndSettle();
 
@@ -150,7 +150,9 @@ void main() {
     expect(find.text('주전공'), findsOneWidget);
     expect(find.text('복수전공'), findsOneWidget);
     expect(find.text('교양'), findsOneWidget);
-    expect(find.text('교필'), findsNothing);
+    // 칩엔 들은 학점만 보이고 기준 학점("/42")은 없다.
+    expect(find.text('54'), findsOneWidget);
+    expect(find.textContaining('/42'), findsNothing);
     expect(
       tester.getTopLeft(find.text('주전공')).dx,
       lessThan(tester.getTopLeft(find.text('복수전공')).dx),
@@ -165,18 +167,28 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // 이수구분 줄(교필·교선·전필·전선)이 교양 영역 줄 위에 있다.
+    expect(find.text('이수구분'), findsOneWidget);
+    expect(find.text('교양 영역'), findsOneWidget);
+    expect(find.text('13/12'), findsOneWidget);
+    expect(find.text('6/12'), findsOneWidget);
+    expect(find.text('6 남음'), findsOneWidget);
+    expect(find.text('20 남음'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('전필')).dy,
+      lessThan(tester.getTopLeft(find.text('1영역')).dy),
+    );
     expect(find.text('2/1'), findsOneWidget);
-    expect(find.text('완료'), findsOneWidget);
     expect(find.text('1 남음'), findsOneWidget);
+    // 기준이 없는 영역(7)도 따로 떼지 않고 같은 줄에 있다.
+    expect(find.text('7영역', skipOffstage: false), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('7영역', skipOffstage: false)).dy,
+      tester.getTopLeft(find.text('1영역')).dy,
+    );
+    expect(find.text('그 밖의 교양 영역'), findsNothing);
     expect(find.textContaining('① 안내문 첫째'), findsOneWidget);
     expect(find.textContaining('전부 예시'), findsNothing);
-
-    await tester.scrollUntilVisible(
-      find.text('7영역'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('그 밖의 교양 영역'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
