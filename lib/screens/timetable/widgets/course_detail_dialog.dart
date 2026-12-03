@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../services/course_catalog_service.dart';
+import '../../campus_map/models/room_building.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/credit_format.dart';
 import '../../../widgets/pressable.dart';
 import '../timetable_colors.dart';
 
 /// 과목 상세 팝업(v7 디자인 25). "닫기"(파랑) / "강의계획서 보기"(회색 바탕) 두 버튼.
+/// [onShowOnMap]을 주면 강의실 줄 아래에 건물마다 "지도에서 보기"를 붙인다.
 ///
 /// 원본 디자인(상태 6)의 "학과" 행은 개설학과([CourseCatalogItem.department])가
 /// 있을 때만 보여준다. 내 시간표에서 불러온 과목에만 있고, 개설과목 검색 결과나
@@ -28,10 +30,26 @@ class CourseDetailDialog extends StatelessWidget {
     super.key,
     required this.course,
     required this.onViewSyllabus,
+    this.onShowOnMap,
   });
 
   final CourseCatalogItem course;
   final VoidCallback onViewSyllabus;
+
+  /// 강의실 건물을 지도에서 보기. 건물 이름을 넘긴다. null이면 버튼이 없다.
+  final ValueChanged<String>? onShowOnMap;
+
+  /// 강의실 글자(시간대마다 다르면 `/`로 나뉨)에서 찾은 지도 건물 이름(겹치면 한 번).
+  static List<String> buildingsForRooms(String room) {
+    final names = <String>[];
+    for (final part in room.split('/')) {
+      final building = buildingForRoom(part.trim());
+      if (building != null && !names.contains(building.name)) {
+        names.add(building.name);
+      }
+    }
+    return names;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +95,9 @@ class CourseDetailDialog extends StatelessWidget {
             _Row('학년', gradeLabel(course.targetGrade)),
             _Row('시간', course.rawSchedule),
             _Row('강의실', course.room),
+            if (onShowOnMap case final show?)
+              for (final name in buildingsForRooms(course.room))
+                _MapLink(buildingName: name, onTap: () => show(name)),
             _Row('담은인원', enrollmentLabel(course)),
             _Row('비고', course.note ?? '-'),
             const SizedBox(height: 13),
@@ -102,6 +123,53 @@ class CourseDetailDialog extends StatelessWidget {
               onTap: onViewSyllabus,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 강의실 줄 아래 오른쪽의 파란 "📍 건물 지도에서 보기" 작은 버튼.
+class _MapLink extends StatelessWidget {
+  const _MapLink({required this.buildingName, required this.onTap});
+
+  final String buildingName;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Pressable(
+        pressedScale: 0.96,
+        onTap: onTap,
+        child: Container(
+          margin: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
+          decoration: BoxDecoration(
+            color: AppColors.blueSoft,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.location_on_rounded,
+                color: AppColors.blue,
+                size: 15,
+              ),
+              const SizedBox(width: 3),
+              Text(
+                '$buildingName 지도에서 보기',
+                style: const TextStyle(
+                  color: AppColors.blue,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

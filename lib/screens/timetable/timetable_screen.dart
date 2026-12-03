@@ -17,6 +17,7 @@ import '../../services/student_info_service.dart';
 import '../../services/syllabus_service.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
+import '../campus_map/campus_map_screen.dart';
 import '../home/widgets/home_bottom_nav.dart';
 import 'ai_recommend/ai_recommend_result_screen.dart';
 import 'ai_recommend/ai_recommend_wizard_screen.dart';
@@ -485,6 +486,15 @@ class _TimetableScreenState extends State<TimetableScreen>
           Navigator.of(context).pop();
           _openSyllabus(item);
         },
+        onShowOnMap: (building) {
+          Navigator.of(context).pop();
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  CampusMapScreen(initialSelectedBuilding: building),
+            ),
+          );
+        },
       ),
     );
   }
@@ -667,6 +677,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       );
     });
   }
+
   final _resultsScroll = ScrollController();
 
   String _courseKey(CourseCatalogItem item) =>
