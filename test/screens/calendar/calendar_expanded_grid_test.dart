@@ -79,6 +79,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('칸이 모자라면 시험·신청 같은 중요 일정을 먼저 보여 준다', (tester) async {
+    // 12월 29일처럼: 일찍 시작한 긴 일정 3개 + 늦게 시작한 신청 일정.
+    await _pump(tester, [
+      _event('a', 1, 30, '기말 수업평가'),
+      _event('b', 7, 30, '겨울방학'),
+      _event('c', 7, 30, '겨울 계절학기'),
+      _event('d', 9, 11, '성적 확인 및 이의신청'),
+    ]);
+
+    expect(find.text('성적 확인 및 이의신청'), findsOneWidget);
+    expect(find.text('+1'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('성적 입력처럼 학교가 하는 일은 중요 일정이 아니다', (tester) async {
+    expect(isImportantEvent(_event('a', 1, 1, '기말시험')), isTrue);
+    expect(isImportantEvent(_event('b', 1, 1, '재학생 등록(주말제외)')), isTrue);
+    expect(isImportantEvent(_event('c', 1, 1, '성적 입력')), isFalse);
+    expect(isImportantEvent(_event('d', 1, 1, '합격자 등록')), isFalse);
+  });
+
   testWidgets('긴 제목은 칸을 넘지 않고 잘린다', (tester) async {
     await _pump(tester, [
       _event('long', 16, 16, '2027학년도 대학입학전형 수시모집 원서접수 마감 안내'),

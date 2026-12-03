@@ -353,7 +353,8 @@ class CalendarExpandedGrid extends StatelessWidget {
   }
 
   /// 이 주에 걸친 일정을 칸 범위로 자르고, 겹치지 않게 막대 줄(lane)을 정한다.
-  /// 먼저 시작하는 일정, 같은 날 시작이면 긴 일정이 위 줄을 차지한다.
+  /// 학생이 챙겨야 할 중요 일정([isImportantEvent])이 먼저 위 줄을 차지하고, 그다음은
+  /// 먼저 시작하는 일정, 같은 날 시작이면 긴 일정 순이다(사용자 결정, 2026-12-03).
   List<_WeekSegment> _layoutWeek(int firstDay, int daysInMonth) {
     final firstVisible = math.max(1, firstDay);
     final lastVisible = math.min(daysInMonth, firstDay + 6);
@@ -366,6 +367,9 @@ class CalendarExpandedGrid extends StatelessWidget {
           return !_dateOnly(e.endDate).isBefore(rangeStart) &&
               !_dateOnly(e.startDate).isAfter(rangeEnd);
         }).toList()..sort((a, b) {
+          final byImportance = (isImportantEvent(b) ? 1 : 0)
+              .compareTo(isImportantEvent(a) ? 1 : 0);
+          if (byImportance != 0) return byImportance;
           final byStart = _dateOnly(a.startDate)
               .compareTo(_dateOnly(b.startDate));
           if (byStart != 0) return byStart;
@@ -473,3 +477,16 @@ class _EventBar extends StatelessWidget {
 }
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// 학생이 직접 해야 하거나 놓치면 안 되는 일정인지. 칸이 모자라 "+N"으로 숨길 때
+/// 이 일정을 먼저 보여 준다. '성적 입력·확정'(학교가 하는 일)과 '입학전형 등록'
+/// (수험생 일)은 걸리지 않게 '성적'·'등록' 낱말만으로는 고르지 않는다
+/// (2026년 학사일정 전체로 확인, 사용자 결정 2026-12-03).
+bool isImportantEvent(CalendarEvent event) {
+  final t = event.title;
+  return t.contains('시험') ||
+      t.contains('수강') ||
+      t.contains('신청') ||
+      t.contains('마감') ||
+      (t.contains('재학생') && t.contains('등록'));
+}
