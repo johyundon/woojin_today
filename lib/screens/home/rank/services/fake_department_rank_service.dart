@@ -68,7 +68,7 @@ class FakeDepartmentRankService {
   };
 
   static const Map<String, _DeptConfig> _configs = {
-    // 시안("나 몇 등이야?")의 숫자: 84명 중 12등(상위 14%), 평점 4.12, 학과 평균
+    // 시안("저 몇 등이에요?")의 숫자: 84명 중 12등(상위 14%), 평점 4.12, 학과 평균
     // 3.41(평균보다 0.71 높음).
     '컴퓨터공학전공': _DeptConfig(
       totalCount: 84,

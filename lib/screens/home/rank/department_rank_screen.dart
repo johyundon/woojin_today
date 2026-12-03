@@ -18,7 +18,7 @@ import 'widgets/rank_summary_cards.dart';
 
 typedef Credentials = ({String userId, String userPwd});
 
-/// "학과등수" 결과 화면("나 몇 등이야?").
+/// "학과등수" 결과 화면("저 몇 등이에요?").
 ///
 /// 흐름: 학과 확인("내 정보") → 학번·비밀번호(자동 로그인 때 저장한 값, 없으면 입력)
 /// → 학년("내 정보"의 학적 변동 내역, 없으면 학번으로 추정) → T-WIN 평점 조회(7일 캐시)
@@ -320,7 +320,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
                         const SizedBox(height: 10),
                       ],
                       const Text(
-                        '나 몇 등이야?',
+                        '저 몇 등이에요?',
                         style: TextStyle(
                           color: AppColors.textStrong,
                           fontSize: 26,

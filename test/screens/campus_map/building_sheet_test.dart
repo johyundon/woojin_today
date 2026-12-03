@@ -31,7 +31,7 @@ void main() {
 
     expect(find.text('인문학관'), findsOneWidget);
     expect(find.text('층별 안내'), findsOneWidget);
-    expect(find.text('길 알려줘'), findsOneWidget);
+    expect(find.text('길 찾기'), findsOneWidget);
     expect(find.textContaining('걸어서'), findsNothing);
     expect(find.byType(Divider), findsNothing);
   });
@@ -51,11 +51,11 @@ void main() {
     expect(find.text('3층 엘베 내려서 오른쪽 끝'), findsOneWidget);
   });
 
-  testWidgets('길 알려줘를 누르면 알려 준다', (tester) async {
+  testWidgets('길 찾기를 누르면 알려 준다', (tester) async {
     var taps = 0;
     await tester.pumpWidget(_sheet(onDirections: () => taps++));
 
-    await tester.tap(find.text('길 알려줘'));
+    await tester.tap(find.text('길 찾기'));
     await tester.pumpAndSettle();
 
     expect(taps, 1);

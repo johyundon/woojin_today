@@ -131,7 +131,7 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      '어느 학과로 바꿀까?',
+                      '어느 학과로 바꿀까요?',
                       style: TextStyle(
                         color: AppColors.textStrong,
                         fontSize: 26,

@@ -184,7 +184,7 @@ void main() {
     final service = _FakeTwin();
     await _pump(tester, service: service);
 
-    await tester.fling(find.text('나 몇 등이야?'), const Offset(0, 400), 1000);
+    await tester.fling(find.text('저 몇 등이에요?'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
 
     expect(service.calls.last['forceRefresh'], true);

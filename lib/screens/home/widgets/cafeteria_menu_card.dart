@@ -153,7 +153,7 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
   Widget build(BuildContext context) {
     final page = _page;
     final item = page?.item;
-    final title = page == null ? '오늘의 메뉴는\n무엇일까?' : page.dishes.join('\n');
+    final title = page == null ? '오늘의 메뉴는\n뭘까요?' : page.dishes.join('\n');
     const footerLabel = TextStyle(
       color: HomeV7Colors.label,
       fontSize: 12,

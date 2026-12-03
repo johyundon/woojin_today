@@ -120,7 +120,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
     }
   }
 
-  /// 예전 디자인의 윗부분(달력 버튼, 끼니 바꾸는 알약, "오늘 뭐 먹지?" 제목).
+  /// 예전 디자인의 윗부분(달력 버튼, 끼니 바꾸는 알약, "오늘 뭐 먹을까요?" 제목).
   /// 새 디자인("07 학식")에는 없어 숨겨 두었다. true로 바꾸면 다시 보인다.
   static const bool _showLegacyHeader = false;
 
@@ -381,7 +381,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
           ),
           const SizedBox(height: 10),
           const Text(
-            '오늘 뭐 먹지?',
+            '오늘 뭐 먹을까요?',
             style: TextStyle(
               color: AppColors.textStrong,
               fontSize: 26,

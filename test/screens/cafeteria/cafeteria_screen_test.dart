@@ -54,7 +54,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('학식'), findsOneWidget);
     // 예전 윗부분(큰 제목·끼니 알약·달력 버튼)은 숨겼다.
-    expect(find.text('오늘 뭐 먹지?'), findsNothing);
+    expect(find.text('오늘 뭐 먹을까요?'), findsNothing);
     expect(find.textContaining('학생회관 1층'), findsNothing);
     expect(find.byIcon(Icons.calendar_month_rounded), findsNothing);
 

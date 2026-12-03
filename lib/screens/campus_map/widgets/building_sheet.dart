@@ -5,7 +5,7 @@ import '../../../widgets/pressable.dart';
 import '../campus_map_colors.dart';
 
 /// 지도 기본 화면 아래쪽 시트 — 고른 건물 이름, 걷는 시간·거리, 안내 문구,
-/// "층별 안내" + "길 알려줘" 버튼.
+/// "층별 안내" + "길 찾기" 버튼.
 ///
 /// 값이 없는 줄(현재 위치를 몰라 걷는 거리를 못 구했을 때, 오늘 수업 수·안내
 /// 문구처럼 아직 데이터가 없는 것)은 그리지 않는다.
@@ -149,7 +149,7 @@ class BuildingSheet extends StatelessWidget {
               Expanded(
                 flex: 3,
                 child: _SheetButton(
-                  label: '길 알려줘',
+                  label: '길 찾기',
                   background: AppColors.blue,
                   foreground: Colors.white,
                   trailingIcon: Icons.arrow_forward_rounded,

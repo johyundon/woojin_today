@@ -775,7 +775,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
               ),
             // 건물을 고르면 아래 끝에 붙는 "출발지 · 도착지" 시트(시안 "해당
             // 건물 선택 시"). 길안내 화면에서 지도의 건물을 눌러도 같은 시트를
-            // 띄운다. 예전 "층별 안내 · 길 알려줘" 시트(BuildingSheet)는
+            // 띄운다. 예전 "층별 안내 · 길 찾기" 시트(BuildingSheet)는
             // 사용자 요청으로 숨겨 두었다.
             if (selected != null &&
                 !_sheetHidden &&

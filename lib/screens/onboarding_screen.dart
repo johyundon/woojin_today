@@ -305,7 +305,7 @@ class _CampusPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return const _OnboardingPage(
       badge: '대진대 26학번 필수템',
-      title: '캠퍼스 처음이지?\n내가 다\n알려줄게!',
+      title: '캠퍼스 처음이죠?\n제가 다\n알려 드릴게요!',
       decor: [
         _Placed(
           cx: 89,
@@ -316,7 +316,7 @@ class _CampusPage extends StatelessWidget {
             iconColor: AppColors.blue,
             textColor: AppColors.textStrong,
             soft: false,
-            label: '강의실 어디야',
+            label: '강의실 어디예요',
           ),
         ),
         _Placed(
@@ -328,7 +328,7 @@ class _CampusPage extends StatelessWidget {
             iconColor: AppColors.textStrong,
             textColor: AppColors.textStrong,
             soft: true,
-            label: '셔틀 몇 분 남음?',
+            label: '셔틀 몇 분 남았어요?',
           ),
         ),
         _Placed(
@@ -340,7 +340,7 @@ class _CampusPage extends StatelessWidget {
             iconColor: AppColors.blue,
             textColor: AppColors.blue,
             soft: true,
-            label: '오늘 학식 뭐임',
+            label: '오늘 학식 뭐예요',
           ),
         ),
         _Placed(
@@ -427,7 +427,7 @@ class _NotificationsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return const _OnboardingPage(
       badge: '신입생 꿀팁',
-      title: '공지도 일정도\n놓치지 않게\n챙겨줄게!',
+      title: '공지도 일정도\n놓치지 않게\n챙겨 드릴게요!',
       decor: [
         _Placed(
           cx: 324.5,
