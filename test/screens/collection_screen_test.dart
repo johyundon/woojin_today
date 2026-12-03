@@ -25,7 +25,7 @@ void main() {
     expect(find.byType(HomeV7IconButton), findsNothing);
     expect(find.text('캠퍼스 · 도구'), findsNothing);
 
-    // 도구는 목록 줄로 한 번씩만 나온다(파일공유·상담 예약은 숨김).
+    // 도구는 목록 줄로 한 번씩만 나온다(파일공유는 숨김).
     for (final label in ['날씨', '캠퍼스 지도']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
@@ -55,7 +55,7 @@ void main() {
     expect(find.text('캘린더'), findsOneWidget);
   });
 
-  testWidgets('파일공유·상담 예약은 많이 열었던 사람에게도 모아보기·검색에 나오지 않는다', (tester) async {
+  testWidgets('파일공유는 많이 열었던 사람에게도 숨기고, 상담 예약은 다시 보인다', (tester) async {
     SharedPreferences.setMockInitialValues({
       'feature_usage_counts': '{"파일공유": 9, "상담 예약": 8}',
     });
@@ -66,9 +66,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('파일공유'), findsNothing);
-    expect(find.text('상담 예약'), findsNothing);
+    expect(find.text('상담 예약'), findsWidgets);
     expect(AppFeatures.all, isNot(contains(AppFeatures.fileShare)));
-    expect(AppFeatures.all, isNot(contains(AppFeatures.advisor)));
+    expect(AppFeatures.all, contains(AppFeatures.advisor));
   });
 
   testWidgets('넓은 화면(펼친 듀오)에서는 메뉴 카드가 폭을 채우고 목록이 두 줄로 나뉜다', (tester) async {

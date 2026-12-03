@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:daejin_app/config/advisor_submit_config.dart';
 import 'package:daejin_app/services/advisor_consultation_service.dart';
 import 'package:daejin_app/services/twin_client.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -493,7 +494,8 @@ void main() {
       studentInfo: '20230000 OO전공 3학년 홍길동',
     );
 
-    test('실제 클라이언트로는 요청을 보내기 전에 막는다', () async {
+    // 실제 신청 스위치가 꺼져 있을 때만 막는다. 켜져 있으면 건너뛴다.
+    test('실제 신청이 꺼져 있으면 실제 클라이언트로는 요청을 보내기 전에 막는다', () async {
       final sent = <http.BaseRequest>[];
       final service = AdvisorConsultationService(
         client: _RecordingClient(sent),
@@ -507,7 +509,7 @@ void main() {
         throwsA(isA<AdvisorSubmitBlockedException>()),
       );
       expect(sent, isEmpty);
-    });
+    }, skip: kAllowRealAdvisorSubmit ? '실제 신청이 켜져 있음' : false);
 
     test('온라인 신청은 학교 화면과 같은 칸을 multipart로 보낸다', () async {
       final log = <http.Request>[];
