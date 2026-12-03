@@ -6,6 +6,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
 import 'campus_map_colors.dart';
 import 'models/campus_building.dart';
+import 'models/campus_rooms.dart';
 import 'models/route_classes.dart';
 import 'models/room_building.dart';
 import 'services/recent_place_store.dart';
@@ -460,34 +461,49 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
     );
   }
 
+  /// 글자를 치면 맞는 건물을 먼저, 그 아래에 강의실 번호·이름이 맞는
+  /// 강의실을 보여 준다. 강의실을 고르면 그 강의실이 있는 건물을 고른다.
   Widget _results() {
     final matches = buildingsMatching(_query);
-    if (matches.isEmpty) {
+    final rooms = roomsMatching(_query);
+    if (matches.isEmpty && rooms.isEmpty) {
       return const Padding(
         padding: EdgeInsets.only(top: 40),
         child: Align(
           alignment: Alignment.topCenter,
           child: Text(
-            '찾는 건물이 없어요',
+            '찾는 건물이나 강의실이 없어요',
             style: TextStyle(color: AppColors.textSub, fontSize: 15),
           ),
         ),
       );
     }
+    const chevron = Icon(
+      Icons.chevron_right_rounded,
+      color: AppColors.textMuted,
+      size: 26,
+    );
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
+        if (matches.isNotEmpty && rooms.isNotEmpty) const _SectionTitle('건물'),
         for (final b in matches)
           _PlaceRow(
             title: b.name,
             subtitle: '캠퍼스 건물',
-            trailing: const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textMuted,
-              size: 26,
-            ),
+            trailing: chevron,
             onTap: () => _pick(b),
           ),
+        if (rooms.isNotEmpty) ...[
+          if (matches.isNotEmpty) const _SectionTitle('강의실'),
+          for (final room in rooms)
+            _PlaceRow(
+              title: room.code,
+              subtitle: '${room.building} · ${room.name}',
+              trailing: chevron,
+              onTap: () => _pick(buildingOfRoom(room)),
+            ),
+        ],
       ],
     );
   }

@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:daejin_app/screens/campus_map/models/campus_rooms.dart';
 import 'package:daejin_app/screens/campus_map/widgets/building_endpoint_sheet.dart';
 
 void main() {
@@ -29,6 +30,35 @@ void main() {
     await tester.tap(find.bySemanticsLabel('닫기'));
     await tester.pumpAndSettle();
     expect(taps, ['origin', 'destination', 'close']);
+  });
+
+  testWidgets('강의실이 있으면 개수와 층별 강의실 목록이 보이고, 없으면 숨긴다', (tester) async {
+    Future<void> pump(String name) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: BuildingEndpointSheet(
+              buildingName: name,
+              rooms: roomsInBuilding(name),
+              onClose: () {},
+              onSetOrigin: () {},
+              onSetDestination: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pump('체육관');
+    expect(find.text('강의실 4개'), findsOneWidget);
+    expect(find.text('2층'), findsOneWidget);
+    expect(find.text('체237'), findsOneWidget);
+    expect(find.text('스포츠과학측정실및실험실'), findsOneWidget);
+
+    await pump('본관');
+    expect(find.byKey(const ValueKey('building-room-list')), findsNothing);
+    expect(find.text('출발지'), findsOneWidget);
   });
 
   testWidgets('길안내 시트: 도착지가 없으면 경로 보기가 눌리지 않고 초기화·길 안내는 없다', (tester) async {

@@ -1,5 +1,6 @@
 import '../../../services/class_schedule_parser.dart';
 import 'campus_building.dart';
+import 'campus_rooms.dart';
 
 /// 시간표 강의실 글자 앞부분(공백 뺀 건물 이름) → [campusBuildings]의 건물 이름.
 /// 건물 목록 이름과 그대로 같은 경우는 따로 적지 않아도 된다.
@@ -38,6 +39,20 @@ const Map<String, String> _roomPrefixAliases = {
   '생과관': '생활과학관',
   '생활관': '생활과학관',
   '실습관': '산학협동실습관',
+  // 학교 강의실 표의 짧은 표기("인102", "대교103", "산학 102" 등).
+  // 표([campusRooms])에 없는 번호도 건물은 찾을 수 있게 앞부분만 적는다.
+  '인': '인문학관',
+  '사': '사회과학관',
+  '대교': '대진교육관',
+  '대': '대학원',
+  '국': '국제학관',
+  '예': '예술관',
+  '예B': '예술관',
+  '음': '음악학관',
+  '음대': '음악학관',
+  '체': '체육관',
+  '산학': '산학협동실습관',
+  '정보': '정보전산원',
 };
 
 /// 같은 과목이 시간대마다 강의실이 다르면 `강의실1/강의실2`처럼 `/`로 나뉘어
@@ -64,6 +79,8 @@ String roomForSlot(TodayClass item) {
 /// 강의실 글자("인문학관 302", "인문관302호" 등)에서 숫자 앞 건물 이름을 떼어
 /// 캠퍼스 건물을 찾는다. 못 찾으면 null.
 CampusBuilding? buildingForRoom(String room) {
+  final known = roomByCode(room);
+  if (known != null) return buildingOfRoom(known);
   final compact = room.replaceAll(RegExp(r'\s+'), '');
   final prefix = RegExp(r'^[^\d\-]+').firstMatch(compact)?.group(0);
   if (prefix == null || prefix.isEmpty) return null;

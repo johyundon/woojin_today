@@ -117,6 +117,51 @@ void main() {
     expect(find.text('중앙도서관'), findsNothing);
   });
 
+  testWidgets('강의실 번호·이름으로 찾으면 강의실이 나오고 고르면 그 건물을 돌려준다', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    CampusSearchResult? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async {
+                result = await Navigator.of(context).push<CampusSearchResult>(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        CampusMapSearchScreen(todayClasses: const [], now: _now),
+                  ),
+                );
+              },
+              child: const Text('열기'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('열기'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'VR실습실');
+    await tester.pumpAndSettle();
+    expect(find.text('공다A 414'), findsOneWidget);
+    expect(find.text('공대 다동 · VR실습실'), findsOneWidget);
+
+    // 건물과 강의실이 다 맞으면 "건물"·"강의실" 칸으로 나눠 보여 준다.
+    await tester.enterText(find.byType(TextField), '사회');
+    await tester.pumpAndSettle();
+    expect(find.text('건물'), findsOneWidget);
+    expect(find.text('강의실'), findsOneWidget);
+    expect(find.text('사회과학관'), findsOneWidget);
+    expect(find.text('사504'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '인102');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('인문학관 · 강의실'));
+    await tester.pumpAndSettle();
+    expect(result?.destination.name, '인문학관');
+  });
+
   testWidgets('출발·도착 두 칸 검색: 도착 칸에서 최근 검색을 고르면 도착으로 돌려준다', (tester) async {
     SharedPreferences.setMockInitialValues({
       'campus_map_recent_places': ['중앙도서관'],

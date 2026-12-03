@@ -13,6 +13,7 @@ import '../../widgets/top_banner.dart';
 import 'campus_map_colors.dart';
 import 'campus_map_search_screen.dart';
 import 'models/campus_building.dart';
+import 'models/campus_rooms.dart';
 import 'models/geo_point.dart';
 import 'models/map_fit.dart';
 import 'models/route_classes.dart';
@@ -786,6 +787,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 bottom: 0,
                 child: BuildingEndpointSheet(
                   buildingName: selected.name,
+                  rooms: roomsInBuilding(selected.name),
                   onClose: () => setState(() => _selectedBuilding = null),
                   onSetOrigin: () => _setSelectedAs(origin: true),
                   onSetDestination: () => _setSelectedAs(origin: false),

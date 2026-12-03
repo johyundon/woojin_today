@@ -65,7 +65,7 @@ class CampusMapTopBar extends StatelessWidget {
   final ValueChanged<int> onCategoryTap;
 
   static const String title = CampusMapTitleRow.title;
-  static const String searchHint = '어디를 가시나요? (예: 인문관 302호)';
+  static const String searchHint = '어디를 가시나요? (예: 인302, VR실습실)';
 
   @override
   Widget build(BuildContext context) {

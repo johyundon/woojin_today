@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../campus_map_colors.dart';
+import '../models/campus_rooms.dart';
 
 /// 지도에서 건물을 고르면 아래에서 올라오는 시트(시안 "해당 건물 선택 시")
-/// — 건물 이름, 닫기(X), "출발지" · "도착지" 버튼.
+/// — 건물 이름, 닫기(X), (있으면) 층별 강의실 목록, "출발지" · "도착지" 버튼.
 class BuildingEndpointSheet extends StatelessWidget {
   const BuildingEndpointSheet({
     super.key,
@@ -13,9 +14,13 @@ class BuildingEndpointSheet extends StatelessWidget {
     required this.onClose,
     required this.onSetOrigin,
     required this.onSetDestination,
+    this.rooms = const [],
   });
 
   final String buildingName;
+
+  /// 이 건물의 강의실. 비어 있으면 목록 칸을 숨긴다.
+  final List<CampusRoom> rooms;
   final VoidCallback onClose;
 
   /// "출발지" — 이 건물을 출발지로.
@@ -28,7 +33,9 @@ class BuildingEndpointSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CampusBottomSheet(
       title: buildingName,
+      subtitle: rooms.isEmpty ? null : '강의실 ${rooms.length}개',
       onClose: onClose,
+      body: rooms.isEmpty ? null : _RoomList(rooms: rooms),
       buttons: [
         _SheetButton(
           label: '출발지',
@@ -98,12 +105,16 @@ class _CampusBottomSheet extends StatelessWidget {
     required this.onClose,
     required this.buttons,
     this.subtitle,
+    this.body,
   });
 
   final String title;
   final String? subtitle;
   final VoidCallback onClose;
   final List<Widget> buttons;
+
+  /// 제목 아래, 버튼 위에 넣을 내용(강의실 목록 등).
+  final Widget? body;
 
   @override
   Widget build(BuildContext context) {
@@ -181,8 +192,9 @@ class _CampusBottomSheet extends StatelessWidget {
               ),
             ),
           ],
+          if (body case final body?) ...[const SizedBox(height: 12), body],
           if (buttons.isNotEmpty) ...[
-            const SizedBox(height: 24),
+            SizedBox(height: body == null ? 24 : 16),
             Row(
               children: [
                 for (var i = 0; i < buttons.length; i++) ...[
@@ -236,5 +248,90 @@ class _SheetButton extends StatelessWidget {
     final tap = onTap;
     if (tap == null) return box;
     return Pressable(onTap: tap, child: box);
+  }
+}
+
+/// 건물 시트의 강의실 목록 — 층마다 "N층" 제목 아래 "번호 · 이름" 줄.
+/// 강의실이 많은 건물에서도 시트가 화면을 다 덮지 않게 높이를 화면의
+/// 35%로 묶고 그 안에서만 스크롤한다.
+class _RoomList extends StatelessWidget {
+  const _RoomList({required this.rooms});
+
+  final List<CampusRoom> rooms;
+
+  static String _floorLabel(int? floor) => switch (floor) {
+    null => '기타',
+    0 => '지하',
+    _ => '$floor층',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final byFloor = <int?, List<CampusRoom>>{};
+    for (final room in rooms) {
+      byFloor.putIfAbsent(room.floor, () => []).add(room);
+    }
+    final floors = byFloor.keys.toList()
+      ..sort((a, b) => (a ?? 99).compareTo(b ?? 99));
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.35;
+    return Container(
+      key: const ValueKey('building-room-list'),
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      decoration: BoxDecoration(
+        color: AppColors.fill,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+        children: [
+          for (final floor in floors) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 4),
+              child: Text(
+                _floorLabel(floor),
+                style: const TextStyle(
+                  color: AppColors.textSub,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            for (final room in byFloor[floor]!)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 96,
+                      child: Text(
+                        room.code,
+                        style: const TextStyle(
+                          color: AppColors.textStrong,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        room.name,
+                        style: const TextStyle(
+                          color: AppColors.textBody,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
   }
 }
