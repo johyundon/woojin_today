@@ -94,7 +94,7 @@ class TimetableScreen extends StatefulWidget {
   final ClassReminderSettings? classReminderSettings;
   final DateTime Function()? now;
 
-  /// 맨 아래 "전체 학점 52"를 읽을 때 쓴다(없으면 실제 서비스).
+  /// 맨 아래 "전체 학점 52 / 128"을 읽을 때 쓴다(없으면 실제 서비스).
   final GraduationCreditServiceBase? graduationCreditService;
 
   /// 하단 탭 바를 눌렀을 때 호출된다(홈이 그 탭 화면으로 바꿔 준다). 없으면 이전
@@ -141,9 +141,10 @@ class _TimetableScreenState extends State<TimetableScreen>
   /// 지우지 않고 남겨 둔다).
   static const bool _useFigmaTopBar = true;
 
-  /// 졸업학점 현황의 전체 이수 학점. 못 받으면 null이고, 맨 아래
+  /// 졸업학점 현황의 전체 이수 학점·졸업 기준 학점. 못 받으면 null이고, 맨 아래
   /// 학점 줄에서 "전체 학점" 부분만 빠진다.
   int? _earnedTotalCredits;
+  int? _requiredTotalCredits;
 
   Future<void> _loadTotalCredits() async {
     final userId2 = widget.userId2;
@@ -153,7 +154,10 @@ class _TimetableScreenState extends State<TimetableScreen>
           await (widget.graduationCreditService ?? GraduationCreditService())
               .fetchSummary(userId2: userId2);
       if (!mounted) return;
-      setState(() => _earnedTotalCredits = summary.totalEarned);
+      setState(() {
+        _earnedTotalCredits = summary.totalEarned;
+        _requiredTotalCredits = summary.totalRequired;
+      });
     } catch (e) {
       debugPrint('[Timetable] 전체 학점을 못 받았어요: $e');
     }
@@ -326,7 +330,7 @@ class _TimetableScreenState extends State<TimetableScreen>
     );
   }
 
-  /// 맨 아래 "이번 학기 15 학점 | 전체 학점 52" 줄(시안).
+  /// 맨 아래 "이번 학기 15 학점 | 전체 학점 52 / 128" 줄(시안).
   Widget _creditSummaryBar() {
     final credits = _totalCredits;
     final thisSemester = credits == credits.roundToDouble()
@@ -343,6 +347,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       fontWeight: FontWeight.w800,
     );
     final earned = _earnedTotalCredits;
+    final required = _requiredTotalCredits;
     return Container(
       key: const ValueKey('timetable-credit-bar'),
       height: 44,
@@ -377,6 +382,8 @@ class _TimetableScreenState extends State<TimetableScreen>
                 children: [
                   const TextSpan(text: '전체 학점 ', style: label),
                   TextSpan(text: '$earned', style: value),
+                  if (required != null)
+                    TextSpan(text: ' / $required', style: label),
                 ],
               ),
             ),
