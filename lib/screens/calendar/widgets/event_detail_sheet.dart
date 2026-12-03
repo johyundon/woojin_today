@@ -8,7 +8,7 @@ import 'calendar_colors.dart';
 import 'sheet_header.dart';
 
 /// 상세 팝업에서 사용자가 고른 동작.
-enum EventDetailAction { edit, delete, relatedNotices }
+enum EventDetailAction { edit, delete }
 
 /// 일정 카드를 눌렀을 때 아래에서 올라오는 상세 팝업(v7). 날짜/시간/
 /// 장소/알림을 보여주고, 알림 줄의 "설정" 버튼으로 알림 설정 창(며칠 전 알림)을
@@ -231,35 +231,16 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                 ],
               )
             else
-              // 학사일정엔 원문 주소가 없어 학사공지에서 제목이 비슷한 글을
-              // 찾아 보여 준다(사용자 결정, 2026-12-03).
-              Row(
-                children: [
-                  Expanded(
-                    child: _SheetButton(
-                      icon: Icons.article_rounded,
-                      label: '관련 공지 보기',
-                      background: AppColors.blueSoft,
-                      foreground: AppColors.blueText,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      onPressed: () =>
-                          Navigator.of(context)
-                              .pop(EventDetailAction.relatedNotices),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _SheetButton(
-                      label: '닫기',
-                      background: AppColors.blue,
-                      foreground: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: _SheetButton(
+                  label: '닫기',
+                  background: AppColors.blue,
+                  foreground: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
               ),
           ],
         ),

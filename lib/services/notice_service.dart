@@ -207,18 +207,6 @@ class NoticeService implements NoticeServiceBase {
     return _remember(board, items);
   }
 
-  /// 학사공지(게시판 188)에서 제목에 [word]가 들어간 글 첫 쪽(최대 10건).
-  /// 로그인은 필요 없다. 학교 검색은 띄어쓰기까지 똑같아야 걸린다
-  /// (2026-12-03 실제 검색으로 확인: "겨울계절학기"는 걸리고 "겨울 계절학기"는 안 걸림).
-  /// 학사일정의 "관련 공지 보기"에서 쓴다. 저장해 두지 않는다.
-  Future<List<NoticeItem>> searchAcademicTitles(String word) async {
-    final query = Uri(
-      queryParameters: {'srchColumn': 'sj', 'srchWrd': word, 'page': '1'},
-    ).query;
-    final body = await _get('$_base/bbs/daejin/188/artclList.do?$query');
-    return parseList(body, NoticeBoard.academic);
-  }
-
   List<NoticeItem> _remember(NoticeBoard board, List<NoticeItem> items) {
     if (board.requiresLogin) {
       _loginDetailPaths.addAll(items.map((n) => n.detailPath).nonNulls);
