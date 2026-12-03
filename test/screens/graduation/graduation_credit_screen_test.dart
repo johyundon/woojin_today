@@ -172,14 +172,13 @@ void main() {
     expect(find.text('교양 영역'), findsOneWidget);
     expect(find.text('13/12'), findsOneWidget);
     expect(find.text('6/12'), findsOneWidget);
-    expect(find.text('6 남음'), findsOneWidget);
-    expect(find.text('20 남음'), findsOneWidget);
+    // 칸 아래 "N 남음" 글자는 없다.
+    expect(find.textContaining('남음'), findsNothing);
     expect(
       tester.getTopLeft(find.text('전필')).dy,
       lessThan(tester.getTopLeft(find.text('1영역')).dy),
     );
     expect(find.text('2/1'), findsOneWidget);
-    expect(find.text('1 남음'), findsOneWidget);
     // 기준이 없는 영역(7)도 따로 떼지 않고 같은 줄에 있다.
     expect(find.text('7영역', skipOffstage: false), findsOneWidget);
     expect(

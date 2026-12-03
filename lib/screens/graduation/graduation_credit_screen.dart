@@ -1007,8 +1007,8 @@ class _FilterRow extends StatelessWidget {
 }
 
 /// "영역별 이수현황" — 이수구분(교필·교선·전필·전선) 줄과 교양영역 줄에 칸을
-/// 늘어놓고, 넘치면 줄마다 옆으로 민다. 기준을 채우면 회색 글자만(아래 줄은 비움), 모자라면
-/// 진한 글자 + 파란 "N 남음", 기준이 없으면 학점만 보여준다.
+/// 늘어놓고, 넘치면 줄마다 옆으로 민다. 칸에는 "들은/기준" 학점만 보여주고, 기준을 채우면
+/// 회색, 모자라면 진한 글자로 쓴다.
 class _AreaProgressCard extends StatelessWidget {
   const _AreaProgressCard({required this.title, required this.rows});
 
@@ -1085,8 +1085,7 @@ class _AreaTile extends StatelessWidget {
         ? '${area.label}영역'
         : area.label;
     final required = area.required;
-    final remaining = required == null ? 0 : required - area.earned;
-    final done = required != null && remaining <= 0;
+    final done = required != null && area.earned >= required;
 
     return Column(
       children: [
@@ -1119,23 +1118,6 @@ class _AreaTile extends StatelessWidget {
                 letterSpacing: -0.45,
               ),
             ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          required == null
-              ? '학점'
-              : done
-              ? ''
-              : '$remaining 남음',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: required == null || done
-                ? AppColors.textMuted
-                : AppColors.blue,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
           ),
         ),
       ],
