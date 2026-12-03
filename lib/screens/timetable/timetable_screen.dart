@@ -1120,12 +1120,14 @@ class _TimetableScreenState extends State<TimetableScreen>
           final item = items[index];
           final key = _courseKey(item);
           final expanded = _expandedCourseKey == key;
+          final added = _isAdded(item);
           return CourseResultTile(
             key: expanded ? _expandedTileKey : ValueKey('course-tile-$key'),
             course: item,
             expanded: expanded,
-            alreadyAdded: _isAdded(item),
+            alreadyAdded: added,
             highlighted: pinnedKey == key,
+            hasConflict: !added && _conflictsWith(item).isNotEmpty,
             onTap: () => _onResultTileTap(item),
             onAdd: () => _addCourseResolvingConflicts(item),
             onViewSyllabus: () => _openSyllabus(item),

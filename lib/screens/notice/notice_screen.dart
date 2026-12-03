@@ -317,58 +317,69 @@ class _NoticeScreenState extends State<NoticeScreen> {
                         color: AppColors.blue,
                         backgroundColor: Colors.white,
                         onRefresh: () => _loadNotices(forceRefresh: true),
-                        child: ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: EdgeInsets.fromLTRB(
-                            18,
-                            12,
-                            18,
-                            24 + MediaQuery.paddingOf(context).bottom,
-                          ),
-                          children: [
-                            if (_failedBoards.isNotEmpty)
-                              _LoadErrorCard(
-                                boards: _failedBoards,
-                                onRetry: () {
-                                  setState(() => _loading = true);
-                                  _loadNotices(forceRefresh: true);
-                                },
-                              ),
-                            if (_query.isNotEmpty)
-                              _SearchStatus(
-                                query: _query,
-                                count: notices.length,
-                                searchingBodies: _bodiesLoading,
-                              ),
-                            // 넓은 화면(펼친 듀오 등)에서는 두 장씩 나란히
-                            // 놓는다(사용자 요청, 2026-11-28).
-                            for (
-                              var i = 0;
-                              i < notices.length;
-                              i += perRow
-                            ) ...[
-                              if (perRow == 1)
-                                _noticeCard(notices[i], matches)
-                              else
-                                IntrinsicHeight(
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      for (var j = i; j < i + perRow; j++) ...[
-                                        if (j > i) const SizedBox(width: 12),
-                                        Expanded(
-                                          child: j < notices.length
-                                              ? _noticeCard(notices[j], matches)
-                                              : const SizedBox.shrink(),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
+                        // 스크롤하면 카드가 칩 바로 아래에서 잘린 채 보이지 않도록
+                        // 목록 위쪽을 서서히 흐리게 한다(사용자 결정, 2026-12-03).
+                        child: _TopFade(
+                          child: ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(
+                              18,
+                              12,
+                              18,
+                              24 + MediaQuery.paddingOf(context).bottom,
+                            ),
+                            children: [
+                              if (_failedBoards.isNotEmpty)
+                                _LoadErrorCard(
+                                  boards: _failedBoards,
+                                  onRetry: () {
+                                    setState(() => _loading = true);
+                                    _loadNotices(forceRefresh: true);
+                                  },
                                 ),
-                              const SizedBox(height: 12),
+                              if (_query.isNotEmpty)
+                                _SearchStatus(
+                                  query: _query,
+                                  count: notices.length,
+                                  searchingBodies: _bodiesLoading,
+                                ),
+                              // 넓은 화면(펼친 듀오 등)에서는 두 장씩 나란히
+                              // 놓는다(사용자 요청, 2026-11-28).
+                              for (
+                                var i = 0;
+                                i < notices.length;
+                                i += perRow
+                              ) ...[
+                                if (perRow == 1)
+                                  _noticeCard(notices[i], matches)
+                                else
+                                  IntrinsicHeight(
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        for (
+                                          var j = i;
+                                          j < i + perRow;
+                                          j++
+                                        ) ...[
+                                          if (j > i) const SizedBox(width: 12),
+                                          Expanded(
+                                            child: j < notices.length
+                                                ? _noticeCard(
+                                                    notices[j],
+                                                    matches,
+                                                  )
+                                                : const SizedBox.shrink(),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                const SizedBox(height: 12),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
               ),
@@ -755,6 +766,28 @@ class _SearchStatus extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// 목록 맨 위 [_height]만큼을 투명 → 불투명으로 서서히 보이게 한다.
+class _TopFade extends StatelessWidget {
+  const _TopFade({required this.child});
+
+  final Widget child;
+
+  static const double _height = 20;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.transparent, Colors.black],
+      ).createShader(Rect.fromLTWH(0, 0, bounds.width, _height)),
+      child: child,
     );
   }
 }

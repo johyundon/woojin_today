@@ -121,9 +121,7 @@ void main() {
     expect(find.text('과목코드, 교수명, 과목명 검색'), findsNothing);
   });
 
-  testWidgets('겹치는 과목은 담기를 누를 때 확인창이 뜨고, 확인이면 기존 과목을 빼고 담는다', (
-    tester,
-  ) async {
+  testWidgets('겹치는 과목은 담기를 누를 때 확인창이 뜨고, 확인이면 기존 과목을 빼고 담는다', (tester) async {
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -153,12 +151,21 @@ void main() {
     // 경제학원론(수 10:30-12:00)은 겹친다 — 줄을 누르면 묻지 않고 펼쳐지고,
     // 들어갈 자리가 과목명 없는 회색으로 보인다.
     await search('경제학원론');
+    // 목록에서 펼치기 전부터 "시간 겹침" 태그가 보인다(2026-12-03).
+    expect(
+      find.descendant(
+        of: tile('경제학원론'),
+        matching: find.byKey(const ValueKey('course-tile-conflict-tag')),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(
       find.descendant(of: tile('경제학원론'), matching: find.text('경제학원론')),
     );
     await tester.pumpAndSettle();
     expect(find.text('시간이 겹치는 과목이 있어요'), findsNothing);
-    expect(find.text('담기'), findsOneWidget);
+    // 펼치면 버튼이 "바꿔 담기"가 된다.
+    expect(find.text('바꿔 담기'), findsOneWidget);
     expect(
       tester.widget<CourseSlotPreview>(find.byType(CourseSlotPreview)).conflict,
       isTrue,
@@ -172,7 +179,7 @@ void main() {
     );
 
     // 담기를 누르면 확인창. 취소하면 아무것도 바뀌지 않는다.
-    await tester.tap(find.text('담기'));
+    await tester.tap(find.text('바꿔 담기'));
     await tester.pumpAndSettle();
     expect(find.text('시간이 겹치는 과목이 있어요'), findsOneWidget);
     // 확인창 뒤 격자에는 새 과목 자리가 과목명 없는 회색으로 보인다.
@@ -185,7 +192,7 @@ void main() {
     expect(find.byType(CourseSlotPreview), findsWidgets);
     await tester.tap(find.byKey(const ValueKey('course-conflict-cancel')));
     await tester.pumpAndSettle();
-    expect(find.text('담기'), findsOneWidget);
+    expect(find.text('바꿔 담기'), findsOneWidget);
     expect(
       tester
           .widgetList<CourseBlock>(find.byType(CourseBlock))
@@ -195,7 +202,7 @@ void main() {
     );
 
     // 확인: 소프트웨어공학이 빠지고 경제학원론이 담긴다.
-    await tester.tap(find.text('담기'));
+    await tester.tap(find.text('바꿔 담기'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('course-conflict-confirm')));
     await tester.pumpAndSettle();

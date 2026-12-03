@@ -21,6 +21,7 @@ class CourseResultTile extends StatelessWidget {
     required this.onAdd,
     required this.onViewSyllabus,
     this.highlighted = false,
+    this.hasConflict = false,
   });
 
   final CourseCatalogItem course;
@@ -35,6 +36,13 @@ class CourseResultTile extends StatelessWidget {
   /// 시간표 격자에서 눌러 고른 과목이면 회색 바탕으로 눈에 띄게 한다
   /// (사용자 요청, 2026-11-16).
   final bool highlighted;
+
+  /// 이미 담은 과목과 시간이 겹치는지. 겹치면 과목명 옆에 "시간 겹침" 태그를
+  /// 붙이고 "담기"를 "바꿔 담기"로 쓴다(사용자 결정, 2026-12-03).
+  final bool hasConflict;
+
+  static const _conflictRed = Color(0xFFE5484D);
+  static const _conflictBg = Color(0xFFFDECEC);
 
   /// 경쟁률(담은 인원 ÷ 정원). 정원을 모르면 null.
   String? get _competition {
@@ -83,14 +91,43 @@ class CourseResultTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          course.courseName,
-                          style: const TextStyle(
-                            color: AppColors.textStrong,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            height: 1.4,
-                          ),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                course.courseName,
+                                style: const TextStyle(
+                                  color: AppColors.textStrong,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                            if (hasConflict) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                key: const ValueKey('course-tile-conflict-tag'),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _conflictBg,
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: const Text(
+                                  '시간 겹침',
+                                  style: TextStyle(
+                                    color: _conflictRed,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                         const SizedBox(height: 3),
                         Text(
@@ -141,7 +178,11 @@ class CourseResultTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      alreadyAdded ? '담음' : '담기',
+                      alreadyAdded
+                          ? '담음'
+                          : hasConflict
+                          ? '바꿔 담기'
+                          : '담기',
                       style: TextStyle(
                         color: alreadyAdded
                             ? AppColors.textMuted
