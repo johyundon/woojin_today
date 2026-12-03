@@ -4,12 +4,12 @@ import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../timetable_colors.dart';
 
-/// 시간표 블록의 "×"를 눌렀을 때 뜨는 "삭제하시겠습니까?" 확인창(사용자가 보낸
+/// 시간표 블록의 "×"를 눌렀을 때 뜨는 "삭제할까요?" 확인창(사용자가 보낸
 /// 시안 캡처, 2026-11-16). 삭제하면 true, 취소하거나 바깥을 눌러 닫으면 false.
 Future<bool> showCourseRemoveDialog(BuildContext context) {
   return showAppConfirmModal(
     context,
-    title: '삭제하시겠습니까?',
+    title: '삭제할까요?',
     cancelLabel: '취소',
     confirmLabel: '삭제',
     cancelKey: const ValueKey('course-remove-cancel'),

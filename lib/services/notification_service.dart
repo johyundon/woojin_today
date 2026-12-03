@@ -19,15 +19,15 @@ class NotificationService {
 
   static const _channelId = 'calendar_reminders';
   static const _channelName = '학사일정 알림';
-  static const _channelDescription = '캘린더에 등록한 일정의 알림 시각에 울린다.';
+  static const _channelDescription = '캘린더에 등록한 일정의 알림 시각에 울려요.';
 
   static const _noticeChannelId = 'notice_updates';
   static const _noticeChannelName = '공지사항 알림';
-  static const _noticeChannelDescription = '새 공지가 올라오면 울린다.';
+  static const _noticeChannelDescription = '새 공지가 올라오면 울려요.';
 
   static const _classChannelId = 'class_reminders';
   static const _classChannelName = '강의시간 알림';
-  static const _classChannelDescription = '수업 시작 전에 울린다.';
+  static const _classChannelDescription = '수업 시작 전에 울려요.';
 
   /// 강의시간 알림에만 붙이는 payload. 캘린더/공지 알림은 건드리지 않고
   /// 강의시간 알림만 골라서 취소하기 위한 표식이다.

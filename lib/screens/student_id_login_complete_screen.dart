@@ -115,7 +115,7 @@ class _StudentIdLoginCompleteScreenState
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      '로그인되었습니다',
+                      '로그인됐어요',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 36,

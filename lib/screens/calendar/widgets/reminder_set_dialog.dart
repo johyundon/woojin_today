@@ -71,7 +71,7 @@ Future<void> showReminderSetDialog(
             ),
             const SizedBox(height: 8),
             Text(
-              '$label $time에\n알림이 울립니다',
+              '$label $time에\n알림이 울려요',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.textBody,

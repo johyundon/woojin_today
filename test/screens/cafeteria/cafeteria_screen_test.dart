@@ -93,7 +93,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('날짜 칩을 누르면 그 날 메뉴로 바뀌고, 메뉴가 없는 날은 "오늘은 학식이 없습니다!"가 나온다', (
+  testWidgets('날짜 칩을 누르면 그 날 메뉴로 바뀌고, 메뉴가 없는 날은 "오늘은 학식이 없어요!"가 나온다', (
     tester,
   ) async {
     await _pump(tester);
@@ -105,7 +105,7 @@ void main() {
     await _scrollTo(tester, find.text('치즈돈까스 · 쌀밥 · 우동국 · 양배추샐러드'));
     expect(find.text('치즈돈까스 · 쌀밥 · 우동국 · 양배추샐러드'), findsOneWidget);
 
-    // 어제는 목데이터가 없어 구역 없이 "오늘은 학식이 없습니다!"만 나온다.
+    // 어제는 목데이터가 없어 구역 없이 "오늘은 학식이 없어요!"만 나온다.
     final yesterday = _today.subtract(const Duration(days: 1));
     await tester.drag(
       find.text('${tomorrow.day}'),
@@ -114,7 +114,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('${yesterday.day}'));
     await tester.pumpAndSettle();
-    expect(find.text('오늘은 학식이 없습니다!'), findsOneWidget);
+    expect(find.text('오늘은 학식이 없어요!'), findsOneWidget);
     expect(find.text('조식'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -160,7 +160,7 @@ void main() {
     await tester.ensureVisible(find.text('생활관식당'));
     await tester.tap(find.text('생활관식당'));
     await tester.pumpAndSettle();
-    expect(find.text('오늘은 학식이 없습니다!'), findsOneWidget);
+    expect(find.text('오늘은 학식이 없어요!'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

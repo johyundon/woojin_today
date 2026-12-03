@@ -61,7 +61,7 @@ class ShuttleScreen extends StatelessWidget {
                         const Padding(
                           padding: EdgeInsets.only(right: 70),
                           child: Text(
-                            '서비스\n준비 중입니다',
+                            '서비스\n준비 중이에요',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 32,

@@ -312,7 +312,7 @@ void main() {
     // ×를 누르면 확인창이 뜨고, 취소하면 그대로다.
     await tester.tap(remove.first);
     await tester.pumpAndSettle();
-    expect(find.text('삭제하시겠습니까?'), findsOneWidget);
+    expect(find.text('삭제할까요?'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('course-remove-cancel')));
     await tester.pumpAndSettle();
     expect(remove, findsWidgets);

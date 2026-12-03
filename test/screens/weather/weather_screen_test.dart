@@ -77,12 +77,12 @@ void main() {
 
   testWidgets('저녁 기온이 쌀쌀하면 겉옷, 비 확률이 높으면 우산을 권한다', (tester) async {
     await _pump(tester, _weather());
-    expect(find.text('저녁엔 19°, 겉옷 챙겨!'), findsNothing); // 18시=19°라 쌀쌀 아님
-    expect(find.text('저녁에도 19°, 가볍게 입어도 돼!'), findsOneWidget);
+    expect(find.text('저녁엔 19°, 겉옷 챙기세요!'), findsNothing); // 18시=19°라 쌀쌀 아님
+    expect(find.text('저녁에도 19°, 가볍게 입어도 돼요!'), findsOneWidget);
 
     await _pump(tester, _weather(rainProbability: 70));
     await tester.pump();
-    expect(find.text('비 올 확률 70%, 우산 챙겨!'), findsOneWidget);
+    expect(find.text('비 올 확률 70%, 우산 챙기세요!'), findsOneWidget);
   });
 
   testWidgets('새벽에 지나간 비 예보는 빼고 지금부터 남은 시간의 비 확률만 보여준다', (tester) async {
@@ -139,6 +139,6 @@ void main() {
     // 아침 7시: 남은 시간 중 가장 높은 값은 7시의 82%.
     await pumpAt(7);
     expect(find.text('82%'), findsOneWidget);
-    expect(find.text('비 올 확률 82%, 우산 챙겨!'), findsOneWidget);
+    expect(find.text('비 올 확률 82%, 우산 챙기세요!'), findsOneWidget);
   });
 }

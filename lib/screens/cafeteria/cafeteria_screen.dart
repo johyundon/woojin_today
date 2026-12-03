@@ -245,7 +245,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
     if (meals.isEmpty) {
       return const Center(
         child: Text(
-          '오늘은 학식이 없습니다!',
+          '오늘은 학식이 없어요!',
           style: TextStyle(
             color: CafeteriaColors.tabText,
             fontSize: 14,

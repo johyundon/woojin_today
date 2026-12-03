@@ -625,7 +625,7 @@ void main() {
         await _saveDefaultReminder(tester);
 
         expect(find.text('알림이 설정됐어요'), findsOneWidget);
-        expect(find.text('${md(date)} 오전 9시에\n알림이 울립니다'), findsOneWidget);
+        expect(find.text('${md(date)} 오전 9시에\n알림이 울려요'), findsOneWidget);
         expect(find.byType(SnackBar), findsNothing);
 
         await tester.tap(find.text('확인'));
@@ -648,7 +648,7 @@ void main() {
 
         await _saveDefaultReminder(tester);
 
-        expect(find.text('${md(start)} 오전 9시에\n알림이 울립니다'), findsOneWidget);
+        expect(find.text('${md(start)} 오전 9시에\n알림이 울려요'), findsOneWidget);
         await tester.tap(find.text('확인'));
         await tester.pumpAndSettle();
 

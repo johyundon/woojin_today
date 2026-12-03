@@ -12,7 +12,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('서비스\n준비 중입니다'), findsOneWidget);
+    expect(find.text('서비스\n준비 중이에요'), findsOneWidget);
     expect(find.text('셔틀버스 정보를 준비하고 있어요'), findsOneWidget);
   });
 
@@ -37,7 +37,7 @@ void main() {
     await tester.tap(find.text('돌아가기'));
     await tester.pumpAndSettle();
 
-    expect(find.text('서비스\n준비 중입니다'), findsNothing);
+    expect(find.text('서비스\n준비 중이에요'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

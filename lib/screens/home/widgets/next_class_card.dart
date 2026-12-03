@@ -132,8 +132,8 @@ class NextClassCard extends StatelessWidget {
   }
 
   Widget _buildEmpty() {
-    final headline = hasClassesToday ? '오늘 수업 다 끝났어!' : '수업 없음';
-    final subtitle = hasClassesToday ? '오늘 하루도 수고했어!' : '오늘 하루 푹 쉬어요.';
+    final headline = hasClassesToday ? '오늘 수업 다 끝났어요!' : '수업 없음';
+    final subtitle = hasClassesToday ? '오늘 하루도 수고했어요!' : '오늘 하루 푹 쉬어요.';
     final badge = hasClassesToday ? '완료' : '공강';
     final item = upcoming;
 

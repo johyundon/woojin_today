@@ -267,17 +267,17 @@ class WeatherScreen extends StatelessWidget {
     final today = weather.daily.first;
     final rainProbability = _rainProbability(now);
     if (rainProbability >= _rainyProbability) {
-      return '비 올 확률 $rainProbability%, 우산 챙겨!';
+      return '비 올 확률 $rainProbability%, 우산 챙기세요!';
     }
     final date = today.date;
     for (final h in weather.hourly) {
       if (h.time == '${date}T18:00') {
         return h.temperature <= 15
-            ? '저녁엔 ${h.temperature.round()}°, 겉옷 챙겨!'
-            : '저녁에도 ${h.temperature.round()}°, 가볍게 입어도 돼!';
+            ? '저녁엔 ${h.temperature.round()}°, 겉옷 챙기세요!'
+            : '저녁에도 ${h.temperature.round()}°, 가볍게 입어도 돼요!';
       }
     }
-    return '오늘은 ${weather.currentTemp.round()}°, 편하게 다녀와!';
+    return '오늘은 ${weather.currentTemp.round()}°, 편하게 다녀오세요!';
   }
 
   static String _two(int n) => n.toString().padLeft(2, '0');

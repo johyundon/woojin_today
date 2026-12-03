@@ -482,7 +482,7 @@ class _TimetableScreenState extends State<TimetableScreen>
     );
   }
 
-  /// 블록의 "×"를 누르면 "삭제하시겠습니까?"를 묻고, 삭제를 누를 때만 뺀다.
+  /// 블록의 "×"를 누르면 "삭제할까요?"를 묻고, 삭제를 누를 때만 뺀다.
   Future<void> _confirmRemoveCourse(PlannedCourse course) async {
     final ok = await showCourseRemoveDialog(context);
     if (!ok || !mounted) return;
