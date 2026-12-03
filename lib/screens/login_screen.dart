@@ -313,39 +313,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.blueSoft,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.info_outline_rounded,
-                                    size: 13,
-                                    color: AppColors.blue,
-                                  ),
-                                  SizedBox(width: 3),
-                                  Text(
-                                    '학생이 만든 비공식 앱',
-                                    style: TextStyle(
-                                      color: AppColors.blue,
-                                      fontSize: 12,
-                                      height: 1.4,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 14),
                             const Text(
-                              '반가워!\n학교 계정으로\n로그인',
+                              '오늘 하루도\n우진이와 함께\n시작해요',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 32,
