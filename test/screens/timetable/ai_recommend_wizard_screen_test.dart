@@ -108,6 +108,44 @@ void main() {
     expect(theme.tickMarkShape, SliderTickMarkShape.noTickMark);
   });
 
+  testWidgets('신입생도 알 수 있게 단계마다 낯선 말을 풀어 쓴 설명이 보인다', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AiRecommendWizardScreen(onSubmit: (context, answers) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    const descriptions = [
+      '학점은 수업마다 붙은 숫자예요',
+      '공강은 수업이 하나도 없는 날이에요',
+      '오후 1시 전에 시작하면 오전 수업이에요',
+      '전공은 내 학과 학생이 듣는 수업이에요',
+      '꿀강의는 담은 사람이 많은 인기 수업이에요',
+    ];
+    for (final (i, text) in descriptions.indexed) {
+      expect(find.textContaining(text), findsOneWidget, reason: '${i + 1}/5');
+      if (i < descriptions.length - 1) {
+        await tester.tap(find.text('다음'));
+        await tester.pumpAndSettle();
+      }
+    }
+  });
+
+  testWidgets('4/5 설명에는 교양이 무엇인지도 적혀 있다', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AiRecommendWizardScreen(onSubmit: (context, answers) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('다음'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.textContaining('교양은 모든 학과 학생이 함께 듣는 수업이에요'), findsOneWidget);
+  });
+
   group('4/5 전공·교양 비율은 학년에 따라 보이는 게 다르다', () {
     Future<void> goToRatioStep(WidgetTester tester, {int? grade}) async {
       await tester.pumpWidget(

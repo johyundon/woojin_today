@@ -113,17 +113,22 @@ class _AiRecommendWizardScreenState extends State<AiRecommendWizardScreen> {
 }
 
 /// 5개 단계 화면 전부가 공유하는 뼈대: X 닫기 + 진행바, "n/5" 배지, 제목,
-/// 내용, 하단 버튼.
+/// 회색 설명, 내용, 하단 버튼.
 class _StepChrome extends StatelessWidget {
   const _StepChrome({
     required this.step,
     required this.title,
+    required this.description,
     required this.content,
     required this.bottomBar,
   });
 
   final int step;
   final String title;
+
+  /// 제목 아래 회색 설명. 신입생도 낯선 말(학점·공강·전공·교양·꿀강의)을
+  /// 알 수 있게 그 단계에서 고르는 게 무엇인지 풀어 쓴다.
+  final String description;
   final Widget content;
   final Widget bottomBar;
 
@@ -194,6 +199,16 @@ class _StepChrome extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                   height: 1.4,
                   letterSpacing: -1.04,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                description,
+                style: const TextStyle(
+                  color: AppColors.textSub,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  height: 1.5,
                 ),
               ),
             ],
@@ -338,6 +353,7 @@ class _CreditStepState extends State<_CreditStep> {
     return _StepChrome(
       step: 1,
       title: '이번학기 몇학점\n들으실건가요?',
+      description: '학점은 수업마다 붙은 숫자예요.\n고른 학점만큼 수업을 담아요.',
       content: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
@@ -445,6 +461,7 @@ class _FreeDayStepState extends State<_FreeDayStep> {
     return _StepChrome(
       step: 2,
       title: '공강은 언제로\n할까요?',
+      description: '공강은 수업이 하나도 없는 날이에요.\n고른 요일엔 수업을 넣지 않아요.',
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -598,6 +615,7 @@ class _TimePreferenceStepState extends State<_TimePreferenceStep> {
     return _StepChrome(
       step: 3,
       title: '오전 수업, 오후 수업 중\n언제가 좋으세요?',
+      description: '오후 1시 전에 시작하면 오전 수업이에요.',
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -674,6 +692,10 @@ class _MajorRatioStepState extends State<_MajorRatioStep> {
     return _StepChrome(
       step: 4,
       title: '전공과 교양 비율을\n정해주세요',
+      description:
+          '전공은 내 학과 학생이 듣는 수업이에요.\n'
+          '교양은 모든 학과 학생이 함께 듣는 수업이에요.\n'
+          '교양을 늘리면 그만큼 전공 수업이 줄어요.',
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -948,6 +970,7 @@ class _ExtraOptionStepState extends State<_ExtraOptionStep> {
     return _StepChrome(
       step: 5,
       title: '추가로 원하는\n옵션이 있나요?',
+      description: '꿀강의는 담은 사람이 많은 인기 수업이에요.',
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
