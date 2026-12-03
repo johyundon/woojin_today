@@ -29,7 +29,7 @@ void main() {
     for (final label in ['날씨', '캠퍼스 지도']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    expect(find.text('쌓은 점수와 내역'), findsOneWidget);
+    expect(find.text('내 마일리지를 확인해요'), findsOneWidget);
     // "연강"은 캠퍼스 지도와 같은 화면이라 목록에서 뺐다.
     expect(find.text('연강'), findsNothing);
   });

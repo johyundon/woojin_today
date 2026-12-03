@@ -74,7 +74,7 @@ void _push(BuildContext context, Widget screen) {
 abstract final class AppFeatures {
   static final timetable = AppFeature(
     label: '시간표',
-    description: '다음 수업 확인',
+    description: '다음 수업을 확인해요',
     icon: Icons.calendar_month_rounded,
     keywords: const ['수업', '강의', '과목', '강의실', '수강'],
     open: (context, links) => links.onTabTap?.call(0),
@@ -82,7 +82,7 @@ abstract final class AppFeatures {
 
   static final cafeteria = AppFeature(
     label: '학식',
-    description: '오늘의 메뉴',
+    description: '오늘 메뉴를 봐요',
     icon: Icons.restaurant_rounded,
     keywords: const ['식당', '메뉴', '밥', '점심', '저녁', '아침', '학생식당'],
     open: (context, links) => _push(context, const CafeteriaScreen()),
@@ -90,7 +90,7 @@ abstract final class AppFeatures {
 
   static final calendar = AppFeature(
     label: '캘린더',
-    description: '학사일정·내 일정',
+    description: '학사일정을 확인해요',
     icon: Icons.event_rounded,
     keywords: const ['일정', '달력', '시험', '방학', '개강'],
     open: (context, links) =>
@@ -107,7 +107,7 @@ abstract final class AppFeatures {
 
   static final departmentRank = AppFeature(
     label: '학과 등수',
-    description: '우리 학과에서 내 위치',
+    description: '내 학과 등수를 봐요',
     icon: Icons.leaderboard_rounded,
     keywords: const ['등수', '석차', '순위', '성적', '평점', '학점'],
     open: (context, links) => _push(
@@ -118,7 +118,7 @@ abstract final class AppFeatures {
 
   static final graduationCredit = AppFeature(
     label: '졸업학점',
-    description: '남은 학점 확인',
+    description: '남은 학점을 확인해요',
     icon: Icons.school_rounded,
     keywords: const ['졸업', '학점', '이수'],
     open: (context, links) =>
@@ -127,7 +127,7 @@ abstract final class AppFeatures {
 
   static final mileage = AppFeature(
     label: '마일리지',
-    description: '쌓은 점수와 내역',
+    description: '내 마일리지를 확인해요',
     icon: Icons.stars_rounded,
     keywords: const ['장학', '장학금', '포인트', '점수'],
     open: (context, links) => _push(context, const MileageScreen()),
@@ -137,7 +137,7 @@ abstract final class AppFeatures {
   /// 검색어는 [campusMap]으로 옮겼다. 다시 쓸 일이 있을 때를 위해 정의만 남겨 둔다.
   static final consecutiveClasses = AppFeature(
     label: '연강',
-    description: '붙어 있는 수업 이동 시간',
+    description: '다음 수업까지 길을 봐요',
     icon: Icons.timelapse_rounded,
     keywords: const ['이동', '이동시간', '쉬는시간'],
     open: (context, links) => _push(context, const CampusMapScreen()),
@@ -145,7 +145,7 @@ abstract final class AppFeatures {
 
   static final weather = AppFeature(
     label: '날씨',
-    description: '오늘 학교 날씨',
+    description: '오늘 학교 날씨를 봐요',
     icon: Icons.wb_sunny_rounded,
     keywords: const ['기온', '비', '미세먼지', '우산'],
     open: (context, links) => _push(context, const WeatherPage()),
@@ -153,7 +153,7 @@ abstract final class AppFeatures {
 
   static final campusMap = AppFeature(
     label: '캠퍼스 지도',
-    description: '건물 위치와 길찾기',
+    description: '강의실 위치를 찾아요',
     icon: Icons.map_rounded,
     keywords: const [
       '지도', '길찾기', '건물', '위치',
@@ -165,7 +165,7 @@ abstract final class AppFeatures {
 
   static final fileShare = AppFeature(
     label: '파일공유',
-    description: '친구와 파일 주고받기',
+    description: '파일을 주고받아요',
     icon: Icons.folder_shared_rounded,
     keywords: const ['파일', '공유', '자료'],
     open: (context, links) => fileShareReady
@@ -190,7 +190,7 @@ abstract final class AppFeatures {
 
   static final advisor = AppFeature(
     label: '상담 예약',
-    description: '지도교수 상담 신청',
+    description: '교수님과 상담해요',
     icon: Icons.forum_rounded,
     keywords: const ['상담', '지도교수', '교수', '면담'],
     open: (context, links) =>
