@@ -58,6 +58,7 @@ void main() {
       expect(result.hourly, hasLength(2));
       expect(result.hourly[0].time, '2026-10-06T00:00');
       expect(result.hourly[0].temperature, 15.0);
+      expect(result.hourly[1].precipitationProbability, 20);
       expect(result.hourly[0].weatherCode, 1);
       expect(result.hourly[1].weatherCode, 2);
 

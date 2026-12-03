@@ -38,6 +38,8 @@ class WeatherResponse {
     final hourlyTime = hourly['time'] as List<dynamic>;
     final hourlyTemp = hourly['temperature_2m'] as List<dynamic>;
     final hourlyCode = hourly['weather_code'] as List<dynamic>;
+    // 시간별 비 올 확률. 응답에 없거나 값이 비어 있으면 0%로 본다.
+    final hourlyRain = hourly['precipitation_probability'] as List<dynamic>?;
 
     final dailyDate = daily['time'] as List<dynamic>;
     final dailyTempMax = daily['temperature_2m_max'] as List<dynamic>;
@@ -59,6 +61,7 @@ class WeatherResponse {
           time: hourlyTime[i] as String,
           temperature: (hourlyTemp[i] as num).toDouble(),
           weatherCode: (hourlyCode[i] as num).toInt(),
+          precipitationProbability: (hourlyRain?[i] as num?)?.toInt() ?? 0,
         ),
       ),
       daily: List.generate(
@@ -77,18 +80,21 @@ class WeatherResponse {
   }
 }
 
-/// hourly 응답 한 시점의 데이터. precipitation/precipitation_probability는
-/// 쿼리에는 요청하지만 명세상 쓰지 않는다.
+/// hourly 응답 한 시점의 데이터. precipitation은 쿼리에는 요청하지만 쓰지 않는다.
 class HourlyWeather {
   const HourlyWeather({
     required this.time,
     required this.temperature,
     required this.weatherCode,
+    this.precipitationProbability = 0,
   });
 
   final String time;
   final double temperature;
   final int weatherCode;
+
+  /// 그 시각의 비 올 확률(%). 날씨 화면은 지금부터 오늘 밤까지의 값만 본다.
+  final int precipitationProbability;
 }
 
 /// daily 응답 하루치 데이터. 요청한 5개 필드를 전부 사용한다.

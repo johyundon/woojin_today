@@ -53,7 +53,7 @@ IconData _iconFor(int code) {
   return Icons.cloud_rounded;
 }
 
-/// "오늘 날씨 어때?" 화면(v7 디자인). 캠퍼스 좌표 고정 날씨([WeatherResponse])를
+/// "오늘 학교 날씨" 화면(v7 디자인). 캠퍼스 좌표 고정 날씨([WeatherResponse])를
 /// 한눈에 보여준다. [now]는 "지금"을 정하는 기준으로, 테스트에서 고정하기 위해
 /// 주입할 수 있다.
 class WeatherScreen extends StatelessWidget {
@@ -75,7 +75,7 @@ class WeatherScreen extends StatelessWidget {
     final current = now ?? DateTime.now();
     final today = weather.daily.first;
     final slots = _hourSlots(current);
-    final rainProbability = today.precipitationProbabilityMax;
+    final rainProbability = _rainProbability(current);
     final airGrade = airQuality?.grade;
 
     // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
@@ -143,7 +143,7 @@ class WeatherScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      '오늘 날씨 어때?',
+                      '오늘 학교 날씨',
                       style: TextStyle(
                         color: AppColors.textStrong,
                         fontSize: 26,
@@ -242,12 +242,32 @@ class WeatherScreen extends StatelessWidget {
     return slots;
   }
 
+  /// 지금 시각부터 오늘 밤 23시까지 중 가장 높은 비 올 확률. 이미 지나간
+  /// 새벽 비 예보가 하루 종일 남아 보이지 않게 하려는 것이다. 시간별 값이
+  /// 하나도 없으면 하루 최대값을 그대로 쓴다.
+  int _rainProbability(DateTime now) {
+    final today = weather.daily.first;
+    final nowKey =
+        '${now.year}-${_two(now.month)}-${_two(now.day)}T${_two(now.hour)}:00';
+    int? highest;
+    for (final h in weather.hourly) {
+      if (!h.time.startsWith(today.date) || h.time.compareTo(nowKey) < 0) {
+        continue;
+      }
+      if (highest == null || h.precipitationProbability > highest) {
+        highest = h.precipitationProbability;
+      }
+    }
+    return highest ?? today.precipitationProbabilityMax;
+  }
+
   /// 연한 파랑 말풍선 한 줄 조언. 비 소식이 우선이고, 그다음 저녁(18시) 기온이
   /// 쌀쌀하면 겉옷을 권한다.
   String _advice(DateTime now) {
     final today = weather.daily.first;
-    if (today.precipitationProbabilityMax >= 50) {
-      return '비 올 확률 ${today.precipitationProbabilityMax}%, 우산 챙겨!';
+    final rainProbability = _rainProbability(now);
+    if (rainProbability >= _rainyProbability) {
+      return '비 올 확률 $rainProbability%, 우산 챙겨!';
     }
     final date = today.date;
     for (final h in weather.hourly) {
