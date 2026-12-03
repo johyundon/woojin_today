@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:kakao_map_plugin/kakao_map_plugin.dart';
+import 'package:kakao_map_sdk/kakao_map_sdk.dart';
 
 import '../../services/class_schedule_parser.dart';
 import '../../services/session_cache.dart';
@@ -14,14 +14,17 @@ import 'campus_map_colors.dart';
 import 'campus_map_search_screen.dart';
 import 'models/campus_building.dart';
 import 'models/geo_point.dart';
+import 'models/map_fit.dart';
 import 'models/route_classes.dart';
 import 'services/campus_route_service.dart';
 import 'services/current_location_service.dart';
+import 'services/map_tap_gate.dart';
 import 'widgets/building_detail_card.dart';
 import 'widgets/building_picker_panel.dart';
 import 'widgets/building_endpoint_sheet.dart';
 import 'widgets/campus_map_top_bar.dart';
 import 'widgets/campus_route_header.dart';
+import 'widgets/map_mark_icons.dart';
 
 /// "연강 이동" 캠퍼스 지도 화면 (Figma 섹션 "연강", node 6:98~6:102).
 ///
@@ -58,11 +61,22 @@ enum _PickerTarget { none, origin, destination }
 /// 코드와 핀을 눌렀을 때 처리는 다시 켤 때를 위해 남겨 둔다).
 const bool _showBuildingPins = false;
 
+/// 처음 확대 단계와 "길 안내"를 눌렀을 때 확대 단계. 새 지도(kakao_map_sdk)는
+/// 숫자가 클수록 확대된다(예전 웹 지도의 4단계·2단계에 맞춘 값).
+const int _initialZoomLevel = 16;
+const int _guidanceZoomLevel = 17;
+
+/// 지도를 옮길 때 부드럽게 움직이는 시간(밀리초).
+const _cameraAnimation = CameraAnimation(300);
+
 class _CampusMapScreenState extends State<CampusMapScreen> {
   final _routeService = CampusRouteService();
   final _locationService = const CurrentLocationService();
 
   KakaoMapController? _mapController;
+
+  /// 두 손가락 동작·핀 누름과 함께 오는 "지도를 눌렀다" 신호를 걸러 낸다.
+  final _tapGate = MapTapGate();
   CampusBuilding? _origin;
   CampusBuilding? _destination;
 
@@ -138,6 +152,12 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     _loadMyLocation();
   }
 
+  @override
+  void dispose() {
+    _tapGate.dispose();
+    super.dispose();
+  }
+
   /// 현재 위치를 읽어 파란 점을 갱신한다. [moveCamera]면(현재 위치 버튼)
   /// 지도도 그 자리로 옮기고, 못 읽으면 안내 배너를 띄운다.
   Future<void> _loadMyLocation({bool moveCamera = false}) async {
@@ -146,7 +166,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       // 이미 아는 위치가 있으면 기다리지 않고 바로 옮긴 뒤, 새 위치로 고친다.
       final known = _myLocation;
       if (known != null) {
-        _mapController?.panTo(LatLng(known.lat, known.lng));
+        _panTo(known.lat, known.lng);
       }
       setState(() => _locating = true);
     }
@@ -170,7 +190,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       await _fetchRoute();
     }
     if (moveCamera) {
-      await _mapController?.panTo(LatLng(location.lat, location.lng));
+      await _panTo(location.lat, location.lng);
     }
   }
 
@@ -204,25 +224,36 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   /// 맞춘다(위·아래 여백을 따로 줘야 카드·시트에 길 끝이 가리지 않는다).
   Future<void> _fitRoute(CampusRoute route) async {
     if (route.path.isEmpty) return;
-    var minLat = route.path.first.lat, maxLat = minLat;
-    var minLng = route.path.first.lng, maxLng = minLng;
-    for (final p in route.path) {
-      if (p.lat < minLat) minLat = p.lat;
-      if (p.lat > maxLat) maxLat = p.lat;
-      if (p.lng < minLng) minLng = p.lng;
-      if (p.lng > maxLng) maxLng = p.lng;
-    }
     final insets = MediaQuery.paddingOf(context);
+    final screen = MediaQuery.sizeOf(context);
     // 화면이 막 바뀐 직후엔 헤더 높이 실측값이 기본 화면 것일 수 있어, 출발·
     // 도착 카드 높이(약 160) 이상은 늘 비워 둔다.
     final topInset = math.max(_headerHeight, insets.top + 160);
-    await _mapController?.setBounds(
-      LatLngBounds(LatLng(minLat, minLng), LatLng(maxLat, maxLng)),
-      (topInset + 40).round(),
-      48,
+    final box = fitBoxWithInsets(
+      route.path,
+      width: screen.width,
+      height: screen.height,
+      top: topInset + 40,
       // 아래 시트(약 190) + 홈 바.
-      (insets.bottom + 240).round(),
-      48,
+      bottom: insets.bottom + 240,
+      left: 48,
+      right: 48,
+    );
+    await _mapController?.moveCamera(
+      CameraUpdate.fitMapPoints([
+        LatLng(box.southWest.lat, box.southWest.lng),
+        LatLng(box.northEast.lat, box.northEast.lng),
+      ], padding: 0),
+      animation: _cameraAnimation,
+    );
+  }
+
+  /// 지도를 한 자리로 옮긴다(예전 웹 지도의 panTo). [zoomLevel]을 주면
+  /// 확대 단계도 바꾼다.
+  Future<void> _panTo(double lat, double lng, {int? zoomLevel}) async {
+    await _mapController?.moveCamera(
+      CameraUpdate.newCenterPosition(LatLng(lat, lng), zoomLevel: zoomLevel),
+      animation: _cameraAnimation,
     );
   }
 
@@ -355,8 +386,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     setState(() => _sheetHidden = true);
     final start = _originPoint;
     if (start == null) return;
-    await _mapController?.setLevel(2);
-    await _mapController?.panTo(LatLng(start.lat, start.lng));
+    await _panTo(start.lat, start.lng, zoomLevel: _guidanceZoomLevel);
   }
 
   /// 길안내 화면의 뒤로가기. 시간표에서 바로 길안내로 들어왔으면 지도를
@@ -410,7 +440,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _route = null;
     });
     if (building == null) return;
-    _mapController?.panTo(LatLng(building.lat, building.lng));
+    _panTo(building.lat, building.lng);
   }
 
   /// 시트의 "도착" — 길안내 화면으로 넘어간다. 출발점은 내 위치, 도착점은
@@ -505,9 +535,12 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       for (final b in _categoryPlaces(selected)) LatLng(b.lat, b.lng),
     ];
     if (points.length == 1) {
-      await _mapController?.panTo(points.first);
+      await _panTo(points.first.latitude, points.first.longitude);
     } else if (points.isNotEmpty) {
-      await _mapController?.fitBounds(points, padding: 80);
+      await _mapController?.moveCamera(
+        CameraUpdate.fitMapPoints(points, padding: 80),
+        animation: _cameraAnimation,
+      );
     }
   }
 
@@ -565,107 +598,112 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     null => _defaultCenter,
   };
 
-  /// 칩을 골랐으면 그 종류 장소의 핀, 아니면(전체 핀은 숨김) 핀 없음.
-  List<Marker>? get _markers {
+  /// 지도에 올릴 표시들. 칩을 골랐으면 그 종류 장소의 핀(전체 핀은 숨김),
+  /// 기본 화면에서 고른 건물, 길안내 중인 출발·도착 건물, 현재 위치.
+  List<_MapMark> get _marks {
     final category = _isRouteMode ? null : _selectedCategory;
     final places = category != null
         ? _categoryPlaces(category)
-        : (_showBuildingPins ? campusBuildings : null);
-    return places
-        ?.map((b) => Marker(markerId: b.name, latLng: LatLng(b.lat, b.lng)))
-        .toList();
-  }
-
-  /// 현재 위치 파란 점(옅은 원 위에 흰 테두리 점).
-  List<CustomOverlay>? get _customOverlays {
-    final location = _myLocation;
-    // 길안내 중이면 건물인 출발점엔 흰 테두리 원, 도착점엔 핀을 그린다
-    // ("내 위치"인 칸은 아래 파란 점이 대신한다).
+        : (_showBuildingPins ? campusBuildings : const <CampusBuilding>[]);
+    // 길안내 중이면 건물인 출발점·도착점에 표시를 단다("내 위치"인 칸은
+    // 현재 위치 표시가 대신한다).
     final start = _isRouteMode && !_originIsMe ? _originPoint : null;
     final end = _isRouteMode && !_destinationIsMe ? _destinationPoint : null;
-    // 기본 화면에서 고른 건물엔 파란 마름모 핀(학사모 아이콘)을 띄운다.
     final picked = _isRouteMode ? null : _selectedBuilding;
-    final marks = [
-      if (picked != null)
-        CustomOverlay(
-          customOverlayId: 'selected_building',
-          latLng: LatLng(picked.lat, picked.lng),
-          yAnchor: 1,
-          zIndex: 9,
-          content: _selectedPinHtml,
-        ),
-      if (start != null)
-        CustomOverlay(
-          customOverlayId: 'route_start',
-          latLng: LatLng(start.lat, start.lng),
-          yAnchor: 0.5,
-          zIndex: 9,
-          content:
-              '<div style="width:14px;height:14px;border-radius:50%;'
-              'background:#fff;border:5px solid #0A78E6;'
-              'box-shadow:0 1px 4px rgba(0,0,0,0.3);"></div>',
-        ),
-      if (end != null)
-        CustomOverlay(
-          customOverlayId: 'route_end',
-          latLng: LatLng(end.lat, end.lng),
-          yAnchor: 1,
-          zIndex: 9,
-          content:
-              '<div style="padding-bottom:4px;">'
-              '<div style="width:28px;height:28px;'
-              'border-radius:50% 50% 50% 0;background:#0A78E6;'
-              'transform:rotate(-45deg);border:3px solid #fff;'
-              'box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;'
-              'align-items:center;justify-content:center;">'
-              '<div style="width:9px;height:9px;border-radius:50%;'
-              'background:#fff;"></div></div></div>',
-        ),
-    ];
-    if (location == null) return marks.isEmpty ? null : marks;
+    final location = _myLocation;
     return [
-      ...marks,
-      CustomOverlay(
-        customOverlayId: 'my_location',
-        latLng: LatLng(location.lat, location.lng),
-        yAnchor: 0.5,
-        zIndex: 10,
-        content:
-            '<div style="width:28px;height:28px;border-radius:50%;'
-            'background:rgba(10,120,230,0.18);display:flex;'
-            'align-items:center;justify-content:center;">'
-            '<div style="width:14px;height:14px;border-radius:50%;'
-            'background:#0A78E6;border:3px solid #fff;'
-            'box-shadow:0 1px 4px rgba(0,0,0,0.3);"></div></div>',
-      ),
+      for (final b in places)
+        _MapMark(
+          'place:${b.name}',
+          MapMarkKind.place,
+          GeoPoint(lat: b.lat, lng: b.lng),
+          onTap: () => _onMarkerTap(b.name),
+        ),
+      if (picked != null)
+        _MapMark(
+          'selected_building',
+          MapMarkKind.selectedBuilding,
+          GeoPoint(lat: picked.lat, lng: picked.lng),
+        ),
+      if (start != null) _MapMark('route_start', MapMarkKind.routeStart, start),
+      if (end != null) _MapMark('route_end', MapMarkKind.routeEnd, end),
+      if (location != null)
+        _MapMark('my_location', MapMarkKind.myLocation, location),
     ];
   }
 
-  /// 고른 건물 핀 — 둥근 모서리 파란 마름모 안에 흰 학사모. 마름모의 아래
-  /// 꼭짓점이 건물 자리를 가리킨다.
-  static const String _selectedPinHtml =
-      '<div style="width:44px;height:52px;display:flex;'
-      'align-items:flex-start;justify-content:center;">'
-      '<div style="width:32px;height:32px;margin-top:6px;'
-      'background:#0A78E6;border-radius:8px;transform:rotate(45deg);'
-      'box-shadow:0 2px 6px rgba(0,0,0,0.25);display:flex;'
-      'align-items:center;justify-content:center;">'
-      '<svg width="20" height="20" viewBox="0 0 24 24" '
-      'style="transform:rotate(-45deg);" fill="#fff">'
-      '<path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 '
-      '9-4.91V17h2V9L12 3z"/></svg></div></div>';
+  // 지도에 지금 그려 둔 표시와 길 선. 새 지도는 표시를 직접 넣고 빼야 해서,
+  // 화면 상태가 바뀌면 다 지우고 다시 그린다([_syncOverlays]).
+  final List<Poi> _drawnPois = [];
+  Polyline? _drawnRoute;
+  String? _drawnKey;
+  final Map<MapMarkKind, PoiStyle> _markStyles = {};
+  Future<void> _overlayQueue = Future.value();
 
-  List<Polyline>? get _polylines {
+  /// build 때마다 부른다. 그릴 내용이 바뀌었을 때만 지도에 다시 그리고,
+  /// 그리기는 비동기라 앞 그리기가 끝난 뒤 차례로 한다.
+  void _syncOverlays() {
+    final controller = _mapController;
+    if (controller == null) return;
+    final marks = _marks;
     final route = _route;
-    if (route == null) return null;
-    return [
-      Polyline(
-        polylineId: 'route',
-        points: route.path.map((g) => LatLng(g.lat, g.lng)).toList(),
-        strokeColor: CampusMapColors.accent,
-        strokeWidth: 5,
-      ),
-    ];
+    final key = [
+      for (final m in marks) '${m.id}@${m.point.lat},${m.point.lng}',
+      'route:${identityHashCode(route)}',
+    ].join('|');
+    if (key == _drawnKey) return;
+    _drawnKey = key;
+    _overlayQueue = _overlayQueue
+        .then((_) => _drawOverlays(controller, marks, route))
+        .catchError((Object e) => debugPrint('지도 표시 그리기 실패: $e'));
+  }
+
+  Future<void> _drawOverlays(
+    KakaoMapController controller,
+    List<_MapMark> marks,
+    CampusRoute? route,
+  ) async {
+    final labels = controller.labelLayer;
+    for (final poi in _drawnPois) {
+      await labels.removePoi(poi);
+    }
+    _drawnPois.clear();
+    final line = _drawnRoute;
+    _drawnRoute = null;
+    if (line != null) await controller.shapeLayer.removePolylineShape(line);
+    if (route != null && route.path.length >= 2) {
+      _drawnRoute = await controller.shapeLayer.addPolylineShape(
+        MapPoint([for (final g in route.path) LatLng(g.lat, g.lng)]),
+        PolylineStyle(CampusMapColors.accent, 5),
+        PolylineCap.round,
+      );
+    }
+    if (marks.isEmpty) return;
+    for (final m in marks) {
+      _drawnPois.add(
+        await labels.addPoi(
+          LatLng(m.point.lat, m.point.lng),
+          style: await _styleFor(m.kind),
+          // 현재 위치 점이 다른 표시보다 위에 오게 한다.
+          rank: m.kind == MapMarkKind.myLocation ? 2 : 1,
+          onClick: () {
+            _tapGate.suppress();
+            m.onTap?.call();
+          },
+        ),
+      );
+    }
+  }
+
+  /// 표시 종류별 그림(플러터 위젯을 그림으로 바꾼 것). 한 번 만들면 다시 쓴다.
+  Future<PoiStyle> _styleFor(MapMarkKind kind) async {
+    final cached = _markStyles[kind];
+    if (cached != null) return cached;
+    final icon = mapMarkIcon(kind);
+    return _markStyles[kind] = PoiStyle(
+      icon: await KImage.fromWidget(icon.child, icon.size),
+      anchor: KPoint(icon.anchor.dx, icon.anchor.dy),
+    );
   }
 
   @override
@@ -673,6 +711,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     final route = _route;
     final selected = _selectedBuilding;
     _scheduleHeaderMeasurement();
+    _syncOverlays();
 
     // 위쪽 검색 영역이 흰색이라 상태 표시줄 글자를 어둡게 한다.
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -682,55 +721,58 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
         body: Stack(
           children: [
             KakaoMap(
-              center: _initialCenter,
-              currentLevel: 4,
-              markers: _markers,
-              customOverlays: _customOverlays,
-              polylines: _polylines,
-              onMapCreated: (controller) => _mapController = controller,
-              onMarkerTap: (markerId, latLng, zoomLevel) =>
-                  _onMarkerTap(markerId),
-              onMapTap: _onMapTap,
+              option: KakaoMapOption(
+                position: _initialCenter,
+                zoomLevel: _initialZoomLevel,
+              ),
+              onMapReady: (controller) {
+                _mapController = controller;
+                _syncOverlays();
+              },
+              // 카카오 건물 이름 글자 위를 눌러도 오도록 땅(terrain) 대신
+              // 지도 전체 누름을 받고, 지도가 움직일 때 함께 온 누름은 버린다.
+              onMapClick: (_, position) =>
+                  _tapGate.tap(() => _onMapTap(position)),
+              onCameraMoveStart: (_) => _tapGate.suppress(),
+              onCameraMoveEnd: (_, _) => _tapGate.suppress(),
             ),
             Positioned(
               top: 0,
               left: 0,
               right: 0,
-              child: KakaoMapPointerInterceptor(
-                // 상태 표시줄까지 덮는 흰 영역(아래 모서리만 둥글게).
-                child: Container(
-                  key: _headerKey,
-                  decoration: const BoxDecoration(
-                    color: CampusMapColors.surface,
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(24),
-                    ),
-                    boxShadow: CampusMapColors.headerShadow,
+              child: // 상태 표시줄까지 덮는 흰 영역(아래 모서리만 둥글게).
+              Container(
+                key: _headerKey,
+                decoration: const BoxDecoration(
+                  color: CampusMapColors.surface,
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(24),
                   ),
-                  child: SafeArea(
-                    bottom: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-                      child: !_isRouteMode
-                          ? CampusMapTopBar(
-                              onBack: () => Navigator.of(context).pop(),
-                              onTapSearch: _openSearch,
-                              selectedCategory: _selectedCategory,
-                              onCategoryTap: _onCategoryTap,
-                            )
-                          : CampusRouteHeader(
-                              onBack: _onRouteBack,
-                              originName:
-                                  _routeClasses?.fromTitle ?? _originLabel,
-                              destinationName:
-                                  _routeClasses?.toTitle ?? _destinationLabel,
-                              onTapOrigin: _openOriginPicker,
-                              onTapDestination: _openDestinationPicker,
-                              onClearOrigin: _clearOrigin,
-                              onClearDestination: _clearDestination,
-                              onSwap: _swapEndpoints,
-                            ),
-                    ),
+                  boxShadow: CampusMapColors.headerShadow,
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                    child: !_isRouteMode
+                        ? CampusMapTopBar(
+                            onBack: () => Navigator.of(context).pop(),
+                            onTapSearch: _openSearch,
+                            selectedCategory: _selectedCategory,
+                            onCategoryTap: _onCategoryTap,
+                          )
+                        : CampusRouteHeader(
+                            onBack: _onRouteBack,
+                            originName:
+                                _routeClasses?.fromTitle ?? _originLabel,
+                            destinationName:
+                                _routeClasses?.toTitle ?? _destinationLabel,
+                            onTapOrigin: _openOriginPicker,
+                            onTapDestination: _openDestinationPicker,
+                            onClearOrigin: _clearOrigin,
+                            onClearDestination: _clearDestination,
+                            onSwap: _swapEndpoints,
+                          ),
                   ),
                 ),
               ),
@@ -745,23 +787,21 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: KakaoMapPointerInterceptor(
-                  child: RouteSummarySheet(
-                    title:
-                        _routeClasses?.toRoom ??
-                        _destinationLabel ??
-                        _originLabel ??
-                        '',
-                    walkMinutes: _destinationLabel == null
-                        ? null
-                        : route?.walkMinutes,
-                    distanceMeters: _destinationLabel == null
-                        ? null
-                        : route?.distanceMeters,
-                    onClose: () => setState(() => _sheetHidden = true),
-                    onReset: _reset,
-                    onStart: route == null ? null : _startGuidance,
-                  ),
+                child: RouteSummarySheet(
+                  title:
+                      _routeClasses?.toRoom ??
+                      _destinationLabel ??
+                      _originLabel ??
+                      '',
+                  walkMinutes: _destinationLabel == null
+                      ? null
+                      : route?.walkMinutes,
+                  distanceMeters: _destinationLabel == null
+                      ? null
+                      : route?.distanceMeters,
+                  onClose: () => setState(() => _sheetHidden = true),
+                  onReset: _reset,
+                  onStart: route == null ? null : _startGuidance,
                 ),
               ),
             // 건물을 고르면 아래 끝에 붙는 "출발 · 도착" 시트(시안 "해당 건물
@@ -775,13 +815,11 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: KakaoMapPointerInterceptor(
-                  child: BuildingEndpointSheet(
-                    buildingName: selected.name,
-                    onClose: () => _selectBuilding(null),
-                    onSetOrigin: _startFromSelected,
-                    onSetDestination: _showDirections,
-                  ),
+                child: BuildingEndpointSheet(
+                  buildingName: selected.name,
+                  onClose: () => _selectBuilding(null),
+                  onSetOrigin: _startFromSelected,
+                  onSetDestination: _showDirections,
                 ),
               ),
             // 길찾기에 쓰는 길 자료의 출처. 아래쪽 카카오 로고를 가리지 않게
@@ -793,25 +831,23 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 right: 76,
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: KakaoMapPointerInterceptor(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const DataCredit(
-                        links: [
-                          (
-                            '길 자료: © OpenStreetMap 기여자',
-                            'https://www.openstreetmap.org/copyright',
-                          ),
-                          (
-                            'ODbL',
-                            'https://opendatacommons.org/licenses/odbl/1-0/',
-                          ),
-                        ],
-                      ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const DataCredit(
+                      links: [
+                        (
+                          '길 자료: © OpenStreetMap 기여자',
+                          'https://www.openstreetmap.org/copyright',
+                        ),
+                        (
+                          'ODbL',
+                          'https://opendatacommons.org/licenses/odbl/1-0/',
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -821,11 +857,9 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
               Positioned(
                 top: _headerHeight + 16,
                 right: 16,
-                child: KakaoMapPointerInterceptor(
-                  child: _MyLocationButton(
-                    loading: _locating,
-                    onTap: () => _loadMyLocation(moveCamera: true),
-                  ),
+                child: _MyLocationButton(
+                  loading: _locating,
+                  onTap: () => _loadMyLocation(moveCamera: true),
                 ),
               ),
             // 핀을 다시 켜고 길안내 중에 핀을 누르면 예전 카드를 쓴다.
@@ -836,38 +870,30 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 left: 10,
                 right: 10,
                 bottom: 22,
-                child: KakaoMapPointerInterceptor(
-                  child: BuildingDetailCard(
-                    buildingName: selected.name,
-                    onClose: () => setState(() => _selectedBuilding = null),
-                    onSetOrigin: _setOriginFromSelected,
-                    onSetDestination: _setDestinationFromSelected,
-                  ),
+                child: BuildingDetailCard(
+                  buildingName: selected.name,
+                  onClose: () => setState(() => _selectedBuilding = null),
+                  onSetOrigin: _setOriginFromSelected,
+                  onSetDestination: _setDestinationFromSelected,
                 ),
               ),
             if (_pickerTarget != _PickerTarget.none) ...[
               // 패널이 열려있는 동안 지도를 어둡게 깔아 패널에 시선이 가도록
               // 하고, 이 영역을 탭하면 패널이 닫힌다.
               Positioned.fill(
-                child: KakaoMapPointerInterceptor(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _closePicker,
-                    child: Container(
-                      color: Colors.black.withValues(alpha: 0.5),
-                    ),
-                  ),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _closePicker,
+                  child: Container(color: Colors.black.withValues(alpha: 0.5)),
                 ),
               ),
               Positioned(
                 top: _headerHeight,
                 left: 16,
                 right: 16,
-                child: KakaoMapPointerInterceptor(
-                  child: BuildingPickerPanel(
-                    onSelected: _onBuildingPicked,
-                    onSelectMyLocation: _onMyLocationPicked,
-                  ),
+                child: BuildingPickerPanel(
+                  onSelected: _onBuildingPicked,
+                  onSelectMyLocation: _onMyLocationPicked,
                 ),
               ),
             ],
@@ -916,4 +942,14 @@ class _MyLocationButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 지도 위 표시 하나(무엇을, 어떤 모양으로, 어디에, 눌렀을 때 할 일).
+class _MapMark {
+  const _MapMark(this.id, this.kind, this.point, {this.onTap});
+
+  final String id;
+  final MapMarkKind kind;
+  final GeoPoint point;
+  final VoidCallback? onTap;
 }

@@ -34,8 +34,10 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
-        <!-- usesCleartextTraffic: 카카오맵(kakao_map_plugin)이 webview_flutter로
-             지도를 띄우는 데 필요(패키지 요구사항). -->
+        <!-- usesCleartextTraffic: 처음엔 예전 웹 카카오맵(kakao_map_plugin) 때문에
+             넣었다. 지도는 네이티브(kakao_map_sdk)로 바꿨고 앱 코드엔 http:// 주소가
+             없지만, 학교 서버가 로그인 중 http://로 넘겨 보내는지 확인하지 못해
+             남겨 둔다. 지우려면 실기기에서 로그인·공지·T-WIN 조회를 먼저 확인할 것. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

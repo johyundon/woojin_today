@@ -75,7 +75,6 @@ dependencies:
   # iOS는 처음 쓸 때 "로컬 네트워크에서 기기를 찾으려고 합니다" 권한 팝업이
   # 한 번 뜬다(iOS 정책, 앱에서 막을 수 없음).
   nsd: ^5.0.1
-  kakao_map_plugin: ^1.0.0
   flutter_svg: ^2.3.0
   # 마일리지 장학 대상자 명단(xlsx)에서 학번을 찾는 데 쓴다. xlsx는 zip 안에
   # XML이 든 파일이라 zip을 풀고(archive) XML을 읽으면(xml) 된다. 엑셀 전용
@@ -90,6 +89,7 @@ dependencies:
   firebase_core: ^5.2.0
   firebase_analytics: ^13.1.0
   url_launcher: ^6.3.3
+  kakao_map_sdk: ^1.3.1
 
 dev_dependencies:
   flutter_test:
@@ -101,6 +101,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  fake_async: ^1.3.3
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

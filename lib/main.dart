@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kakao_map_plugin/kakao_map_plugin.dart';
+import 'package:kakao_map_sdk/kakao_map_sdk.dart';
 
 import 'config/kakao_map_config.dart';
 import 'screens/splash_screen.dart';
@@ -13,10 +13,7 @@ import 'widgets/phone_width_frame.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  AuthRepository.initialize(
-    appKey: kakaoMapJavaScriptKey,
-    baseUrl: 'http://localhost',
-  );
+  await KakaoMapSdk.instance.initialize(kakaoMapNativeKey);
   await AnalyticsService.instance.initialize();
   await NotificationService.instance.initialize();
   await NoticeBackground.initialize();

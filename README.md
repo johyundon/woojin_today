@@ -40,10 +40,12 @@ flutter pub get
 ### 카카오맵 키 설정 (캠퍼스 지도 화면에 필요)
 
 1. [카카오 개발자 콘솔](https://developers.kakao.com)에서 애플리케이션을
-   만들고 JavaScript 키를 발급받는다.
+   만들고 네이티브 앱 키를 발급받는다. 플랫폼에 iOS 번들 ID
+   (`com.johyundon.woojintoday`)와 Android 패키지명(`com.daejin.woojinsday`)·
+   키 해시를 등록해야 지도가 열린다.
 2. `lib/config/kakao_map_config.example.dart`를 같은 폴더에
    `kakao_map_config.dart`로 복사한다.
-3. 그 안의 `kakaoMapJavaScriptKey` 값을 발급받은 키로 바꾼다.
+3. 그 안의 `kakaoMapNativeKey` 값을 발급받은 키로 바꾼다.
 
 `kakao_map_config.dart`는 `.gitignore`에 등록돼 있어 실제 키가 저장소에
 올라가지 않는다.
