@@ -19,7 +19,6 @@ import 'models/route_classes.dart';
 import 'services/campus_route_service.dart';
 import 'services/current_location_service.dart';
 import 'services/map_tap_gate.dart';
-import 'widgets/building_detail_card.dart';
 import 'widgets/building_picker_panel.dart';
 import 'widgets/building_endpoint_sheet.dart';
 import 'widgets/campus_map_top_bar.dart';
@@ -61,10 +60,9 @@ enum _PickerTarget { none, origin, destination }
 /// 코드와 핀을 눌렀을 때 처리는 다시 켤 때를 위해 남겨 둔다).
 const bool _showBuildingPins = false;
 
-/// 처음 확대 단계와 "길 안내"를 눌렀을 때 확대 단계. 새 지도(kakao_map_sdk)는
-/// 숫자가 클수록 확대된다(예전 웹 지도의 4단계·2단계에 맞춘 값).
+/// 처음 확대 단계. 새 지도(kakao_map_sdk)는 숫자가 클수록 확대된다(예전 웹
+/// 지도의 4단계에 맞춘 값).
 const int _initialZoomLevel = 16;
-const int _guidanceZoomLevel = 17;
 
 /// 지도를 옮길 때 부드럽게 움직이는 시간(밀리초).
 const _cameraAnimation = CameraAnimation(300);
@@ -85,6 +83,11 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   bool _destinationIsMe = false;
   CampusBuilding? _selectedBuilding;
   CampusRoute? _route;
+
+  /// 길을 지도에 그릴지. 지도·시트에서 출발지·도착지를 고르면 false로 두고
+  /// "경로 보기"를 눌러야 true가 된다. 시간표·"오늘 수업 길찾기"로 두 곳을
+  /// 함께 정해 들어오면 바로 true.
+  bool _routeRequested = false;
   _PickerTarget _pickerTarget = _PickerTarget.none;
 
   /// 기기의 현재 위치. 권한이 없거나 못 읽었으면 null(파란 점을 안 그린다).
@@ -147,6 +150,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     _selectedBuilding = _findBuilding(widget.initialSelectedBuilding);
     _routeClasses = widget.initialRouteClasses;
     if (_origin != null && _destination != null) {
+      _routeRequested = true;
       _fetchRoute();
     }
     _loadMyLocation();
@@ -206,7 +210,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     final origin = _originPoint;
     final destination = _destinationPoint;
     setState(() => _sheetHidden = false);
-    if (origin == null || destination == null) {
+    if (!_routeRequested || origin == null || destination == null) {
       setState(() => _route = null);
       return;
     }
@@ -289,7 +293,9 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
         _destination = result.destination;
         _destinationIsMe = false;
         _routeClasses = result.classes;
+        _routeRequested = true;
       } else {
+        _routeRequested = false;
         if (result.forOrigin) {
           _origin = result.destination;
           _originIsMe = false;
@@ -322,6 +328,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _pickerTarget = _PickerTarget.none;
       _selectedBuilding = null;
       _routeClasses = null;
+      _routeRequested = false;
     });
     await _fetchRoute();
   }
@@ -339,6 +346,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       }
       _pickerTarget = _PickerTarget.none;
       _routeClasses = null;
+      _routeRequested = false;
     });
     if (_myLocation == null) await _loadMyLocation(moveCamera: true);
     await _fetchRoute();
@@ -378,15 +386,10 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     await _fetchRoute();
   }
 
-  /// "길 안내" — 아래 시트를 접고, 출발 칸에 있는 자리로 지도를 크게
-  /// 당긴다. 출발이 "내 위치"일 때만 현재 위치로 간다(전에는 현재 위치를
-  /// 먼저 써서, 학교 밖에서 건물끼리 길을 고르면 집 근처로 갔다). 걸음마다
-  /// 알려 주는 안내는 아직 없다.
-  Future<void> _startGuidance() async {
-    setState(() => _sheetHidden = true);
-    final start = _originPoint;
-    if (start == null) return;
-    await _panTo(start.lat, start.lng, zoomLevel: _guidanceZoomLevel);
+  /// "경로 보기" — 정해 둔 출발지 → 도착지 길을 지도에 그린다.
+  Future<void> _showRoute() async {
+    setState(() => _routeRequested = true);
+    await _fetchRoute();
   }
 
   /// 길안내 화면의 뒤로가기. 시간표에서 바로 길안내로 들어왔으면 지도를
@@ -426,6 +429,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _destinationIsMe = false;
       _routeClasses = result.classes;
       _selectedBuilding = null;
+      _routeRequested = true;
     });
     await _fetchRoute();
   }
@@ -443,75 +447,49 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     _panTo(building.lat, building.lng);
   }
 
-  /// 시트의 "도착" — 길안내 화면으로 넘어간다. 출발점은 내 위치, 도착점은
-  /// 고른 건물. 위치를 모르면 출발 칸을 비워 둔다(팝업은 띄우지 않는다).
-  Future<void> _showDirections() async {
+  /// 시트의 "출발지"·"도착지" — 고른 건물을 그 칸에 넣는다(다른 칸은 그대로,
+  /// 같은 건물이 다른 칸에 있으면 비운다). 길은 바로 그리지 않고 "경로 보기"를
+  /// 기다린다. 도착지만 정했고 출발지가 비었으면, 위치를 알 때 내 위치를
+  /// 출발지로 넣는다.
+  Future<void> _setSelectedAs({required bool origin}) async {
     final building = _selectedBuilding;
     if (building == null) return;
-    final knowsLocation = _myLocation != null;
     setState(() {
-      _origin = null;
-      _originIsMe = knowsLocation;
-      _destination = building;
-      _destinationIsMe = false;
+      if (origin) {
+        _origin = building;
+        _originIsMe = false;
+        if (_destination == building) _destination = null;
+      } else {
+        _destination = building;
+        _destinationIsMe = false;
+        if (_origin == building) _origin = null;
+        if (_origin == null && !_originIsMe && _myLocation != null) {
+          _originIsMe = true;
+        }
+      }
       _selectedBuilding = null;
       _routeClasses = null;
+      _routeRequested = false;
     });
     await _fetchRoute();
   }
 
-  /// 시트의 "출발" — 고른 건물을 출발점으로 길안내 화면으로 넘어간다.
-  /// 도착은 위 입력칸을 누르거나 지도에서 건물을 눌러 고른다.
-  Future<void> _startFromSelected() async {
-    final building = _selectedBuilding;
-    if (building == null) return;
-    setState(() {
-      _origin = building;
-      _originIsMe = false;
-      _destination = null;
-      _destinationIsMe = false;
-      _selectedBuilding = null;
-      _routeClasses = null;
-    });
-    await _fetchRoute();
-  }
-
-  /// 지도에서 건물 자리를 누르면 차례대로 출발 → 도착으로 정한다.
-  /// - 출발이 비어 있으면(기본 화면 포함) 누른 건물이 출발.
-  /// - 출발만 있으면 누른 건물이 도착, 바로 길을 그린다.
-  /// - 둘 다 있으면 누른 건물을 새 출발로 다시 시작한다.
+  /// 지도에서 건물 자리를 누르면 그 건물의 "출발지 · 도착지" 시트를 띄운다.
   /// 건물에서 먼 곳을 누르면 아래 시트만 접는다.
-  Future<void> _onMapTap(LatLng latLng) async {
+  void _onMapTap(LatLng latLng) {
     if (_pickerTarget != _PickerTarget.none) return;
     final building = nearestCampusBuilding(
       GeoPoint(lat: latLng.latitude, lng: latLng.longitude),
     );
-    if (building == null) {
-      // 건물이 아닌 곳을 누르면 아래 시트를 접어 지도를 넓게 보여 준다.
-      setState(() => _sheetHidden = true);
-      return;
-    }
-    final hasOrigin = _origin != null || _originIsMe;
-    final hasDestination = _destination != null || _destinationIsMe;
-    // 출발 건물을 한 번 더 누른 것(두 번 톡톡 포함)은 도착으로 치지 않는다.
-    if (hasOrigin && !hasDestination && building == _origin) return;
     setState(() {
-      if (hasOrigin && !hasDestination) {
-        _destination = building;
-        _destinationIsMe = false;
-      } else if (!hasOrigin && hasDestination) {
-        _origin = building;
-        _originIsMe = false;
+      if (building == null) {
+        // 건물이 아닌 곳을 누르면 아래 시트를 접어 지도를 넓게 보여 준다.
+        _sheetHidden = true;
       } else {
-        _origin = building;
-        _originIsMe = false;
-        _destination = null;
-        _destinationIsMe = false;
+        _selectedBuilding = building;
+        _sheetHidden = false;
       }
-      _selectedBuilding = null;
-      _routeClasses = null;
     });
-    await _fetchRoute();
   }
 
   void _onMarkerTap(String markerId) {
@@ -548,26 +526,6 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     for (final name in campusMapCategories[index].places) ?_findBuilding(name),
   ];
 
-  Future<void> _setOriginFromSelected() async {
-    final building = _selectedBuilding;
-    if (building == null) return;
-    setState(() {
-      _origin = building;
-      _selectedBuilding = null;
-    });
-    await _fetchRoute();
-  }
-
-  Future<void> _setDestinationFromSelected() async {
-    final building = _selectedBuilding;
-    if (building == null) return;
-    setState(() {
-      _destination = building;
-      _selectedBuilding = null;
-    });
-    await _fetchRoute();
-  }
-
   void _reset() {
     setState(() {
       _origin = null;
@@ -577,6 +535,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _route = null;
       _selectedBuilding = null;
       _routeClasses = null;
+      _routeRequested = false;
       _sheetHidden = false;
     });
   }
@@ -609,7 +568,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     // 현재 위치 표시가 대신한다).
     final start = _isRouteMode && !_originIsMe ? _originPoint : null;
     final end = _isRouteMode && !_destinationIsMe ? _destinationPoint : null;
-    final picked = _isRouteMode ? null : _selectedBuilding;
+    final picked = _selectedBuilding;
     final location = _myLocation;
     return [
       for (final b in places)
@@ -706,6 +665,17 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     );
   }
 
+  /// 길안내 시트의 회색 한 줄 — 길을 그렸으면 "걸어서 N분 · Nm", 아니면
+  /// 아직 비어 있는 칸을 알려 준다.
+  String? _routeSubtitle(CampusRoute? route) {
+    if (route != null) {
+      return '걸어서 ${route.walkMinutes}분 · ${route.distanceMeters.round()}m';
+    }
+    if (_originLabel == null) return '출발지를 골라 주세요';
+    if (_destinationLabel == null) return '도착지를 골라 주세요';
+    return '$_originLabel에서 출발';
+  }
+
   @override
   Widget build(BuildContext context) {
     final route = _route;
@@ -777,10 +747,12 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 ),
               ),
             ),
-            // 길안내 화면 아래 시트. 도착까지 정해야 "걸어서 N분"과 길 안내가
-            // 나온다. 예전 "안내 시작" 시트(RouteSheet)는 숨겨 두었다. "건물
-            // 선택" 패널이 열려 있거나 지도 빈 곳을 눌렀으면 숨긴다.
+            // 길안내 화면 아래 시트. 출발지·도착지를 다 정하면 "경로 보기"가
+            // 켜지고, 누르면 길과 "걸어서 N분"이 나온다. 건물을 골라
+            // "출발지 · 도착지" 시트가 떠 있거나, "건물 선택" 패널이 열려
+            // 있거나, 지도 빈 곳을 눌렀으면 숨긴다.
             if (_isRouteMode &&
+                selected == null &&
                 !_sheetHidden &&
                 _pickerTarget == _PickerTarget.none)
               Positioned(
@@ -793,22 +765,19 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                       _destinationLabel ??
                       _originLabel ??
                       '',
-                  walkMinutes: _destinationLabel == null
-                      ? null
-                      : route?.walkMinutes,
-                  distanceMeters: _destinationLabel == null
-                      ? null
-                      : route?.distanceMeters,
+                  subtitle: _routeSubtitle(route),
                   onClose: () => setState(() => _sheetHidden = true),
-                  onReset: _reset,
-                  onStart: route == null ? null : _startGuidance,
+                  showButton: route == null,
+                  onShowRoute: _originPoint != null && _destinationPoint != null
+                      ? _showRoute
+                      : null,
                 ),
               ),
-            // 건물을 고르면 아래 끝에 붙는 "출발 · 도착" 시트(시안 "해당 건물
-            // 선택 시"). 예전 "층별 안내 · 길 알려줘" 시트(BuildingSheet)는
+            // 건물을 고르면 아래 끝에 붙는 "출발지 · 도착지" 시트(시안 "해당
+            // 건물 선택 시"). 길안내 화면에서 지도의 건물을 눌러도 같은 시트를
+            // 띄운다. 예전 "층별 안내 · 길 알려줘" 시트(BuildingSheet)는
             // 사용자 요청으로 숨겨 두었다.
-            if (!_isRouteMode &&
-                selected != null &&
+            if (selected != null &&
                 !_sheetHidden &&
                 _pickerTarget == _PickerTarget.none)
               Positioned(
@@ -817,9 +786,9 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 bottom: 0,
                 child: BuildingEndpointSheet(
                   buildingName: selected.name,
-                  onClose: () => _selectBuilding(null),
-                  onSetOrigin: _startFromSelected,
-                  onSetDestination: _showDirections,
+                  onClose: () => setState(() => _selectedBuilding = null),
+                  onSetOrigin: () => _setSelectedAs(origin: true),
+                  onSetDestination: () => _setSelectedAs(origin: false),
                 ),
               ),
             // 길찾기에 쓰는 길 자료의 출처. 아래쪽 카카오 로고를 가리지 않게
@@ -860,21 +829,6 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 child: _MyLocationButton(
                   loading: _locating,
                   onTap: () => _loadMyLocation(moveCamera: true),
-                ),
-              ),
-            // 핀을 다시 켜고 길안내 중에 핀을 누르면 예전 카드를 쓴다.
-            if (_isRouteMode &&
-                selected != null &&
-                _pickerTarget == _PickerTarget.none)
-              Positioned(
-                left: 10,
-                right: 10,
-                bottom: 22,
-                child: BuildingDetailCard(
-                  buildingName: selected.name,
-                  onClose: () => setState(() => _selectedBuilding = null),
-                  onSetOrigin: _setOriginFromSelected,
-                  onSetDestination: _setDestinationFromSelected,
                 ),
               ),
             if (_pickerTarget != _PickerTarget.none) ...[

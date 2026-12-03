@@ -4,8 +4,8 @@ import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../campus_map_colors.dart';
 
-/// 지도 기본 화면에서 건물을 고르면 아래에서 올라오는 시트(시안 "해당 건물
-/// 선택 시") — 건물 이름, 닫기(X), "출발" · "도착" 버튼.
+/// 지도에서 건물을 고르면 아래에서 올라오는 시트(시안 "해당 건물 선택 시")
+/// — 건물 이름, 닫기(X), "출발지" · "도착지" 버튼.
 class BuildingEndpointSheet extends StatelessWidget {
   const BuildingEndpointSheet({
     super.key,
@@ -18,10 +18,10 @@ class BuildingEndpointSheet extends StatelessWidget {
   final String buildingName;
   final VoidCallback onClose;
 
-  /// "출발" — 이 건물에서 출발.
+  /// "출발지" — 이 건물을 출발지로.
   final VoidCallback onSetOrigin;
 
-  /// "도착" — 이 건물로 가는 길.
+  /// "도착지" — 이 건물을 도착지로.
   final VoidCallback onSetDestination;
 
   @override
@@ -29,94 +29,81 @@ class BuildingEndpointSheet extends StatelessWidget {
     return _CampusBottomSheet(
       title: buildingName,
       onClose: onClose,
-      left: _SheetButton(
-        label: '출발',
-        background: AppColors.blueSoft,
-        foreground: AppColors.blue,
-        onTap: onSetOrigin,
-      ),
-      right: _SheetButton(
-        label: '도착',
-        background: AppColors.blue,
-        foreground: Colors.white,
-        onTap: onSetDestination,
-      ),
+      buttons: [
+        _SheetButton(
+          label: '출발지',
+          background: AppColors.blueSoft,
+          foreground: AppColors.blue,
+          onTap: onSetOrigin,
+        ),
+        _SheetButton(
+          label: '도착지',
+          background: AppColors.blue,
+          foreground: Colors.white,
+          onTap: onSetDestination,
+        ),
+      ],
     );
   }
 }
 
-/// 길안내 화면 아래 시트 — 도착(없으면 출발) 이름, 둘 다 있을 때만
-/// "걸어서 N분 · Nm", "초기화" · "길 안내" 버튼. 도착이 없으면 길 안내는
-/// 회색으로 눌리지 않는다.
+/// 길안내 화면 아래 시트 — 도착(없으면 출발) 이름과 회색 한 줄([subtitle]).
+/// 길을 아직 안 그렸으면 "경로 보기" 버튼을 보여 준다. 출발지·도착지가
+/// 다 정해지기 전엔 회색으로 눌리지 않는다. 길을 그린 뒤엔 버튼이 없다.
 class RouteSummarySheet extends StatelessWidget {
   const RouteSummarySheet({
     super.key,
     required this.title,
     required this.onClose,
-    required this.onReset,
-    required this.onStart,
-    this.walkMinutes,
-    this.distanceMeters,
-  });
-
-  final String title;
-  final int? walkMinutes;
-  final double? distanceMeters;
-  final VoidCallback onClose;
-  final VoidCallback onReset;
-
-  /// null이면 "길 안내"를 회색으로 막는다(도착이 아직 없을 때).
-  final VoidCallback? onStart;
-
-  @override
-  Widget build(BuildContext context) {
-    final walk = walkMinutes;
-    final distance = distanceMeters;
-    final start = onStart;
-    return _CampusBottomSheet(
-      title: title,
-      subtitle: walk != null && distance != null
-          ? '걸어서 $walk분 · ${distance.round()}m'
-          : null,
-      onClose: onClose,
-      leftFlex: 1,
-      rightFlex: 2,
-      left: _SheetButton(
-        label: '초기화',
-        background: AppColors.fill,
-        foreground: CampusMapColors.secondaryButtonText,
-        onTap: onReset,
-      ),
-      right: _SheetButton(
-        label: '길 안내',
-        background: start == null ? AppColors.fillDisabled : AppColors.blue,
-        foreground: start == null ? AppColors.textMuted : Colors.white,
-        onTap: start,
-      ),
-    );
-  }
-}
-
-/// 화면 아래 끝까지 붙는 흰 시트 틀 — 손잡이, 제목 + X, (있으면) 회색 한 줄,
-/// 버튼 두 개. 홈 바(아래 안전 영역)만큼 아래 여백을 준다.
-class _CampusBottomSheet extends StatelessWidget {
-  const _CampusBottomSheet({
-    required this.title,
-    required this.onClose,
-    required this.left,
-    required this.right,
+    required this.showButton,
+    required this.onShowRoute,
     this.subtitle,
-    this.leftFlex = 1,
-    this.rightFlex = 1,
   });
 
   final String title;
   final String? subtitle;
   final VoidCallback onClose;
-  final Widget left;
-  final Widget right;
-  final int leftFlex;
-  final int rightFlex;
+
+  /// "경로 보기" 버튼을 보여 줄지(길을 그린 뒤엔 false).
+  final bool showButton;
+
+  /// null이면 "경로 보기"를 회색으로 막는다(출발지·도착지가 다 없을 때).
+  final VoidCallback? onShowRoute;
+
+  @override
+  Widget build(BuildContext context) {
+    final show = onShowRoute;
+    return _CampusBottomSheet(
+      title: title,
+      subtitle: subtitle,
+      onClose: onClose,
+      buttons: [
+        if (showButton)
+          _SheetButton(
+            label: '경로 보기',
+            background: show == null ? AppColors.fillDisabled : AppColors.blue,
+            foreground: show == null ? AppColors.textMuted : Colors.white,
+            onTap: show,
+          ),
+      ],
+    );
+  }
+}
+
+/// 화면 아래 끝까지 붙는 흰 시트 틀 — 손잡이, 제목 + X, (있으면) 회색 한 줄,
+/// 버튼들(같은 너비로 나란히, 없으면 생략). 홈 바(아래 안전 영역)만큼 아래 여백을 준다.
+class _CampusBottomSheet extends StatelessWidget {
+  const _CampusBottomSheet({
+    required this.title,
+    required this.onClose,
+    required this.buttons,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final VoidCallback onClose;
+  final List<Widget> buttons;
 
   @override
   Widget build(BuildContext context) {
@@ -194,14 +181,18 @@ class _CampusBottomSheet extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(flex: leftFlex, child: left),
-              const SizedBox(width: 10),
-              Expanded(flex: rightFlex, child: right),
-            ],
-          ),
+          if (buttons.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                for (var i = 0; i < buttons.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(child: buttons[i]),
+                ],
+              ],
+            ),
+          ] else
+            const SizedBox(height: 8),
         ],
       ),
     );
