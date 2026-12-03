@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/academic_schedule_service.dart';
+import '../../services/notice_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/service_factory.dart';
 import '../../theme/app_colors.dart';
@@ -17,6 +18,7 @@ import 'event_edit_screen.dart';
 import 'models/calendar_event.dart';
 import 'services/academic_schedule_merge.dart';
 import 'services/calendar_event_storage.dart';
+import 'services/related_notice_finder.dart';
 import '../home/widgets/home_bottom_nav.dart';
 import 'widgets/calendar_colors.dart';
 import 'widgets/calendar_expanded_grid.dart';
@@ -24,6 +26,7 @@ import 'widgets/calendar_month_grid.dart';
 import 'widgets/event_delete_dialog.dart';
 import 'widgets/event_detail_sheet.dart';
 import 'widgets/event_row.dart';
+import 'widgets/related_notice_sheet.dart';
 import 'widgets/reminder_past_dialog.dart';
 import 'widgets/reminder_set_dialog.dart';
 import 'widgets/reminder_settings_sheet.dart';
@@ -43,10 +46,20 @@ enum _ReminderResult { ok, denied, past }
 /// 알림은 그대로 울리는" 불일치가 생긴다. 받기에 실패하면 저장된 일정을 그대로
 /// 보여주고 안내만 띄운다.
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({this.onTabTap, this.scheduleService, super.key});
+  const CalendarScreen({
+    this.onTabTap,
+    this.scheduleService,
+    this.noticeSearch,
+    this.noticeService,
+    super.key,
+  });
 
   /// 테스트용 주입 지점.
   final AcademicScheduleServiceBase? scheduleService;
+
+  /// "관련 공지 보기"의 학사공지 제목 검색과 공지 상세 서비스(테스트용 주입 지점).
+  final NoticeTitleSearch? noticeSearch;
+  final NoticeServiceBase? noticeService;
 
   /// 하단 탭 바를 눌렀을 때 호출된다(홈이 그 탭 화면으로 바꿔 준다). 없으면 이전
   /// 화면으로 돌아가기만 한다.
@@ -62,6 +75,13 @@ class _CalendarScreenState extends State<CalendarScreen>
   final _notifications = NotificationService.instance;
   late final AcademicScheduleServiceBase _scheduleService =
       widget.scheduleService ?? ServiceFactory.academicSchedule();
+
+  /// 학사공지는 로그인 없이 읽혀서 로그인 쿠키 없이 만든다.
+  late final NoticeService _defaultNoticeService = NoticeService();
+  late final NoticeServiceBase _noticeService =
+      widget.noticeService ?? _defaultNoticeService;
+  late final NoticeTitleSearch _noticeSearch =
+      widget.noticeSearch ?? _defaultNoticeService.searchAcademicTitles;
 
   DateTime _focusedMonth = DateTime(DateTime.now().year, DateTime.now().month);
   DateTime? _selectedDate = DateTime(
@@ -632,6 +652,13 @@ class _CalendarScreenState extends State<CalendarScreen>
         await _confirmAndDelete(event);
       case EventDetailAction.edit:
         await _openEditor(event);
+      case EventDetailAction.relatedNotices:
+        await showRelatedNoticeSheet(
+          context,
+          event: event,
+          search: _noticeSearch,
+          detailService: _noticeService,
+        );
     }
   }
 

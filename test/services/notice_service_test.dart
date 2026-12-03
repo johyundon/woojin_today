@@ -171,6 +171,30 @@ void main() {
     });
   });
 
+  test('searchAcademicTitles는 학사공지 게시판을 제목으로 검색한다', () async {
+    final log = <http.Request>[];
+    final service = NoticeService(
+      client: MockClient((request) async {
+        log.add(request);
+        return http.Response.bytes(
+          utf8.encode(_list([_row(title: '2026학년도 겨울계절학기 시행 안내')])),
+          200,
+        );
+      }),
+    );
+
+    final items = await service.searchAcademicTitles('계절학기');
+
+    expect(log.single.url.path, '/bbs/daejin/188/artclList.do');
+    expect(log.single.url.queryParameters, {
+      'srchColumn': 'sj',
+      'srchWrd': '계절학기',
+      'page': '1',
+    });
+    expect(items.single.title, '2026학년도 겨울계절학기 시행 안내');
+    expect(items.single.tag, NoticeTag.academic);
+  });
+
   group('parseDetail', () {
     test('정보·본문·첨부를 뽑는다', () {
       final d = NoticeService.parseDetail(_detail);
