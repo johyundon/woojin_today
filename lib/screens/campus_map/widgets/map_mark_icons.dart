@@ -26,9 +26,33 @@ enum MapMarkKind {
 /// 그림 안의 [anchor](왼쪽 위 0,0 ~ 오른쪽 아래 1,1) 자리가 좌표에 온다.
 typedef MapMarkIcon = ({Widget child, Size size, Offset anchor});
 
+/// 끝이 뾰족한 핀(건물·장소·도착)을 예전 크기에서 얼마로 줄일지. 동료
+/// 피드백(2026-12-09) "핀이 크다"로 70%. 점 모양(출발·내 위치)은 그대로.
+const double mapPinScale = 0.7;
+
+const _scaledKinds = {
+  MapMarkKind.place,
+  MapMarkKind.selectedBuilding,
+  MapMarkKind.routeEnd,
+};
+
+/// 지도에 올릴 표시 그림. 핀은 [mapPinScale]만큼 통째로 줄인다(모양·여백
+/// 비율이 그대로라 [anchor]도 그대로 맞는다).
+MapMarkIcon mapMarkIcon(MapMarkKind kind) {
+  final base = _baseMarkIcon(kind);
+  if (!_scaledKinds.contains(kind)) return base;
+  return (
+    child: FittedBox(
+      child: SizedBox.fromSize(size: base.size, child: base.child),
+    ),
+    size: base.size * mapPinScale,
+    anchor: base.anchor,
+  );
+}
+
 /// 예전 웹 지도에서 HTML로 그리던 표시를 같은 크기·색·그림자로 다시 그린다.
 /// 그림자가 잘리지 않게 그림 둘레에 여백을 두고, 그만큼 [anchor]를 맞췄다.
-MapMarkIcon mapMarkIcon(MapMarkKind kind) => switch (kind) {
+MapMarkIcon _baseMarkIcon(MapMarkKind kind) => switch (kind) {
   MapMarkKind.place => (
     child: const Icon(
       Icons.location_on,

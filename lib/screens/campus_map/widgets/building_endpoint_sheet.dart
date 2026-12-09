@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
@@ -7,7 +9,10 @@ import '../models/campus_rooms.dart';
 
 /// 지도에서 건물을 고르면 아래에서 올라오는 시트(시안 "해당 건물 선택 시")
 /// — 건물 이름, 닫기(X), (있으면) 층별 강의실 목록, "출발지" · "도착지" 버튼.
-class BuildingEndpointSheet extends StatelessWidget {
+///
+/// 강의실이 있으면 시간표 시트처럼 위쪽(손잡이·이름)을 끌어 높이를 바꾼다
+/// (화면의 25%·50%·90%에 멈춤, 처음 50%). 25%에선 이름·버튼만 남는다.
+class BuildingEndpointSheet extends StatefulWidget {
   const BuildingEndpointSheet({
     super.key,
     required this.buildingName,
@@ -29,29 +34,95 @@ class BuildingEndpointSheet extends StatelessWidget {
   /// "도착지" — 이 건물을 도착지로.
   final VoidCallback onSetDestination;
 
+  /// 시트가 멈추는 높이(화면 높이 비율, 낮은 것부터). 동료 피드백(2026-12-09).
+  static const List<double> sheetStops = [0.25, 0.5, 0.9];
+
+  @override
+  State<BuildingEndpointSheet> createState() => _BuildingEndpointSheetState();
+}
+
+class _BuildingEndpointSheetState extends State<BuildingEndpointSheet> {
+  static const double _startFraction = 0.5;
+  double _fraction = _startFraction;
+
+  @override
+  void didUpdateWidget(BuildingEndpointSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 다른 건물을 고르면 처음 높이로 다시 연다.
+    if (oldWidget.buildingName != widget.buildingName) {
+      _fraction = _startFraction;
+    }
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    final h = MediaQuery.sizeOf(context).height;
+    final stops = BuildingEndpointSheet.sheetStops;
+    setState(() {
+      _fraction = (_fraction - details.delta.dy / h).clamp(
+        stops.first,
+        stops.last,
+      );
+    });
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    setState(() {
+      _fraction = snapSheetFraction(
+        BuildingEndpointSheet.sheetStops,
+        _fraction,
+        details.velocity.pixelsPerSecond.dy,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final rooms = widget.rooms;
+    final draggable = rooms.isNotEmpty;
     return _CampusBottomSheet(
-      title: buildingName,
+      title: widget.buildingName,
       subtitle: rooms.isEmpty ? null : '강의실 ${rooms.length}개',
-      onClose: onClose,
+      onClose: widget.onClose,
       body: rooms.isEmpty ? null : _RoomList(rooms: rooms),
+      heightFraction: draggable ? _fraction : null,
+      onDragUpdate: draggable ? _onDragUpdate : null,
+      onDragEnd: draggable ? _onDragEnd : null,
       buttons: [
         _SheetButton(
           label: '출발지',
           background: AppColors.blueSoft,
           foreground: AppColors.blue,
-          onTap: onSetOrigin,
+          onTap: widget.onSetOrigin,
         ),
         _SheetButton(
           label: '도착지',
           background: AppColors.blue,
           foreground: Colors.white,
-          onTap: onSetDestination,
+          onTap: widget.onSetDestination,
         ),
       ],
     );
   }
+}
+
+/// 손을 뗀 시트 높이를 [stops] 중 하나에 붙인다. 가장 가까운 높이로 가고,
+/// 빠르게 튕기면(초당 300 넘게, [velocity]는 아래가 +) 그 방향의 다음 높이로.
+double snapSheetFraction(List<double> stops, double current, double velocity) {
+  if (velocity < -300) {
+    return stops.firstWhere(
+      (s) => s > current + 0.01,
+      orElse: () => stops.last,
+    );
+  }
+  if (velocity > 300) {
+    return stops.lastWhere(
+      (s) => s < current - 0.01,
+      orElse: () => stops.first,
+    );
+  }
+  return stops.reduce(
+    (a, b) => (a - current).abs() <= (b - current).abs() ? a : b,
+  );
 }
 
 /// 길안내 화면 아래 시트 — 도착(없으면 출발) 이름과 회색 한 줄([subtitle]).
@@ -106,6 +177,9 @@ class _CampusBottomSheet extends StatelessWidget {
     required this.buttons,
     this.subtitle,
     this.body,
+    this.heightFraction,
+    this.onDragUpdate,
+    this.onDragEnd,
   });
 
   final String title;
@@ -116,22 +190,28 @@ class _CampusBottomSheet extends StatelessWidget {
   /// 제목 아래, 버튼 위에 넣을 내용(강의실 목록 등).
   final Widget? body;
 
+  /// 시트 높이(화면 높이 비율). null이면 내용 높이대로. 주면 [body]가 남는
+  /// 칸을 채우고, 칸이 너무 좁으면 [body]를 숨긴다.
+  final double? heightFraction;
+
+  /// 위쪽(손잡이·제목)을 위아래로 끌 때.
+  final GestureDragUpdateCallback? onDragUpdate;
+  final GestureDragEndCallback? onDragEnd;
+
+  /// 목록 없이 손잡이·제목·회색 줄·버튼만 들어가는 높이(아래 여백 빼고).
+  static const double _collapsedHeight = 176;
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final bottomPadding = bottomInset > 16 ? bottomInset : 16.0;
     final subtitle = this.subtitle;
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        8,
-        16,
-        bottomInset > 16 ? bottomInset : 16,
-      ),
-      decoration: const BoxDecoration(
-        color: CampusMapColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: CampusMapColors.sheetShadow,
-      ),
+    final fraction = heightFraction;
+    final body = this.body;
+    final header = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragUpdate: onDragUpdate,
+      onVerticalDragEnd: onDragEnd,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -192,7 +272,40 @@ class _CampusBottomSheet extends StatelessWidget {
               ),
             ),
           ],
-          if (body case final body?) ...[const SizedBox(height: 12), body],
+        ],
+      ),
+    );
+    final Widget? bodySlot = body == null
+        ? null
+        : fraction == null
+        ? body
+        // 높이가 정해진 시트: 목록이 남는 칸을 채우고, 너무 좁으면(25%) 숨긴다.
+        : Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => box.maxHeight < 48
+                  ? const SizedBox.shrink()
+                  : SizedBox(height: box.maxHeight, child: body),
+            ),
+          );
+    return Container(
+      height: fraction == null
+          ? null
+          : math.max(
+              MediaQuery.sizeOf(context).height * fraction,
+              _collapsedHeight + bottomPadding,
+            ),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
+      decoration: const BoxDecoration(
+        color: CampusMapColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: CampusMapColors.sheetShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          header,
+          if (bodySlot != null) ...[const SizedBox(height: 12), bodySlot],
           if (buttons.isNotEmpty) ...[
             SizedBox(height: body == null ? 24 : 16),
             Row(
@@ -252,8 +365,7 @@ class _SheetButton extends StatelessWidget {
 }
 
 /// 건물 시트의 강의실 목록 — 층마다 "N층" 제목 아래 "번호 · 이름" 줄.
-/// 강의실이 많은 건물에서도 시트가 화면을 다 덮지 않게 높이를 화면의
-/// 35%로 묶고 그 안에서만 스크롤한다.
+/// 시트 높이가 정한 칸 안에서 스크롤한다.
 class _RoomList extends StatelessWidget {
   const _RoomList({required this.rooms});
 
@@ -273,16 +385,13 @@ class _RoomList extends StatelessWidget {
     }
     final floors = byFloor.keys.toList()
       ..sort((a, b) => (a ?? 99).compareTo(b ?? 99));
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.35;
     return Container(
       key: const ValueKey('building-room-list'),
-      constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: BoxDecoration(
         color: AppColors.fill,
         borderRadius: BorderRadius.circular(14),
       ),
       child: ListView(
-        shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
         children: [
           for (final floor in floors) ...[

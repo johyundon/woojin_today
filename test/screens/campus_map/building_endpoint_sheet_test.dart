@@ -53,8 +53,8 @@ void main() {
     await pump('체육관');
     expect(find.text('강의실 4개'), findsOneWidget);
     expect(find.text('2층'), findsOneWidget);
-    expect(find.text('체237'), findsOneWidget);
-    expect(find.text('스포츠과학측정실및실험실'), findsOneWidget);
+    expect(find.text('체237', skipOffstage: false), findsOneWidget);
+    expect(find.text('스포츠과학측정실및실험실', skipOffstage: false), findsOneWidget);
 
     await pump('본관');
     expect(find.byKey(const ValueKey('building-room-list')), findsNothing);
@@ -123,5 +123,62 @@ void main() {
 
     expect(find.text('걸어서 6분 · 420m'), findsOneWidget);
     expect(find.text('경로 보기'), findsNothing);
+  });
+
+  group('강의실 있는 건물 시트를 끌어 올리고 내린다(시간표 시트처럼)', () {
+    Future<void> pump(WidgetTester tester) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: BuildingEndpointSheet(
+              buildingName: '체육관',
+              rooms: roomsInBuilding('체육관'),
+              onClose: () {},
+              onSetOrigin: () {},
+              onSetDestination: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    double sheetHeight(WidgetTester tester) =>
+        tester.getSize(find.byType(BuildingEndpointSheet)).height;
+    final list = find.byKey(const ValueKey('building-room-list'));
+
+    testWidgets('처음엔 화면 절반 높이로 연다', (tester) async {
+      await pump(tester);
+      final screen =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      expect(sheetHeight(tester), closeTo(screen * 0.5, 1));
+      expect(list, findsOneWidget);
+    });
+
+    testWidgets('위로 끌면 90%, 아래로 끌면 25%에 멈추고 목록은 숨긴다', (tester) async {
+      await pump(tester);
+      final screen =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+
+      await tester.drag(find.text('체육관'), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(sheetHeight(tester), closeTo(screen * 0.9, 1));
+
+      await tester.drag(find.text('체육관'), const Offset(0, 500));
+      await tester.pumpAndSettle();
+      expect(sheetHeight(tester), lessThan(screen * 0.5));
+      expect(list, findsNothing);
+      expect(find.text('출발지'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  test('손을 떼면 가까운 멈춤 높이, 빠르게 튕기면 그 방향 다음 높이', () {
+    const stops = BuildingEndpointSheet.sheetStops;
+    expect(stops, [0.25, 0.5, 0.9]);
+    expect(snapSheetFraction(stops, 0.6, 0), 0.5);
+    expect(snapSheetFraction(stops, 0.8, 0), 0.9);
+    expect(snapSheetFraction(stops, 0.52, -800), 0.9);
+    expect(snapSheetFraction(stops, 0.48, 800), 0.25);
   });
 }

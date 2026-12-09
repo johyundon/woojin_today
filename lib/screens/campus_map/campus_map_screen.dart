@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -64,6 +65,16 @@ const bool _showBuildingPins = false;
 /// 처음 확대 단계. 새 지도(kakao_map_sdk)는 숫자가 클수록 확대된다(예전 웹
 /// 지도의 4단계에 맞춘 값).
 const int _initialZoomLevel = 16;
+
+/// 검색·시간표에서 건물을 정해 지도를 볼 때 확대 단계. 캠퍼스 전체(16)로는
+/// 핀이 어느 건물에 꽂혔는지 안 보이고, 18은 큰 건물(체육관)이 모서리만
+/// 보여서 17(건물과 주변 길이 함께 보임)로 둔다(시뮬레이터 확인 2026-12-09).
+const int campusBuildingZoomLevel = 17;
+
+/// 지도를 처음 열 때 확대 단계. 건물을 정해 열면 그 건물이 크게 보이게,
+/// 아니면 캠퍼스 전체가 보이게.
+int campusMapInitialZoom(CampusBuilding? selected) =>
+    selected == null ? _initialZoomLevel : campusBuildingZoomLevel;
 
 /// 지도를 옮길 때 부드럽게 움직이는 시간(밀리초).
 const _cameraAnimation = CameraAnimation(300);
@@ -262,6 +273,25 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     );
   }
 
+  /// 이 화면을 덮은 검색 화면이 다 닫힐 때까지 기다린다. 닫히는 동안 보낸
+  /// 지도 이동 명령은 카카오 지도(iOS)가 무시해서, 검색으로 고른 건물로
+  /// 지도가 안 움직였다(2026-12-09 시뮬레이터에서 확인).
+  Future<void> _waitUntilUncovered() async {
+    final animation = ModalRoute.of(context)?.secondaryAnimation;
+    if (animation == null || animation.status == AnimationStatus.dismissed) {
+      return;
+    }
+    final done = Completer<void>();
+    void onStatus(AnimationStatus status) {
+      if (status != AnimationStatus.dismissed) return;
+      animation.removeStatusListener(onStatus);
+      done.complete();
+    }
+
+    animation.addStatusListener(onStatus);
+    await done.future;
+  }
+
   void _openOriginPicker() => _openEndpointSearch(editingOrigin: true);
 
   void _openDestinationPicker() => _openEndpointSearch(editingOrigin: false);
@@ -285,6 +315,8 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       ),
     );
     if (!mounted || result == null) return;
+    await _waitUntilUncovered();
+    if (!mounted) return;
     final origin = result.origin;
     setState(() {
       if (origin != null) {
@@ -418,9 +450,11 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       ),
     );
     if (!mounted || result == null) return;
+    await _waitUntilUncovered();
+    if (!mounted) return;
     final origin = result.origin;
     if (origin == null) {
-      _selectBuilding(result.destination);
+      _selectBuilding(result.destination, zoomLevel: campusBuildingZoomLevel);
       return;
     }
     setState(() {
@@ -436,8 +470,9 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   }
 
   /// 기본 화면에서 건물을 고른다 — 지도를 그 건물로 옮기고(핀과 아래
-  /// 출발·도착 시트가 뜬다), 그려 둔 길은 지운다.
-  void _selectBuilding(CampusBuilding? building) {
+  /// 출발·도착 시트가 뜬다), 그려 둔 길은 지운다. [zoomLevel]을 주면
+  /// 그 단계로 확대도 한다(검색으로 고른 때).
+  void _selectBuilding(CampusBuilding? building, {int? zoomLevel}) {
     setState(() {
       _pickerTarget = _PickerTarget.none;
       _selectedBuilding = building;
@@ -445,7 +480,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _route = null;
     });
     if (building == null) return;
-    _panTo(building.lat, building.lng);
+    _panTo(building.lat, building.lng, zoomLevel: zoomLevel);
   }
 
   /// 시트의 "출발지"·"도착지" — 고른 건물을 그 칸에 넣는다(다른 칸은 그대로,
@@ -557,6 +592,9 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     final b? => LatLng(b.lat, b.lng),
     null => _defaultCenter,
   };
+
+  /// 처음 확대 단계. 고른 건물이 있으면 건물이 크게 보이게.
+  late final int _initialZoom = campusMapInitialZoom(_selectedBuilding);
 
   /// 지도에 올릴 표시들. 칩을 골랐으면 그 종류 장소의 핀(전체 핀은 숨김),
   /// 기본 화면에서 고른 건물, 길안내 중인 출발·도착 건물, 현재 위치.
@@ -694,7 +732,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
             KakaoMap(
               option: KakaoMapOption(
                 position: _initialCenter,
-                zoomLevel: _initialZoomLevel,
+                zoomLevel: _initialZoom,
               ),
               onMapReady: (controller) {
                 _mapController = controller;
@@ -748,6 +786,17 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 ),
               ),
             ),
+            // 시안대로 현재 위치 버튼은 위쪽 흰 카드 바로 아래 오른쪽에 둔다.
+            // 아래 시트를 끌어 올리면 시트가 버튼을 덮도록 시트보다 먼저 그린다.
+            if (_pickerTarget == _PickerTarget.none)
+              Positioned(
+                top: _headerHeight + 16,
+                right: 16,
+                child: _MyLocationButton(
+                  loading: _locating,
+                  onTap: () => _loadMyLocation(moveCamera: true),
+                ),
+              ),
             // 길안내 화면 아래 시트. 출발지·도착지를 다 정하면 "경로 보기"가
             // 켜지고, 누르면 길과 "걸어서 N분"이 나온다. 건물을 골라
             // "출발지 · 도착지" 시트가 떠 있거나, "건물 선택" 패널이 열려
@@ -821,16 +870,6 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                       ],
                     ),
                   ),
-                ),
-              ),
-            // 시안대로 현재 위치 버튼은 위쪽 흰 카드 바로 아래 오른쪽에 둔다.
-            if (_pickerTarget == _PickerTarget.none)
-              Positioned(
-                top: _headerHeight + 16,
-                right: 16,
-                child: _MyLocationButton(
-                  loading: _locating,
-                  onTap: () => _loadMyLocation(moveCamera: true),
                 ),
               ),
             if (_pickerTarget != _PickerTarget.none) ...[

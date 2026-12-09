@@ -19,4 +19,18 @@ void main() {
       expect(icon.anchor.dy, inInclusiveRange(0, 1));
     });
   }
+
+  test('끝이 뾰족한 핀(건물·장소·도착)은 예전 크기의 70%로 줄인다', () {
+    expect(
+      mapMarkIcon(MapMarkKind.selectedBuilding).size,
+      const Size(56, 60) * 0.7,
+    );
+    expect(mapMarkIcon(MapMarkKind.place).size, const Size(40, 40) * 0.7);
+    expect(mapMarkIcon(MapMarkKind.routeEnd).size, const Size(56, 60) * 0.7);
+  });
+
+  test('점 모양(출발·내 위치)은 크기를 그대로 둔다', () {
+    expect(mapMarkIcon(MapMarkKind.routeStart).size, const Size(32, 32));
+    expect(mapMarkIcon(MapMarkKind.myLocation).size, const Size(36, 36));
+  });
 }
