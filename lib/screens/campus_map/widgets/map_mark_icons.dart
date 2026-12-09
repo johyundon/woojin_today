@@ -27,8 +27,8 @@ enum MapMarkKind {
 typedef MapMarkIcon = ({Widget child, Size size, Offset anchor});
 
 /// 끝이 뾰족한 핀(건물·장소·도착)을 예전 크기에서 얼마로 줄일지. 동료
-/// 피드백(2026-12-09) "핀이 크다"로 70%. 점 모양(출발·내 위치)은 그대로.
-const double mapPinScale = 0.7;
+/// 피드백(2026-12-09) "핀이 크다"로 70% → 그래도 커서 60%. 점 모양(출발·내 위치)은 그대로.
+const double mapPinScale = 0.6;
 
 const _scaledKinds = {
   MapMarkKind.place,
