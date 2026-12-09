@@ -20,17 +20,17 @@ void main() {
     });
   }
 
-  test('끝이 뾰족한 핀(건물·장소·도착)은 예전 크기의 60%로 줄인다', () {
+  test('핀(건물·장소·도착)과 출발 점은 예전 크기의 60%로 줄인다', () {
     expect(
       mapMarkIcon(MapMarkKind.selectedBuilding).size,
       const Size(56, 60) * 0.6,
     );
     expect(mapMarkIcon(MapMarkKind.place).size, const Size(40, 40) * 0.6);
     expect(mapMarkIcon(MapMarkKind.routeEnd).size, const Size(56, 60) * 0.6);
+    expect(mapMarkIcon(MapMarkKind.routeStart).size, const Size(32, 32) * 0.6);
   });
 
-  test('점 모양(출발·내 위치)은 크기를 그대로 둔다', () {
-    expect(mapMarkIcon(MapMarkKind.routeStart).size, const Size(32, 32));
+  test('내 위치 점은 크기를 그대로 둔다', () {
     expect(mapMarkIcon(MapMarkKind.myLocation).size, const Size(36, 36));
   });
 }

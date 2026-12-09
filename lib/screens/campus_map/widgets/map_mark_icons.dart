@@ -26,13 +26,15 @@ enum MapMarkKind {
 /// 그림 안의 [anchor](왼쪽 위 0,0 ~ 오른쪽 아래 1,1) 자리가 좌표에 온다.
 typedef MapMarkIcon = ({Widget child, Size size, Offset anchor});
 
-/// 끝이 뾰족한 핀(건물·장소·도착)을 예전 크기에서 얼마로 줄일지. 동료
-/// 피드백(2026-12-09) "핀이 크다"로 70% → 그래도 커서 60%. 점 모양(출발·내 위치)은 그대로.
+/// 핀(건물·장소·도착)과 출발 점을 예전 크기에서 얼마로 줄일지. 동료
+/// 피드백(2026-12-09) "핀이 크다"로 70% → 그래도 커서 60%. 출발 점도 도착
+/// 핀보다 커 보여 60%로 맞췄다(2026-12-09). 내 위치 점은 그대로.
 const double mapPinScale = 0.6;
 
 const _scaledKinds = {
   MapMarkKind.place,
   MapMarkKind.selectedBuilding,
+  MapMarkKind.routeStart,
   MapMarkKind.routeEnd,
 };
 
