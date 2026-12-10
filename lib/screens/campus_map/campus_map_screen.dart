@@ -8,6 +8,7 @@ import 'package:kakao_map_sdk/kakao_map_sdk.dart';
 import '../../services/class_schedule_parser.dart';
 import '../../services/session_cache.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/push_until_closed.dart';
 import '../../widgets/data_credit.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
@@ -76,8 +77,22 @@ const int campusBuildingZoomLevel = 17;
 int campusMapInitialZoom(CampusBuilding? selected) =>
     selected == null ? _initialZoomLevel : campusBuildingZoomLevel;
 
-/// 지도를 옮길 때 부드럽게 움직이는 시간(밀리초).
-const _cameraAnimation = CameraAnimation(300);
+/// 길안내 시트의 회색 한 줄. 출발·도착이 같은 건물이면 그렇다고 알려 주고,
+/// 길을 그렸으면 "걸어서 N분 · Nm", 아니면 아직 비어 있는 칸을 알려 준다.
+String? routeSheetSubtitle({
+  required CampusRoute? route,
+  required String? originLabel,
+  required String? destinationLabel,
+  required bool sameEndpoints,
+}) {
+  if (sameEndpoints) return '출발지와 도착지가 같은 건물이에요';
+  if (route != null) {
+    return '걸어서 ${route.walkMinutes}분 · ${route.distanceMeters.round()}m';
+  }
+  if (originLabel == null) return '출발지를 골라 주세요';
+  if (destinationLabel == null) return '도착지를 골라 주세요';
+  return '$originLabel에서 출발';
+}
 
 class _CampusMapScreenState extends State<CampusMapScreen> {
   final _routeService = CampusRouteService();
@@ -129,6 +144,13 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   GeoPoint? get _originPoint => _originIsMe ? _myLocation : _pointOf(_origin);
   GeoPoint? get _destinationPoint =>
       _destinationIsMe ? _myLocation : _pointOf(_destination);
+
+  /// 출발점과 도착점이 같은 자리(예: 예술관 → 예술관)면 true. 이때는 길 대신
+  /// 그 건물로 지도를 옮기고 같은 건물이라고 알려 준다.
+  bool get _sameEndpoints {
+    final origin = _originPoint;
+    return origin != null && origin == _destinationPoint;
+  }
 
   GeoPoint? _pointOf(CampusBuilding? b) =>
       b == null ? null : GeoPoint(lat: b.lat, lng: b.lng);
@@ -222,6 +244,11 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     final origin = _originPoint;
     final destination = _destinationPoint;
     setState(() => _sheetHidden = false);
+    if (origin != null && origin == destination) {
+      setState(() => _route = null);
+      await _panTo(origin.lat, origin.lng, zoomLevel: campusBuildingZoomLevel);
+      return;
+    }
     if (!_routeRequested || origin == null || destination == null) {
       setState(() => _route = null);
       return;
@@ -260,36 +287,20 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
         LatLng(box.southWest.lat, box.southWest.lng),
         LatLng(box.northEast.lat, box.northEast.lng),
       ], padding: 0),
-      animation: _cameraAnimation,
     );
   }
 
   /// 지도를 한 자리로 옮긴다(예전 웹 지도의 panTo). [zoomLevel]을 주면
   /// 확대 단계도 바꾼다.
   Future<void> _panTo(double lat, double lng, {int? zoomLevel}) async {
-    await _mapController?.moveCamera(
-      CameraUpdate.newCenterPosition(LatLng(lat, lng), zoomLevel: zoomLevel),
-      animation: _cameraAnimation,
+    final controller = _mapController;
+    if (controller == null) return;
+    // 확대 단계를 안 주면 카카오 지도 부품이 -1을 보내 지도가 나라 전체
+    // 크기로 멀어진다(2026-12-10 iOS 시뮬레이터에서 확인). 늘 지금 단계를 준다.
+    final zoom = zoomLevel ?? (await controller.getCameraPosition()).zoomLevel;
+    await controller.moveCamera(
+      CameraUpdate.newCenterPosition(LatLng(lat, lng), zoomLevel: zoom),
     );
-  }
-
-  /// 이 화면을 덮은 검색 화면이 다 닫힐 때까지 기다린다. 닫히는 동안 보낸
-  /// 지도 이동 명령은 카카오 지도(iOS)가 무시해서, 검색으로 고른 건물로
-  /// 지도가 안 움직였다(2026-12-09 시뮬레이터에서 확인).
-  Future<void> _waitUntilUncovered() async {
-    final animation = ModalRoute.of(context)?.secondaryAnimation;
-    if (animation == null || animation.status == AnimationStatus.dismissed) {
-      return;
-    }
-    final done = Completer<void>();
-    void onStatus(AnimationStatus status) {
-      if (status != AnimationStatus.dismissed) return;
-      animation.removeStatusListener(onStatus);
-      done.complete();
-    }
-
-    animation.addStatusListener(onStatus);
-    await done.future;
   }
 
   void _openOriginPicker() => _openEndpointSearch(editingOrigin: true);
@@ -301,7 +312,10 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   Future<void> _openEndpointSearch({required bool editingOrigin}) async {
     final now = DateTime.now();
     final courses = SessionCache.lastMyTimetable?.courses ?? const [];
-    final result = await Navigator.of(context).push<CampusSearchResult>(
+    // 검색 화면이 다 닫힌 뒤에 지도를 옮긴다. 닫히는 도중에 옮기면 카카오
+    // 지도가 조금 가다 멈춰, 검색한 건물로 가지 않았다(2026-12-10).
+    final result = await pushUntilClosed<CampusSearchResult>(
+      Navigator.of(context),
       MaterialPageRoute(
         builder: (_) => CampusMapSearchScreen(
           todayClasses: todayClasses(courses: courses, now: now),
@@ -315,8 +329,6 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       ),
     );
     if (!mounted || result == null) return;
-    await _waitUntilUncovered();
-    if (!mounted) return;
     final origin = result.origin;
     setState(() {
       if (origin != null) {
@@ -441,7 +453,10 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   Future<void> _openSearch() async {
     final now = DateTime.now();
     final courses = SessionCache.lastMyTimetable?.courses ?? const [];
-    final result = await Navigator.of(context).push<CampusSearchResult>(
+    // 검색 화면이 다 닫힌 뒤에 지도를 옮긴다. 닫히는 도중에 옮기면 카카오
+    // 지도가 조금 가다 멈춰, 검색한 건물로 가지 않았다(2026-12-10).
+    final result = await pushUntilClosed<CampusSearchResult>(
+      Navigator.of(context),
       MaterialPageRoute(
         builder: (_) => CampusMapSearchScreen(
           todayClasses: todayClasses(courses: courses, now: now),
@@ -450,11 +465,9 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       ),
     );
     if (!mounted || result == null) return;
-    await _waitUntilUncovered();
-    if (!mounted) return;
     final origin = result.origin;
     if (origin == null) {
-      _selectBuilding(result.destination, zoomLevel: campusBuildingZoomLevel);
+      _selectBuilding(result.destination);
       return;
     }
     setState(() {
@@ -470,9 +483,8 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   }
 
   /// 기본 화면에서 건물을 고른다 — 지도를 그 건물로 옮기고(핀과 아래
-  /// 출발·도착 시트가 뜬다), 그려 둔 길은 지운다. [zoomLevel]을 주면
-  /// 그 단계로 확대도 한다(검색으로 고른 때).
-  void _selectBuilding(CampusBuilding? building, {int? zoomLevel}) {
+  /// 출발·도착 시트가 뜬다), 그려 둔 길은 지운다.
+  void _selectBuilding(CampusBuilding? building) {
     setState(() {
       _pickerTarget = _PickerTarget.none;
       _selectedBuilding = building;
@@ -480,7 +492,45 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _route = null;
     });
     if (building == null) return;
-    _panTo(building.lat, building.lng, zoomLevel: zoomLevel);
+    _focusBuilding(building);
+  }
+
+  /// 지도를 [building]으로 옮기되, 건물이 아래 시트에 가리지 않게 위 검색
+  /// 영역과 시트 사이 빈 곳 가운데에 오게 한다(길 맞추기와 같은
+  /// [fitBoxWithInsets] 방식). 화면 가운데로 옮기면 건물이 시트 윗선에 반쯤
+  /// 가려져 안 움직인 것처럼 보였다(2026-12-10).
+  Future<void> _focusBuilding(CampusBuilding building) async {
+    final controller = _mapController;
+    if (controller == null) return;
+    final screen = MediaQuery.sizeOf(context);
+    // 강의실이 있는 건물 시트는 화면 절반, 없으면 약 220 높이.
+    final sheetHeight = roomsInBuilding(building.name).isEmpty
+        ? 220.0
+        : screen.height * BuildingEndpointSheet.sheetStops[1];
+    // 건물 둘레 약 90m를 빈 곳에 맞춘다. 점 하나로 맞추면 축척을 몰라
+    // 건물이 위 검색 영역 뒤로 밀려 올라갔다.
+    const span = 0.0008; // 위도 약 90m(예전 17단계 확대와 비슷)
+    final box = fitBoxWithInsets(
+      [
+        GeoPoint(lat: building.lat - span, lng: building.lng - span),
+        GeoPoint(lat: building.lat + span, lng: building.lng + span),
+      ],
+      width: screen.width,
+      height: screen.height,
+      top: _headerHeight,
+      bottom: sheetHeight,
+      left: 24,
+      right: 24,
+    );
+    await controller.moveCamera(
+      CameraUpdate.fitMapPoints(
+        [
+          LatLng(box.southWest.lat, box.southWest.lng),
+          LatLng(box.northEast.lat, box.northEast.lng),
+        ],
+        padding: 0,
+      ),
+    );
   }
 
   /// 시트의 "출발지"·"도착지" — 고른 건물을 그 칸에 넣는다(다른 칸은 그대로,
@@ -553,7 +603,6 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     } else if (points.isNotEmpty) {
       await _mapController?.moveCamera(
         CameraUpdate.fitMapPoints(points, padding: 80),
-        animation: _cameraAnimation,
       );
     }
   }
@@ -704,16 +753,13 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     );
   }
 
-  /// 길안내 시트의 회색 한 줄 — 길을 그렸으면 "걸어서 N분 · Nm", 아니면
-  /// 아직 비어 있는 칸을 알려 준다.
-  String? _routeSubtitle(CampusRoute? route) {
-    if (route != null) {
-      return '걸어서 ${route.walkMinutes}분 · ${route.distanceMeters.round()}m';
-    }
-    if (_originLabel == null) return '출발지를 골라 주세요';
-    if (_destinationLabel == null) return '도착지를 골라 주세요';
-    return '$_originLabel에서 출발';
-  }
+  /// 지금 화면의 출발·도착으로 [routeSheetSubtitle]을 만든다.
+  String? _routeSubtitle(CampusRoute? route) => routeSheetSubtitle(
+    route: route,
+    originLabel: _originLabel,
+    destinationLabel: _destinationLabel,
+    sameEndpoints: _sameEndpoints,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -726,6 +772,10 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
+        // 검색 화면에서 돌아올 때 내려가는 키보드 높이만큼 지도 화면이
+        // 줄었다 늘어, 아래 시트가 솟았다 내려오고 지도가 흔들렸다
+        // (2026-12-10). 키보드가 떠도 화면 크기를 그대로 둔다.
+        resizeToAvoidBottomInset: false,
         backgroundColor: CampusMapColors.background,
         body: Stack(
           children: [
@@ -737,6 +787,12 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
               onMapReady: (controller) {
                 _mapController = controller;
                 _syncOverlays();
+                // 시간표·홈 검색에서 건물을 정해 열었으면, 그 건물이 시트에
+                // 가리지 않게 올린다.
+                final selected = _selectedBuilding;
+                if (selected != null && !_isRouteMode) {
+                  _focusBuilding(selected);
+                }
               },
               // 카카오 건물 이름 글자 위를 눌러도 오도록 땅(terrain) 대신
               // 지도 전체 누름을 받고, 지도가 움직일 때 함께 온 누름은 버린다.
@@ -817,7 +873,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                       '',
                   subtitle: _routeSubtitle(route),
                   onClose: () => setState(() => _sheetHidden = true),
-                  showButton: route == null,
+                  showButton: route == null && !_sameEndpoints,
                   onShowRoute: _originPoint != null && _destinationPoint != null
                       ? _showRoute
                       : null,
