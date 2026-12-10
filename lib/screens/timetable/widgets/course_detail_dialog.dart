@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../services/course_catalog_service.dart';
+import '../../campus_map/models/campus_rooms.dart';
 import '../../campus_map/models/room_building.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/credit_format.dart';
@@ -50,6 +51,16 @@ class CourseDetailDialog extends StatelessWidget {
     }
     return names;
   }
+
+  /// 강의실 글자에서 [building] 건물에 있는 강의실 번호(앱 강의실 표 표기).
+  /// 지도 건물 시트에서 이 강의실을 맨 위에 보여 줄 때 쓴다. 표에 없는
+  /// 번호는 빠진다.
+  static Set<String> roomCodesInBuilding(String room, String building) => {
+    for (final part in room.split('/'))
+      if (roomByCode(part.trim()) case final found?
+          when found.building == building)
+        found.code,
+  };
 
   @override
   Widget build(BuildContext context) {

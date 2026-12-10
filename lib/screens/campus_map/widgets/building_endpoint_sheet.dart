@@ -20,9 +20,14 @@ class BuildingEndpointSheet extends StatefulWidget {
     required this.onSetOrigin,
     required this.onSetDestination,
     this.rooms = const [],
+    this.highlightedRoomCodes = const {},
   });
 
   final String buildingName;
+
+  /// 눈에 띄게 할 강의실 번호. 시간표의 "강의실 위치 보기"로 들어왔을 때만
+  /// 그 과목 강의실이 들어 있고, 다른 길로 열면 비어 있다(2026-12-10 요청).
+  final Set<String> highlightedRoomCodes;
 
   /// 이 건물의 강의실. 비어 있으면 목록 칸을 숨긴다.
   final List<CampusRoom> rooms;
@@ -83,7 +88,12 @@ class _BuildingEndpointSheetState extends State<BuildingEndpointSheet> {
       title: widget.buildingName,
       subtitle: rooms.isEmpty ? null : '강의실 ${rooms.length}개',
       onClose: widget.onClose,
-      body: rooms.isEmpty ? null : _RoomList(rooms: rooms),
+      body: rooms.isEmpty
+          ? null
+          : _RoomList(
+              rooms: rooms,
+              highlightedCodes: widget.highlightedRoomCodes,
+            ),
       heightFraction: draggable ? _fraction : null,
       onDragUpdate: draggable ? _onDragUpdate : null,
       onDragEnd: draggable ? _onDragEnd : null,
@@ -365,11 +375,14 @@ class _SheetButton extends StatelessWidget {
 }
 
 /// 건물 시트의 강의실 목록 — 층마다 "N층" 제목 아래 "번호 · 이름" 줄.
-/// 시트 높이가 정한 칸 안에서 스크롤한다.
+/// 시트 높이가 정한 칸 안에서 스크롤한다. [highlightedCodes]에 든 강의실은
+/// 층 목록에서 빼서 맨 위 "찾는 강의실" 칸에 파란 바탕으로 따로 보여 준다
+/// (사용자 결정, 2026-12-10).
 class _RoomList extends StatelessWidget {
-  const _RoomList({required this.rooms});
+  const _RoomList({required this.rooms, this.highlightedCodes = const {}});
 
   final List<CampusRoom> rooms;
+  final Set<String> highlightedCodes;
 
   static String _floorLabel(int? floor) => switch (floor) {
     null => '기타',
@@ -377,10 +390,28 @@ class _RoomList extends StatelessWidget {
     _ => '$floor층',
   };
 
+  static Widget _sectionTitle(String text, {Color color = AppColors.textSub}) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: color,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final found = [
+      for (final room in rooms)
+        if (highlightedCodes.contains(room.code)) room,
+    ];
     final byFloor = <int?, List<CampusRoom>>{};
     for (final room in rooms) {
+      if (highlightedCodes.contains(room.code)) continue;
       byFloor.putIfAbsent(room.floor, () => []).add(room);
     }
     final floors = byFloor.keys.toList()
@@ -392,55 +423,115 @@ class _RoomList extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+        // 줄마다 좌우 8을 두어(찾는 강의실 바탕이 들어갈 자리) 글자 위치는
+        // 예전 14 그대로다.
+        padding: const EdgeInsets.fromLTRB(6, 4, 6, 10),
         children: [
-          for (final floor in floors) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 10, bottom: 4),
-              child: Text(
-                _floorLabel(floor),
-                style: const TextStyle(
-                  color: AppColors.textSub,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
+          if (found.isNotEmpty) ...[
+            _sectionTitle('찾는 강의실', color: AppColors.blue),
+            for (final room in found)
+              _HighlightedRoomRow(
+                key: ValueKey('highlighted-room-${room.code}'),
+                room: room,
+                floorLabel: _floorLabel(room.floor),
               ),
-            ),
+          ],
+          for (final floor in floors) ...[
+            _sectionTitle(_floorLabel(floor)),
             for (final room in byFloor[floor]!)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 96,
-                      child: Text(
-                        room.code,
-                        style: const TextStyle(
-                          color: AppColors.textStrong,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        room.name,
-                        style: const TextStyle(
-                          color: AppColors.textBody,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                child: _RoomRowText(room: room, highlighted: false),
               ),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// 찾는 강의실 줄 — 파란 바탕, 파란 굵은 글씨, 오른쪽에 몇 층인지.
+class _HighlightedRoomRow extends StatelessWidget {
+  const _HighlightedRoomRow({
+    super.key,
+    required this.room,
+    required this.floorLabel,
+  });
+
+  final CampusRoom room;
+  final String floorLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      decoration: BoxDecoration(
+        color: AppColors.blueSoft,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.blueSoftLine),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: _RoomRowText(room: room, highlighted: true)),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppColors.blue,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              floorLabel,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 강의실 줄의 "번호 · 이름" 글자.
+class _RoomRowText extends StatelessWidget {
+  const _RoomRowText({required this.room, required this.highlighted});
+
+  final CampusRoom room;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 96,
+          child: Text(
+            room.code,
+            style: TextStyle(
+              color: highlighted ? AppColors.blue : AppColors.textStrong,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            room.name,
+            style: TextStyle(
+              color: highlighted ? AppColors.blueText : AppColors.textBody,
+              fontSize: 15,
+              fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+              letterSpacing: -0.2,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

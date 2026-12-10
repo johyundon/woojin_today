@@ -61,6 +61,46 @@ void main() {
     expect(find.text('출발지'), findsOneWidget);
   });
 
+  // 시간표 "강의실 위치 보기"로 들어오면 찾는 강의실을 목록 맨 위에 따로
+  // 보여 준다(2026-12-10 요청). 다른 길로 열면 그 칸이 없다.
+  testWidgets('찾는 강의실은 맨 위 칸에 한 번만 나오고, 없으면 그 칸이 없다', (tester) async {
+    Future<void> pump(Set<String> codes) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: BuildingEndpointSheet(
+              buildingName: '인문학관',
+              rooms: roomsInBuilding('인문학관'),
+              highlightedRoomCodes: codes,
+              onClose: () {},
+              onSetOrigin: () {},
+              onSetDestination: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pump({'인316'});
+    final title = find.text('찾는 강의실');
+    final row = find.byKey(const ValueKey('highlighted-room-인316'));
+    expect(title, findsOneWidget);
+    expect(row, findsOneWidget);
+    // 목록 맨 아래(3층 끝)에 있는 강의실인데도 1층보다 위에 보인다.
+    expect(
+      tester.getTopLeft(row).dy,
+      lessThan(tester.getTopLeft(find.text('1층')).dy),
+    );
+    expect(find.descendant(of: row, matching: find.text('3층')), findsOneWidget);
+    expect(find.text('인316', skipOffstage: false), findsOneWidget);
+    expect(find.text('강의실 37개'), findsOneWidget);
+
+    await pump(const {});
+    expect(find.text('찾는 강의실'), findsNothing);
+    expect(find.byKey(const ValueKey('highlighted-room-인316')), findsNothing);
+  });
+
   testWidgets('길안내 시트: 도착지가 없으면 경로 보기가 눌리지 않고 초기화·길 안내는 없다', (tester) async {
     final taps = <String>[];
     await tester.pumpWidget(

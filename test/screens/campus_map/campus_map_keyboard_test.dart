@@ -32,4 +32,25 @@ void main() {
     final withKeyboard = await sheetTop(keyboard: 336);
     expect(withKeyboard, withoutKeyboard);
   });
+
+  // 시간표 "강의실 위치 보기"로 들어오면(강의실 번호를 함께 넘김) 찾는
+  // 강의실 칸이 보이고, 검색·지도에서 건물만 골라 들어오면 그대로다.
+  testWidgets('강의실 번호를 받고 들어올 때만 찾는 강의실 칸이 보인다', (tester) async {
+    Future<void> open(CampusMapScreen screen) async {
+      await tester.pumpWidget(MaterialApp(home: screen));
+      await tester.pump();
+    }
+
+    await open(
+      const CampusMapScreen(
+        initialSelectedBuilding: '인문학관',
+        initialRoomCodes: {'인316'},
+      ),
+    );
+    expect(find.text('찾는 강의실'), findsOneWidget);
+    expect(find.byKey(const ValueKey('highlighted-room-인316')), findsOneWidget);
+
+    await open(const CampusMapScreen(initialSelectedBuilding: '인문학관'));
+    expect(find.text('찾는 강의실'), findsNothing);
+  });
 }

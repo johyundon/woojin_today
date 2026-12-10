@@ -50,6 +50,18 @@ void main() {
     expect(CourseDetailDialog.buildingsForRooms('미정'), isEmpty);
   });
 
+  test('강의실 글자에서 고른 건물의 강의실 번호만 찾는다', () {
+    expect(CourseDetailDialog.roomCodesInBuilding('공다A 410/인102', '인문학관'), {
+      '인102',
+    });
+    expect(CourseDetailDialog.roomCodesInBuilding('인102 / 인316호', '인문학관'), {
+      '인102',
+      '인316',
+    });
+    // 강의실 표에 없는 번호는 건물만 찾고 강조는 하지 않는다.
+    expect(CourseDetailDialog.roomCodesInBuilding('인999', '인문학관'), isEmpty);
+  });
+
   testWidgets('건물마다 지도에서 보기가 나오고 누르면 건물 이름을 알려 준다', (tester) async {
     final shown = <String>[];
     await _pump(tester, '공다A 410/인102', onShowOnMap: shown.add);

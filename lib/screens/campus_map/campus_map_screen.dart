@@ -41,11 +41,16 @@ class CampusMapScreen extends StatefulWidget {
     this.initialDestinationBuilding,
     this.initialSelectedBuilding,
     this.initialRouteClasses,
+    this.initialRoomCodes = const {},
   });
 
   final String? initialOriginBuilding;
   final String? initialDestinationBuilding;
   final String? initialSelectedBuilding;
+
+  /// 시간표 "강의실 위치 보기"로 들어올 때 찾는 강의실 번호. 그 건물 시트의
+  /// 강의실 목록 맨 위에 따로 보여 준다. 다른 길로 열면 비어 있다.
+  final Set<String> initialRoomCodes;
 
   /// 연강 이동으로 들어올 때 앞·뒤 수업. 있으면 길안내 카드에 수업명·시각,
   /// 아래 시트에 여유 시간을 보여 준다.
@@ -938,6 +943,10 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 child: BuildingEndpointSheet(
                   buildingName: selected.name,
                   rooms: roomsInBuilding(selected.name),
+                  highlightedRoomCodes:
+                      selected.name == widget.initialSelectedBuilding
+                      ? widget.initialRoomCodes
+                      : const {},
                   onClose: () => setState(() => _selectedBuilding = null),
                   onSetOrigin: () => _setSelectedAs(origin: true),
                   onSetDestination: () => _setSelectedAs(origin: false),

@@ -475,11 +475,18 @@ class _TimetableScreenState extends State<TimetableScreen>
     super.dispose();
   }
 
-  /// 강의실 건물을 고른 채로 캠퍼스 지도를 연다.
-  void _openBuildingOnMap(String building) {
+  /// 강의실 건물을 고른 채로 캠퍼스 지도를 연다. 과목 강의실 글자([room])
+  /// 중 그 건물 강의실은 건물 시트 맨 위에 "찾는 강의실"로 보여 준다.
+  void _openBuildingOnMap(String building, String room) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => CampusMapScreen(initialSelectedBuilding: building),
+        builder: (_) => CampusMapScreen(
+          initialSelectedBuilding: building,
+          initialRoomCodes: CourseDetailDialog.roomCodesInBuilding(
+            room,
+            building,
+          ),
+        ),
       ),
     );
   }
@@ -497,7 +504,7 @@ class _TimetableScreenState extends State<TimetableScreen>
         },
         onShowOnMap: (building) {
           Navigator.of(context).pop();
-          _openBuildingOnMap(building);
+          _openBuildingOnMap(building, item.room);
         },
       ),
     );
@@ -1153,7 +1160,7 @@ class _TimetableScreenState extends State<TimetableScreen>
             onTap: () => _onResultTileTap(item),
             onAdd: () => _addCourseResolvingConflicts(item),
             onViewSyllabus: () => _openSyllabus(item),
-            onShowOnMap: _openBuildingOnMap,
+            onShowOnMap: (building) => _openBuildingOnMap(building, item.room),
           );
         },
       );
