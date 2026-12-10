@@ -79,6 +79,26 @@ int campusMapInitialZoom(CampusBuilding? selected) =>
 
 /// 길을 아직 안 그렸을 때 지도에 함께 보여 줄 출발·도착 점. 같은 자리는
 /// 한 번만 넣는다.
+/// 출발·도착 두 곳을 함께 보여 줄 때 비워 둘 화면 가장자리 여백.
+/// 위는 출발·도착 카드 + 현재 위치 버튼(카드 아래 16, 높이 약 48) + 핀
+/// 높이만큼 비운다. 전에는 카드 아래 40만 비워 도착 핀이 버튼에 가려
+/// 지도가 안 옮겨 간 것처럼 보였다(2026-12-10 안드로이드).
+EdgeInsets endpointFitMargins({
+  required double headerHeight,
+  required EdgeInsets safe,
+}) {
+  // 화면이 막 바뀐 직후엔 헤더 높이 실측값이 기본 화면 것일 수 있어, 출발·
+  // 도착 카드 높이(약 160) 이상은 늘 비워 둔다.
+  final header = math.max(headerHeight, safe.top + 160);
+  return EdgeInsets.fromLTRB(
+    64,
+    header + 16 + 48 + 48,
+    64,
+    // 아래 시트(약 190) + 홈 바.
+    safe.bottom + 240,
+  );
+}
+
 List<GeoPoint> endpointPreviewPoints(GeoPoint? origin, GeoPoint? destination) =>
     [?origin, if (destination != null && destination != origin) destination];
 
@@ -290,20 +310,19 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   /// 지도를 맞춘다(위·아래 여백을 따로 줘야 카드·시트에 끝이 가리지 않는다).
   Future<void> _fitPoints(List<GeoPoint> points) async {
     if (points.isEmpty) return;
-    final insets = MediaQuery.paddingOf(context);
     final screen = MediaQuery.sizeOf(context);
-    // 화면이 막 바뀐 직후엔 헤더 높이 실측값이 기본 화면 것일 수 있어, 출발·
-    // 도착 카드 높이(약 160) 이상은 늘 비워 둔다.
-    final topInset = math.max(_headerHeight, insets.top + 160);
+    final margins = endpointFitMargins(
+      headerHeight: _headerHeight,
+      safe: MediaQuery.paddingOf(context),
+    );
     final box = fitBoxWithInsets(
       points,
       width: screen.width,
       height: screen.height,
-      top: topInset + 40,
-      // 아래 시트(약 190) + 홈 바.
-      bottom: insets.bottom + 240,
-      left: 48,
-      right: 48,
+      top: margins.top,
+      bottom: margins.bottom,
+      left: margins.left,
+      right: margins.right,
     );
     await _mapController?.moveCamera(
       CameraUpdate.fitMapPoints([
