@@ -107,7 +107,10 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
       _catalog = [];
       _pendingSlot = null;
       _filters.clear();
+      _filters.areaByCourse = const {};
+      _electiveAreasFor = null;
     });
+    if (_addPanelOpen) _loadElectiveAreas();
     // 개설과목을 먼저 확인한다. 학교가 그 학기 시간표를 아직 올리지 않았으면
     // 내 시간표도 있을 수 없으니 학교에 묻지 않고 알림창으로 알린다.
     if (_hasSession) {

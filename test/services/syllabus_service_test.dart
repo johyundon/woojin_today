@@ -571,4 +571,82 @@ void main() {
       expect(listAreas, ['B42004', 'B42005']);
     });
   });
+
+  group('교양선택 영역 짝 만들기(fetchElectiveAreas)', () {
+    // 1영역 목록에 900101-01, 6영역 목록에 900601-02가 있는 서버.
+    MockClient server(List<Uri> requested) => MockClient((request) async {
+      requested.add(request.url);
+      final area = request.url.queryParameters['ic_kwa_2']!.trim();
+      final key = switch (area) {
+        'B42001' => '900101-01',
+        'B42006' => '900601-02',
+        _ => null,
+      };
+      if (key == null) {
+        return http.Response('<html><body><table></table></body></html>', 200);
+      }
+      final p = key.split('-');
+      return http.Response.bytes(
+        utf8.encode(
+          '<html><body><table><tr class="tr_a_chrm"><td>교선</td>'
+          '<td><a href="Blsn020303.jsp?fhd_00=${p[0]}&fhd_01=${p[1]}'
+          '&fhd_02=2026&fhd_03=2&fhd_04=1234567">$key</a></td></tr>'
+          '</table></body></html>',
+        ),
+        200,
+        headers: {'content-type': 'text/html; charset=utf-8'},
+      );
+    });
+
+    Future<Map<String, String>> fetch(SyllabusService s) =>
+        s.fetchElectiveAreas(
+          year: 2026,
+          semester: 2,
+          jsessionId: 'J',
+          wmonid: 'W',
+          userId2: 'U',
+        );
+
+    test('영역 쿼리에서 영역 글자를 뽑는다(숫자·영문 모두)', () {
+      expect(
+        SyllabusService.electiveAreaQueries.map(SyllabusService.areaIdOf),
+        ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C'],
+      );
+    });
+
+    test('영역 목록 12개를 받아 과목코드-분반마다 영역을 붙인다', () async {
+      final requested = <Uri>[];
+      final areas = await fetch(SyllabusService(client: server(requested)));
+
+      expect(areas, {'900101-01': '1', '900601-02': '6'});
+      expect(requested, hasLength(12));
+    });
+
+    test('다시 부르면 저장된 목록을 써서 요청하지 않는다', () async {
+      final requested = <Uri>[];
+      await fetch(SyllabusService(client: server(requested)));
+      SyllabusService.clearCache(); // 앱을 다시 켠 것처럼 메모리만 비운다.
+      requested.clear();
+
+      final areas = await fetch(SyllabusService(client: server(requested)));
+      expect(areas, {'900101-01': '1', '900601-02': '6'});
+      expect(requested, isEmpty);
+    });
+
+    test('중간에 끊기면 그때까지 받은 영역만 돌려준다', () async {
+      final requested = <Uri>[];
+      final inner = server(requested);
+      final areas = await fetch(
+        SyllabusService(
+          client: MockClient((request) async {
+            // 1영역은 정상, 2영역에서 끊긴다.
+            if (requested.isNotEmpty) throw Exception('끊김');
+            return inner.get(request.url);
+          }),
+        ),
+      );
+      expect(areas, {'900101-01': '1'});
+      expect(requested, hasLength(1));
+    });
+  });
 }

@@ -52,6 +52,10 @@ mixin TimetableSessionMixin on State<TimetableScreen> {
   final _searchFocusNode = FocusNode();
   String _query = '';
   final _filters = CourseFilters();
+
+  /// 교양 영역 목록을 받았거나 받는 중인 학기("연도:학기"). 같은 학기에
+  /// 시트를 다시 열 때 또 부르지 않으려고 둔다.
+  String? _electiveAreasFor;
   bool _filterPanelOpen = false;
   bool _addPanelOpen = false;
   PendingSlot? _pendingSlot;

@@ -24,6 +24,7 @@ class CourseResultTile extends StatelessWidget {
     this.onShowOnMap,
     this.highlighted = false,
     this.hasConflict = false,
+    this.area,
   });
 
   final CourseCatalogItem course;
@@ -47,6 +48,10 @@ class CourseResultTile extends StatelessWidget {
   /// 이미 담은 과목과 시간이 겹치는지. 겹치면 과목명 옆에 "시간 겹침" 태그를
   /// 붙이고 "담기"를 "바꿔 담기"로 쓴다(사용자 결정, 2026-12-03).
   final bool hasConflict;
+
+  /// 교양선택 영역(예: "1", "A"). 개설과목 자료엔 영역이 없어서 강의계획서
+  /// 영역 목록으로 따로 찾아 넘긴다. null이면 이수구분만 보인다.
+  final String? area;
 
   static const _conflictRed = Color(0xFFE5484D);
   static const _conflictBg = Color(0xFFFDECEC);
@@ -143,7 +148,8 @@ class CourseResultTile extends StatelessWidget {
                         Text(
                           '${course.professor} · '
                           '${formatCredit(course.credit)}학점 · '
-                          '${course.courseType}',
+                          '${course.courseType}'
+                          '${area == null ? '' : ' $area영역'}',
                           style: sub,
                         ),
                         const SizedBox(height: 2),

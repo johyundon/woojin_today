@@ -409,6 +409,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       }
     });
     open ? _addPanelController.forward() : _addPanelController.reverse();
+    if (open && !wasOpen) _loadElectiveAreas();
   }
 
   /// "시간표 만들기" 화면을 연 뒤 과목을 담거나 뺐는지(순서는 따지지 않음).
@@ -1024,10 +1025,13 @@ class _TimetableScreenState extends State<TimetableScreen>
   })?
   _filterOptions;
   List<CourseCatalogItem>? _filterOptionsSource;
+  Map<String, String>? _filterOptionsAreas;
 
   Widget _buildAddPanel() {
-    if (!identical(_filterOptionsSource, _catalog)) {
+    if (!identical(_filterOptionsSource, _catalog) ||
+        !identical(_filterOptionsAreas, _filters.areaByCourse)) {
       _filterOptionsSource = _catalog;
+      _filterOptionsAreas = _filters.areaByCourse;
       _filterOptions = (
         grades: _catalog.map((e) => e.targetGrade).toSet().toList()..sort(),
         courseTypes: _catalog.map((e) => e.courseType).toSet().toList()..sort(),
@@ -1040,13 +1044,11 @@ class _TimetableScreenState extends State<TimetableScreen>
                 .toSet()
                 .toList()
               ..sort(),
-        areas:
-            _catalog
-                .map((e) => extractArea(e.courseType))
-                .whereType<String>()
-                .toSet()
-                .toList()
-              ..sort(),
+        // 영역 이름표 순서(1~9, A~C)대로, 이번 학기 개설과목에 있는 영역만.
+        areas: [
+          for (final area in kElectiveAreaNames.keys)
+            if (_catalog.any((e) => _areaOf(e) == area)) area,
+        ],
       );
     }
     final (:grades, :courseTypes, :credits, :areas) = _filterOptions!;
@@ -1081,6 +1083,10 @@ class _TimetableScreenState extends State<TimetableScreen>
       results: _buildResultsList(),
     );
   }
+
+  /// 과목의 교양 영역(예: "1"). 모르면 null.
+  String? _areaOf(CourseCatalogItem item) =>
+      _filters.areaByCourse['${item.courseCode}-${item.section}'];
 
   Widget _buildResultsList() {
     if (!_hasSession) {
@@ -1157,6 +1163,7 @@ class _TimetableScreenState extends State<TimetableScreen>
             alreadyAdded: added,
             highlighted: pinnedKey == key,
             hasConflict: !added && _conflictsWith(item).isNotEmpty,
+            area: _areaOf(item),
             onTap: () => _onResultTileTap(item),
             onAdd: () => _addCourseResolvingConflicts(item),
             onViewSyllabus: () => _openSyllabus(item),

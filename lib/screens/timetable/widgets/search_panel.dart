@@ -47,9 +47,9 @@ class SearchFilterBar extends StatelessWidget {
   final List<String> availableCourseTypes;
   final List<double> availableCredits;
 
-  /// 이수구분 문자열에서 뽑아낸 "N영역" 값 목록(예: ['1','2','3','4']).
-  /// [CourseFilters.extractArea] 참고 — 추정 로직이라 실제 데이터에 없는
-  /// 값은 여기도 안 나온다.
+  /// 이번 학기 교선 과목에 있는 영역(예: ['1','2','A']). 강의계획서 영역
+  /// 목록으로 만든 [CourseFilters.areaByCourse]에서 뽑는다. 아직 못 받았으면
+  /// 비어 있고, 그때 영역 팝업엔 안내 문구만 나온다.
   final List<String> availableAreas;
   final PendingSlot? pendingSlot;
   final VoidCallback onClearPendingSlot;
@@ -474,11 +474,23 @@ class _AreaFilterChip extends StatelessWidget {
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (availableAreas.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text(
+                          '영역 정보를 아직 못 받았어요.\n잠시 뒤 다시 눌러 주세요.',
+                          style: TextStyle(
+                            color: TimetableColors.textSecondary,
+                          ),
+                        ),
+                      ),
                     for (final area in availableAreas)
                       CheckboxListTile(
                         value: selected.contains(area),
                         title: Text(
-                          '$area영역',
+                          kElectiveAreaNames[area] == null
+                              ? '$area영역'
+                              : '$area영역 · ${kElectiveAreaNames[area]}',
                           style: const TextStyle(
                             color: TimetableColors.textPrimary,
                           ),

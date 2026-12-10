@@ -20,6 +20,14 @@ final _detail = SyllabusService.parseDetail(
 
 /// 호출될 때마다 [results]를 앞에서부터 꺼낸다. Exception이면 던진다.
 class _FakeService implements SyllabusServiceBase {
+  @override
+  Future<Map<String, String>> fetchElectiveAreas({
+    required int year,
+    required int semester,
+    required String jsessionId,
+    required String wmonid,
+    required String userId2,
+  }) async => const {};
   _FakeService(this.results);
 
   final List<Object> results;

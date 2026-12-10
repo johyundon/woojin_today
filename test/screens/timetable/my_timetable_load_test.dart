@@ -98,6 +98,14 @@ const _course = CourseCatalogItem(
 
 /// 강의계획서 요청을 기록만 하고 빈 강의계획서를 돌려준다.
 class _FakeSyllabus implements SyllabusServiceBase {
+  @override
+  Future<Map<String, String>> fetchElectiveAreas({
+    required int year,
+    required int semester,
+    required String jsessionId,
+    required String wmonid,
+    required String userId2,
+  }) async => const {};
   final requested = <CourseCatalogItem>[];
 
   @override

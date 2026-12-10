@@ -117,6 +117,16 @@ abstract class SyllabusServiceBase {
     required String wmonid,
     required String userId2,
   });
+
+  /// 교양선택 과목마다 영역("과목코드-분반" → "1"~"9", "A"~"C").
+  /// 개설과목 자료엔 영역이 없어서(이수구분이 그냥 "교선") 영역 목록으로 만든다.
+  Future<Map<String, String>> fetchElectiveAreas({
+    required int year,
+    required int semester,
+    required String jsessionId,
+    required String wmonid,
+    required String userId2,
+  });
 }
 
 /// 과목 하나의 강의계획서를 가져온다.
@@ -202,6 +212,10 @@ class SyllabusService implements SyllabusServiceBase {
     'ic_kwa=B41002&ic_kwa_2=B4200B%20', // 제B영역: 기타
     'ic_kwa=B41002&ic_kwa_2=B4200C%20', // 제C영역: DUCC
   ];
+
+  /// 영역 목록 쿼리에서 영역 이름표 글자("B42001%20" → "1", "B4200A%20" → "A").
+  static String areaIdOf(String query) =>
+      query.substring(query.length - '%20'.length - 1, query.length - 3);
 
   /// [categoryQuery]가 null일 때 사용자에게 보여줄 이유.
   static String unavailableReason(CourseCatalogItem course) {
@@ -289,6 +303,38 @@ class SyllabusService implements SyllabusServiceBase {
     _detailCache[detailKey] = detail;
     await _writeStored(prefsKey, _detailToJson(detail));
     return detail;
+  }
+
+  /// 영역 목록 12개를 차례로 받는다(강의계획서를 열 때 쓰는 목록과 같아서
+  /// 기기에 저장된 것은 요청 없이 다시 쓴다, [cacheDuration]). 학교 서버에
+  /// 한꺼번에 몰리지 않게 하나씩 부르고, 하나라도 실패하면 그때까지 받은
+  /// 영역만 돌려준다 — 영역이 비어도 검색 자체는 막지 않는다.
+  @override
+  Future<Map<String, String>> fetchElectiveAreas({
+    required int year,
+    required int semester,
+    required String jsessionId,
+    required String wmonid,
+    required String userId2,
+  }) async {
+    final cookie =
+        'JSESSIONID=$jsessionId; user_id=$userId2; userId=$userId2; '
+        '$_fixedCookieFields; WMONID=$wmonid';
+    final result = <String, String>{};
+    for (final query in electiveAreaQueries) {
+      final Map<String, String> links;
+      try {
+        links = await _links(year, semester, query, cookie);
+      } catch (e) {
+        debugPrint('[Syllabus] 교양 영역 목록 받기 실패: $e');
+        break;
+      }
+      final area = areaIdOf(query);
+      for (final key in links.keys) {
+        result.putIfAbsent(key, () => area);
+      }
+    }
+    return result;
   }
 
   /// 학기·분류별 목록({"과목코드-분반": 상세 링크}). 한 번 받은 목록은 재사용한다.

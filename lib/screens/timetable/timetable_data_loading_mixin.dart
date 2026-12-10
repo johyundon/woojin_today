@@ -47,6 +47,30 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
     }
   }
 
+  /// 교선 과목마다 몇 영역인지 받아 필터와 과목 칸에 쓴다. 개설과목 자료엔
+  /// 영역이 없어서(이수구분이 그냥 "교선") 강의계획서 영역 목록 12개로
+  /// 만든다. "시간표 만들기" 시트를 열 때 한 학기에 한 번만 부르고, 받은
+  /// 목록은 기기에 90일 저장돼 다음부터는 학교에 묻지 않는다(사용자 결정,
+  /// 2026-12-10). 하나도 못 받았으면 다음에 시트를 열 때 다시 해 본다.
+  Future<void> _loadElectiveAreas() async {
+    if (!_hasFullSession) return;
+    final key = '$_year:$_semester';
+    if (_electiveAreasFor == key) return;
+    _electiveAreasFor = key;
+    final service = widget.syllabusService ?? ServiceFactory.syllabus();
+    final areas = await service.fetchElectiveAreas(
+      year: _year,
+      semester: _semester,
+      jsessionId: widget.jsessionId!,
+      wmonid: widget.wmonid!,
+      userId2: widget.userId2!,
+    );
+    // 받는 사이 학기를 바꿨으면 버린다.
+    if (!mounted || _electiveAreasFor != key) return;
+    if (areas.isEmpty) _electiveAreasFor = null;
+    setState(() => _filters.areaByCourse = areas);
+  }
+
   /// 내 시간표 응답에 과목 정보가 다 들어 있어 개설과목 조회 없이 그리드를
   /// 채운다. 결과는 [_myTimetableStatus]로 화면 아래 안내(빈 상태/실패+다시
   /// 시도)에 쓰인다.

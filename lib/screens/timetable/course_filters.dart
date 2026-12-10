@@ -3,17 +3,22 @@ import 'package:flutter/material.dart' show RangeValues;
 import '../../services/class_schedule_parser.dart';
 import '../../services/course_catalog_service.dart';
 
-/// "교양선택1영역" 같은 이수구분 문자열에서 "N영역"의 N만 뽑아낸다.
-///
-/// *** 추정(비검증) ***: 명세서/실제 응답 샘플로 이 포맷을 확인하지 못했다.
-/// 한국 대학 교양과정에서 흔히 쓰이는 "N영역" 표기 관례를 근거로 한
-/// 추측이며, 대진대 실제 이수구분 문자열로 검증되는 즉시 재확인이 필요하다.
-/// 매칭되지 않으면(교양이 아니거나 포맷이 다르면) null — 그런 과목은 영역
-/// 필터에 아예 안 걸린다(거짓으로 분류하지 않음).
-final RegExp _areaPattern = RegExp(r'(\d)\s*영역');
-
-String? extractArea(String courseType) =>
-    _areaPattern.firstMatch(courseType)?.group(1);
+/// 교양선택 영역 이름. 학교 강의계획서 검색 화면(`Blsn020301.jsp`)의 영역
+/// 목록(제1~제C영역)을 그대로 옮겼다(2026-11-06 실제 응답 확인).
+const Map<String, String> kElectiveAreaNames = {
+  '1': '인간과소통',
+  '2': '사회와경제',
+  '3': '과학과기술',
+  '4': '예술과문화',
+  '5': '융합과혁신',
+  '6': 'AI·디지털리터러시',
+  '7': '기타(평생교육사·취업스쿨)',
+  '8': '사회봉사',
+  '9': '전공탐색',
+  'A': '위성강의 및 인터넷',
+  'B': '기타',
+  'C': 'DUCC',
+};
 
 /// 강의실 문자열에 "온라인/원격/비대면/사이버" 중 하나가 들어있으면 비대면
 /// 수업으로 본다.
@@ -27,9 +32,9 @@ bool looksOnline(String room) => _onlineRoomPattern.hasMatch(room);
 /// 검색/필터 패널의 필터 상태.
 ///
 /// 요일/학년/이수구분/학점/시간대는 [CourseCatalogItem]의 실제 필드를 그대로
-/// 비교한다. 영역/온라인은 전용 필드가 없어([extractArea]/[looksOnline]
-/// 문서 참고) 이수구분·강의실 문자열에서 패턴으로 추정한다 — 추정이 틀리면
-/// 해당 과목은 그냥 필터에 안 걸릴 뿐, 거짓으로 걸러내진 않는다.
+/// 비교한다. 영역은 개설과목 자료에 없어서(이수구분이 그냥 "교선") 강의계획서
+/// 영역 목록으로 만든 [areaByCourse]로 판단한다. 온라인은 전용 필드가 없어
+/// ([looksOnline] 참고) 강의실 문자열에서 패턴으로 추정한다.
 class CourseFilters {
   CourseFilters({
     this.day,
@@ -49,6 +54,11 @@ class CourseFilters {
   /// Figma 시안(node-id=6-33)에서 영역은 체크박스 여러 개를 동시에 켤 수
   /// 있는 다중 선택이다 — 단일값이 아니라 Set.
   Set<String> areas;
+
+  /// "과목코드-분반" → 교양선택 영역(예: "1", "A"). 학교 자료라 필터를 풀어도
+  /// ([clear]) 지우지 않는다. 아직 못 받았으면 비어 있다.
+  Map<String, String> areaByCourse = const {};
+
   bool onlineOnly;
 
   /// 00:00부터의 분 단위 범위(08:00~22:00 기본).
@@ -93,7 +103,8 @@ class CourseFilters {
       return false;
     }
 
-    if (areas.isNotEmpty && !areas.contains(extractArea(item.courseType))) {
+    if (areas.isNotEmpty &&
+        !areas.contains(areaByCourse['${item.courseCode}-${item.section}'])) {
       return false;
     }
 
