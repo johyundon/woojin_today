@@ -99,8 +99,15 @@ EdgeInsets endpointFitMargins({
   );
 }
 
-List<GeoPoint> endpointPreviewPoints(GeoPoint? origin, GeoPoint? destination) =>
-    [?origin, if (destination != null && destination != origin) destination];
+/// 출발·도착 칸에 건물을 넣었을 때 지도를 옮길 자리 — 방금 고른 칸의 자리.
+/// 두 번째로 고른 곳도 첫 번째처럼 그 건물로 가까이 간다. 전에는 두 곳을 다
+/// 담으려고 지도가 멀어져 고른 곳이 작게 보였다(2026-12-10). 고른 칸 자리를
+/// 모르면(내 위치를 아직 못 찾음) 다른 칸으로 간다.
+GeoPoint? pickedEndpointPoint(
+  GeoPoint? origin,
+  GeoPoint? destination, {
+  required bool pickedOrigin,
+}) => pickedOrigin ? origin ?? destination : destination ?? origin;
 
 /// 길안내 시트의 회색 한 줄. 출발·도착이 같은 건물이면 그렇다고 알려 주고,
 /// 길을 그렸으면 "걸어서 N분 · Nm", 아니면 아직 비어 있는 칸을 알려 준다.
@@ -265,10 +272,10 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     return null;
   }
 
-  /// 길을 다시 계산한다. [showEndpoints]면(방금 출발·도착을 골랐으면) 길을
+  /// 길을 다시 계산한다. [focusOrigin]을 주면(방금 출발·도착을 골랐으면) 길을
   /// 아직 안 그렸어도 고른 곳이 보이게 지도를 옮긴다. 안 옮기면 도착지를
   /// 골라도 지도가 출발지에 머물러 고른 건물이 안 보였다(2026-12-10).
-  Future<void> _fetchRoute({bool showEndpoints = false}) async {
+  Future<void> _fetchRoute({bool? focusOrigin}) async {
     final origin = _originPoint;
     final destination = _destinationPoint;
     setState(() => _sheetHidden = false);
@@ -279,8 +286,19 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     }
     if (!_routeRequested || origin == null || destination == null) {
       setState(() => _route = null);
-      if (showEndpoints) {
-        await _showEndpoints(endpointPreviewPoints(origin, destination));
+      if (focusOrigin != null) {
+        final point = pickedEndpointPoint(
+          origin,
+          destination,
+          pickedOrigin: focusOrigin,
+        );
+        if (point != null) {
+          await _panTo(
+            point.lat,
+            point.lng,
+            zoomLevel: campusBuildingZoomLevel,
+          );
+        }
       }
       return;
     }
@@ -292,18 +310,6 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     if (!mounted) return;
     setState(() => _route = route);
     await _fitPoints(route.path);
-  }
-
-  /// 길을 그리기 전 출발·도착 점을 보여 준다. 하나면 그 건물로, 둘이면 둘 다
-  /// 보이게 맞춘다.
-  Future<void> _showEndpoints(List<GeoPoint> points) async {
-    if (points.isEmpty) return;
-    if (points.length == 1) {
-      final only = points.single;
-      await _panTo(only.lat, only.lng, zoomLevel: campusBuildingZoomLevel);
-      return;
-    }
-    await _fitPoints(points);
   }
 
   /// [points]가 모두 위쪽 출발·도착 카드와 아래 시트 사이 빈 곳에 보이도록
@@ -394,7 +400,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       }
       _selectedBuilding = null;
     });
-    await _fetchRoute(showEndpoints: true);
+    await _fetchRoute(focusOrigin: result.forOrigin);
   }
 
   void _closePicker() {
@@ -417,7 +423,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _routeClasses = null;
       _routeRequested = false;
     });
-    await _fetchRoute(showEndpoints: true);
+    await _fetchRoute(focusOrigin: target == _PickerTarget.origin);
   }
 
   /// 건물 고르기 목록에서 "내 위치"를 골랐을 때.
@@ -436,7 +442,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _routeRequested = false;
     });
     if (_myLocation == null) await _loadMyLocation(moveCamera: true);
-    await _fetchRoute(showEndpoints: true);
+    await _fetchRoute(focusOrigin: target == _PickerTarget.origin);
   }
 
   /// 출발점과 도착점을 바꾼다(수업 시각은 맞지 않게 되니 지운다).
@@ -565,13 +571,10 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       right: 24,
     );
     await controller.moveCamera(
-      CameraUpdate.fitMapPoints(
-        [
-          LatLng(box.southWest.lat, box.southWest.lng),
-          LatLng(box.northEast.lat, box.northEast.lng),
-        ],
-        padding: 0,
-      ),
+      CameraUpdate.fitMapPoints([
+        LatLng(box.southWest.lat, box.southWest.lng),
+        LatLng(box.northEast.lat, box.northEast.lng),
+      ], padding: 0),
     );
   }
 
@@ -599,7 +602,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _routeClasses = null;
       _routeRequested = false;
     });
-    await _fetchRoute(showEndpoints: true);
+    await _fetchRoute(focusOrigin: origin);
   }
 
   /// 지도에서 건물 자리를 누르면 그 건물의 "출발지 · 도착지" 시트를 띄운다.
