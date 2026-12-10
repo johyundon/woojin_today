@@ -11,7 +11,7 @@ import 'course_detail_dialog.dart' show CourseDetailDialog, enrollmentLabel;
 ///
 /// 왼쪽에 과목명·교수·학점·영역·시간·강의실, 오른쪽에 담은인원·경쟁률. 줄을
 /// 누르면 팝업 대신 그 자리에서 펼쳐져 "담기"·"강의계획서" 버튼이 나온다.
-/// [onShowOnMap]을 주면 강의실 건물마다 "지도에서 보기"도 나온다.
+/// [onShowOnMap]을 주면 강의실 건물마다 "강의실 위치 보기"도 나온다.
 class CourseResultTile extends StatelessWidget {
   const CourseResultTile({
     super.key,
@@ -170,7 +170,13 @@ class CourseResultTile extends StatelessWidget {
           ),
           if (expanded) ...[
             const SizedBox(height: 12),
-            Row(
+            // 담기·강의계획서·강의실 위치 보기를 한 줄에 둔다. 건물이 여럿이라
+            // 자리가 모자라면 다음 줄로 넘긴다. 줄 바꿈 상자 안에서는
+            // 가운데 맞춤(alignment)을 쓰면 버튼이 한 줄 너비로 늘어나서,
+            // 글자를 Row로 감싸 세로 가운데만 맞춘다.
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 Pressable(
                   key: const ValueKey('course-tile-add'),
@@ -180,30 +186,33 @@ class CourseResultTile extends StatelessWidget {
                   child: Container(
                     height: 36,
                     padding: const EdgeInsets.symmetric(horizontal: 18),
-                    alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: alreadyAdded
                           ? AppColors.fillDisabled
                           : AppColors.blueSoft,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(
-                      alreadyAdded
-                          ? '담음'
-                          : hasConflict
-                          ? '바꿔 담기'
-                          : '담기',
-                      style: TextStyle(
-                        color: alreadyAdded
-                            ? AppColors.textMuted
-                            : AppColors.blue,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          alreadyAdded
+                              ? '담음'
+                              : hasConflict
+                              ? '바꿔 담기'
+                              : '담기',
+                          style: TextStyle(
+                            color: alreadyAdded
+                                ? AppColors.textMuted
+                                : AppColors.blue,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
                 Pressable(
                   key: const ValueKey('course-tile-syllabus'),
                   pressedScale: 0.93,
@@ -211,33 +220,27 @@ class CourseResultTile extends StatelessWidget {
                   child: Container(
                     height: 36,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                    alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: AppColors.checkLine),
                     ),
-                    child: const Text(
-                      '강의계획서',
-                      style: TextStyle(
-                        color: AppColors.textBody,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '강의계획서',
+                          style: TextStyle(
+                            color: AppColors.textBody,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ],
-            ),
-            // 담기·강의계획서 줄에는 자리가 모자라 건물 지도 버튼은 아래 줄에
-            // 둔다(건물이 여럿이면 또 다음 줄로).
-            if (onShowOnMap case final showOnMap?
-                when mapBuildings.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
+                if (onShowOnMap case final showOnMap?)
                   for (final building in mapBuildings)
                     Pressable(
                       key: ValueKey('course-tile-map-$building'),
@@ -261,7 +264,10 @@ class CourseResultTile extends StatelessWidget {
                             ),
                             const SizedBox(width: 3),
                             Text(
-                              '$building 지도에서 보기',
+                              // 건물이 둘 이상이면 어느 건물인지 앞에 붙인다.
+                              mapBuildings.length == 1
+                                  ? '강의실 위치 보기'
+                                  : '$building 강의실 위치 보기',
                               style: const TextStyle(
                                 color: AppColors.textBody,
                                 fontSize: 13,
@@ -272,9 +278,8 @@ class CourseResultTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ],
         ],
       ),
