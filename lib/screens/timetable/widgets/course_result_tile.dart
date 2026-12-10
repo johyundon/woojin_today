@@ -5,12 +5,13 @@ import '../../../theme/app_colors.dart';
 import '../../../utils/credit_format.dart';
 import '../../../widgets/pressable.dart';
 import '../timetable_colors.dart';
-import 'course_detail_dialog.dart' show enrollmentLabel;
+import 'course_detail_dialog.dart' show CourseDetailDialog, enrollmentLabel;
 
 /// "시간표 만들기" 시트의 과목 한 줄(Figma 2272-19176, 2026-11-16).
 ///
 /// 왼쪽에 과목명·교수·학점·영역·시간·강의실, 오른쪽에 담은인원·경쟁률. 줄을
 /// 누르면 팝업 대신 그 자리에서 펼쳐져 "담기"·"강의계획서" 버튼이 나온다.
+/// [onShowOnMap]을 주면 강의실 건물마다 "지도에서 보기"도 나온다.
 class CourseResultTile extends StatelessWidget {
   const CourseResultTile({
     super.key,
@@ -20,6 +21,7 @@ class CourseResultTile extends StatelessWidget {
     required this.onTap,
     required this.onAdd,
     required this.onViewSyllabus,
+    this.onShowOnMap,
     this.highlighted = false,
     this.hasConflict = false,
   });
@@ -32,6 +34,11 @@ class CourseResultTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onAdd;
   final VoidCallback onViewSyllabus;
+
+  /// 강의실 건물을 지도에서 보기. 건물 이름을 넘긴다. null이면 버튼이 없다.
+  /// 예전엔 이 버튼이 열리지 않는 과목 상세 팝업에만 있어서 시간표에서
+  /// 지도로 갈 길이 없었다(2026-12-10).
+  final ValueChanged<String>? onShowOnMap;
 
   /// 시간표 격자에서 눌러 고른 과목이면 회색 바탕으로 눈에 띄게 한다
   /// (사용자 요청, 2026-11-16).
@@ -61,6 +68,9 @@ class CourseResultTile extends StatelessWidget {
     final competition = _competition;
     // 담은 인원은 어디서나 "21/32명"(담은 사람/정원)으로. 정원을 모르면 숨긴다.
     final enrollment = course.capacity > 0 ? enrollmentLabel(course) : null;
+    final mapBuildings = expanded && onShowOnMap != null
+        ? CourseDetailDialog.buildingsForRooms(course.room)
+        : const <String>[];
     return Container(
       decoration: highlighted
           ? BoxDecoration(
@@ -219,6 +229,52 @@ class CourseResultTile extends StatelessWidget {
                 ),
               ],
             ),
+            // 담기·강의계획서 줄에는 자리가 모자라 건물 지도 버튼은 아래 줄에
+            // 둔다(건물이 여럿이면 또 다음 줄로).
+            if (onShowOnMap case final showOnMap?
+                when mapBuildings.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final building in mapBuildings)
+                    Pressable(
+                      key: ValueKey('course-tile-map-$building'),
+                      pressedScale: 0.93,
+                      onTap: () => showOnMap(building),
+                      child: Container(
+                        height: 36,
+                        padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppColors.checkLine),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.location_on_rounded,
+                              color: AppColors.blue,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              '$building 지도에서 보기',
+                              style: const TextStyle(
+                                color: AppColors.textBody,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ],
         ],
       ),
