@@ -144,6 +144,12 @@ List<AcademicScheduleItem> _thisMonthSchedule() {
 Finder _card(String title) =>
     find.descendant(of: find.byType(EventRow), matching: find.text(title));
 
+/// 지금 보이는 달의 [day]일 칸. 달력 앞줄에는 지난달 끝 날짜(23일 이후)가,
+/// 뒷줄에는 다음 달 첫 날짜(14일 이전)가 함께 보여서 `.first`만 쓰면 지난달
+/// 칸을 누를 수 있다(12-10에 12-30 대신 11-30을 눌러 실패했다).
+Finder _dayInMonth(int day) =>
+    day > 15 ? find.text('$day').last : find.text('$day').first;
+
 Future<void> _pump(WidgetTester tester, {_FakeSchedule? schedule}) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
@@ -600,7 +606,7 @@ void main() {
       final todayDate = DateTime(today.year, today.month, today.day);
       if (todayDate.isBefore(start) || todayDate.isAfter(end)) {
         if (start.month == today.month) {
-          await tester.tap(find.text('${start.day}').first);
+          await tester.tap(_dayInMonth(start.day));
         } else if (start.isAfter(todayDate)) {
           await tester.tap(find.byIcon(Icons.chevron_right_rounded));
         }
@@ -684,7 +690,7 @@ void main() {
         // 선택된 날(오늘)에는 이 일정이 안 걸리므로 어제를 눌러 연다.
         final yesterday = day(-1);
         if (yesterday.month == DateTime.now().month) {
-          await tester.tap(find.text('${yesterday.day}').first);
+          await tester.tap(_dayInMonth(yesterday.day));
         } else {
           await tester.tap(
             find.byIcon(Icons.chevron_left_rounded),
@@ -737,7 +743,7 @@ void main() {
           await tester.tap(find.byIcon(Icons.chevron_right_rounded));
           await tester.pumpAndSettle();
         }
-        await tester.tap(find.text('${date.day}').first);
+        await tester.tap(_dayInMonth(date.day));
         await tester.pumpAndSettle();
       }
     }
