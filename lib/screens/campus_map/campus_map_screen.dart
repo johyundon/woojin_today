@@ -77,6 +77,11 @@ const int campusBuildingZoomLevel = 17;
 int campusMapInitialZoom(CampusBuilding? selected) =>
     selected == null ? _initialZoomLevel : campusBuildingZoomLevel;
 
+/// 길을 아직 안 그렸을 때 지도에 함께 보여 줄 출발·도착 점. 같은 자리는
+/// 한 번만 넣는다.
+List<GeoPoint> endpointPreviewPoints(GeoPoint? origin, GeoPoint? destination) =>
+    [?origin, if (destination != null && destination != origin) destination];
+
 /// 길안내 시트의 회색 한 줄. 출발·도착이 같은 건물이면 그렇다고 알려 주고,
 /// 길을 그렸으면 "걸어서 N분 · Nm", 아니면 아직 비어 있는 칸을 알려 준다.
 String? routeSheetSubtitle({
@@ -240,7 +245,10 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     return null;
   }
 
-  Future<void> _fetchRoute() async {
+  /// 길을 다시 계산한다. [showEndpoints]면(방금 출발·도착을 골랐으면) 길을
+  /// 아직 안 그렸어도 고른 곳이 보이게 지도를 옮긴다. 안 옮기면 도착지를
+  /// 골라도 지도가 출발지에 머물러 고른 건물이 안 보였다(2026-12-10).
+  Future<void> _fetchRoute({bool showEndpoints = false}) async {
     final origin = _originPoint;
     final destination = _destinationPoint;
     setState(() => _sheetHidden = false);
@@ -251,6 +259,9 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     }
     if (!_routeRequested || origin == null || destination == null) {
       setState(() => _route = null);
+      if (showEndpoints) {
+        await _showEndpoints(endpointPreviewPoints(origin, destination));
+      }
       return;
     }
 
@@ -260,20 +271,32 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     );
     if (!mounted) return;
     setState(() => _route = route);
-    await _fitRoute(route);
+    await _fitPoints(route.path);
   }
 
-  /// 길 전체가 위쪽 출발·도착 카드와 아래 시트 사이 빈 곳에 보이도록 지도를
-  /// 맞춘다(위·아래 여백을 따로 줘야 카드·시트에 길 끝이 가리지 않는다).
-  Future<void> _fitRoute(CampusRoute route) async {
-    if (route.path.isEmpty) return;
+  /// 길을 그리기 전 출발·도착 점을 보여 준다. 하나면 그 건물로, 둘이면 둘 다
+  /// 보이게 맞춘다.
+  Future<void> _showEndpoints(List<GeoPoint> points) async {
+    if (points.isEmpty) return;
+    if (points.length == 1) {
+      final only = points.single;
+      await _panTo(only.lat, only.lng, zoomLevel: campusBuildingZoomLevel);
+      return;
+    }
+    await _fitPoints(points);
+  }
+
+  /// [points]가 모두 위쪽 출발·도착 카드와 아래 시트 사이 빈 곳에 보이도록
+  /// 지도를 맞춘다(위·아래 여백을 따로 줘야 카드·시트에 끝이 가리지 않는다).
+  Future<void> _fitPoints(List<GeoPoint> points) async {
+    if (points.isEmpty) return;
     final insets = MediaQuery.paddingOf(context);
     final screen = MediaQuery.sizeOf(context);
     // 화면이 막 바뀐 직후엔 헤더 높이 실측값이 기본 화면 것일 수 있어, 출발·
     // 도착 카드 높이(약 160) 이상은 늘 비워 둔다.
     final topInset = math.max(_headerHeight, insets.top + 160);
     final box = fitBoxWithInsets(
-      route.path,
+      points,
       width: screen.width,
       height: screen.height,
       top: topInset + 40,
@@ -352,7 +375,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       }
       _selectedBuilding = null;
     });
-    await _fetchRoute();
+    await _fetchRoute(showEndpoints: true);
   }
 
   void _closePicker() {
@@ -375,7 +398,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _routeClasses = null;
       _routeRequested = false;
     });
-    await _fetchRoute();
+    await _fetchRoute(showEndpoints: true);
   }
 
   /// 건물 고르기 목록에서 "내 위치"를 골랐을 때.
@@ -394,7 +417,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _routeRequested = false;
     });
     if (_myLocation == null) await _loadMyLocation(moveCamera: true);
-    await _fetchRoute();
+    await _fetchRoute(showEndpoints: true);
   }
 
   /// 출발점과 도착점을 바꾼다(수업 시각은 맞지 않게 되니 지운다).
@@ -557,7 +580,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       _routeClasses = null;
       _routeRequested = false;
     });
-    await _fetchRoute();
+    await _fetchRoute(showEndpoints: true);
   }
 
   /// 지도에서 건물 자리를 누르면 그 건물의 "출발지 · 도착지" 시트를 띄운다.
