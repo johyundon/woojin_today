@@ -339,8 +339,12 @@ List<CampusRoom> roomsInBuilding(String buildingName) => [
 
 /// 강의실 글자("인102", "공다A 410", "공다A410호")와 번호가 똑같은 강의실.
 /// 끝의 "호"는 무시한다. 없으면 null.
+///
+/// 실제 시간표는 "공다A 414 - VR실습실"처럼 번호 뒤에 " - 이름"을 붙여
+/// 보내서, 띄어쓰기를 낀 " - " 뒤는 떼고 맞춘다. "인119-1"처럼 번호 안의
+/// "-"는 그대로 둔다(2026-12-10 실기기에서 찾는 강의실 강조가 안 됨).
 CampusRoom? roomByCode(String text) {
-  var key = _compact(text);
+  var key = _compact(text.split(RegExp(r'\s+-\s+')).first);
   if (key.endsWith('호')) key = key.substring(0, key.length - 1);
   return _roomByCompactCode[key];
 }

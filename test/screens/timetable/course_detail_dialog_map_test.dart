@@ -60,6 +60,14 @@ void main() {
     });
     // 강의실 표에 없는 번호는 건물만 찾고 강조는 하지 않는다.
     expect(CourseDetailDialog.roomCodesInBuilding('인999', '인문학관'), isEmpty);
+    // 실제 시간표 표기(번호 - 이름).
+    expect(
+      CourseDetailDialog.roomCodesInBuilding(
+        '공다A 414 - VR실습실/공다B 412 - 마이크로컴퓨터실습실',
+        '공대 다동',
+      ),
+      {'공다A 414', '공다B 412'},
+    );
   });
 
   testWidgets('건물마다 지도에서 보기가 나오고 누르면 건물 이름을 알려 준다', (tester) async {
