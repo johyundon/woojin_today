@@ -409,7 +409,10 @@ class _TimetableScreenState extends State<TimetableScreen>
       }
     });
     open ? _addPanelController.forward() : _addPanelController.reverse();
-    if (open && !wasOpen) _loadElectiveAreas();
+    if (open && !wasOpen) {
+      _loadElectiveAreas();
+      _loadMyDepartment();
+    }
   }
 
   /// "시간표 만들기" 화면을 연 뒤 과목을 담거나 뺐는지(순서는 따지지 않음).
@@ -1052,6 +1055,12 @@ class _TimetableScreenState extends State<TimetableScreen>
       );
     }
     final (:grades, :courseTypes, :credits, :areas) = _filterOptions!;
+    // 전공 메뉴: 내 학과를 맨 위에, 나머지는 가나다순.
+    final myDept = _myDepartment;
+    final departments = [
+      ?myDept,
+      ...(kDepartmentCodes.keys.where((d) => d != myDept).toList()..sort()),
+    ];
 
     return CourseAddPanel(
       onClose: () => _setAddPanelOpen(false),
@@ -1077,6 +1086,8 @@ class _TimetableScreenState extends State<TimetableScreen>
         availableCourseTypes: courseTypes,
         availableCredits: credits,
         availableAreas: areas,
+        availableDepartments: departments,
+        onDepartmentSelected: _selectDepartment,
         pendingSlot: _pendingSlot,
         onClearPendingSlot: _clearPendingSlot,
       ),
@@ -1126,6 +1137,13 @@ class _TimetableScreenState extends State<TimetableScreen>
             ),
           ],
         ),
+      );
+    }
+
+    // 전공을 골랐는데 그 학과 과목을 아직 받는 중이다.
+    if (_filters.department != null && _filters.departmentCourses == null) {
+      return const Center(
+        child: CircularProgressIndicator(color: TimetableColors.accent),
       );
     }
 

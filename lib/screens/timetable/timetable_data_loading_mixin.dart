@@ -71,6 +71,73 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
     setState(() => _filters.areaByCourse = areas);
   }
 
+  /// 전공 메뉴 맨 위에 둘 내 학과를 읽는다. 학생 정보는 홈에서 이미 불러와
+  /// 저장돼 있어 보통 새 요청이 없다. 못 읽으면 그냥 둔다.
+  Future<void> _loadMyDepartment() async {
+    final userId2 = widget.userId2;
+    if (!_hasFullSession || userId2 == null || _myDepartment != null) return;
+    try {
+      final info = await SessionCache.getStudentInfo(
+        widget.studentInfoService ?? ServiceFactory.studentInfo(),
+        userId2: userId2,
+      );
+      final name = matchDepartmentName(info.department);
+      if (!mounted || name == null) return;
+      setState(() => _myDepartment = name);
+    } catch (e) {
+      debugPrint('[Timetable] 내 학과 읽기 실패: $e');
+    }
+  }
+
+  /// 전공 메뉴에서 학과를 골랐다(null = 전체). 전체 개설과목엔 과목마다 학과가
+  /// 없어서 그 학과 과목을 학교에 따로 묻는다. 학과·학기마다 한 번만 묻고
+  /// 기기에 저장한다. 받는 동안 목록엔 불러오는 표시가 나온다.
+  Future<void> _selectDepartment(String? name) async {
+    setState(() {
+      _filters.department = name;
+      _filters.departmentCourses = null;
+    });
+    final code = name == null ? null : kDepartmentCodes[name];
+    if (code == null || !_hasFullSession) {
+      if (name != null) setState(() => _filters.department = null);
+      return;
+    }
+    final term = '$_year:$_semester';
+    try {
+      final items = await SessionCache.getCourseCatalog(
+        _courseCatalogService,
+        year: _year,
+        semester: _semester,
+        jsessionId: widget.jsessionId!,
+        wmonid: widget.wmonid!,
+        icKwa: 'B41005',
+        icKwa1: code,
+        userId: widget.userId2,
+      );
+      // 받는 사이 다른 학과를 골랐거나 학기를 바꿨으면 버린다.
+      if (!mounted ||
+          _filters.department != name ||
+          '$_year:$_semester' != term) {
+        return;
+      }
+      setState(
+        () => _filters.departmentCourses = {
+          for (final i in items) '${i.courseCode}-${i.section}',
+        },
+      );
+    } catch (e) {
+      debugPrint('[Timetable] 학과 과목 조회 실패: $e');
+      if (!mounted || _filters.department != name) return;
+      setState(() => _filters.department = null);
+      showTopBanner(
+        context,
+        title: '$name 과목을 불러오지 못했어요',
+        message: '잠시 뒤 다시 골라 주세요.',
+        icon: Icons.error_outline_rounded,
+      );
+    }
+  }
+
   /// 내 시간표 응답에 과목 정보가 다 들어 있어 개설과목 조회 없이 그리드를
   /// 채운다. 결과는 [_myTimetableStatus]로 화면 아래 안내(빈 상태/실패+다시
   /// 시도)에 쓰인다.

@@ -32,6 +32,8 @@ class SearchFilterBar extends StatelessWidget {
     required this.availableCourseTypes,
     required this.availableCredits,
     required this.availableAreas,
+    this.availableDepartments = const [],
+    this.onDepartmentSelected,
     required this.pendingSlot,
     required this.onClearPendingSlot,
   });
@@ -51,6 +53,13 @@ class SearchFilterBar extends StatelessWidget {
   /// 목록으로 만든 [CourseFilters.areaByCourse]에서 뽑는다. 아직 못 받았으면
   /// 비어 있고, 그때 영역 팝업엔 안내 문구만 나온다.
   final List<String> availableAreas;
+
+  /// 전공 메뉴에 띄울 학과 이름(내 학과가 맨 앞). 비어 있으면 전공 칩을 숨긴다.
+  final List<String> availableDepartments;
+
+  /// 전공 메뉴에서 학과를 고르면(null = 전체) 알린다. 그 학과 과목은 학교에
+  /// 따로 물어야 해서, 받아 오고 [CourseFilters.department]를 바꾸는 건 화면이 한다.
+  final ValueChanged<String?>? onDepartmentSelected;
   final PendingSlot? pendingSlot;
   final VoidCallback onClearPendingSlot;
 
@@ -204,6 +213,15 @@ class SearchFilterBar extends StatelessWidget {
         ),
       );
     }
+    if (filters.department != null) {
+      chips.add(
+        _ActiveChip(
+          label: filters.department!,
+          onClear: () => onDepartmentSelected?.call(null),
+        ),
+      );
+    }
+
     if (filters.credit != null) {
       chips.add(
         _ActiveChip(
@@ -276,6 +294,18 @@ class SearchFilterBar extends StatelessWidget {
             },
           ),
           const SizedBox(width: 8),
+          if (availableDepartments.isNotEmpty) ...[
+            _FilterDropdownChip<String?>(
+              label: '전공',
+              selectedLabel: filters.department,
+              options: [
+                const _DropdownOption(null, '전체'),
+                for (final d in availableDepartments) _DropdownOption(d, d),
+              ],
+              onSelected: (value) => onDepartmentSelected?.call(value),
+            ),
+            const SizedBox(width: 8),
+          ],
           _FilterDropdownChip<Weekday?>(
             label: '요일',
             selectedLabel: filters.day == null

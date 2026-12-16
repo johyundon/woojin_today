@@ -59,6 +59,15 @@ class CourseFilters {
   /// ([clear]) 지우지 않는다. 아직 못 받았으면 비어 있다.
   Map<String, String> areaByCourse = const {};
 
+  /// 고른 전공 학과 이름(학과 코드표의 이름, 예: "컴퓨터공학전공"). 전체
+  /// 개설과목 자료엔 과목마다 학과가 없어서, 학교에 학과별로 따로 물어 받은
+  /// [departmentCourses]로 판단한다.
+  String? department;
+
+  /// [department] 학과의 "과목코드-분반" 목록. 아직 받는 중이면 null이고,
+  /// 그동안엔 아무 과목도 보여 주지 않는다.
+  Set<String>? departmentCourses;
+
   bool onlineOnly;
 
   /// 00:00부터의 분 단위 범위(08:00~22:00 기본).
@@ -70,6 +79,7 @@ class CourseFilters {
       courseType == null &&
       credit == null &&
       areas.isEmpty &&
+      department == null &&
       !onlineOnly &&
       timeRange.start == 8 * 60 &&
       timeRange.end == 22 * 60;
@@ -80,6 +90,8 @@ class CourseFilters {
     courseType = null;
     credit = null;
     areas = {};
+    department = null;
+    departmentCourses = null;
     onlineOnly = false;
     timeRange = const RangeValues(8 * 60, 22 * 60);
   }
@@ -105,6 +117,12 @@ class CourseFilters {
 
     if (areas.isNotEmpty &&
         !areas.contains(areaByCourse['${item.courseCode}-${item.section}'])) {
+      return false;
+    }
+
+    if (department != null &&
+        !(departmentCourses?.contains('${item.courseCode}-${item.section}') ??
+            false)) {
       return false;
     }
 

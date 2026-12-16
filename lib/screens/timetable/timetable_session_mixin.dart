@@ -56,6 +56,10 @@ mixin TimetableSessionMixin on State<TimetableScreen> {
   /// 교양 영역 목록을 받았거나 받는 중인 학기("연도:학기"). 같은 학기에
   /// 시트를 다시 열 때 또 부르지 않으려고 둔다.
   String? _electiveAreasFor;
+
+  /// 로그인한 학생의 학과(학과 코드표의 이름). 전공 메뉴 맨 위에 둔다.
+  /// 시트를 처음 열 때 읽고, 못 읽으면 null이라 가나다순 목록만 보인다.
+  String? _myDepartment;
   bool _filterPanelOpen = false;
   bool _addPanelOpen = false;
   PendingSlot? _pendingSlot;
