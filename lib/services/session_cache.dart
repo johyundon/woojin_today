@@ -53,6 +53,14 @@ class SessionCache {
   /// "오늘 수업" 등)이 홈에서 이미 받아 둔 시간표를 다시 쓰려고 둔다.
   static MyTimetableResponse? lastMyTimetable;
 
+  /// 방학·계절학기 기간에 지금 듣는 과목(계절학기 과목, 안 들으면 빈 목록).
+  /// 학기 중이거나 아직 모르면 null. 홈이 학사일정을 보고 채운다.
+  static List<CourseCatalogItem>? breakCourses;
+
+  /// 오늘 수업을 셀 때 쓰는 과목. 방학에는 [breakCourses]만 쓴다.
+  static List<CourseCatalogItem> get currentCourses =>
+      breakCourses ?? lastMyTimetable?.courses ?? const [];
+
   /// 지금 로그인한 학생의 학번. 로그인 직후([postLoginScreen])에 채우고 [clear]로
   /// 지운다. 학번별로 나눠 저장하는 기기 데이터(캘린더 일정)가 쓴다.
   static String? userId;
@@ -157,6 +165,7 @@ class SessionCache {
     _myTimetableCache.clear();
     _inFlight.clear();
     lastMyTimetable = null;
+    breakCourses = null;
     homepageCookie = null;
     userId = null;
   }

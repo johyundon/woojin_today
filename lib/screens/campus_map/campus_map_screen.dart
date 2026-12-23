@@ -364,7 +364,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   /// (예전 "건물 선택" 팝업 대신). 고른 건물을 고른 칸에 넣는다.
   Future<void> _openEndpointSearch({required bool editingOrigin}) async {
     final now = DateTime.now();
-    final courses = SessionCache.lastMyTimetable?.courses ?? const [];
+    final courses = SessionCache.currentCourses;
     // 검색 화면이 다 닫힌 뒤에 지도를 옮긴다. 닫히는 도중에 옮기면 카카오
     // 지도가 조금 가다 멈춰, 검색한 건물로 가지 않았다(2026-12-10).
     final result = await pushUntilClosed<CampusSearchResult>(
@@ -505,7 +505,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   /// "오늘 수업 길찾기"를 고르면 출발지 → 도착지 길을 지도에 그린다.
   Future<void> _openSearch() async {
     final now = DateTime.now();
-    final courses = SessionCache.lastMyTimetable?.courses ?? const [];
+    final courses = SessionCache.currentCourses;
     // 검색 화면이 다 닫힌 뒤에 지도를 옮긴다. 닫히는 도중에 옮기면 카카오
     // 지도가 조금 가다 멈춰, 검색한 건물로 가지 않았다(2026-12-10).
     final result = await pushUntilClosed<CampusSearchResult>(

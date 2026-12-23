@@ -95,7 +95,8 @@ class MyTimetableService implements MyTimetableServiceBase {
   /// 받은 시간표를 기기에 저장해 두는 기간. 앱을 다시 켤 때마다 학교에 묻지
   /// 않도록 하루 동안 다시 쓴다. 수강정정으로 바뀐 시간표는 길어야 하루 늦게
   /// 반영된다. 과목이 없는 결과는 저장하지 않는다(수강신청 중인 학기를 빈
-  /// 채로 하루 동안 붙잡아 두지 않으려고).
+  /// 채로 하루 동안 붙잡아 두지 않으려고). 계절학기(11·22)는 안 듣는 학생이 많아
+  /// 빈 결과도 저장한다(앱을 켤 때마다 다시 묻지 않게).
   static const cacheDuration = Duration(days: 1);
   static const _prefsKeyPrefix = 'my_timetable_';
 
@@ -107,7 +108,7 @@ class MyTimetableService implements MyTimetableServiceBase {
       _now = now ?? DateTime.now;
 
   /// [year]/[semester]: 요청 바디 selectYear(연도+학기를 구분자 없이 이어붙임.
-  /// 예: year=2026, semester=2 -> "20262").
+  /// 예: year=2026, semester=2 -> "20262"). 여름 계절학기는 11, 겨울은 22.
   /// [jsessionId]/[wmonid]: 포털 로그인으로 얻은 세션 쿠키 값.
   /// [userId2]: 포털 로그인으로 얻은 **본인** SSO uid. 개인 데이터 조회라
   /// 고정값/기본값을 두지 않는다 — 반드시 호출자가 실제 값을 넘겨야 한다.
@@ -160,7 +161,9 @@ class MyTimetableService implements MyTimetableServiceBase {
     } catch (e) {
       throw MyTimetableParseException('응답 구조가 예상과 다릅니다: $e');
     }
-    if (result.courses.isNotEmpty) await _writeStored(prefsKey, result);
+    if (result.courses.isNotEmpty || semester > 2) {
+      await _writeStored(prefsKey, result);
+    }
     return result;
   }
 

@@ -3,16 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/academic_schedule_service.dart';
 import '../services/cafeteria_menu_service.dart';
 import '../services/class_schedule_parser.dart';
 import '../services/course_catalog_service.dart';
 import '../services/logout_cleaner.dart';
 import '../services/my_timetable_service.dart';
 import '../services/notice_watcher.dart';
+import '../services/notification_service.dart';
 import '../services/service_factory.dart';
 import '../services/session_cache.dart';
 import '../services/student_info_service.dart';
 import '../utils/current_semester.dart';
+import '../utils/school_break.dart';
 import '../utils/weekday_labels.dart';
 import 'cafeteria/cafeteria_screen.dart';
 import 'calendar/calendar_screen.dart';
@@ -38,6 +41,9 @@ import 'notice/notice_screen.dart';
 import 'search/app_features.dart';
 import 'search/search_screen.dart';
 import 'terms_detail_screen.dart';
+import 'timetable/models/planned_course.dart';
+import 'timetable/services/class_reminder_planner.dart';
+import 'timetable/services/class_reminder_settings.dart';
 import 'timetable/timetable_screen.dart';
 
 /// "우진이의 하루" 홈 화면(메인 대시보드) (v7 디자인 12 수업 있는 날 / 13 공강인 날).
@@ -55,6 +61,8 @@ class HomeScreen extends StatefulWidget {
     this.cafeteriaMenuService,
     this.now,
     this.noticeWatcher,
+    this.scheduleService,
+    this.notificationService,
   });
 
   /// 포털 로그인으로 얻은 세션 쿠키 값. 로그인 화면/스플래시 화면에서 로그인
@@ -85,6 +93,10 @@ class HomeScreen extends StatefulWidget {
   /// 테스트용. 새 공지 확인([NoticeWatcher])을 가짜로 바꾼다.
   final NoticeWatcher? noticeWatcher;
 
+  /// 테스트용. 방학·계절학기 기간을 읽는 학사일정과 강의시간 알림을 가짜로 바꾼다.
+  final AcademicScheduleServiceBase? scheduleService;
+  final NotificationService? notificationService;
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -108,6 +120,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// 내 시간표를 실제로 받아 왔는지. 세션이 없거나 실패하면 false라,
   /// 오늘 수업이 비어 있어도 "공강" 인사말 대신 기본 인사말을 쓴다.
   bool _todayClassesKnown = false;
+
+  late final AcademicScheduleServiceBase _scheduleService =
+      widget.scheduleService ?? ServiceFactory.academicSchedule();
+
+  /// 이번 달 학사일정(방학·계절학기 기간 확인용). 못 받았으면 비어 있다.
+  List<AcademicScheduleItem> _schedule = const [];
+
+  /// 지금이 방학·계절학기 기간이면 그 기간, 학기 중이거나 모르면 null.
+  SchoolBreak? _break;
 
   late final StudentInfoServiceBase _studentInfoService;
   StudentInfoResponse? _studentInfoData;
@@ -187,6 +208,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (_todayDate != null && _todayDate != today) {
         _todayClasses = todayClasses(courses: _enrolledCourses, now: now);
         _todayDate = today;
+        // 오늘부터 방학이거나 개강했을 수 있어 과목도 다시 정한다.
+        _loadTodayClasses();
       }
     });
   }
@@ -296,8 +319,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return;
     }
 
+    _schedule = await _loadBreakSchedule();
+    if (!mounted) return;
+    final schoolBreak = schoolBreakOn(_schedule, _now());
+    _break = schoolBreak;
+    SessionCache.breakCourses = schoolBreak == null ? null : const [];
+    if (schoolBreak?.kind == SchoolBreakKind.vacation) {
+      _showTodayClasses(const []);
+      return;
+    }
+
     try {
-      final semester = estimateCurrentSemester(_now());
+      final semester = schoolBreak == null
+          ? estimateCurrentSemester(_now())
+          : (year: schoolBreak.year, semester: schoolBreak.semester);
       final myTimetable = await SessionCache.getMyTimetable(
         _myTimetableService,
         year: semester.year,
@@ -307,18 +342,74 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         userId2: userId2,
       );
       if (!mounted) return;
-      setState(() {
-        final now = _now();
-        _todayClasses = todayClasses(courses: myTimetable.courses, now: now);
-        _todayDate = DateTime(now.year, now.month, now.day);
-        _enrolledCourses = myTimetable.courses;
-        _timetableLoaded = true;
-        _todayClassesKnown = true;
-      });
+      if (schoolBreak != null) SessionCache.breakCourses = myTimetable.courses;
+      _showTodayClasses(myTimetable.courses);
     } catch (e) {
       debugPrint('[Home] 오늘 수업 조회 실패: $e');
       if (!mounted) return;
-      setState(() => _timetableLoaded = true);
+      setState(() {
+        _timetableLoaded = true;
+        if (schoolBreak != null) {
+          // 켜 둔 채 계절학기로 넘어왔으면 지난 학기 수업을 남기지 않는다.
+          _todayClasses = const [];
+          _enrolledCourses = const [];
+          _todayClassesKnown = false;
+        }
+      });
+    }
+  }
+
+  void _showTodayClasses(List<CourseCatalogItem> courses) {
+    setState(() {
+      final now = _now();
+      _todayClasses = todayClasses(courses: courses, now: now);
+      _todayDate = DateTime(now.year, now.month, now.day);
+      _enrolledCourses = courses;
+      _timetableLoaded = true;
+      _todayClassesKnown = true;
+    });
+    _syncClassRemindersForBreak(courses);
+  }
+
+  /// 방학·계절학기 기간을 알려고 이번 달 학사일정을 읽는다. 기간은 거의 바뀌지
+  /// 않으므로 저장된 것이 있으면 오래됐어도 쓰고, 없을 때만 학교에 묻는다. 학교가
+  /// 늦으면 기다리지 않고 학기 중으로 본다.
+  Future<List<AcademicScheduleItem>> _loadBreakSchedule() async {
+    final now = _now();
+    try {
+      final saved = await AcademicScheduleService.readSaved(
+        now.year,
+        now.month,
+      );
+      if (saved != null && saved.isNotEmpty) return saved;
+      return await _scheduleService
+          .fetchMonth(now.year, now.month)
+          .timeout(const Duration(seconds: 5));
+    } catch (e) {
+      debugPrint('[Home] 방학 기간 확인 실패: $e');
+      return const [];
+    }
+  }
+
+  /// 매주 울리는 강의시간 알림을 방학에는 지우고(계절학기를 들으면 그 과목으로
+  /// 바꾸고), 개강하면 학기 과목으로 한 번 다시 예약한다. 꺼 두었으면 건드리지
+  /// 않는다.
+  Future<void> _syncClassRemindersForBreak(
+    List<CourseCatalogItem> courses,
+  ) async {
+    final onBreak = _break != null;
+    final settings = ClassReminderSettings();
+    if (!await settings.isEnabled()) return;
+    if (!onBreak && (courses.isEmpty || !await settings.isPaused())) return;
+    try {
+      await rescheduleClassReminders(
+        widget.notificationService ?? NotificationService.instance,
+        courses.map(PlannedCourse.fromCatalogItem).toList(),
+        _now(),
+      );
+      await settings.setPaused(onBreak);
+    } catch (e) {
+      debugPrint('[Home] 강의시간 알림 바꾸기 실패: $e');
     }
   }
 
@@ -546,8 +637,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         : null;
 
     final name = _studentInfoData?.name?.trim() ?? '';
+    final onVacation =
+        _break != null && _todayClassesKnown && _enrolledCourses.isEmpty;
     final greeting = !_todayClassesKnown
         ? '오늘 하루도\n화이팅 해요!'
+        : onVacation
+        ? '즐거운\n방학 보내세요!'
         : _todayClasses.isEmpty
         ? (name.isEmpty ? '오늘은\n공강이에요!' : '$name님\n오늘은 공강이에요!')
         : remaining.isEmpty
@@ -557,9 +652,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         '${now.month.toString().padLeft(2, '0')}.'
         '${now.day.toString().padLeft(2, '0')} '
         '${weekdayLabelsMonFirst[now.weekday - 1]}요일';
-    final upcoming = next == null
+    var upcoming = next == null
         ? nextClassAfterToday(courses: _enrolledCourses, now: now)
         : null;
+    if (upcoming != null) {
+      // 종강 직전이면 그 요일은 이미 방학이라 알려 주지 않는다.
+      final daysAhead =
+          (Weekday.values.indexOf(upcoming.day) + 1 - now.weekday - 1) % 7 + 1;
+      final date = DateTime(now.year, now.month, now.day + daysAhead);
+      if (schoolBreakOn(_schedule, date)?.kind != _break?.kind) upcoming = null;
+    }
     final upcomingDayLabel = upcoming == null
         ? ''
         : Weekday.values.indexOf(upcoming.day) == now.weekday % 7
@@ -672,6 +774,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         nowMinutes: nowMinutes,
                         timetableLoaded: _timetableLoaded,
                         hasClassesToday: _todayClasses.isNotEmpty,
+                        onVacation: onVacation,
+                        seasonal: _break != null,
                         upcoming: upcoming,
                         upcomingDayLabel: upcomingDayLabel,
                         room: nextRoom,

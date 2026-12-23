@@ -193,6 +193,21 @@ void main() {
     expect(await ClassReminderSettings().isEnabled(), isFalse);
   });
 
+  testWidgets('방학에 켜면 지난 학기 수업은 예약하지 않고 개강하면 알려 준다고 한다', (tester) async {
+    SessionCache.breakCourses = const [];
+    final notifications = _FakeNotifications();
+    await _pump(tester, notifications);
+
+    await tester.tap(find.byType(Switch));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('방학에는 쉬고, 개강하면 다시 알려드릴게요.'), findsOneWidget);
+    await _waitBanner(tester);
+
+    expect(notifications.calls, ['permission', 'cancelAll']);
+    expect(await ClassReminderSettings().isPaused(), isTrue);
+  });
+
   testWidgets('저장된 켜짐 상태로 다시 열면 켜져 있고 불러온 시간표로 다시 예약한다', (tester) async {
     await ClassReminderSettings().setEnabled(true);
     final notifications = _FakeNotifications();

@@ -72,7 +72,9 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
       context,
       icon: Icons.notifications_active_rounded,
       title: '강의시간 알림을 켰어요',
-      message: _confirmedCourses.isEmpty
+      message: SessionCache.breakCourses?.isEmpty ?? false
+          ? '방학에는 쉬고, 개강하면 다시 알려드릴게요.'
+          : _confirmedCourses.isEmpty
           ? '시간표에 과목을 넣으면 수업 $classReminderLeadMinutes분 전에 알려드릴게요.'
           : '수업 시작 $classReminderLeadMinutes분 전에 알려드릴게요.',
     );
@@ -81,20 +83,22 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
   /// 강의시간 알림을 전부 취소하고, 켜져 있으면 지금 과목으로 다시 예약한다.
   void _syncClassReminders() {
     final enabled = _notificationsEnabled;
-    final courses = _confirmedCourses;
+    // 방학에는 화면에 보이는 지난 학기 과목 대신 계절학기 과목으로만 울린다.
+    final breakCourses = SessionCache.breakCourses;
+    final onBreak = breakCourses != null;
+    final courses =
+        breakCourses?.map(PlannedCourse.fromCatalogItem).toList() ??
+        _confirmedCourses;
     final now = _now();
     _reminderQueue = _reminderQueue.then((_) async {
       try {
-        await _notificationService.cancelAllClassReminders();
-        if (!enabled) return;
-        for (final r in buildClassReminders(courses)) {
-          await _notificationService.scheduleWeeklyClassReminder(
-            eventId: r.id,
-            title: r.title,
-            body: r.body,
-            firstAt: nextWeeklyOccurrence(now, r.weekday, r.minutesOfDay),
-          );
-        }
+        await rescheduleClassReminders(
+          _notificationService,
+          enabled ? courses : const [],
+          now,
+        );
+        // 방학에 켰으면 개강한 뒤 홈이 학기 과목으로 다시 예약하게 표시해 둔다.
+        if (enabled && onBreak) await _reminderSettings.setPaused(true);
       } catch (e) {
         debugPrint('[ClassReminder] 알림 예약 실패: $e');
       }

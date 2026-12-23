@@ -157,13 +157,24 @@ class AcademicScheduleService implements AcademicScheduleServiceBase {
     return items;
   }
 
-  Future<List<AcademicScheduleItem>?> _readStored(String key) async {
+  /// 저장해 둔 [year]년 [month]월 학사일정을 오래됐어도 그대로 읽는다(없으면 null).
+  /// 방학 여부처럼 하루 사이에 바뀌지 않는 것을 학교에 묻지 않고 알 때 쓴다.
+  static Future<List<AcademicScheduleItem>?> readSaved(int year, int month) =>
+      AcademicScheduleService()._readStored(
+        '$_prefsKeyPrefix${year}_$month',
+        anyAge: true,
+      );
+
+  Future<List<AcademicScheduleItem>?> _readStored(
+    String key, {
+    bool anyAge = false,
+  }) async {
     try {
       final raw = (await SharedPreferences.getInstance()).getString(key);
       if (raw == null) return null;
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final savedAt = DateTime.parse(json['savedAt'] as String);
-      if (_now().difference(savedAt) >= cacheDuration) return null;
+      if (!anyAge && _now().difference(savedAt) >= cacheDuration) return null;
       return [
         for (final e in json['items'] as List<dynamic>)
           AcademicScheduleItem.fromJson(e as Map<String, dynamic>),

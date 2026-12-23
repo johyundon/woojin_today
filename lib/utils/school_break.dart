@@ -1,0 +1,44 @@
+import '../services/academic_schedule_service.dart';
+
+/// 지금이 방학인지 계절학기 기간인지.
+enum SchoolBreakKind { vacation, seasonal }
+
+/// 방학 또는 계절학기 기간 하나.
+class SchoolBreak {
+  const SchoolBreak(this.kind, {required this.year, required this.semester});
+
+  final SchoolBreakKind kind;
+
+  /// 계절학기 시간표를 물을 때 쓰는 연도와 학기 번호(여름 11, 겨울 22). 겨울은
+  /// 새해가 되어도 시작한 해를 쓴다(학교 학기 목록: 202522 = 2025년 겨울).
+  final int year;
+  final int semester;
+}
+
+/// "겨울 계절학기 수강 신청"·"겨울 계절학기 성적 확정" 같은 일정은 빼고 기간
+/// 자체를 뜻하는 제목만 맞춘다(띄어쓰기는 지우고 비교).
+final _breakTitle = RegExp(r'^(여름|하계|겨울|동계)(방학|계절학기)$');
+
+/// 학사일정 [items]에서 [date]가 들어 있는 방학·계절학기를 찾는다. 두 기간이
+/// 겹치면 계절학기가 먼저다. 학기 중이면 null.
+SchoolBreak? schoolBreakOn(List<AcademicScheduleItem> items, DateTime date) {
+  final day = DateTime(date.year, date.month, date.day);
+  SchoolBreak? vacation;
+  for (final item in items) {
+    if (day.isBefore(item.start) || day.isAfter(item.end)) continue;
+    final match = _breakTitle.firstMatch(
+      item.title.replaceAll(RegExp(r'\s'), ''),
+    );
+    if (match == null) continue;
+    final summer = match.group(1) == '여름' || match.group(1) == '하계';
+    final seasonal = match.group(2) == '계절학기';
+    final found = SchoolBreak(
+      seasonal ? SchoolBreakKind.seasonal : SchoolBreakKind.vacation,
+      year: item.start.year,
+      semester: summer ? 11 : 22,
+    );
+    if (seasonal) return found;
+    vacation = found;
+  }
+  return vacation;
+}

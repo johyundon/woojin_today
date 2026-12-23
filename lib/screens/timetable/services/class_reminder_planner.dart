@@ -1,4 +1,5 @@
 import '../../../services/class_schedule_parser.dart';
+import '../../../services/notification_service.dart';
 import '../../../utils/time_format.dart';
 import '../models/planned_course.dart';
 
@@ -52,6 +53,23 @@ List<ClassReminder> buildClassReminders(
     }
   }
   return reminders;
+}
+
+/// 강의시간 알림을 전부 취소하고 [courses]로 다시 예약한다.
+Future<void> rescheduleClassReminders(
+  NotificationService notifications,
+  List<PlannedCourse> courses,
+  DateTime now,
+) async {
+  await notifications.cancelAllClassReminders();
+  for (final r in buildClassReminders(courses)) {
+    await notifications.scheduleWeeklyClassReminder(
+      eventId: r.id,
+      title: r.title,
+      body: r.body,
+      firstAt: nextWeeklyOccurrence(now, r.weekday, r.minutesOfDay),
+    );
+  }
 }
 
 /// [now] 이후 가장 가까운, [weekday] 요일 [minutesOfDay] 시각을 돌려준다.

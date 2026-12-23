@@ -24,6 +24,8 @@ class NextClassCard extends StatelessWidget {
     required this.upcomingDayLabel,
     required this.onDirectionsTap,
     required this.onTimetableTap,
+    this.onVacation = false,
+    this.seasonal = false,
     this.room = '',
     this.walkOrigin,
     this.walkDestination,
@@ -48,6 +50,12 @@ class NextClassCard extends StatelessWidget {
 
   /// [upcoming]이 있는 날을 가리키는 라벨("내일" 또는 "금요일" 등).
   final String upcomingDayLabel;
+
+  /// 방학이라 들을 수업이 없는지. 공강 안내 대신 방학 문구를 보여준다.
+  final bool onVacation;
+
+  /// [next]가 계절학기 수업인지. 카드 제목을 "다음 계절학기 수업"으로 바꾼다.
+  final bool seasonal;
 
   /// "길찾기" 버튼(캠퍼스 지도 열기).
   final VoidCallback onDirectionsTap;
@@ -132,9 +140,11 @@ class NextClassCard extends StatelessWidget {
   }
 
   Widget _buildEmpty() {
-    final headline = hasClassesToday ? '오늘 수업 다 끝났어요!' : '수업 없음';
-    final subtitle = hasClassesToday ? '오늘 하루도 수고했어요!' : '오늘 하루 푹 쉬어요.';
-    final badge = hasClassesToday ? '완료' : '공강';
+    final (headline, subtitle, badge) = onVacation
+        ? ('오늘은 수업이 없어요', '푹 쉬면서 충전해요.', '방학')
+        : hasClassesToday
+        ? ('오늘 수업 다 끝났어요!', '오늘 하루도 수고했어요!', '완료')
+        : ('수업 없음', '오늘 하루 푹 쉬어요.', '공강');
     final item = upcoming;
 
     return _frame(
@@ -329,10 +339,10 @@ class NextClassCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        '다음 수업',
-                        style: TextStyle(
+                        seasonal ? '다음 계절학기 수업' : '다음 수업',
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 13,
                           height: 1.4,
