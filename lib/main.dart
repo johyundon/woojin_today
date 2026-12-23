@@ -9,6 +9,7 @@ import 'services/notice_watcher.dart';
 import 'services/notification_service.dart';
 import 'theme/app_colors.dart';
 import 'theme/instant_page_transitions.dart';
+import 'utils/text_scale.dart';
 import 'widgets/phone_width_frame.dart';
 
 void main() async {
@@ -65,8 +66,11 @@ class MyApp extends StatelessWidget {
       ),
       // 아이폰 듀오를 펼친 넓은 화면에서 아이폰 폭으로 가운데에 보여 줄지.
       // 지금은 꽉 채워 쓰도록 꺼 두었다(사용자 요청, 2026-11-28).
-      builder: (context, child) =>
-          _centerOnWideScreen ? PhoneWidthFrame(child: child!) : child!,
+      // 휴대폰 글자 크기는 따라가되 칸이 감당하는 [maxTextScale]배까지만 키운다.
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: maxTextScale,
+        child: _centerOnWideScreen ? PhoneWidthFrame(child: child!) : child!,
+      ),
       home: const SplashScreen(),
     );
   }

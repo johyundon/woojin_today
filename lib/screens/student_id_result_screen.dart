@@ -42,68 +42,72 @@ class StudentIdResultScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 34,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.fill,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          children: [
-                            Container(
-                              width: 60,
-                              height: 60,
-                              alignment: Alignment.center,
-                              decoration: const BoxDecoration(
-                                color: AppColors.blue,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Color(0x240A78E6),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 12,
+                      // 작은 화면에서 글자를 키우면 카드만 위아래로 밀어 본다.
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 34,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.fill,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 60,
+                                  height: 60,
+                                  alignment: Alignment.center,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.blue,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Color(0x240A78E6),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 12,
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              child: const Icon(
-                                Icons.check_rounded,
-                                color: Colors.white,
-                                size: 26,
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            Text(
-                              '$name님의 학번은',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: AppColors.textSub,
-                                fontSize: 13,
-                                height: 1.4,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                studentId,
-                                style: const TextStyle(
-                                  color: AppColors.blue,
-                                  fontSize: 35,
-                                  height: 1.4,
-                                  letterSpacing: -0.7,
-                                  fontWeight: FontWeight.w800,
+                                  child: const Icon(
+                                    Icons.check_rounded,
+                                    color: Colors.white,
+                                    size: 26,
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(height: 18),
+                                Text(
+                                  '$name님의 학번은',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: AppColors.textSub,
+                                    fontSize: 13,
+                                    height: 1.4,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    studentId,
+                                    style: const TextStyle(
+                                      color: AppColors.blue,
+                                      fontSize: 35,
+                                      height: 1.4,
+                                      letterSpacing: -0.7,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
-                      const Spacer(),
                       StudentIdBlueButton(
                         label: '로그인하러 가기',
                         onPressed: () => Navigator.of(context).pop(studentId),

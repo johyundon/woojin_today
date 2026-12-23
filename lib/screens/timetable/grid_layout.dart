@@ -1,4 +1,7 @@
+import 'package:flutter/widgets.dart';
+
 import '../../services/class_schedule_parser.dart';
+import '../../utils/text_scale.dart';
 import 'models/planned_course.dart';
 
 /// 그리드에 보여주는 시간 범위(8시~22시, 필터 패널의 시간 슬라이더 범위와 동일).
@@ -7,6 +10,14 @@ const int gridEndHour = 22;
 
 /// 그리드 한 시간(60분) 칸의 높이(px). v7 디자인 16의 줄 간격 50.
 const double gridHourRowHeight = 50;
+
+/// 글자 크기에 맞춘 한 시간 칸의 높이. 요일 칸 폭은 못 늘려서 글자가 커지면
+/// 과목명이 더 여러 줄로 접히므로, 글자보다 조금 더 많이 늘린다.
+double gridHourRowHeightOf(BuildContext context) =>
+    gridHourRowHeight + extraTextHeight(context, 75);
+
+/// 과목 블록 글자(12, 줄 높이 1.4) 한 줄이 휴대폰 글자 크기에서 차지하는 높이.
+double blockLineHeight(BuildContext context) => 12 * 1.4 * textGrowth(context);
 
 /// 그리드에 표시하는 요일(월~금만 — Figma 디자인에 토/일 열이 없다).
 const List<Weekday> gridWeekdays = [

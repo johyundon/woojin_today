@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
 import '../campus_map_colors.dart';
 import '../models/campus_rooms.dart';
@@ -302,7 +303,7 @@ class _CampusBottomSheet extends StatelessWidget {
           ? null
           : math.max(
               MediaQuery.sizeOf(context).height * fraction,
-              _collapsedHeight + bottomPadding,
+              _collapsedHeight + extraTextHeight(context, 17) + bottomPadding,
             ),
       padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
       decoration: const BoxDecoration(

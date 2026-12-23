@@ -88,15 +88,18 @@ class CampusMapTopBar extends StatelessWidget {
             child: const Row(
               children: [
                 Expanded(
-                  child: Text(
-                    searchHint,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textSub,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: -0.3,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      searchHint,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: AppColors.textSub,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: -0.3,
+                      ),
                     ),
                   ),
                 ),

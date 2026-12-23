@@ -91,14 +91,19 @@ class StudentIdHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 29,
-                    height: 1.4,
-                    letterSpacing: -1.16,
-                    fontWeight: FontWeight.w700,
+                // 글자를 키운 휴대폰에서 세 줄로 접혀 아래 흰 카드에 닿지 않게,
+                // 폭을 넘으면 줄여서 두 줄을 지킨다.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 29,
+                      height: 1.4,
+                      letterSpacing: -1.16,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],

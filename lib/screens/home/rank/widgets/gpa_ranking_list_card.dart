@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../theme/app_colors.dart';
+import '../../../../utils/text_scale.dart';
 import '../models/department_rank.dart';
 
 /// 평점 만점. 막대 길이는 평점 / 만점.
@@ -104,7 +105,7 @@ class _RankingRow extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 36,
+            width: 36 + extraTextHeight(context, 36),
             child: Text(
               '${row.rank}위',
               style: TextStyle(

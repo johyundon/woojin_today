@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
+import '../../utils/text_scale.dart';
 import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
 import '../../services/graduation_credit_service.dart';
@@ -288,7 +289,7 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
       const SizedBox(height: 12),
       // v7 디자인(11-2 졸업학점): 주전공 · 복수전공 · 교양 칩이 한 줄을 고르게 나눠 쓴다.
       SizedBox(
-        height: 108,
+        height: 108 + extraTextHeight(context, 66),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

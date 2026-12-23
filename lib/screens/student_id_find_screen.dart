@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../services/service_factory.dart';
 import '../services/student_id_service.dart';
 import '../theme/app_colors.dart';
+import '../utils/text_scale.dart';
 import '../widgets/pressable.dart';
 import 'student_id_header.dart';
 import 'student_id_result_screen.dart';
@@ -427,7 +428,7 @@ class _FieldLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: SizedBox(
-        height: 20,
+        height: 20 + extraTextHeight(context, 17),
         child: Row(
           children: [
             Icon(icon, size: 15, color: AppColors.blue),

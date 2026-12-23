@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
 import '../grid_layout.dart';
 import '../timetable_colors.dart';
@@ -28,41 +31,29 @@ class CourseBlock extends StatelessWidget {
             // 과목명이 길면 2줄까지 보인다.
             Padding(
               padding: const EdgeInsets.all(5),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // 짧은 시간대로 블록 높이가 아주 작을 때 Text가 고정
-                  // 크기를 요구하면 RenderFlex가 넘친다 — Flexible로 감싸
-                  // 남는 공간만큼만 쓰게 한다.
-                  Flexible(
+              child: CourseBlockText(
+                name: layout.course.courseName,
+                nameMaxLines: 2,
+                nameStyle: TextStyle(
+                  color: textColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.36,
+                  height: 1.4,
+                ),
+                below: [
+                  Opacity(
+                    opacity: 0.9,
                     child: Text(
-                      layout.course.courseName,
-                      maxLines: 2,
+                      layout.course.room,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: textColor,
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: -0.36,
                         height: 1.4,
-                      ),
-                    ),
-                  ),
-                  Flexible(
-                    child: Opacity(
-                      opacity: 0.9,
-                      child: Text(
-                        layout.course.room,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: textColor,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.36,
-                          height: 1.4,
-                        ),
                       ),
                     ),
                   ),
@@ -72,6 +63,62 @@ class CourseBlock extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// 과목 블록 안의 글자: 과목명 아래에 [below](강의실·시각)를 한 줄씩 쌓는다.
+///
+/// 보통 글자 크기에서는 줄마다 높이를 똑같이 나눠 쓴다. 휴대폰 글자를 키우면
+/// 과목명이 더 여러 줄로 접혀 반쯤 잘리므로, 들어가는 줄 수를 세어 과목명에
+/// 세 줄까지 주고 자리가 없는 아래 줄은 뺀다.
+class CourseBlockText extends StatelessWidget {
+  const CourseBlockText({
+    super.key,
+    required this.name,
+    required this.nameMaxLines,
+    required this.nameStyle,
+    required this.below,
+  });
+
+  final String name;
+
+  /// 보통 글자 크기일 때 과목명의 최대 줄 수.
+  final int nameMaxLines;
+  final TextStyle nameStyle;
+  final List<Widget> below;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget column(int nameLines, List<Widget> below) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // 짧은 시간대로 블록 높이가 아주 작을 때 Text가 고정 크기를 요구하면
+        // RenderFlex가 넘친다 — Flexible로 감싸 남는 공간만큼만 쓰게 한다.
+        Flexible(
+          child: Text(
+            name,
+            maxLines: nameLines,
+            overflow: TextOverflow.ellipsis,
+            style: nameStyle,
+          ),
+        ),
+        ...below,
+      ],
+    );
+
+    if (textGrowth(context) <= 1) {
+      return column(nameMaxLines, [for (final w in below) Flexible(child: w)]);
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final lines = constraints.maxHeight ~/ blockLineHeight(context);
+        return column(
+          (lines - below.length).clamp(1, 3),
+          below.take(math.max(0, lines - 1)).toList(),
+        );
+      },
     );
   }
 }
@@ -125,11 +172,11 @@ class CourseSlotPreview extends StatelessWidget {
       ),
       child: conflict
           ? null
-          : Text(
-              layout.course.courseName,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+          : CourseBlockText(
+              name: layout.course.courseName,
+              nameMaxLines: 2,
+              below: const [],
+              nameStyle: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w800,

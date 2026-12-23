@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 import '../models/calendar_event.dart';
@@ -56,11 +57,20 @@ class CalendarExpandedGrid extends StatelessWidget {
   /// 한 주에 그리는 막대 줄 수의 최대값.
   static const int maxLanes = 3;
 
+  // 아래 높이들은 보통 글자 크기일 때 값이고, 글자를 키우면 [_sizes]가 늘린다.
   static const double _numberHeight = 28;
   // 막대: 시안(Figma 2242-14759)처럼 낮은 알약 모양을 거의 붙여 쌓는다(2026-11-15).
   static const double _barHeight = 16;
   static const double _barGap = 1;
   static const double _moreHeight = 14;
+
+  /// 글자 크기에 맞춘 날짜 숫자 줄·날짜 상자·막대·"+N" 높이.
+  static _Sizes _sizes(BuildContext context) => (
+    number: _numberHeight + extraTextHeight(context, 17),
+    box: 24 + extraTextHeight(context, 17),
+    bar: _barHeight + extraTextHeight(context, 12),
+    more: _moreHeight + extraTextHeight(context, 14),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +83,7 @@ class CalendarExpandedGrid extends StatelessWidget {
     final leadingBlanks =
         DateTime(focusedMonth.year, focusedMonth.month, 1).weekday % 7;
     final weekCount = ((leadingBlanks + daysInMonth) / 7).ceil();
+    final sizes = _sizes(context);
 
     return Column(
       children: [
@@ -100,6 +111,7 @@ class CalendarExpandedGrid extends StatelessWidget {
         if (fitWeeksToContent)
           for (var week = 0; week < weekCount; week++)
             _fittedWeek(
+              sizes,
               firstDay: week * 7 - leadingBlanks + 1,
               daysInMonth: daysInMonth,
             )
@@ -110,6 +122,7 @@ class CalendarExpandedGrid extends StatelessWidget {
                 for (var week = 0; week < weekCount; week++)
                   Expanded(
                     child: _buildWeek(
+                      sizes,
                       firstDay: week * 7 - leadingBlanks + 1,
                       daysInMonth: daysInMonth,
                     ),
@@ -123,7 +136,11 @@ class CalendarExpandedGrid extends StatelessWidget {
 
   /// 내용에 맞춘 높이의 주 줄: 날짜 숫자 + 쓰인 막대 줄(최대 [maxLanes]) +
   /// 못 그린 일정이 있으면 "+N" 자리 + 아래 여백.
-  Widget _fittedWeek({required int firstDay, required int daysInMonth}) {
+  Widget _fittedWeek(
+    _Sizes sizes, {
+    required int firstDay,
+    required int daysInMonth,
+  }) {
     final segments = _layoutWeek(firstDay, daysInMonth);
     final usedLanes = segments.isEmpty
         ? 0
@@ -131,11 +148,12 @@ class CalendarExpandedGrid extends StatelessWidget {
     final hasMore = segments.any((s) => s.lane >= maxLanes);
     return SizedBox(
       height:
-          _numberHeight +
-          usedLanes * (_barHeight + _barGap) +
-          (hasMore ? _moreHeight : 0) +
+          sizes.number +
+          usedLanes * (sizes.bar + _barGap) +
+          (hasMore ? sizes.more : 0) +
           _fitBottomGap,
       child: _buildWeek(
+        sizes,
         firstDay: firstDay,
         daysInMonth: daysInMonth,
         segments: segments,
@@ -147,7 +165,8 @@ class CalendarExpandedGrid extends StatelessWidget {
   /// 한 주 줄. [firstDay]는 이 줄 맨 왼쪽(일요일) 칸의 일(달 밖이면 0 이하이거나
   /// [daysInMonth]보다 크다).
   /// [fixedLanes]를 주면 칸 높이로 계산하지 않고 그 줄 수만큼 막대를 그린다.
-  Widget _buildWeek({
+  Widget _buildWeek(
+    _Sizes sizes, {
     required int firstDay,
     required int daysInMonth,
     List<_WeekSegment>? segments,
@@ -159,12 +178,12 @@ class CalendarExpandedGrid extends StatelessWidget {
         final columnWidth = constraints.maxWidth / 7;
         // 칸 높이에 들어가는 만큼만(최대 maxLanes줄) 막대를 그린다.
         final room =
-            constraints.maxHeight - _numberHeight - _moreHeight + _barGap;
+            constraints.maxHeight - sizes.number - sizes.more + _barGap;
         final lanes =
             fixedLanes ??
             math.min(
               maxLanes,
-              math.max(0, (room / (_barHeight + _barGap)).floor()),
+              math.max(0, (room / (sizes.bar + _barGap)).floor()),
             );
         final hiddenPerColumn = List.filled(7, 0);
         for (final s in weekSegments) {
@@ -183,6 +202,7 @@ class CalendarExpandedGrid extends StatelessWidget {
                 for (var col = 0; col < 7; col++)
                   Expanded(
                     child: _buildCell(
+                      sizes,
                       day: firstDay + col,
                       daysInMonth: daysInMonth,
                       prevMonthDays: DateTime(
@@ -191,7 +211,7 @@ class CalendarExpandedGrid extends StatelessWidget {
                         0,
                       ).day,
                       hidden: hiddenPerColumn[col],
-                      moreTop: _numberHeight + lanes * (_barHeight + _barGap),
+                      moreTop: sizes.number + lanes * (sizes.bar + _barGap),
                     ),
                   ),
               ],
@@ -205,7 +225,7 @@ class CalendarExpandedGrid extends StatelessWidget {
                   for (final s in weekSegments)
                     if (s.lane < lanes)
                       Positioned(
-                        top: _numberHeight + s.lane * (_barHeight + _barGap),
+                        top: sizes.number + s.lane * (sizes.bar + _barGap),
                         left:
                             s.startCol * columnWidth +
                             (s.continuesBefore ? 0 : 1),
@@ -213,7 +233,7 @@ class CalendarExpandedGrid extends StatelessWidget {
                             (s.endCol - s.startCol + 1) * columnWidth -
                             (s.continuesBefore ? 0 : 1) -
                             (s.continuesAfter ? 0 : 1),
-                        height: _barHeight,
+                        height: sizes.bar,
                         child: onEventTap == null
                             ? _EventBar(segment: s)
                             : _tappableBar(
@@ -254,7 +274,8 @@ class CalendarExpandedGrid extends StatelessWidget {
     );
   }
 
-  Widget _buildCell({
+  Widget _buildCell(
+    _Sizes sizes, {
     required int day,
     required int daysInMonth,
     required int prevMonthDays,
@@ -267,7 +288,7 @@ class CalendarExpandedGrid extends StatelessWidget {
       return Align(
         alignment: Alignment.topCenter,
         child: Container(
-          height: 24,
+          height: sizes.box,
           margin: const EdgeInsets.only(top: 2),
           alignment: Alignment.center,
           child: Text(
@@ -300,8 +321,8 @@ class CalendarExpandedGrid extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Container(
-                  width: 24,
-                  height: 24,
+                  width: sizes.box,
+                  height: sizes.box,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
@@ -333,7 +354,7 @@ class CalendarExpandedGrid extends StatelessWidget {
                 top: moreTop,
                 left: 0,
                 right: 0,
-                height: _moreHeight,
+                height: sizes.more,
                 child: Center(
                   child: Text(
                     '+$hidden',
@@ -410,6 +431,8 @@ class CalendarExpandedGrid extends StatelessWidget {
       DateTime(focusedMonth.year, focusedMonth.month, day);
 }
 
+typedef _Sizes = ({double number, double box, double bar, double more});
+
 class _WeekSegment {
   const _WeekSegment({
     required this.event,
@@ -443,7 +466,10 @@ class _EventBar extends StatelessWidget {
     // 양끝이 완전히 둥근 알약 모양(시안). 앞뒤 주로 이어지는 쪽만 각지게 붙인다.
     const radius = Radius.circular(8);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      // 글자를 키우면 짧은 제목이 "…"로 줄지 않게 양옆 여백을 줄인다.
+      padding: EdgeInsets.symmetric(
+        horizontal: textGrowth(context) > 1 ? 3 : 6,
+      ),
       alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
         // 막대는 일정 색을 흰색에 섞은 파스텔 톤으로 칠하고, 글자는 같은 색을

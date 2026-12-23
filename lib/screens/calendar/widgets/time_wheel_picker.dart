@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../utils/text_scale.dart';
 
 /// iOS풍 시/분 휠 피커(v7).
 ///
@@ -125,6 +126,8 @@ class _WheelColumnState extends State<_WheelColumn> {
               style: TextStyle(
                 color: isSelected ? AppColors.blue : AppColors.textMuted,
                 fontSize: isSelected ? 22 : 16,
+                // 커진 글자가 한 칸(36)을 넘지 않게 줄 높이만 줄인다.
+                height: textGrowth(context) > 1 ? 1.2 : null,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
               ),
             ),

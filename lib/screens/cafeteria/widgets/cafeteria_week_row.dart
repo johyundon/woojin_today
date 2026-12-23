@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 import '../cafeteria_colors.dart';
@@ -54,7 +55,7 @@ class _CafeteriaDateStripState extends State<CafeteriaDateStrip> {
 
     return SizedBox(
       // 칩 높이(54) + 그림자가 잘리지 않게 위아래 여유.
-      height: 62,
+      height: 62 + extraTextHeight(context, 34),
       child: ListView.separated(
         controller: _controller,
         scrollDirection: Axis.horizontal,

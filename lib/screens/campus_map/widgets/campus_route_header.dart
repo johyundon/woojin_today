@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
 import 'campus_map_top_bar.dart';
 
@@ -129,7 +130,8 @@ class _EndpointField extends StatelessWidget {
                   color: name == null
                       ? AppColors.textMuted
                       : AppColors.textStrong,
-                  fontSize: 14,
+                  // 안내 문구는 글자를 키워도 끝까지 보이게 크기를 지킨다.
+                  fontSize: name == null ? 14 / textGrowth(context) : 14,
                   fontWeight: name == null ? FontWeight.w400 : FontWeight.w600,
                   letterSpacing: -0.3,
                 ),

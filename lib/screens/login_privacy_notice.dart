@@ -42,6 +42,8 @@ class PrivacyNotice extends StatelessWidget {
                       onTap: onDetails,
                       child: const Text(
                         '자세히',
+                        // 글 속 위젯은 바깥 글이 이미 키워 주므로 여기서 또 키우지 않는다.
+                        textScaler: TextScaler.noScaling,
                         style: TextStyle(
                           color: AppColors.blueText,
                           fontSize: 12,

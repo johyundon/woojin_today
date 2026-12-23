@@ -74,16 +74,15 @@ class TimetableGrid extends StatelessWidget {
   final ScrollController? scrollController;
 
   static const int _hourCount = gridEndHour - gridStartHour;
-  static const double _gridHeight = _hourCount * gridHourRowHeight;
 
   @override
   Widget build(BuildContext context) {
     final layouts = buildBlockLayouts(courses);
 
-    return _buildGridColumn(layouts);
+    return _buildGridColumn(layouts, gridHourRowHeightOf(context));
   }
 
-  Widget _buildGridColumn(List<CourseBlockLayout> layouts) {
+  Widget _buildGridColumn(List<CourseBlockLayout> layouts, double rowHeight) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -105,14 +104,14 @@ class TimetableGrid extends StatelessWidget {
           child: SingleChildScrollView(
             controller: scrollController,
             child: SizedBox(
-              height: _gridHeight,
+              height: _hourCount * rowHeight,
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final columnWidth =
                       (constraints.maxWidth - _hourLabelColumnWidth) / 5;
                   return Stack(
                     children: [
-                      _buildHourLabelsAndLines(columnWidth),
+                      _buildHourLabelsAndLines(rowHeight),
                       Positioned(
                         left: _hourLabelColumnWidth,
                         top: 0,
@@ -123,22 +122,35 @@ class TimetableGrid extends StatelessWidget {
                           onTapUp: (details) => _handleTap(
                             details.localPosition,
                             columnWidth,
+                            rowHeight,
                             layouts,
                           ),
                         ),
                       ),
                       for (final layout in layouts)
-                        _positionedBlock(layout, columnWidth),
+                        _positionedBlock(layout, columnWidth, rowHeight),
                       if (onCourseRemove != null)
                         for (final layout in layouts)
-                          _positionedRemoveButton(layout, columnWidth),
+                          _positionedRemoveButton(
+                            layout,
+                            columnWidth,
+                            rowHeight,
+                          ),
                       if (pendingSlot != null)
-                        _positionedPreview(pendingSlot!, columnWidth),
+                        _positionedPreview(
+                          pendingSlot!,
+                          columnWidth,
+                          rowHeight,
+                        ),
                       if (previewCourse != null)
                         for (final layout in buildBlockLayouts([
                           previewCourse!,
                         ]))
-                          _positionedCoursePreview(layout, columnWidth),
+                          _positionedCoursePreview(
+                            layout,
+                            columnWidth,
+                            rowHeight,
+                          ),
                     ],
                   );
                 },
@@ -150,12 +162,12 @@ class TimetableGrid extends StatelessWidget {
     );
   }
 
-  Widget _buildHourLabelsAndLines(double columnWidth) {
+  Widget _buildHourLabelsAndLines(double rowHeight) {
     return Column(
       children: [
         for (var hour = gridStartHour; hour < gridEndHour; hour++)
           SizedBox(
-            height: gridHourRowHeight,
+            height: rowHeight,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -189,10 +201,14 @@ class TimetableGrid extends StatelessWidget {
     );
   }
 
-  Widget _positionedBlock(CourseBlockLayout layout, double columnWidth) {
+  Widget _positionedBlock(
+    CourseBlockLayout layout,
+    double columnWidth,
+    double rowHeight,
+  ) {
     final columnIndex = gridColumnIndexOf(layout.day)!;
-    final top = _minutesToY(layout.startMinutes);
-    final height = _minutesToY(layout.endMinutes) - top;
+    final top = _minutesToY(layout.startMinutes, rowHeight);
+    final height = _minutesToY(layout.endMinutes, rowHeight) - top;
     return Positioned(
       left: _hourLabelColumnWidth + columnIndex * columnWidth,
       top: top,
@@ -208,7 +224,11 @@ class TimetableGrid extends StatelessWidget {
   /// 블록 오른쪽 위 모서리에 붙은 18px "×". 블록 바깥으로 조금 나가더라도
   /// 누르는 범위가 44×44가 되도록 격자 전체 위에 따로 놓는다(블록 안에 두면
   /// 블록 밖 부분은 눌리지 않는다).
-  Widget _positionedRemoveButton(CourseBlockLayout layout, double columnWidth) {
+  Widget _positionedRemoveButton(
+    CourseBlockLayout layout,
+    double columnWidth,
+    double rowHeight,
+  ) {
     const hitSize = 44.0;
     const badgeSize = 18.0;
     // 블록의 보이는 오른쪽 위 모서리에서 오른쪽으로 5, 위로 5 나가게 둔다
@@ -216,7 +236,7 @@ class TimetableGrid extends StatelessWidget {
     const inset = -3.0;
     final columnIndex = gridColumnIndexOf(layout.day)!;
     final blockLeft = _hourLabelColumnWidth + columnIndex * columnWidth;
-    final top = _minutesToY(layout.startMinutes);
+    final top = _minutesToY(layout.startMinutes, rowHeight);
     final badgeCenterX = blockLeft + columnWidth - inset - badgeSize / 2;
     final badgeCenterY = top + inset + badgeSize / 2;
     return Positioned(
@@ -248,11 +268,15 @@ class TimetableGrid extends StatelessWidget {
     );
   }
 
-  Widget _positionedPreview(PendingSlot slot, double columnWidth) {
+  Widget _positionedPreview(
+    PendingSlot slot,
+    double columnWidth,
+    double rowHeight,
+  ) {
     final columnIndex = gridColumnIndexOf(slot.day);
     if (columnIndex == null) return const SizedBox.shrink();
-    final top = _minutesToY(slot.startMinutes);
-    final height = _minutesToY(slot.endMinutes) - top;
+    final top = _minutesToY(slot.startMinutes, rowHeight);
+    final height = _minutesToY(slot.endMinutes, rowHeight) - top;
     return Positioned(
       left: _hourLabelColumnWidth + columnIndex * columnWidth,
       top: top,
@@ -265,10 +289,11 @@ class TimetableGrid extends StatelessWidget {
   Widget _positionedCoursePreview(
     CourseBlockLayout layout,
     double columnWidth,
+    double rowHeight,
   ) {
     final columnIndex = gridColumnIndexOf(layout.day)!;
-    final top = _minutesToY(layout.startMinutes);
-    final height = _minutesToY(layout.endMinutes) - top;
+    final top = _minutesToY(layout.startMinutes, rowHeight);
+    final height = _minutesToY(layout.endMinutes, rowHeight) - top;
     return Positioned(
       left: _hourLabelColumnWidth + columnIndex * columnWidth,
       top: top,
@@ -280,13 +305,14 @@ class TimetableGrid extends StatelessWidget {
     );
   }
 
-  double _minutesToY(int minutes) {
-    return (minutes - gridStartHour * 60) / 60 * gridHourRowHeight;
+  double _minutesToY(int minutes, double rowHeight) {
+    return (minutes - gridStartHour * 60) / 60 * rowHeight;
   }
 
   void _handleTap(
     Offset localPosition,
     double columnWidth,
+    double rowHeight,
     List<CourseBlockLayout> layouts,
   ) {
     if (columnWidth <= 0) return;
@@ -294,7 +320,7 @@ class TimetableGrid extends StatelessWidget {
     if (columnIndex < 0 || columnIndex >= gridWeekdays.length) return;
     final day = gridWeekdays[columnIndex];
 
-    final hour = gridStartHour + (localPosition.dy / gridHourRowHeight).floor();
+    final hour = gridStartHour + (localPosition.dy / rowHeight).floor();
     if (hour < gridStartHour || hour >= gridEndHour) return;
 
     final tapStart = hour * 60;

@@ -235,15 +235,19 @@ class _WheelColumn extends StatelessWidget {
       children: [
         for (var i = 0; i < itemCount; i++)
           Center(
-            child: Text(
-              labelBuilder(i),
-              style: isSelected(i)
-                  ? const TextStyle(
-                      color: AppColors.textStrong,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    )
-                  : const TextStyle(color: AppColors.textMuted, fontSize: 20),
+            // 글자를 키운 휴대폰에서 "2026년"이 두 줄로 접히지 않게 한다.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                labelBuilder(i),
+                style: isSelected(i)
+                    ? const TextStyle(
+                        color: AppColors.textStrong,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      )
+                    : const TextStyle(color: AppColors.textMuted, fontSize: 20),
+              ),
             ),
           ),
       ],

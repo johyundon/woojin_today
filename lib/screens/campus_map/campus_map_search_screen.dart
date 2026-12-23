@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/class_schedule_parser.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/text_scale.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
 import 'campus_map_colors.dart';
@@ -236,9 +237,10 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
                       ),
                       decoration: InputDecoration(
                         hintText: name ?? CampusMapTopBar.searchHint,
-                        hintStyle: const TextStyle(
+                        // 안내 문구는 글자를 키워도 끝까지 보이게 크기를 지킨다.
+                        hintStyle: TextStyle(
                           color: AppColors.textMuted,
-                          fontSize: 14,
+                          fontSize: 14 / textGrowth(context),
                         ),
                         border: InputBorder.none,
                         isCollapsed: true,
@@ -252,7 +254,7 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
                         color: name == null
                             ? AppColors.textMuted
                             : AppColors.textStrong,
-                        fontSize: 14,
+                        fontSize: name == null ? 14 / textGrowth(context) : 14,
                         fontWeight: name == null
                             ? FontWeight.w400
                             : FontWeight.w600,
@@ -349,11 +351,11 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: CampusMapTopBar.searchHint,
                 hintStyle: TextStyle(
                   color: AppColors.textMuted,
-                  fontSize: 16,
+                  fontSize: 16 / textGrowth(context),
                   fontWeight: FontWeight.w500,
                 ),
                 border: InputBorder.none,

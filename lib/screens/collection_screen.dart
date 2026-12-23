@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
+import '../utils/text_scale.dart';
 import '../utils/wide_layout.dart';
 import 'home/widgets/home_bottom_nav.dart';
 import 'home/widgets/home_notice_banner.dart';
@@ -514,8 +515,9 @@ class _DailyCard extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       child: SizedBox(
-        width: width,
-        height: 183,
+        // 글자를 키우면 설명이 "…"로 줄지 않게 폭과 높이를 같이 늘린다.
+        width: width * textGrowth(context),
+        height: 183 + extraTextHeight(context, 41),
         child: Stack(
           children: [
             Container(

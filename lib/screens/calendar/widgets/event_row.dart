@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
 import '../models/calendar_event.dart';
 import 'calendar_colors.dart';
@@ -181,8 +182,10 @@ class EventRow extends StatelessWidget {
                                   more: upcoming.length - 1,
                                   // 좁은 화면이면 시간은 빼고 날짜만(카드가
                                   // IntrinsicHeight 안이라 LayoutBuilder를 못 쓴다).
+                                  // 글자를 키우면 그만큼 좁은 화면과 같다.
                                   showTime:
-                                      MediaQuery.sizeOf(context).width >= 360,
+                                      MediaQuery.sizeOf(context).width >=
+                                      360 * textGrowth(context),
                                 ),
                               ],
                             ],

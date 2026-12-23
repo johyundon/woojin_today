@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../services/class_schedule_parser.dart';
 import '../../../theme/app_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../utils/time_format.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/mascot_sticker.dart';
@@ -11,6 +12,7 @@ import '../grid_layout.dart';
 import '../models/ai_recommend_answers.dart';
 import '../models/planned_course.dart';
 import '../timetable_colors.dart';
+import '../widgets/course_block.dart';
 import 'ai_recommend_widgets.dart';
 
 const List<String> _weekdayFullNames = ['월요일', '화요일', '수요일', '목요일', '금요일'];
@@ -534,7 +536,9 @@ class _CandidateGrid extends StatelessWidget {
     final layouts = buildBlockLayouts(courses);
     final freeDayIndex = freeDay == null ? null : gridColumnIndexOf(freeDay!);
     final (displayStartHour, displayEndHour) = _displayHourRange(layouts);
-    final gridHeight = (displayEndHour - displayStartHour) * _hourRowHeight;
+    // 글자를 키우면 블록 안 글자가 잘리지 않게 한 시간 칸도 늘린다.
+    final rowHeight = _hourRowHeight + extraTextHeight(context, _hourRowHeight);
+    final gridHeight = (displayEndHour - displayStartHour) * rowHeight;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
@@ -542,7 +546,7 @@ class _CandidateGrid extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 34,
+            height: 34 + extraTextHeight(context, 34),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -600,12 +604,14 @@ class _CandidateGrid extends StatelessWidget {
                         ..._buildHourLabelsAndLines(
                           displayStartHour,
                           displayEndHour,
+                          rowHeight,
                         ),
                         for (final layout in layouts)
                           _positionedBlock(
                             layout,
                             columnWidth,
                             displayStartHour,
+                            rowHeight,
                           ),
                       ],
                     );
@@ -620,21 +626,25 @@ class _CandidateGrid extends StatelessWidget {
   }
 
   /// 시각 글자는 디자인처럼 가로줄 높이에 세로 가운데를 맞춘다.
-  List<Widget> _buildHourLabelsAndLines(int startHour, int endHour) {
+  List<Widget> _buildHourLabelsAndLines(
+    int startHour,
+    int endHour,
+    double rowHeight,
+  ) {
     return [
       for (var hour = startHour; hour <= endHour; hour++) ...[
         if (hour < endHour)
           Positioned(
             left: _hourLabelColumnWidth,
             right: 0,
-            top: (hour - startHour) * _hourRowHeight,
+            top: (hour - startHour) * rowHeight,
             height: 1,
             child: const ColoredBox(color: TimetableColors.gridLine),
           ),
         Positioned(
           left: 0,
           width: _hourLabelColumnWidth,
-          top: (hour - startHour) * _hourRowHeight - _labelOverhang,
+          top: (hour - startHour) * rowHeight - _labelOverhang,
           child: Text('$hour', style: _hourLabelStyle),
         ),
       ],
@@ -645,10 +655,11 @@ class _CandidateGrid extends StatelessWidget {
     CourseBlockLayout layout,
     double columnWidth,
     int startHour,
+    double rowHeight,
   ) {
     final columnIndex = gridColumnIndexOf(layout.day)!;
-    final top = _minutesToY(layout.startMinutes, startHour);
-    final height = _minutesToY(layout.endMinutes, startHour) - top;
+    final top = _minutesToY(layout.startMinutes, startHour, rowHeight);
+    final height = _minutesToY(layout.endMinutes, startHour, rowHeight) - top;
     return Positioned(
       left: _hourLabelColumnWidth + columnIndex * columnWidth,
       top: top,
@@ -658,8 +669,8 @@ class _CandidateGrid extends StatelessWidget {
     );
   }
 
-  double _minutesToY(int minutes, int startHour) {
-    return (minutes - startHour * 60) / 60 * _hourRowHeight;
+  double _minutesToY(int minutes, int startHour, double rowHeight) {
+    return (minutes - startHour * 60) / 60 * rowHeight;
   }
 }
 
@@ -692,40 +703,29 @@ class _LockedCourseBlock extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Text(
-              layout.course.courseName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: textColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                height: 1.4,
-                letterSpacing: -0.36,
-              ),
-            ),
+      child: CourseBlockText(
+        name: layout.course.courseName,
+        nameMaxLines: 1,
+        nameStyle: TextStyle(
+          color: textColor,
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          height: 1.4,
+          letterSpacing: -0.36,
+        ),
+        below: [
+          Text(
+            layout.course.room,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: subStyle,
           ),
-          Flexible(
-            child: Text(
-              layout.course.room,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: subStyle,
-            ),
-          ),
-          Flexible(
-            child: Text(
-              '${formatMinutesAsTime(layout.startMinutes)}–'
-              '${formatMinutesAsTime(layout.endMinutes)}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: subStyle,
-            ),
+          Text(
+            '${formatMinutesAsTime(layout.startMinutes)}–'
+            '${formatMinutesAsTime(layout.endMinutes)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: subStyle,
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../theme/app_colors.dart';
+import '../../../../utils/text_scale.dart';
 import '../../../../widgets/pressable.dart';
 import '../models/department_rank.dart';
 
@@ -143,7 +144,7 @@ class _SubjectRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           SizedBox(
-            width: 44,
+            width: 44 + extraTextHeight(context, 44),
             child: Text.rich(
               TextSpan(
                 text: '${subject.rank}',

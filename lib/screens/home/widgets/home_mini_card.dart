@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
 
 /// 홈 화면 "다음 수업" 카드 아래 나란히 놓이는 작은 정사각 카드 (v7 디자인 12·13).
@@ -44,13 +47,36 @@ class HomeMiniCard extends StatelessWidget {
   final double titleFontSize;
   final int titleMaxLines;
 
+  Widget _title(double growth) {
+    final text = Text(
+      title,
+      maxLines: growth > 1 ? 3 : titleMaxLines,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: titleColor,
+        fontSize: titleFontSize,
+        height: titleFontSize >= 20 ? 1.4 : 1.5,
+        letterSpacing: -titleFontSize * 0.02,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+    // 줄을 나눠 적은 안내 문구("오늘의 메뉴는\n뭘까요?")는 글자를 키워도 줄이 더
+    // 접히지 않게, 폭을 넘으면 줄여서 보여 준다.
+    return title.contains('\n')
+        ? FittedBox(fit: BoxFit.scaleDown, child: text)
+        : text;
+  }
+
   @override
   Widget build(BuildContext context) {
     final border = borderColor;
+    final growth = textGrowth(context);
     return Pressable(
       onTap: onTap,
       child: Container(
-        height: 171,
+        // 글자를 키운 휴대폰에서는 제목 세 줄이 들어가게 늘린다(72는 위아래 여백과
+        // 아이콘 줄, 101은 제목 20 세 줄 + 아래 줄). 나란한 두 카드 높이는 늘 같다.
+        height: growth > 1 ? math.max(171, 72 + 101 * growth) : 171,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: backgroundColor,
@@ -88,18 +114,7 @@ class HomeMiniCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              title,
-              maxLines: titleMaxLines,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: titleColor,
-                fontSize: titleFontSize,
-                height: titleFontSize >= 20 ? 1.4 : 1.5,
-                letterSpacing: -titleFontSize * 0.02,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            _title(growth),
             const Spacer(),
             footer,
           ],

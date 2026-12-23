@@ -575,11 +575,15 @@ class _ValueBox extends StatelessWidget {
             Icon(icon, size: 17, color: AppColors.blue),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _EventEditScreenState._valueStyle,
+              // 글자를 키운 휴대폰에서 "12.24 목"의 요일이 잘리지 않게 줄인다.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  style: _EventEditScreenState._valueStyle,
+                ),
               ),
             ),
           ],

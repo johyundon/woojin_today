@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../services/notice_service.dart';
 import '../../../theme/app_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
 import '../../mileage/widgets/mileage_target_confirm_dialog.dart';
 import '../models/notice_item.dart';
@@ -84,7 +85,7 @@ class NoticeListCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 25,
+              height: 25 + extraTextHeight(context, 17),
               child: Row(
                 children: [
                   NoticeTagChips(notice: notice),
@@ -105,7 +106,7 @@ class NoticeListCard extends StatelessWidget {
                     onTap: onBookmarkTap,
                     child: SizedBox(
                       width: 40,
-                      height: 25,
+                      height: 25 + extraTextHeight(context, 17),
                       child: Align(
                         alignment: Alignment.centerRight,
                         child: AnimatedSwitcher(

@@ -429,13 +429,15 @@ class _NoticeStatus extends StatelessWidget {
               color: AppColors.textSub,
             ),
           const SizedBox(width: 8),
-          Text(
-            loading ? '공지를 불러오는 중이에요' : '공지를 불러오지 못해 공지는 찾지 못했어요',
-            style: const TextStyle(
-              color: AppColors.textSub,
-              fontSize: 13,
-              height: 1.4,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              loading ? '공지를 불러오는 중이에요' : '공지를 불러오지 못해 공지는 찾지 못했어요',
+              style: const TextStyle(
+                color: AppColors.textSub,
+                fontSize: 13,
+                height: 1.4,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

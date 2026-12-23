@@ -265,7 +265,11 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
         titleFontSize: 20,
         titleMaxLines: 2,
         footer: item == null
-            ? Text(emptyFooter, style: footerLabel)
+            // 글자를 키운 휴대폰에서도 한 줄로 끝까지 보이게 한다.
+            ? FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(emptyFooter, style: footerLabel),
+              )
             : Row(
                 children: [
                   Expanded(

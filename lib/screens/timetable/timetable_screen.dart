@@ -673,8 +673,9 @@ class _TimetableScreenState extends State<TimetableScreen>
           .where((l) => l.startMinutes == start)
           .map((l) => l.endMinutes)
           .reduce(math.max);
-      final top = (start - gridStartHour * 60) / 60 * gridHourRowHeight;
-      final bottom = (end - gridStartHour * 60) / 60 * gridHourRowHeight;
+      final rowHeight = gridHourRowHeightOf(context);
+      final top = (start - gridStartHour * 60) / 60 * rowHeight;
+      final bottom = (end - gridStartHour * 60) / 60 * rowHeight;
       final position = _gridScroll.position;
       final viewTop = position.pixels;
       final viewBottom = viewTop + position.viewportDimension;
