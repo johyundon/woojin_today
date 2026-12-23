@@ -18,6 +18,22 @@ class _FakeService implements CafeteriaMenuServiceBase {
       DailyCafeteriaMenu(lunch: lunch, dinner: dinner);
 }
 
+/// 날짜(일)마다 다른 메뉴를 준다. 없는 날은 실패한다.
+class _DaysService implements CafeteriaMenuServiceBase {
+  _DaysService(this.days);
+  final Map<int, DailyCafeteriaMenu> days;
+
+  @override
+  Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async =>
+      days[date.day] ?? (throw const CafeteriaMenuException('x'));
+}
+
+class _FailingService implements CafeteriaMenuServiceBase {
+  @override
+  Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async =>
+      throw const CafeteriaMenuException('x');
+}
+
 Future<void> _pump(
   WidgetTester tester,
   List<CafeteriaMenuItem> lunch, {
@@ -30,7 +46,7 @@ Future<void> _pump(
         width: 180,
         child: CafeteriaMenuCard(
           now: now ?? DateTime(2026, 11, 16, 11),
-          onTap: () {},
+          onTap: (_) {},
           service: _FakeService(lunch, dinner),
         ),
       ),
@@ -121,6 +137,131 @@ void main() {
     expect(find.text('김치찌개'), findsOneWidget);
   });
 
+  group('메뉴가 없거나 저녁이 끝났을 때', () {
+    const soup = CafeteriaMenuItem(
+      restaurant: '생활관식당',
+      dishes: ['콩나물국'],
+      price: 5500,
+      venue: CafeteriaVenue.dorm,
+    );
+    const christmas = CafeteriaMenuItem(
+      restaurant: '교직원식당',
+      dishes: ['*크리스마스*'],
+      price: null,
+      venue: CafeteriaVenue.staff,
+    );
+
+    Future<DateTime?> show(
+      WidgetTester tester,
+      DateTime now,
+      Map<int, DailyCafeteriaMenu> days,
+    ) async {
+      DateTime? tapped;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CafeteriaMenuCard(
+              key: UniqueKey(),
+              now: now,
+              onTap: (date) => tapped = date,
+              service: _DaysService(days),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(CafeteriaMenuCard));
+      await tester.pumpAndSettle();
+      return tapped;
+    }
+
+    const lunchOnly = DailyCafeteriaMenu(lunch: [student]);
+    const none = DailyCafeteriaMenu();
+
+    testWidgets('이 끼니만 없으면 다른 끼니를 보라고 한다', (tester) async {
+      await show(tester, DateTime(2026, 12, 23, 17, 59), {23: lunchOnly});
+      expect(find.text('오늘 저녁'), findsOneWidget);
+      expect(find.text('저녁 메뉴가\n없어요'), findsOneWidget);
+      expect(find.text('다른 끼니 보러 가기'), findsOneWidget);
+    });
+
+    testWidgets('세 끼 모두 없으면 오늘은 학식이 없다고 한다', (tester) async {
+      await show(tester, DateTime(2026, 12, 23, 11), {23: none});
+      expect(find.text('오늘은 학식이\n없어요'), findsOneWidget);
+      expect(find.text('학교에 등록된 메뉴 없음'), findsOneWidget);
+    });
+
+    testWidgets('저녁 6시부터 내일 첫 끼니를 보여 주고 누르면 내일을 연다', (tester) async {
+      final tapped = await show(tester, DateTime(2026, 12, 23, 18), {
+        23: const DailyCafeteriaMenu(dinner: [student]),
+        24: const DailyCafeteriaMenu(breakfast: [soup], lunch: [student]),
+      });
+      expect(find.text('내일 아침'), findsOneWidget);
+      expect(find.text('콩나물국'), findsOneWidget);
+      expect(find.text('김치찌개'), findsNothing);
+      expect(tapped, DateTime(2026, 12, 24));
+    });
+
+    testWidgets('내일 아침이 없으면 내일 점심을 보여 준다', (tester) async {
+      await show(tester, DateTime(2026, 12, 23, 23), {23: none, 24: lunchOnly});
+      expect(find.text('내일 점심'), findsOneWidget);
+      expect(find.text('김치찌개'), findsOneWidget);
+    });
+
+    testWidgets('내일도 없으면 오늘 학식이 끝났다고 한다. 휴일 표시는 메뉴로 보지 않는다', (tester) async {
+      final tapped = await show(tester, DateTime(2026, 12, 24, 18), {
+        24: lunchOnly,
+        25: const DailyCafeteriaMenu(lunch: [christmas]),
+      });
+      expect(find.text('오늘 학식은\n끝났어요'), findsOneWidget);
+      expect(find.text('내일은 등록된 메뉴 없음'), findsOneWidget);
+      expect(tapped, DateTime(2026, 12, 24, 18));
+    });
+
+    testWidgets('내일 메뉴를 못 받았으면 내일이 없다고 하지 않는다', (tester) async {
+      await show(tester, DateTime(2026, 12, 23, 18), {23: lunchOnly});
+      expect(find.text('오늘 학식은\n끝났어요'), findsOneWidget);
+      expect(find.text('학식을 조회할 수 있어요'), findsOneWidget);
+    });
+
+    testWidgets('켜 둔 채 6시를 넘기면 내일 메뉴로 바뀐다', (tester) async {
+      final service = _DaysService({23: lunchOnly, 24: lunchOnly});
+      for (final (now, label) in [
+        (DateTime(2026, 12, 23, 17, 59), '오늘 저녁'),
+        (DateTime(2026, 12, 23, 18), '내일 점심'),
+        (DateTime(2026, 12, 24, 10), '오늘 점심'),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: CafeteriaMenuCard(now: now, onTap: (_) {}, service: service),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(label), findsOneWidget);
+      }
+    });
+  });
+
+  testWidgets('다 못 받았으면 없다고 하지 않는다', (tester) async {
+    for (final service in [
+      CombinedCafeteriaMenuService([_FakeService([], []), _FailingService()]),
+      _FailingService(),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CafeteriaMenuCard(
+            key: UniqueKey(),
+            now: DateTime(2026, 12, 23, 17),
+            onTap: (_) {},
+            service: service,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('오늘의 메뉴는\n뭘까요?'), findsOneWidget);
+    }
+  });
+
   testWidgets('오후 3시가 지나면 "오늘 저녁"과 석식 메뉴를 보여 준다', (tester) async {
     const supper = CafeteriaMenuItem(
       restaurant: '생활관식당',
@@ -153,7 +294,7 @@ void main() {
       home: Scaffold(
         body: SizedBox(
           width: 180,
-          child: CafeteriaMenuCard(now: now, onTap: () {}, service: service),
+          child: CafeteriaMenuCard(now: now, onTap: (_) {}, service: service),
         ),
       ),
     );

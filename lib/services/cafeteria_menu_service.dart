@@ -428,6 +428,7 @@ class CombinedCafeteriaMenuService implements CafeteriaMenuServiceBase {
       breakfast: [for (final m in menus) ...m.breakfast],
       lunch: [for (final m in menus) ...m.lunch],
       dinner: [for (final m in menus) ...m.dinner],
+      incomplete: firstError != null,
     );
   }
 }

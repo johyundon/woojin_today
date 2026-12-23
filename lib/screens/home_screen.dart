@@ -413,9 +413,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _openCafeteria() {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const CafeteriaScreen()));
+  void _openCafeteria(DateTime date) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => CafeteriaScreen(initialDate: date)),
+    );
   }
 
   // 탭 화면(시간표/모아보기/캘린더)으로 가는 경로. 하단 탭 바에서 서로 오갈 때도

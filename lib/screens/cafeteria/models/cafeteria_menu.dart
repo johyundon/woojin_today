@@ -80,11 +80,15 @@ class DailyCafeteriaMenu {
     this.breakfast = const [],
     this.lunch = const [],
     this.dinner = const [],
+    this.incomplete = false,
   });
 
   final List<CafeteriaMenuItem> breakfast;
   final List<CafeteriaMenuItem> lunch;
   final List<CafeteriaMenuItem> dinner;
+
+  /// 못 받은 식당이 있는지. true면 비어 있어도 "메뉴가 없다"고 말할 수 없다.
+  final bool incomplete;
 
   List<CafeteriaMenuItem> itemsFor(CafeteriaMeal meal) => switch (meal) {
     CafeteriaMeal.breakfast => breakfast,

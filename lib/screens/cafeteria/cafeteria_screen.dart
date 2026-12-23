@@ -21,7 +21,10 @@ import 'widgets/small_menu_card.dart';
 /// 메뉴를 다시 조회한다. 서버는 학생식당/교직원식당을 구분해 주지 않아 받은 메뉴는
 /// 모두 학생식당으로 보여준다.
 class CafeteriaScreen extends StatefulWidget {
-  const CafeteriaScreen({this.now, this.service, super.key});
+  const CafeteriaScreen({this.now, this.service, this.initialDate, super.key});
+
+  /// 처음 보여 줄 날짜. 없으면 오늘.
+  final DateTime? initialDate;
 
   /// 학식을 조회하는 서비스. 테스트에서 가짜로 바꿔 끼우려고 주입할 수 있다.
   final CafeteriaMenuServiceBase? service;
@@ -36,7 +39,7 @@ class CafeteriaScreen extends StatefulWidget {
 
 class _CafeteriaScreenState extends State<CafeteriaScreen> {
   late final DateTime _now = widget.now ?? DateTime.now();
-  late DateTime _selectedDate = _dateOnly(_now);
+  late DateTime _selectedDate = _dateOnly(widget.initialDate ?? _now);
 
   /// 고른 식당 탭. null이면 "전체".
   CafeteriaVenue? _venue;
