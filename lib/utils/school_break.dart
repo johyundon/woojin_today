@@ -13,6 +13,8 @@ class SchoolBreak {
   /// 새해가 되어도 시작한 해를 쓴다(학교 학기 목록: 202522 = 2025년 겨울).
   final int year;
   final int semester;
+
+  bool get isSummer => semester == 11;
 }
 
 /// "겨울 계절학기 수강 신청"·"겨울 계절학기 성적 확정" 같은 일정은 빼고 기간

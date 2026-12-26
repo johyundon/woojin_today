@@ -152,8 +152,12 @@ void main() {
   testWidgets('계절학기를 안 들으면 방학 문구를 보여 주고 2학기 수업은 안 보인다', (tester) async {
     await _pump(tester, wed);
 
-    expect(find.text('즐거운\n방학 보내세요!'), findsOneWidget);
-    expect(find.text('오늘은 수업이 없어요'), findsOneWidget);
+    expect(find.text('오늘도\n좋은 하루 보내요!'), findsOneWidget);
+    expect(find.text('겨울방학'), findsOneWidget);
+    expect(find.byIcon(Icons.ac_unit_rounded), findsOneWidget);
+    expect(find.text('지금은 방학이에요'), findsOneWidget);
+    expect(find.text('푹 쉬고 새 학기에 만나요!'), findsOneWidget);
+    expect(find.text('오늘 수업'), findsNothing);
     expect(find.textContaining('정규과목'), findsNothing);
     expect(SessionCache.breakCourses, isEmpty);
   });
@@ -173,7 +177,7 @@ void main() {
     final timetable = _Timetable(seasonal: [_course('계절과목', '수10:00-12:00')]);
     await _pump(tester, DateTime(2027, 1, 13, 9), timetable: timetable);
 
-    expect(find.text('즐거운\n방학 보내세요!'), findsOneWidget);
+    expect(find.text('지금은 방학이에요'), findsOneWidget);
     expect(timetable.requested, isEmpty);
   });
 
@@ -189,13 +193,15 @@ void main() {
     await _pump(tester, DateTime(2026, 7, 1, 9), timetable: timetable);
 
     expect(timetable.requested, ['202611']);
-    expect(find.text('즐거운\n방학 보내세요!'), findsOneWidget);
+    expect(find.text('여름방학'), findsOneWidget);
+    expect(find.byIcon(Icons.wb_sunny_rounded), findsOneWidget);
+    expect(find.text('지금은 방학이에요'), findsOneWidget);
   });
 
   testWidgets('2월에는 다음 학기 시간표가 있어도 방학이다', (tester) async {
     await _pump(tester, DateTime(2027, 2, 3, 9));
 
-    expect(find.text('즐거운\n방학 보내세요!'), findsOneWidget);
+    expect(find.text('지금은 방학이에요'), findsOneWidget);
     expect(find.textContaining('정규과목'), findsNothing);
   });
 
@@ -225,7 +231,7 @@ void main() {
     await _pump(tester, wed, timetable: _Timetable(failSeasonal: true));
 
     expect(find.text('오늘 하루도\n화이팅 해요!'), findsOneWidget);
-    expect(find.text('오늘은 수업이 없어요'), findsNothing);
+    expect(find.text('지금은 방학이에요'), findsNothing);
     expect(find.textContaining('정규과목'), findsNothing);
   });
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
 import '../../../theme/app_colors.dart';
+import '../../../utils/school_break.dart';
 import '../../../utils/time_format.dart';
 import '../../../widgets/pressable.dart';
 import '../../campus_map/models/campus_building.dart';
@@ -24,7 +25,7 @@ class NextClassCard extends StatelessWidget {
     required this.upcomingDayLabel,
     required this.onDirectionsTap,
     required this.onTimetableTap,
-    this.onVacation = false,
+    this.vacation,
     this.seasonal = false,
     this.room = '',
     this.walkOrigin,
@@ -51,8 +52,8 @@ class NextClassCard extends StatelessWidget {
   /// [upcoming]이 있는 날을 가리키는 라벨("내일" 또는 "금요일" 등).
   final String upcomingDayLabel;
 
-  /// 방학이라 들을 수업이 없는지. 공강 안내 대신 방학 문구를 보여준다.
-  final bool onVacation;
+  /// 방학이라 들을 수업이 없을 때 그 방학. 공강 안내 대신 방학 문구를 보여준다.
+  final SchoolBreak? vacation;
 
   /// [next]가 계절학기 수업인지. 카드 제목을 "다음 계절학기 수업"으로 바꾼다.
   final bool seasonal;
@@ -140,8 +141,9 @@ class NextClassCard extends StatelessWidget {
   }
 
   Widget _buildEmpty() {
-    final (headline, subtitle, badge) = onVacation
-        ? ('오늘은 수업이 없어요', '푹 쉬면서 충전해요.', '방학')
+    final vacation = this.vacation;
+    final (headline, subtitle, badge) = vacation != null
+        ? ('지금은 방학이에요', '푹 쉬고 새 학기에 만나요!', null)
         : hasClassesToday
         ? ('오늘 수업 다 끝났어요!', '오늘 하루도 수고했어요!', '완료')
         : ('수업 없음', '오늘 하루 푹 쉬어요.', '공강');
@@ -187,17 +189,25 @@ class NextClassCard extends StatelessWidget {
                             color: AppColors.blueSoft,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
-                            Icons.event_available_rounded,
+                          child: Icon(
+                            vacation == null
+                                ? Icons.event_available_rounded
+                                : vacation.isSummer
+                                ? Icons.wb_sunny_rounded
+                                : Icons.ac_unit_rounded,
                             color: AppColors.blue,
                             size: 16,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            '오늘 수업',
-                            style: TextStyle(
+                            vacation == null
+                                ? '오늘 수업'
+                                : vacation.isSummer
+                                ? '여름방학'
+                                : '겨울방학',
+                            style: const TextStyle(
                               color: HomeV7Colors.label,
                               fontSize: 13,
                               height: 1.4,
@@ -205,25 +215,26 @@ class NextClassCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.blue,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            badge,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              height: 1.4,
-                              fontWeight: FontWeight.w800,
+                        if (badge != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.blue,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              badge,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                height: 1.4,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 18),

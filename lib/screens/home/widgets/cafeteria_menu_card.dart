@@ -150,17 +150,14 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
         : menuPages(_itemsOf(_menu, _meal));
   }
 
-  /// 보여 줄 메뉴가 없을 때의 큰 글씨와 작은 글씨.
-  (String, String) get _emptyText {
+  /// 보여 줄 메뉴가 없을 때의 큰 글씨와 작은 글씨(null이면 작은 글씨 없음).
+  (String, String?) get _emptyText {
     const unknown = '학식을 조회할 수 있어요';
     final menu = _menu;
     if (menu == null) return ('오늘의 메뉴는\n뭘까요?', unknown);
-    if (_hasNoMeal(menu)) return ('오늘은 학식이\n없어요', '학교에 등록된 메뉴 없음');
+    if (_hasNoMeal(menu)) return ('오늘은 학식이\n없어요', null);
     if (_isDinnerOver(widget.now)) {
-      return (
-        '오늘 학식은\n끝났어요',
-        _hasNoMeal(_tomorrowMenu) ? '내일은 등록된 메뉴 없음' : unknown,
-      );
+      return ('오늘 학식은\n끝났어요', _hasNoMeal(_tomorrowMenu) ? null : unknown);
     }
     if (menu.incomplete) return ('오늘의 메뉴는\n뭘까요?', unknown);
     return ('${_meal.label} 메뉴가\n없어요', '다른 끼니 보러 가기');
@@ -268,7 +265,7 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
             // 글자를 키운 휴대폰에서도 한 줄로 끝까지 보이게 한다.
             ? FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(emptyFooter, style: footerLabel),
+                child: Text(emptyFooter ?? '', style: footerLabel),
               )
             : Row(
                 children: [

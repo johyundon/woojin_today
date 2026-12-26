@@ -188,7 +188,7 @@ void main() {
     testWidgets('세 끼 모두 없으면 오늘은 학식이 없다고 한다', (tester) async {
       await show(tester, DateTime(2026, 12, 23, 11), {23: none});
       expect(find.text('오늘은 학식이\n없어요'), findsOneWidget);
-      expect(find.text('학교에 등록된 메뉴 없음'), findsOneWidget);
+      expect(find.text('학식을 조회할 수 있어요'), findsNothing);
     });
 
     testWidgets('저녁 6시부터 내일 첫 끼니를 보여 주고 누르면 내일을 연다', (tester) async {
@@ -214,7 +214,7 @@ void main() {
         25: const DailyCafeteriaMenu(lunch: [christmas]),
       });
       expect(find.text('오늘 학식은\n끝났어요'), findsOneWidget);
-      expect(find.text('내일은 등록된 메뉴 없음'), findsOneWidget);
+      expect(find.text('학식을 조회할 수 있어요'), findsNothing);
       expect(tapped, DateTime(2026, 12, 24, 18));
     });
 
