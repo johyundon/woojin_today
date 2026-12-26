@@ -435,8 +435,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         CollectionScreen(userId2: widget.userId2, onTabTap: _goToTab),
   );
 
-  Route<void> _calendarRoute() =>
-      MaterialPageRoute(builder: (_) => CalendarScreen(onTabTap: _goToTab));
+  Route<void> _calendarRoute() => _refreshEventCardAfter(
+    MaterialPageRoute(builder: (_) => CalendarScreen(onTabTap: _goToTab)),
+  );
 
   void _openTimetable() {
     Navigator.of(context).push(_timetableRoute());
@@ -444,9 +445,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _openSearch() {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => SearchScreen(
-          links: FeatureLinks(userId2: widget.userId2, onTabTap: _goToTab),
+      // 검색에서도 캘린더로 갈 수 있다.
+      _refreshEventCardAfter(
+        MaterialPageRoute(
+          builder: (_) => SearchScreen(
+            links: FeatureLinks(userId2: widget.userId2, onTabTap: _goToTab),
+          ),
         ),
       ),
     );
@@ -487,11 +491,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// "다가오는 일정" 카드를 다시 읽게 할 때 올린다(카드의 key로 쓴다).
   int _eventCardVersion = 0;
 
-  /// 일정 카드에서 캘린더를 열고, 돌아오면 추가·수정한 일정이 보이게 카드를
-  /// 다시 읽는다.
-  Future<void> _openCalendarFromEventCard() async {
-    await Navigator.of(context).push(_calendarRoute());
-    if (mounted) setState(() => _eventCardVersion++);
+  /// [route]가 닫히면 캘린더에서 추가·수정한 일정이 보이게 카드를 다시 읽는다.
+  /// 탭 바로 다른 탭에 가면서 걷어낸 경우도 닫힌 것으로 친다.
+  Route<void> _refreshEventCardAfter(Route<void> route) {
+    route.popped.then((_) {
+      if (mounted) setState(() => _eventCardVersion++);
+    });
+    return route;
   }
 
   void _openCalendar() {
@@ -805,7 +811,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             child: UpcomingEventCard(
                               key: ValueKey(_eventCardVersion),
                               now: now,
-                              onTap: _openCalendarFromEventCard,
+                              onTap: _openCalendar,
                             ),
                           ),
                           const SizedBox(width: 16),

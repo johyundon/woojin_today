@@ -309,6 +309,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.dates.last, DateTime(2026, 11, 17));
   });
+
+  testWidgets('새 날 메뉴를 못 받으면 어제 메뉴를 지우고, 10분 뒤 다시 받는다', (tester) async {
+    const yesterday = CafeteriaMenuItem(
+      restaurant: '학생식당',
+      dishes: ['어제돈까스'],
+      price: 5000,
+    );
+    final service = _DaysService({
+      16: const DailyCafeteriaMenu(lunch: [yesterday]),
+    });
+    Future<void> show(DateTime now) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CafeteriaMenuCard(now: now, onTap: (_) {}, service: service),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await show(DateTime(2026, 11, 16, 11));
+    expect(find.text('어제돈까스'), findsOneWidget);
+    await show(DateTime(2026, 11, 17, 11));
+    expect(find.text('어제돈까스'), findsNothing);
+    expect(find.text('오늘의 메뉴는\n뭘까요?'), findsOneWidget);
+
+    service.days[17] = const DailyCafeteriaMenu(lunch: [student]);
+    await show(DateTime(2026, 11, 17, 11, 9));
+    expect(find.text('김치찌개'), findsNothing);
+    await show(DateTime(2026, 11, 17, 11, 10));
+    expect(find.text('김치찌개'), findsOneWidget);
+  });
 }
 
 /// 어느 날짜 메뉴를 요청했는지 적어 둔다.

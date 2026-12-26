@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'package:daejin_app/screens/calendar/models/calendar_event.dart';
+import 'package:daejin_app/screens/calendar/services/calendar_event_storage.dart';
 import 'package:daejin_app/screens/home/widgets/home_bottom_nav.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 
@@ -29,6 +31,37 @@ Future<void> _tapTab(WidgetTester tester, String label) async {
 }
 
 void main() {
+  for (final path in [
+    ['캘린더'],
+    ['시간표', '캘린더'],
+    ['캘린더', '모아보기'],
+  ]) {
+    testWidgets('${path.join(' → ')} 뒤 홈으로 오면 새로 넣은 일정이 보인다', (tester) async {
+      await _openHome(tester);
+      expect(find.text('새 약속'), findsNothing);
+      for (final tab in path) {
+        await _tapTab(tester, tab);
+        if (tab != '캘린더') continue;
+        final day = DateUtils.dateOnly(
+          DateTime.now().add(const Duration(days: 1)),
+        );
+        await CalendarEventStorage().saveAll([
+          CalendarEvent(
+            id: 'local-1',
+            startDate: day,
+            endDate: day,
+            label: '내 일정',
+            title: '새 약속',
+            color: Colors.blue,
+          ),
+        ]);
+      }
+      await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
+      await tester.pumpAndSettle();
+      expect(find.text('새 약속'), findsOneWidget);
+    });
+  }
+
   testWidgets('시간표 → 모아보기: 홈이 아니라 모아보기 화면으로 간다', (tester) async {
     await _openHome(tester);
 

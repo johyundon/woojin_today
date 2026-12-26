@@ -50,13 +50,24 @@ class _HomeNoticeBannerState extends State<HomeNoticeBanner> {
 
   DateTime _now() => (widget.now ?? DateTime.now)();
 
+  /// 배너를 불러온 날짜.
+  late DateTime _loadedOn;
+
   @override
   void initState() {
     super.initState();
     _load();
   }
 
+  /// 홈은 매 분 다시 그린다. 날짜가 바뀌었으면 끝난 일정이 남지 않게 다시 불러온다.
+  @override
+  void didUpdateWidget(HomeNoticeBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!DateUtils.isSameDay(_loadedOn, _now())) _load();
+  }
+
   Future<void> _load() async {
+    _loadedOn = _now();
     final load =
         widget.load ??
         () => loadHomeBannerItems(
@@ -72,7 +83,11 @@ class _HomeNoticeBannerState extends State<HomeNoticeBanner> {
       return;
     }
     if (!mounted) return;
-    setState(() => _items = items);
+    setState(() {
+      _items = items;
+      _page = 0;
+    });
+    if (_controller.hasClients) _controller.jumpToPage(0);
     _timer?.cancel();
     if (items.length > 1) {
       _timer = Timer.periodic(HomeNoticeBanner.autoSlide, (_) => _next());

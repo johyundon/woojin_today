@@ -36,6 +36,9 @@ class CafeteriaMenuCard extends StatefulWidget {
   /// 저녁이 끝나는 시각. 이때부터 오늘 대신 내일 메뉴를 보여 준다.
   static const dinnerEndHour = 18;
 
+  /// 메뉴를 못 받았을 때 다시 받아 보기까지의 간격.
+  static const retryAfter = Duration(minutes: 10);
+
   @override
   State<CafeteriaMenuCard> createState() => _CafeteriaMenuCardState();
 }
@@ -108,6 +111,9 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
   int _index = 0;
   Timer? _timer;
 
+  /// 메뉴를 다 받지 못한 시각. [CafeteriaMenuCard.retryAfter]가 지나면 다시 받는다.
+  DateTime? _failedAt;
+
   static bool _isDinnerOver(DateTime now) =>
       now.hour >= CafeteriaMenuCard.dinnerEndHour;
 
@@ -175,17 +181,24 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
   }
 
   /// 홈은 매 분 새 시각을 넘겨준다. 날짜가 바뀌었으면(자정을 넘김) 그날 메뉴를
-  /// 새로 받고, 저녁이 끝나면 내일 메뉴도 받는다. 그 밖에는 끼니만 [_meal]이 따라
-  /// 바뀌고 다시 받지 않는다.
+  /// 새로 받고, 저녁이 끝나면 내일 메뉴도 받는다. 못 받은 것이 있으면 잠시 뒤 다시
+  /// 받는다. 그 밖에는 끼니만 [_meal]이 따라 바뀌고 다시 받지 않는다.
   @override
   void didUpdateWidget(CafeteriaMenuCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     final before = oldWidget.now;
     final now = widget.now;
-    if (before.year != now.year ||
-        before.month != now.month ||
-        before.day != now.day ||
-        _isDinnerOver(before) != _isDinnerOver(now)) {
+    final failedAt = _failedAt;
+    final newDay = !DateUtils.isSameDay(before, now);
+    if (newDay) {
+      // 새 메뉴를 못 받아도 어제 메뉴를 오늘 메뉴로 보여 주지 않는다.
+      _menu = null;
+      _tomorrowMenu = null;
+    }
+    if (newDay ||
+        _isDinnerOver(before) != _isDinnerOver(now) ||
+        (failedAt != null &&
+            now.difference(failedAt) >= CafeteriaMenuCard.retryAfter)) {
       _load();
     }
   }
@@ -198,10 +211,17 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
 
   Future<void> _load() async {
     final service = widget.service ?? ServiceFactory.cafeteriaMenu();
+    final now = widget.now;
+    _failedAt = null;
     try {
-      final menu = await service.fetchMenu(widget.now);
+      final menu = await service.fetchMenu(now);
       final tomorrowMenu = await _fetchTomorrow(service);
-      if (!mounted) return;
+      // 받는 사이 날짜가 바뀌었으면 어제 메뉴라 버린다.
+      if (!mounted || !DateUtils.isSameDay(now, widget.now)) return;
+      if (menu.incomplete ||
+          (_isDinnerOver(now) && (tomorrowMenu?.incomplete ?? true))) {
+        _failedAt = now;
+      }
       setState(() {
         _menu = menu;
         _tomorrowMenu = tomorrowMenu;
@@ -215,6 +235,7 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
     } on CafeteriaMenuException catch (e) {
       // 홈 카드는 조용히 안내 문구로 남기고, 원인만 로그로 남긴다.
       debugPrint('[Cafeteria] 홈 카드 학식 조회 실패: $e');
+      if (DateUtils.isSameDay(now, widget.now)) _failedAt = now;
     }
   }
 

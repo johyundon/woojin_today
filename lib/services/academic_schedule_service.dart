@@ -119,7 +119,13 @@ class AcademicScheduleService implements AcademicScheduleServiceBase {
       throw AcademicScheduleException('서버 오류 (${response.statusCode})');
     }
 
-    final items = parse(utf8.decode(response.bodyBytes, allowMalformed: true));
+    final body = utf8.decode(response.bodyBytes, allowMalformed: true);
+    // 일정이 없는 달에도 표는 온다(2026-12-26 실제 응답). 표가 없으면 점검 화면
+    // 같은 다른 페이지라, 빈 달로 보고 저장된 일정·알림을 지우지 않게 실패로 친다.
+    if (html_parser.parse(body).querySelector('div.applyList table') == null) {
+      throw const AcademicScheduleException('학사일정 표가 없는 응답');
+    }
+    final items = parse(body);
     await _writeStored(key, items);
     return items;
   }

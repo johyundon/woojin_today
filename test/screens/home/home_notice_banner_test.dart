@@ -216,6 +216,44 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('켜 둔 채 날짜가 바뀌면 끝난 일정을 빼려고 한 번 다시 불러온다', (tester) async {
+      var now = DateTime(2026, 11, 7, 23, 59);
+      var loads = 0;
+      Future<void> show() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: HomeNoticeBanner(
+                now: () => now,
+                load: () async {
+                  loads++;
+                  return [
+                    HomeBannerItem.event(
+                      _event(
+                        now.day == 7 ? '수강정정' : '중간고사',
+                        DateTime(2026, 11, now.day),
+                      ),
+                    ),
+                  ];
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show();
+      await show();
+      expect(loads, 1);
+      now = DateTime(2026, 11, 8);
+      await show();
+      await show();
+      expect(loads, 2);
+      expect(find.text('수강정정'), findsNothing);
+      expect(find.text('중간고사'), findsOneWidget);
+    });
+
     testWidgets('공지를 누르면 상세, 학사일정을 누르면 캘린더로 간다', (tester) async {
       var calendarOpened = 0;
       await pump(tester, [

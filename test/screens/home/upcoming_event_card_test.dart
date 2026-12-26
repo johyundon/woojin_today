@@ -133,6 +133,32 @@ void main() {
     });
   });
 
+  test('시작하고 한 시간이 지난 약속은 끝난 것으로 보고 다음 약속을 고른다', () {
+    final mine = [
+      _mine(
+        '아침 스터디',
+        DateTime(2026, 11, 8),
+        time: const TimeOfDay(hour: 9, minute: 0),
+        id: 'local-a',
+      ),
+      _mine(
+        '저녁 약속',
+        DateTime(2026, 11, 8),
+        time: const TimeOfDay(hour: 18, minute: 0),
+        id: 'local-b',
+      ),
+    ];
+    UpcomingEvent? at(int hour, int minute) => pickUpcomingEvent(
+      mine: mine,
+      academic: const [],
+      now: DateTime(2026, 11, 8, hour, minute),
+    );
+    expect(at(9, 59)?.title, '아침 스터디');
+    expect(at(10, 0)?.title, '저녁 약속');
+    expect(at(10, 0)?.more, 0);
+    expect(at(19, 0), isNull);
+  });
+
   group('upcomingEventFooter', () {
     test('앞으로의 일정은 D-day와 날짜·요일', () {
       final e = UpcomingEvent(
@@ -238,6 +264,92 @@ void main() {
     expect(find.text('오늘 일정'), findsNothing);
     expect(find.text('다음 일정'), findsOneWidget);
   });
+
+  group('학사일정 불러오기', () {
+    Future<Future<void> Function(DateTime)> open(
+      WidgetTester tester,
+      List<CalendarEvent> mine,
+      AcademicScheduleServiceBase schedule,
+    ) async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      final storage = CalendarEventStorage(userId: 'card-academic');
+      await storage.saveAll(mine);
+      return (now) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: UpcomingEventCard(
+                now: now,
+                onTap: () {},
+                storage: storage,
+                schedule: schedule,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      };
+    }
+
+    testWidgets('내 일정이 모두 지났으면 학사일정을 보여 준다', (tester) async {
+      final show = await open(tester, [
+        _mine('지난 약속', DateTime(2026, 11, 1)),
+      ], _FlakySchedule());
+      await show(_now);
+      expect(find.text('수강정정'), findsOneWidget);
+    });
+
+    testWidgets('켜 둔 채 마지막 내 일정이 끝나도 학사일정을 한 번 불러온다', (tester) async {
+      final schedule = _FlakySchedule();
+      final show = await open(tester, [
+        _mine(
+          '아침 약속',
+          DateTime(2026, 11, 8),
+          time: const TimeOfDay(hour: 9, minute: 0),
+        ),
+      ], schedule);
+      await show(DateTime(2026, 11, 8, 9, 59));
+      expect(find.text('아침 약속'), findsOneWidget);
+      expect(schedule.calls, 0);
+
+      await show(DateTime(2026, 11, 8, 10));
+      expect(find.text('수강정정'), findsOneWidget);
+      await show(DateTime(2026, 11, 8, 10, 1));
+      expect(schedule.calls, 2); // 이번 달과 다음 달 한 번씩.
+    });
+
+    testWidgets('못 받았으면 10분 뒤에 다시 받는다', (tester) async {
+      final schedule = _FlakySchedule(failing: true);
+      final show = await open(tester, const [], schedule);
+      await show(DateTime(2026, 11, 8, 9));
+      schedule.failing = false;
+      await show(DateTime(2026, 11, 8, 9, 9));
+      expect(schedule.calls, 2);
+      await show(DateTime(2026, 11, 8, 9, 10));
+      expect(find.text('수강정정'), findsOneWidget);
+      await show(DateTime(2026, 11, 8, 9, 30));
+      expect(schedule.calls, 4);
+    });
+  });
+}
+
+/// [failing]이면 실패하고, 아니면 11월 11일 수강정정을 준다.
+class _FlakySchedule implements AcademicScheduleServiceBase {
+  _FlakySchedule({this.failing = false});
+  bool failing;
+  int calls = 0;
+
+  @override
+  Future<List<AcademicScheduleItem>> fetchMonth(
+    int year,
+    int month, {
+    bool forceRefresh = false,
+  }) async {
+    calls++;
+    if (failing) throw const AcademicScheduleException('x');
+    return [_academic('수강정정', DateTime(2026, 11, 11))];
+  }
 }
 
 /// 내 일정이 있으면 학사일정은 부르지 않는다. 불렸는지만 센다.

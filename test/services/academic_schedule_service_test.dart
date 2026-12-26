@@ -144,4 +144,23 @@ void main() {
     ).fetchMonth(2026, 10);
     expect(calls, 1);
   });
+
+  test('일정표가 없는 화면(점검 등)은 실패로 보고 저장하지 않지만, 빈 달은 빈 목록이다', () async {
+    AcademicScheduleService page(String html) => AcademicScheduleService(
+      client: MockClient(
+        (_) async => http.Response.bytes(utf8.encode(html), 200),
+      ),
+    );
+    await expectLater(
+      page('<html><body>점검 중입니다</body></html>').fetchMonth(2026, 12),
+      throwsA(isA<AcademicScheduleException>()),
+    );
+    expect(await AcademicScheduleService.readSaved(2026, 12), isNull);
+
+    // 2029년 7월 실제 응답 모양.
+    const empty =
+        '<div class="applyList calList"><table><tbody><tr>'
+        '<td colspan="2">일정 데이터가 없습니다.</td></tr></tbody></table></div>';
+    expect(await page(empty).fetchMonth(2029, 7), isEmpty);
+  });
 }

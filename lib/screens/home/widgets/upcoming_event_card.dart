@@ -30,6 +30,20 @@ class UpcomingEvent {
   final int more;
 }
 
+/// 내가 만든 일정이고 아직 안 끝났는지. 끝나는 시각은 넣는 칸이 없어, 하루짜리
+/// 일정은 시작하고 한 시간이 지나면 끝난 것으로 본다. 시각이 없으면 그날 내내 남는다.
+bool _isMineLeft(CalendarEvent e, DateTime now) {
+  if (!e.isUserEvent) return false;
+  final d = e.endDate;
+  if (DateTime(d.year, d.month, d.day + 1).compareTo(now) <= 0) return false;
+  final oneDay = DateUtils.isSameDay(e.startDate, d);
+  final start = oneDay ? e.startTime : null;
+  if (e.endTime == null && start == null) return true;
+  final end = e.endTime ?? start!;
+  final hour = e.endTime == null ? end.hour + 1 : end.hour;
+  return DateTime(d.year, d.month, d.day, hour, end.minute).isAfter(now);
+}
+
 /// 가장 급한 일정을 고른다. 이미 시작한 일정은 끝나는 날, 아직인 일정은 시작하는
 /// 날이 오늘과 가까운 순서라, 먼저 시작한 긴 일정이 오늘 약속을 가리지 않는다.
 /// 내가 만든 일정이 있으면 그중에서, 없으면 학사일정 중에서 고른다(학사일정은 위쪽 배너에도 나오므로 내 일정이 먼저).
@@ -44,7 +58,7 @@ UpcomingEvent? pickUpcomingEvent({
 
   final myUpcoming = [
     for (final e in mine)
-      if (e.isUserEvent && !day(e.endDate).isBefore(today))
+      if (_isMineLeft(e, now))
         UpcomingEvent(
           title: e.title,
           start: day(e.startDate),
@@ -129,6 +143,9 @@ class UpcomingEventCard extends StatefulWidget {
   final CalendarEventStorage? storage;
   final AcademicScheduleServiceBase? schedule;
 
+  /// 학사일정을 못 받았을 때 다시 받아 보기까지의 간격.
+  static const retryAfter = Duration(minutes: 10);
+
   @override
   State<UpcomingEventCard> createState() => _UpcomingEventCardState();
 }
@@ -141,6 +158,9 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
   List<CalendarEvent> _mine = const [];
   List<AcademicScheduleItem> _academic = const [];
 
+  /// 학사일정을 못 받은 시각. [retryAfter]가 지나면 다시 받는다.
+  DateTime? _failedAt;
+
   @override
   void initState() {
     super.initState();
@@ -148,13 +168,20 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
   }
 
   /// 홈은 매 분 새 시각을 넘겨준다. 일정이 끝나면 다음 일정이 보이도록 받아 둔
-  /// 목록에서 다시 고르고, 달이 바뀌었으면 새 달 학사일정까지 다시 불러온다.
+  /// 목록에서 다시 고르고, 달이 바뀌었거나 내 일정이 방금 다 끝났으면 학사일정까지
+  /// 다시 불러온다.
   @override
   void didUpdateWidget(UpcomingEventCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     final before = oldWidget.now;
     final now = widget.now;
-    if (before.year != now.year || before.month != now.month) {
+    final failedAt = _failedAt;
+    bool mineLeft(DateTime at) => _mine.any((e) => _isMineLeft(e, at));
+    if (before.year != now.year ||
+        before.month != now.month ||
+        (mineLeft(before) && !mineLeft(now)) ||
+        (failedAt != null &&
+            now.difference(failedAt) >= UpcomingEventCard.retryAfter)) {
       _load();
     } else if (before != now) {
       setState(() {
@@ -164,6 +191,7 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
   }
 
   Future<void> _load() async {
+    _failedAt = null;
     var mine = <CalendarEvent>[];
     try {
       mine = await (widget.storage ?? CalendarEventStorage()).loadAll();
@@ -172,7 +200,7 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
     }
 
     final academic = <AcademicScheduleItem>[];
-    if (!mine.any((e) => e.isUserEvent)) {
+    if (!mine.any((e) => _isMineLeft(e, widget.now))) {
       final schedule = widget.schedule ?? ServiceFactory.academicSchedule();
       final now = widget.now;
       final next = DateTime(now.year, now.month + 1);
@@ -181,6 +209,7 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
           academic.addAll(await schedule.fetchMonth(y, m));
         } catch (e) {
           debugPrint('[Home] $y-$m 학사일정 읽기 실패: $e');
+          _failedAt = now;
         }
       }
     }
