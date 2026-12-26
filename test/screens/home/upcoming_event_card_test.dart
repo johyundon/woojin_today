@@ -87,6 +87,50 @@ void main() {
       );
       expect(e?.title, '아침');
     });
+
+    test('먼저 시작한 긴 일정보다 오늘 약속을 먼저 고르고, 겹친 일정을 센다', () {
+      final e = pickUpcomingEvent(
+        mine: [
+          _mine(
+            '긴 일정',
+            DateTime(2026, 11, 1),
+            end: DateTime(2026, 11, 30),
+            id: 'local-a',
+          ),
+          _mine('오늘 끝남', DateTime(2026, 11, 5), end: _now, id: 'local-b'),
+          _mine(
+            '오늘 약속',
+            DateTime(2026, 11, 8),
+            time: const TimeOfDay(hour: 14, minute: 0),
+            id: 'local-c',
+          ),
+          _mine('다음 주', DateTime(2026, 11, 16), id: 'local-d'),
+        ],
+        academic: const [],
+        now: _now,
+      );
+      expect(e?.title, '오늘 약속');
+      expect(e?.more, 2); // 다음 주 일정은 겹치지 않아 세지 않는다.
+    });
+
+    test('진행 중인 일정끼리는 먼저 끝나는 것을 고르고, 두 달에서 온 같은 일정은 한 번만 센다', () {
+      final vacation = _academic(
+        '겨울방학',
+        DateTime(2026, 11, 2),
+        DateTime(2027, 2, 28),
+      );
+      final e = pickUpcomingEvent(
+        mine: const [],
+        academic: [
+          vacation,
+          _academic('수업평가', DateTime(2026, 11, 3), DateTime(2026, 11, 12)),
+          vacation,
+        ],
+        now: _now,
+      );
+      expect(e?.title, '수업평가');
+      expect(e?.more, 1);
+    });
   });
 
   group('upcomingEventFooter', () {
@@ -109,15 +153,59 @@ void main() {
       expect(upcomingEventFooter(e, _now), '오늘 14:00');
     });
 
-    test('이미 시작한 여러 날 일정은 진행 중과 끝나는 날', () {
+    test('이미 시작한 여러 날 일정은 시작일부터 끝나는 날까지', () {
       final e = UpcomingEvent(
         title: 'x',
         start: DateTime(2026, 11, 5),
         end: DateTime(2026, 11, 12),
       );
-      expect(upcomingEventFooter(e, _now), '진행 중 · ~11.12');
+      expect(upcomingEventFooter(e, _now), '11.05 ~ 11.12');
     });
   });
+
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('겹친 일정은 개수를 알려 주고, 이름이 길어도 넘치지 않는다(글자 $scale배)', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      final storage = CalendarEventStorage(userId: 'card-more');
+      const long = '이름이 아주 길어서 여러 줄로 접히는 오늘 하는 팀 프로젝트 발표 준비 모임';
+      await storage.saveAll([
+        _mine(long, DateTime(2026, 11, 8)),
+        _mine(
+          '긴 일정',
+          DateTime(2026, 11, 1),
+          end: DateTime(2026, 11, 30),
+          id: 'local-2',
+        ),
+      ]);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 158,
+                child: UpcomingEventCard(
+                  now: _now,
+                  onTap: () {},
+                  storage: storage,
+                  schedule: _CountingSchedule(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(long), findsOneWidget);
+      expect(find.text('오늘'), findsOneWidget);
+      expect(find.text('일정 1개 더 있어요'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('홈이 넘겨주는 날짜가 바뀌면 받아 둔 일정 중에서 다시 고른다', (tester) async {
     SharedPreferencesAsyncPlatform.instance =

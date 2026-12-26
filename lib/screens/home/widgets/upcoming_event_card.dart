@@ -16,6 +16,7 @@ class UpcomingEvent {
     required this.start,
     required this.end,
     this.startTime,
+    this.more = 0,
   });
 
   final String title;
@@ -24,10 +25,14 @@ class UpcomingEvent {
   final DateTime start;
   final DateTime end;
   final TimeOfDay? startTime;
+
+  /// 이 일정을 보여 주는 날에 함께 있는 다른 일정 수.
+  final int more;
 }
 
-/// 가장 가까운 일정을 고른다. 내가 만든 일정이 있으면 그중에서, 없으면
-/// 학사일정 중에서 고른다(학사일정은 위쪽 배너에도 나오므로 내 일정이 먼저).
+/// 가장 급한 일정을 고른다. 이미 시작한 일정은 끝나는 날, 아직인 일정은 시작하는
+/// 날이 오늘과 가까운 순서라, 먼저 시작한 긴 일정이 오늘 약속을 가리지 않는다.
+/// 내가 만든 일정이 있으면 그중에서, 없으면 학사일정 중에서 고른다(학사일정은 위쪽 배너에도 나오므로 내 일정이 먼저).
 /// 이미 끝난 일정은 빼고, 진행 중인 일정도 고를 수 있다.
 UpcomingEvent? pickUpcomingEvent({
   required List<CalendarEvent> mine,
@@ -50,7 +55,8 @@ UpcomingEvent? pickUpcomingEvent({
   final pool = myUpcoming.isNotEmpty
       ? myUpcoming
       : [
-          for (final e in academic)
+          // 달을 넘는 일정은 두 달에서 모두 오므로 한 번만 남긴다.
+          for (final e in {for (final e in academic) e.id: e}.values)
             if (!day(e.end).isBefore(today))
               UpcomingEvent(
                 title: e.title,
@@ -62,14 +68,29 @@ UpcomingEvent? pickUpcomingEvent({
 
   int minutes(UpcomingEvent e) =>
       (e.startTime?.hour ?? 0) * 60 + (e.startTime?.minute ?? 0);
+  DateTime dueDay(UpcomingEvent e) => e.start.isBefore(today) ? e.end : e.start;
   pool.sort((a, b) {
-    final byDate = a.start.compareTo(b.start);
-    return byDate != 0 ? byDate : minutes(a).compareTo(minutes(b));
+    final byDue = dueDay(a).compareTo(dueDay(b));
+    if (byDue != 0) return byDue;
+    // 둘 다 오늘이면 오늘 끝나는 일정보다 오늘 시작하는 일정이 먼저다.
+    final byStart = b.start.compareTo(a.start);
+    return byStart != 0 ? byStart : minutes(a).compareTo(minutes(b));
   });
-  return pool.first;
+  final first = pool.first;
+  final shownDay = first.start.isBefore(today) ? today : first.start;
+  return UpcomingEvent(
+    title: first.title,
+    start: first.start,
+    end: first.end,
+    startTime: first.startTime,
+    more: pool
+        .skip(1)
+        .where((e) => !e.start.isAfter(shownDay) && !e.end.isBefore(shownDay))
+        .length,
+  );
 }
 
-/// 카드 아래 줄: "오늘 14:00", "진행 중 · ~11.12", "D-3 · 11.11(수)".
+/// 카드 아래 줄: "오늘 14:00", "11.05 ~ 11.12", "D-3 · 11.11(수)".
 String upcomingEventFooter(UpcomingEvent e, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   String two(int n) => n.toString().padLeft(2, '0');
@@ -84,7 +105,7 @@ String upcomingEventFooter(UpcomingEvent e, DateTime now) {
     final t = e.startTime;
     return t == null ? '오늘' : '오늘 ${two(t.hour)}:${two(t.minute)}';
   }
-  return '진행 중 · ~${md(e.end)}';
+  return '${md(e.start)} ~ ${md(e.end)}';
 }
 
 /// 남색 "다가오는 일정" 카드(셔틀버스 카드 자리). 내 일정 → 학사일정 순으로
@@ -179,6 +200,13 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
   @override
   Widget build(BuildContext context) {
     final event = _event;
+    final more = event?.more ?? 0;
+    const footerStyle = TextStyle(
+      color: HomeV7Colors.onNavySub,
+      fontSize: 12,
+      height: 1.4,
+      fontWeight: FontWeight.w600,
+    );
     return HomeMiniCard(
       icon: Icons.event_rounded,
       iconColor: Colors.white,
@@ -188,18 +216,27 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
       labelColor: HomeV7Colors.onNavySub,
       title: event?.title ?? '예정된 일정이\n없어요',
       titleColor: Colors.white,
-      footer: Text(
-        event == null
-            ? '캘린더에서 일정을 추가해 보세요'
-            : upcomingEventFooter(event, widget.now),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: HomeV7Colors.onNavySub,
-          fontSize: 12,
-          height: 1.4,
-          fontWeight: FontWeight.w600,
-        ),
+      // 아래 줄이 하나 늘면 제목은 두 줄까지만 들어간다.
+      titleMaxLines: more > 0 ? 2 : 3,
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            event == null
+                ? '캘린더에서 일정을 추가해 보세요'
+                : upcomingEventFooter(event, widget.now),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: footerStyle,
+          ),
+          if (more > 0)
+            Text(
+              '일정 $more개 더 있어요',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: footerStyle,
+            ),
+        ],
       ),
       backgroundColor: AppColors.inkNavy,
       onTap: widget.onTap,

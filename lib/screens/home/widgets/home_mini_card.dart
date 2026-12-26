@@ -50,7 +50,7 @@ class HomeMiniCard extends StatelessWidget {
   Widget _title(double growth) {
     final text = Text(
       title,
-      maxLines: growth > 1 ? 3 : titleMaxLines,
+      maxLines: growth > 1 && titleFontSize >= 20 ? 3 : titleMaxLines,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: titleColor,
