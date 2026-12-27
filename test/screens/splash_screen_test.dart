@@ -102,7 +102,7 @@ void main() {
     expect(find.textContaining('계정이 잠겨 있어요'), findsOneWidget);
   });
 
-  testWidgets('네트워크 오류면 저장된 계정을 지우지 않는다', (tester) async {
+  testWidgets('네트워크 오류·서버 점검이면 계정은 두고 학번을 채운 채 이유를 알린다', (tester) async {
     final storage = _FakeStorage((userId: '20261234', userPwd: 'pw'));
     final login = _FakeLogin(
       () async => throw const PortalLoginException('네트워크 오류'),
@@ -112,7 +112,8 @@ void main() {
     expect(storage.clearCount, 0);
     expect(storage.saved, isNotNull);
     expect(find.byType(LoginScreen), findsOneWidget);
-    expect(find.textContaining('로그인하지 못했어요'), findsNothing);
+    expect(find.text('20261234'), findsOneWidget);
+    expect(find.textContaining('학교 서버에 연결하지 못해'), findsOneWidget);
   });
 
   testWidgets('저장된 계정이 없으면 로그인을 시도하지 않는다', (tester) async {

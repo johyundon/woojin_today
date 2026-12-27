@@ -115,7 +115,12 @@ class _SplashScreenState extends State<SplashScreen> {
       );
       return;
     }
-    _goToLogin();
+    // 네트워크 오류나 학교 서버 점검. 저장된 계정은 그대로라 다음에 앱을 켜면 다시
+    // 자동 로그인된다.
+    _goToLogin(
+      userId: credentials.userId,
+      notice: '학교 서버에 연결하지 못해 자동 로그인을 못 했어요. 잠시 후 앱을 다시 켜거나 로그인해 주세요.',
+    );
   }
 
   Future<void> _startMinDisplayTimer() {
