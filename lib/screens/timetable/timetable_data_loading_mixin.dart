@@ -177,6 +177,7 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
         userId2: widget.userId2!,
       );
       if (!mounted || request != _myTimetableRequest) return;
+      if (_isViewingCurrentSemester) SessionCache.lastMyTimetable = myTimetable;
       setState(() {
         _confirmedCourses = myTimetable.courses
             .map(PlannedCourse.fromCatalogItem)

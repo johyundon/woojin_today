@@ -342,7 +342,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         userId2: userId2,
       );
       if (!mounted) return;
-      if (schoolBreak != null) SessionCache.breakCourses = myTimetable.courses;
+      if (schoolBreak == null) {
+        SessionCache.lastMyTimetable = myTimetable;
+      } else {
+        SessionCache.breakCourses = myTimetable.courses;
+      }
       _showTodayClasses(myTimetable.courses);
     } catch (e) {
       debugPrint('[Home] 오늘 수업 조회 실패: $e');

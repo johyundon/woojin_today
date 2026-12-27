@@ -54,8 +54,10 @@ class SessionCache {
   /// 로그인 화면·자동 로그인(스플래시)에서 채우고 [clear]로 지운다.
   static String? homepageCookie;
 
-  /// 가장 최근에 받은 내 시간표. 로그인 정보가 없는 화면(캠퍼스 지도 검색의
-  /// "오늘 수업" 등)이 홈에서 이미 받아 둔 시간표를 다시 쓰려고 둔다.
+  /// 이번 학기 내 시간표. 로그인 정보가 없는 화면(캠퍼스 지도 검색의 "오늘
+  /// 수업" 등)이 이미 받아 둔 시간표를 다시 쓰려고 둔다. 시간표 화면에서 다른
+  /// 학기를 보기만 해도 바뀌면 안 되므로, 이번 학기를 받은 화면(홈·시간표)이
+  /// 직접 채운다.
   static MyTimetableResponse? lastMyTimetable;
 
   /// 방학·계절학기 기간에 지금 듣는 과목(계절학기 과목, 안 들으면 빈 목록).
@@ -166,7 +168,6 @@ class SessionCache {
         userId2: userId2,
       );
       _myTimetableCache[key] = result;
-      lastMyTimetable = result;
       return result;
     });
   }
