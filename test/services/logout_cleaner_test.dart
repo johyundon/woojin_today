@@ -40,7 +40,7 @@ void main() {
     expect(noticeBackgroundCancelled, isTrue);
   });
 
-  test('학번별 약관 동의·온보딩 기록은 남겨 다시 로그인해도 또 보지 않는다', () async {
+  test('약관 동의·온보딩 기록은 남겨 다시 로그인해도 또 보지 않는다', () async {
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     SharedPreferencesAsyncPlatform.instance =
@@ -48,13 +48,13 @@ void main() {
     final prefs = SharedPreferencesAsync();
     final terms = TermsAcceptanceStorage(prefs: prefs);
     await terms.markAccepted('20211476');
-    await terms.markOnboardingCompleted('20211476');
+    await terms.markOnboardingCompleted();
     await prefs.setString('daejin_saved_timetables', '[]');
 
     await clearUserDataOnLogout(prefs: prefs, cancelNotifications: () async {});
 
     expect(await terms.hasAccepted('20211476'), isTrue);
-    expect(await terms.hasCompletedOnboarding('20211476'), isTrue);
+    expect(await terms.hasCompletedOnboarding(), isTrue);
     expect(await prefs.getString('daejin_saved_timetables'), isNull);
   });
 

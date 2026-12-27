@@ -270,12 +270,7 @@ final _screens = <String, Widget Function()>{
   '날씨': _weather,
   '검색': () => SearchScreen(noticeService: _Notices()),
   '로그인': () => const LoginScreen(),
-  '온보딩': () => const OnboardingScreen(
-    userId: 'u',
-    jsessionId: 'j',
-    wmonid: 'w',
-    userId2: 'u',
-  ),
+  '온보딩': () => const OnboardingScreen(),
   '학번 찾기': () => const StudentIdFindScreen(),
 };
 

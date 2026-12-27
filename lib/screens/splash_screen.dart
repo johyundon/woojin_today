@@ -6,16 +6,19 @@ import '../services/credential_storage.dart';
 import '../services/portal_login_service.dart';
 import '../services/service_factory.dart';
 import '../services/session_cache.dart';
+import '../services/terms_acceptance_storage.dart';
 import '../theme/app_colors.dart';
 import '../widgets/mascot_sticker.dart';
 import 'login_screen.dart';
+import 'onboarding_screen.dart';
 import 'post_login_route.dart';
 
 /// 스플래시 화면 ("우진이의 하루" v7 디자인 00).
 /// 파란 그라데이션 배경 + 마스코트를 최소 1초 보여주는 동안, 저장된 로그인 자격증명이
 /// 있으면 조용히 재로그인을 시도한다. 성공하면 로그인 화면을 거치지
-/// 않고 로그인 후 화면(post_login_route.dart)으로, 저장된 값이 없거나 재로그인에 실패하면
-/// 로그인 화면으로 이동한다.
+/// 않고 로그인 후 화면(post_login_route.dart)으로, 재로그인에 실패하면 로그인 화면으로
+/// 이동한다. 저장된 값이 없으면 로그인 화면으로 가되, 이 기기에서 온보딩을 아직
+/// 끝내지 않았으면 온보딩부터 보여준다.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
@@ -52,8 +55,16 @@ class _SplashScreenState extends State<SplashScreen> {
     await storage.clearIfReinstalled();
     final credentials = await storage.read();
     if (credentials == null) {
+      final showOnboarding = await _needsOnboarding();
       await minDisplay;
-      _goToLogin();
+      if (!mounted) return;
+      if (showOnboarding) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+        );
+      } else {
+        _goToLogin();
+      }
       return;
     }
 
@@ -77,8 +88,7 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
     if (loginSucceeded && result != null) {
       SessionCache.homepageCookie = result.homepageCookie;
-      // 보통은 바로 홈이지만, 약관 버전이 바뀌었거나 온보딩을
-      // 끝내지 않은 학번이면 그 화면부터 보여준다.
+      // 보통은 바로 홈이지만, 약관 버전이 바뀌었으면 약관 화면부터 보여준다.
       final next = await postLoginScreen(
         userId: credentials.userId,
         jsessionId: result.jsessionId,
@@ -122,6 +132,16 @@ class _SplashScreenState extends State<SplashScreen> {
       userId: credentials.userId,
       notice: '학교 서버에 연결하지 못해 자동 로그인을 못 했어요. 잠시 후 앱을 다시 켜거나 로그인해 주세요.',
     );
+  }
+
+  /// 기록을 읽지 못하면 온보딩을 건너뛰고 로그인 화면으로 가게 한다.
+  Future<bool> _needsOnboarding() async {
+    try {
+      return !await TermsAcceptanceStorage().hasCompletedOnboarding();
+    } catch (e) {
+      debugPrint('[Splash] 온보딩 기록 읽기 실패: $e');
+      return false;
+    }
   }
 
   Future<void> _startMinDisplayTimer() {

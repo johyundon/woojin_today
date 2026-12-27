@@ -18,7 +18,7 @@ import 'terms_acceptance_storage.dart';
 /// - 예약된 알림 전체(캘린더 일정, 강의시간)
 /// - 앱이 꺼져 있을 때의 새 공지 확인 작업([NoticeBackground])
 ///
-/// 기기 저장소는 학번별 약관 동의·온보딩 완료 기록
+/// 기기 저장소는 약관 동의(학번별)·온보딩 완료 기록
 /// ([TermsAcceptanceStorage.isKeptOnLogout])과 학번별 캘린더 일정
 /// ([CalendarEventStorage.isKeptOnLogout], 사용자 결정 2026-11-14 — 다시 로그인하면
 /// 내 일정이 돌아오게)만 남기고 전부 지운다 — 같은 학생이
