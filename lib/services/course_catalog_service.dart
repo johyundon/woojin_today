@@ -170,6 +170,9 @@ class CourseCatalogService implements CourseCatalogServiceBase {
   // 명세: "각 행의 직계 자식 td가 14개 미만이면 폐기".
   static const _minColumnCount = 14;
 
+  /// 응답이 이 글자 수를 넘으면 다른 스레드에서 읽는다.
+  static const _backgroundParseLength = 100000;
+
   final http.Client _client;
   final DateTime Function() _now;
 
@@ -247,7 +250,11 @@ class CourseCatalogService implements CourseCatalogServiceBase {
 
     final List<CourseCatalogItem> items;
     try {
-      items = _parse(body);
+      // 전체 목록(약 1.3MB, 1,500과목)은 읽는 데 오래 걸려 화면이 멈칫하므로
+      // 다른 스레드에서 읽는다.
+      items = body.length < _backgroundParseLength
+          ? _parse(body)
+          : await compute(_parse, body);
     } on CourseCatalogParseException {
       rethrow;
     } catch (e) {
@@ -377,7 +384,7 @@ class CourseCatalogService implements CourseCatalogServiceBase {
     }
   }
 
-  List<CourseCatalogItem> _parse(String body) {
+  static List<CourseCatalogItem> _parse(String body) {
     final document = html_parser.parse(body);
     // "tr[class^=tr_a]" prefix 매칭 — tr_a0_chrm/tr_a1_chrm은 걸리고
     // 헤더행 tr_chrm_n은 자연히 제외된다.

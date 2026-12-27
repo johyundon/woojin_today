@@ -14,12 +14,35 @@ import 'widgets/phone_width_frame.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await KakaoMapSdk.instance.initialize(kakaoMapNativeKey);
-  await AnalyticsService.instance.initialize();
-  await NotificationService.instance.initialize();
-  await NoticeBackground.initialize();
-  NoticeWatcher().restoreBackground();
+  // 서로 상관없는 준비라 함께 시작한다.
+  await Future.wait([
+    runStartupTask(
+      '카카오맵',
+      () => KakaoMapSdk.instance.initialize(kakaoMapNativeKey),
+    ),
+    runStartupTask('사용 통계', AnalyticsService.instance.initialize),
+    runStartupTask('알림', NotificationService.instance.initialize),
+    runStartupTask('새 공지 확인', () async {
+      await NoticeBackground.initialize();
+      NoticeWatcher().restoreBackground();
+    }),
+  ]);
   runApp(const MyApp());
+}
+
+/// 앱을 켤 때 하는 준비 하나. 실패하거나 [limit]이 지나도 앱은 열리게 한다.
+/// 전에는 하나만 실패해도 빈 화면에서 멈췄다.
+@visibleForTesting
+Future<void> runStartupTask(
+  String name,
+  Future<void> Function() task, {
+  Duration limit = const Duration(seconds: 3),
+}) async {
+  try {
+    await task().timeout(limit);
+  } catch (e) {
+    debugPrint('[Startup] $name 준비 실패: $e');
+  }
 }
 
 /// 넓은 화면에서 앱을 아이폰 폭으로 가운데에 세울지([PhoneWidthFrame]).
