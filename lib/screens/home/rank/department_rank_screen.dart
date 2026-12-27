@@ -7,6 +7,7 @@ import '../../../services/session_cache.dart';
 import '../../../services/twin_rank_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/top_banner.dart';
 import '../../../widgets/twin_credentials_form.dart';
 import 'department_codes.dart';
 import 'department_picker_screen.dart';
@@ -61,9 +62,6 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
   String? _department;
   int? _grade;
   Credentials? _credentials;
-
-  /// 학번·비밀번호를 폼에서 직접 입력했는지(틀리면 다시 입력받는다).
-  bool _typedCredentials = false;
 
   bool _loading = true;
   bool _needCredentials = false;
@@ -177,17 +175,30 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
       });
     } on TwinRankException catch (e) {
       if (!mounted) return;
+      final message = switch (e.failure) {
+        TwinRankFailure.loginFailed => 'T-WIN 로그인에 실패했어요. 학번·비밀번호를 확인해 주세요.',
+        TwinRankFailure.noData => '성적 정보를 찾지 못했어요. 잠시 후 다시 시도해 주세요.',
+        TwinRankFailure.network => '네트워크 연결을 확인해 주세요.',
+      };
+      if (_data != null) {
+        // 새로고침이 실패했다고 보고 있던 내용까지 지우지 않는다.
+        setState(() => _loading = false);
+        showTopBanner(
+          context,
+          title: '새로 불러오지 못했어요',
+          message: message,
+          icon: Icons.error_outline_rounded,
+        );
+        return;
+      }
       setState(() {
         _loading = false;
-        _data = null;
-        _error = switch (e.failure) {
-          TwinRankFailure.loginFailed => 'T-WIN 로그인에 실패했어요. 학번·비밀번호를 확인해 주세요.',
-          TwinRankFailure.noData => '성적 정보를 찾지 못했어요. 잠시 후 다시 시도해 주세요.',
-          TwinRankFailure.network => '네트워크 연결을 확인해 주세요.',
-        };
-        // 직접 입력한 학번·비밀번호가 틀렸으면 다시 입력받는다.
-        if (e.failure == TwinRankFailure.loginFailed && _typedCredentials) {
+        _error = message;
+        // 저장된 비밀번호가 바뀌었을 때도 다시 시도만 되풀이하지 않게, 직접
+        // 입력받는다.
+        if (e.failure == TwinRankFailure.loginFailed) {
           _needCredentials = true;
+          _idController.text = credentials.userId;
         }
       });
     }
@@ -202,7 +213,6 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
       _needCredentials = false;
       _loading = true;
     });
-    _typedCredentials = true;
     _useCredentials((userId: id, userPwd: pw));
     await _load();
   }
