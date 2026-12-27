@@ -19,17 +19,20 @@
 - **졸업학점** — 이수구분별 취득/필요 학점 확인
 - **파일공유** — 기기 간 파일 보내기/받기, 같은 와이파이 사용자 탐색
 
-## ⚠️ 서버 API 없음 (Mock 모드)
+## ⚠️ 실제 학교 서버를 부른다
 
-학교로부터 API 사용 관련 제재를 받은 뒤, `lib/config/mock_mode.dart`의
-`kUseMockApi` 스위치로 학교 서버(포털/T-WIN) 호출을 전부 꺼두고
-`lib/services/fakes/`의 가짜 데이터로 대체한 상태다. 로그인, 개설과목
-조회, 내 시간표, 지도교수 정보, 학번 찾기 등 실제 서버 연동이 필요한
-기능은 현재 전부 mock으로 동작한다. 실제 서버로 다시 연동하려면 이
-값을 `false`로 바꾸면 된다.
+기본값은 모든 기능이 실제 학교 서버(포털, T-WIN, 학교 홈페이지)를 부르는
+상태다. 특히 **지도교수 상담 신청은 교수님께 실제로 전송된다.** 개발 중에
+막으려면 `lib/config/advisor_submit_config.dart`의
+`kAllowRealAdvisorSubmit`을 `false`로 바꾼다.
 
-반대로 캠퍼스 지도, 졸업학점, 파일공유처럼 애초에 학교 서버 API가 없는
-기능들은 `*_mock_data.dart` 파일에 미리 정리해 둔 가짜 데이터를 쓴다.
+학교로부터 API 사용 관련 제재를 받은 적이 있으므로 요청을 늘리는 변경은
+조심한다. 개발 중에는 `MockClient`나 가짜 서비스로 확인하고, 테스트에서는
+실제 서버를 부르지 않는다.
+
+`lib/config/mock_mode.dart`의 `kUseMockApi`를 `true`로 바꾸면 **개설과목
+조회만** `lib/services/fakes/`의 가짜 데이터로 바뀐다. 다른 기능에는 영향이
+없다.
 
 ## 시작하기
 
@@ -70,7 +73,7 @@ lib/
                    collection_screen, fileshare, graduation, home,
                    mileage, notice, timetable 등)
   services/        네트워크 클라이언트 + fakes/ 안의 mock 구현
-  config/          mock 모드 스위치, 카카오맵 키 설정
+  config/          개설과목 mock 스위치, 상담 신청 잠금, 카카오맵 키 설정
   theme/           앱 공통 색상 팔레트
 test/
   screens/, services/   화면·서비스별 단위/위젯 테스트
