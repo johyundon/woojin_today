@@ -180,12 +180,12 @@ class MyInfoDialog extends StatelessWidget {
     final (icon, message) = switch (error) {
       StudentInfoErrorKind.sessionExpired => (
         Icons.login,
-        '로그인 정보를 찾을 수 없어요.\n다시 로그인해주세요.',
+        '로그인 정보를 찾을 수 없어요.\n다시 로그인해 주세요.',
       ),
-      StudentInfoErrorKind.network => (Icons.wifi_off, '네트워크 연결을 확인해주세요.'),
+      StudentInfoErrorKind.network => (Icons.wifi_off, '네트워크 연결을 확인해 주세요.'),
       StudentInfoErrorKind.server => (
         Icons.error_outline,
-        '서버에 문제가 발생했어요.\n잠시 후 다시 시도해주세요.',
+        '서버에 문제가 발생했어요.\n잠시 후 다시 시도해 주세요.',
       ),
       StudentInfoErrorKind.parse => (
         Icons.error_outline,

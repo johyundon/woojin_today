@@ -64,6 +64,7 @@ class CampusRouteHeader extends StatelessWidget {
                 children: [
                   _EndpointField(
                     name: originName,
+                    hint: CampusMapTopBar.originHint,
                     icon: const RouteOriginDot(),
                     clearLabel: '출발 지우기',
                     onTap: onTapOrigin,
@@ -72,6 +73,7 @@ class CampusRouteHeader extends StatelessWidget {
                   const SizedBox(height: 8),
                   _EndpointField(
                     name: destinationName,
+                    hint: CampusMapTopBar.searchHint,
                     icon: const RouteDestinationPin(),
                     clearLabel: '도착 지우기',
                     onTap: onTapDestination,
@@ -90,6 +92,7 @@ class CampusRouteHeader extends StatelessWidget {
 class _EndpointField extends StatelessWidget {
   const _EndpointField({
     required this.name,
+    required this.hint,
     required this.icon,
     required this.clearLabel,
     required this.onTap,
@@ -97,6 +100,9 @@ class _EndpointField extends StatelessWidget {
   });
 
   final String? name;
+
+  /// 아직 안 골랐을 때 보여 줄 안내 문구.
+  final String hint;
 
   /// 왼쪽 아이콘(예전 출발·도착 카드와 같은 출발 점 · 도착 핀).
   final Widget icon;
@@ -123,7 +129,7 @@ class _EndpointField extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                name ?? CampusMapTopBar.searchHint,
+                name ?? hint,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

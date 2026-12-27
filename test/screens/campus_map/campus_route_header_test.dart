@@ -55,4 +55,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(taps, ['clearDestination']);
   });
+
+  testWidgets('도착만 고르면 출발 칸은 출발지를 고르라고 안내한다', (tester) async {
+    await pump(tester, destination: '중앙도서관');
+
+    expect(find.text(CampusMapTopBar.originHint), findsOneWidget);
+    expect(find.text(CampusMapTopBar.searchHint), findsNothing);
+  });
 }

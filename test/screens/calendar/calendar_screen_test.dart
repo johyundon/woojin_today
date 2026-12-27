@@ -1124,7 +1124,7 @@ void main() {
         await tester.tap(find.text('저장'));
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('알림 권한을 허용해주세요'), findsOneWidget);
+        expect(find.textContaining('알림 권한을 허용해 주세요'), findsOneWidget);
         expect(platform.active, before);
         final saved = await CalendarEventStorage().loadAll();
         expect(saved.single.reminderDaysBefore, [0]);

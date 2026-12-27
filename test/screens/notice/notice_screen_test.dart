@@ -487,10 +487,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('로그인이 만료됐으면 "다시 로그인 필요"를 알린다', (tester) async {
+    testWidgets('로그인이 만료됐으면 다시 로그인하라고 알린다', (tester) async {
       final service = _FakeNotices()..timetableExpired = true;
       await _pump(tester, service, loginCookie: 'JSESSIONID=old');
-      expect(find.textContaining('다시 로그인 필요'), findsOneWidget);
+      expect(find.text('종합강의시간표 공지는 다시 로그인하면 볼 수 있어요'), findsOneWidget);
       // 나머지 공지는 그대로 보인다.
       expect(find.text('부·복수전공 이수신청 안내'), findsOneWidget);
     });

@@ -9,6 +9,7 @@ import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/top_banner.dart';
 import '../../../widgets/twin_credentials_form.dart';
+import '../../../services/department_codes.dart' show fixDepartmentName;
 import 'department_codes.dart';
 import 'department_picker_screen.dart';
 import 'models/department_rank.dart';
@@ -119,7 +120,8 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
         ServiceFactory.studentInfo(),
         userId2: userId2,
       );
-      _department = info.department?.trim();
+      final department = info.department?.trim();
+      _department = department == null ? null : fixDepartmentName(department);
       final digit = RegExp(r'\d').firstMatch(info.grade ?? '')?.group(0);
       _grade = digit == null ? null : int.parse(digit);
     } catch (_) {

@@ -1118,7 +1118,7 @@ class _TimetableScreenState extends State<TimetableScreen>
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            '로그인 세션이 없어 과목을 검색할 수 없어요.\n다시 로그인해주세요.',
+            '로그인 세션이 없어 과목을 검색할 수 없어요.\n다시 로그인해 주세요.',
             textAlign: TextAlign.center,
             style: TextStyle(color: TimetableColors.textSecondary),
           ),

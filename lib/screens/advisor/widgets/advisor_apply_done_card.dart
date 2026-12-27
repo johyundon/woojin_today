@@ -48,7 +48,7 @@ class AdvisorDoneCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                '교수님이 확인하면 알림으로 알려드릴게요',
+                '교수님 답변은 상담 현황에서 확인할 수 있어요',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textSub, fontSize: 13),
               ),

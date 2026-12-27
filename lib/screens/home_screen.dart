@@ -651,7 +651,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final onVacation =
         _break != null && _todayClassesKnown && _enrolledCourses.isEmpty;
     final greeting = !_todayClassesKnown
-        ? '오늘 하루도\n화이팅 해요!'
+        ? '오늘 하루도\n파이팅이에요!'
         : onVacation
         ? '오늘도\n좋은 하루 보내요!'
         : _todayClasses.isEmpty

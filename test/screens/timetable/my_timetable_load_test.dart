@@ -412,7 +412,7 @@ void main() {
     expect(find.text('가상자료구조'), findsWidgets);
   });
 
-  testWidgets('과목 상세의 담은인원·학년은 개설과목 목록 값으로 채운다', (tester) async {
+  testWidgets('과목 상세의 담은 인원·학년은 개설과목 목록 값으로 채운다', (tester) async {
     // 내 시간표 응답에는 정원·담은 인원·학년이 없다. 가짜 개설과목의 CS201-01은
     // 정원 40, 담은 인원 2명, 2학년이다.
     const mine = CourseCatalogItem(
@@ -442,7 +442,7 @@ void main() {
     await tester.tap(find.text('자료구조').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('담은인원 2/40명'), findsOneWidget);
+    expect(find.text('담은 인원 2/40명'), findsOneWidget);
   });
 
   test('학년은 "3학년"처럼, 모르면 "-"', () {

@@ -174,7 +174,7 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
                                 const Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 4),
                                   child: Text(
-                                    '서비스 이용을 위해 아래 약관을 확인하고 모두 동의해주세요',
+                                    '서비스 이용을 위해 아래 약관을 확인하고 모두 동의해 주세요',
                                     style: TextStyle(
                                       color: AppColors.textSub,
                                       fontSize: 13,
@@ -270,16 +270,17 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
   );
 }
 
-/// "내 정보는 내 휴대폰에만 저장돼요" 접히는 안내 상자. 누르면 설명이 펼쳐진다.
+/// "내 학교 정보는 운영자 서버에 저장하지 않아요" 접히는 안내 상자. 누르면 설명이 펼쳐진다.
 class _OnDeviceNotice extends StatefulWidget {
   const _OnDeviceNotice();
 
-  static const title = '내 정보는 내 휴대폰에만 저장돼요';
+  static const title = '내 학교 정보는 운영자 서버에 저장하지 않아요';
   static const body =
-      '[우진이의 하루]는 대진대학교 서버와 직접 통신합니다. 별도의 서버가 존재하지 '
-      '않아 민감정보(전화번호, 이름, 생년월일, 학번, 비밀번호 등)는 모두 휴대폰에 '
-      '저장되고 활용되며 앱 삭제 시 전부 폐기 처리됩니다. 따라서 앱을 삭제하거나 '
-      '휴대폰을 변경하는 등의 경우 이전 앱의 정보는 공유되지 않습니다.';
+      '우진이의 하루는 운영자 서버 없이 휴대폰에서 대진대학교 사이트와 직접 '
+      '연결해요. 학번·비밀번호(자동 로그인을 켰을 때만)와 학교에서 불러온 정보는 '
+      '이 휴대폰에 저장하고, 로그아웃하면 지워요. 학번 찾기에 입력한 이름·생년월일·'
+      '휴대폰 번호는 학교에 조회할 때만 쓰고 저장하지 않아요. 앱 사용 통계는 Google '
+      'Firebase로 보내지만 학번·이름·성적은 넣지 않아요.';
 
   @override
   State<_OnDeviceNotice> createState() => _OnDeviceNoticeState();

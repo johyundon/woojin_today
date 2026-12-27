@@ -230,7 +230,7 @@ void main() {
   testWidgets('계절학기 시간표를 못 받으면 방학이라고도 2학기 수업이라고도 하지 않는다', (tester) async {
     await _pump(tester, wed, timetable: _Timetable(failSeasonal: true));
 
-    expect(find.text('오늘 하루도\n화이팅 해요!'), findsOneWidget);
+    expect(find.text('오늘 하루도\n파이팅이에요!'), findsOneWidget);
     expect(find.text('지금은 방학이에요'), findsNothing);
     expect(find.textContaining('정규과목'), findsNothing);
   });

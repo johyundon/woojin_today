@@ -360,7 +360,7 @@ class _CollectionColors {
   static const Color purpleBox = Color(0xFFE8E8FF);
   static const Color orangeBox = Color(0xFFFFEED6);
 
-  /// 졸업학점·상담 예약이 "자주 찾는 메뉴" 카드로 올라올 때의 윗부분 색.
+  /// 졸업학점·지도교수 상담이 "자주 찾는 메뉴" 카드로 올라올 때의 윗부분 색.
   /// 시안에 보라 카드가 없어 보라 아이콘 색을 파랑·초록 카드와 같은 정도로
   /// 밝게 맞춘 값이다.
   static const Color purpleHeader = Color(0xFF7A6BDB);

@@ -25,7 +25,7 @@ class AdvisorEmailStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AdvisorApplyFormStep(
-      title: '이메일을 입력해주세요',
+      title: '이메일을 입력해 주세요',
       step: step,
       totalSteps: totalSteps,
       content: TextField(

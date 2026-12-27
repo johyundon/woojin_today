@@ -7,7 +7,7 @@ import '../models/mileage_models.dart';
 import 'mileage_roster_dialog.dart';
 
 /// "{공지 제목} 공지" 다이얼로그(목데이터용) — 실제 대상자 판별 로직이 없어서
-/// 항상 "아쉽게도 대상자 명단에 없어요.."로 고정된다. "명단보기"를 누르면 전체
+/// 항상 "아쉽게도 대상자 명단에 없어요"로 고정된다. "명단보기"를 누르면 전체
 /// 명단 다이얼로그([showMileageRosterDialog])로 이어진다.
 ///
 /// 마일리지 화면은 이제 [showMileageTargetResultDialog]로 실제 명단을 확인하고,
@@ -50,7 +50,7 @@ class _MileageTargetConfirmDialog extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             const Text(
-              '아쉽게도 대상자 명단에 없어요..',
+              '아쉽게도 대상자 명단에 없어요',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.textPrimary,
@@ -196,7 +196,7 @@ class _MileageTargetResultDialog extends StatelessWidget {
                     ? '명단을 확인하지 못했어요.\n잠시 후 다시 시도해 주세요.'
                     : switch (check.result) {
                         MileageTargetResult.target => '축하해요! 대상자 명단에 있어요',
-                        MileageTargetResult.notTarget => '아쉽게도 대상자 명단에 없어요..',
+                        MileageTargetResult.notTarget => '아쉽게도 대상자 명단에 없어요',
                         MileageTargetResult.noRoster => '이 공지에는 확인할 명단 파일이 없어요',
                       };
                 final ids = check?.rosterIds;

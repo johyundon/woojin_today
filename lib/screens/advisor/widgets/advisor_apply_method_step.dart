@@ -35,7 +35,7 @@ class AdvisorMethodStep extends StatelessWidget {
     return AdvisorApplyCard(
       children: [
         AdvisorApplyStepHeader(
-          title: '무슨 상담을 원하세요?',
+          title: '어떤 방식으로 상담할까요?',
           step: step,
           totalSteps: totalSteps,
         ),
@@ -101,7 +101,7 @@ class AdvisorMethodAndScheduleStep extends StatelessWidget {
     return AdvisorApplyCard(
       children: [
         AdvisorApplyStepHeader(
-          title: '무슨 상담을 원하세요?',
+          title: '어떤 방식으로 상담할까요?',
           step: step,
           totalSteps: totalSteps,
         ),

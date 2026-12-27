@@ -191,7 +191,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('칩을 누르면 과목 목록이 뜨고, 수강 중 과목은 "수강중"으로 보인다', (tester) async {
+  testWidgets('칩을 누르면 과목 목록이 뜨고, 수강 중 과목은 "수강 중"으로 보인다', (tester) async {
     await tester.pumpWidget(_app(_FakeService([_summary])));
     await tester.pumpAndSettle();
 
@@ -205,7 +205,7 @@ void main() {
     await tester.tap(find.text('주전공'));
     await tester.pumpAndSettle();
     expect(find.text('수강중과목'), findsOneWidget);
-    expect(find.text('수강중'), findsOneWidget);
+    expect(find.text('수강 중'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -259,7 +259,7 @@ void main() {
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
 
-    expect(find.text('인터넷 연결을 확인해주세요.'), findsOneWidget);
+    expect(find.text('인터넷 연결을 확인해 주세요.'), findsOneWidget);
     await tester.tap(find.text('다시 시도'));
     await tester.pumpAndSettle();
 

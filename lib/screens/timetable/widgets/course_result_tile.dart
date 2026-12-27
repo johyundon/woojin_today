@@ -9,7 +9,7 @@ import 'course_detail_dialog.dart' show CourseDetailDialog, enrollmentLabel;
 
 /// "시간표 만들기" 시트의 과목 한 줄(Figma 2272-19176, 2026-11-16).
 ///
-/// 왼쪽에 과목명·교수·학점·영역·시간·강의실, 오른쪽에 담은인원·경쟁률. 줄을
+/// 왼쪽에 과목명·교수·학점·영역·시간·강의실, 오른쪽에 담은 인원·경쟁률. 줄을
 /// 누르면 팝업 대신 그 자리에서 펼쳐져 "담기"·"강의계획서" 버튼이 나온다.
 /// [onShowOnMap]을 주면 강의실 건물마다 "강의실 위치 보기"도 나온다.
 class CourseResultTile extends StatelessWidget {
@@ -165,7 +165,7 @@ class CourseResultTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       if (enrollment != null)
-                        Text('담은인원 $enrollment', style: sub),
+                        Text('담은 인원 $enrollment', style: sub),
                       if (competition != null)
                         Text('경쟁률 $competition', style: sub),
                     ],

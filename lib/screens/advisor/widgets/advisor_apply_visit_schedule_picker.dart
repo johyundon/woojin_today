@@ -56,7 +56,7 @@ class AdvisorVisitSchedulePicker extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 4),
             child: Text(
-              '날짜를 먼저 선택해주세요',
+              '날짜를 먼저 선택해 주세요',
               style: TextStyle(
                 color: AppColors.textSub,
                 fontSize: 13,

@@ -10,6 +10,9 @@ class FeatureUsageStore {
 
   static const String _key = 'feature_usage_counts';
 
+  /// 메뉴 이름을 바꾸기 전에 쌓인 기록을 새 이름으로 잇는다(예전 이름 → 새 이름).
+  static const Map<String, String> _renamed = {'상담 예약': '지도교수 상담'};
+
   /// 기록이 바뀔 때마다 1씩 오른다. 모아보기 카드가 듣고 다시 읽는다.
   static final ValueNotifier<int> changes = ValueNotifier(0);
 
@@ -20,7 +23,12 @@ class FeatureUsageStore {
       final raw = prefs.getString(_key);
       if (raw == null) return {};
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+      final counts = <String, int>{};
+      decoded.forEach((k, v) {
+        final label = _renamed[k] ?? k;
+        counts[label] = (counts[label] ?? 0) + (v as num).toInt();
+      });
+      return counts;
     } catch (_) {
       return {};
     }

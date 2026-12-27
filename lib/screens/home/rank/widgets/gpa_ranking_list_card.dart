@@ -107,7 +107,7 @@ class _RankingRow extends StatelessWidget {
           SizedBox(
             width: 36 + extraTextHeight(context, 36),
             child: Text(
-              '${row.rank}위',
+              '${row.rank}등',
               style: TextStyle(
                 color: color,
                 fontSize: 12,

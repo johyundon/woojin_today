@@ -77,7 +77,7 @@ class CourseResultCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '담은인원 ${enrollmentLabel(course)}',
+                  '담은 인원 ${enrollmentLabel(course)}',
                   style: const TextStyle(
                     color: AppColors.textSub,
                     fontSize: 12,

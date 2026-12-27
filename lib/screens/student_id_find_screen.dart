@@ -179,27 +179,27 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
     final mobile3 = _phoneLastController.text.trim();
 
     if (name.isEmpty) {
-      _showMessage('이름을 입력해주세요.');
+      _showMessage('이름을 입력해 주세요.');
       return;
     }
     if (!_namePattern.hasMatch(name)) {
-      _showMessage('이름을 올바르게 입력해주세요.');
+      _showMessage('이름을 올바르게 입력해 주세요.');
       return;
     }
     if (mobile1.isEmpty || mobile2.isEmpty || mobile3.isEmpty) {
-      _showMessage('휴대폰 번호를 모두 입력해주세요.');
+      _showMessage('휴대폰 번호를 모두 입력해 주세요.');
       return;
     }
     if (!_mobile1Pattern.hasMatch(mobile1)) {
-      _showMessage('휴대폰 앞자리 3자리를 확인해주세요.');
+      _showMessage('휴대폰 앞자리 3자리를 확인해 주세요.');
       return;
     }
     if (!_mobile2Pattern.hasMatch(mobile2)) {
-      _showMessage('휴대폰 중간자리를 확인해주세요.');
+      _showMessage('휴대폰 중간자리를 확인해 주세요.');
       return;
     }
     if (!_mobile3Pattern.hasMatch(mobile3)) {
-      _showMessage('휴대폰 뒷자리 4자리를 확인해주세요.');
+      _showMessage('휴대폰 뒷자리 4자리를 확인해 주세요.');
       return;
     }
 
@@ -239,7 +239,7 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
       case StudentIdNotFound():
         setState(() => _resultError = '입력하신 정보와 일치하는 학번이 없어요');
       case StudentIdSearchError():
-        setState(() => _resultError = '조회 중 오류가 발생했어요. 잠시 후 다시 시도해주세요.');
+        setState(() => _resultError = '조회 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.');
     }
   }
 

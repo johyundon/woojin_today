@@ -8,6 +8,7 @@ void main() {
   test('글자가 같으면 그대로', () {
     expect(matchDepartmentName('컴퓨터공학전공'), '컴퓨터공학전공');
     expect(matchDepartmentName(' 경영학과 '), '경영학과');
+    expect(matchDepartmentName('휴면케어평생교육학과(야)'), '휴먼케어평생교육학과(야)');
   });
 
   test('끝말(학과/전공)만 다르면 코드표 이름으로 맞춘다', () {

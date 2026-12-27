@@ -144,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final userPwd = _passwordController.text;
     final hasInput = userId.isNotEmpty && userPwd.isNotEmpty;
     if (!hasInput) {
-      _showMessage('학번과 비밀번호를 입력해주세요.');
+      _showMessage('학번과 비밀번호를 입력해 주세요.');
       return;
     }
 
@@ -166,7 +166,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = '네트워크 또는 서버 오류가 발생했어요. 잠시 후 다시 시도해주세요.';
+        _errorMessage = '네트워크 또는 서버 오류가 발생했어요. 잠시 후 다시 시도해 주세요.';
       });
       return;
     }
@@ -221,7 +221,7 @@ class _LoginScreenState extends State<LoginScreen> {
           () => _errorMessage = '계정이 잠겨 있어요. 학교 홈페이지에서 잠금을 푼 뒤 다시 로그인해 주세요.',
         );
       default:
-        setState(() => _errorMessage = '로그인에 실패했어요. 잠시 후 다시 시도해주세요.');
+        setState(() => _errorMessage = '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.');
     }
   }
 
@@ -251,7 +251,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 14),
               const Text(
-                '비밀번호를 바꿔주세요',
+                '비밀번호를 바꿔 주세요',
                 style: TextStyle(
                   color: AppColors.textStrong,
                   fontSize: 17,
@@ -260,7 +260,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                '비밀번호를 6개월 넘게 바꾸지 않았어요.\n학교 포털에서 비밀번호를 변경해주세요.',
+                '비밀번호를 6개월 넘게 바꾸지 않았어요.\n학교 포털에서 비밀번호를 변경해 주세요.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textSub,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../utils/direction_particle.dart';
 import '../../../widgets/pressable.dart';
 
 /// 이미 저장된 이름([existingNames])과 겹치지 않는 가장 작은 "시간표N".
@@ -11,16 +12,6 @@ String nextDefaultTimetableName(Iterable<String> existingNames) {
     n++;
   }
   return '시간표$n';
-}
-
-/// [name] 뒤에 붙일 "로/으로". 받침이 있는 숫자(0·3·6: 영·삼·육)로 끝나면
-/// "으로", 그 밖(ㄹ 받침인 1·7·8 포함)은 "로". 숫자가 아니면 "(으)로".
-String directionParticle(String name) {
-  if (name.isEmpty) return '(으)로';
-  final last = name[name.length - 1];
-  if ('036'.contains(last)) return '으로';
-  if ('12456789'.contains(last)) return '로';
-  return '(으)로';
 }
 
 /// "시간표 저장" 팝업(v7 디자인 27). 이름은 선택이다. 확인을 누르면 입력한

@@ -2,6 +2,7 @@
 // "시간표N"으로 저장한다.
 
 import 'package:daejin_app/screens/timetable/widgets/save_timetable_dialog.dart';
+import 'package:daejin_app/utils/direction_particle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,6 +49,10 @@ void main() {
     expect(directionParticle('시간표2'), '로');
     expect(directionParticle('시간표3'), '으로');
     expect(directionParticle('시간표10'), '으로');
+    expect(directionParticle('컴퓨터공학전공'), '으로');
+    expect(directionParticle('경영학과'), '로');
+    expect(directionParticle('휴먼케어평생교육학과(야)'), '로');
+    expect(directionParticle('서울'), '로');
   });
 
   testWidgets('이름이 선택임을 보여주고, 비워 두고 확인하면 기본 이름으로 저장한다', (tester) async {

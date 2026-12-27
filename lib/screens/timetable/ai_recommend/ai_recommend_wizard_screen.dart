@@ -352,7 +352,7 @@ class _CreditStepState extends State<_CreditStep> {
   Widget build(BuildContext context) {
     return _StepChrome(
       step: 1,
-      title: '이번학기 몇학점\n들으실건가요?',
+      title: '이번 학기 몇 학점\n들으실 건가요?',
       description: '학점은 수업마다 붙은 숫자예요.\n고른 학점만큼 수업을 담아요.',
       content: Container(
         width: double.infinity,
@@ -606,7 +606,7 @@ class _TimePreferenceStepState extends State<_TimePreferenceStep> {
   static const _options = [
     (TimePreference.morning, '오전 수업이 좋아요'),
     (TimePreference.afternoon, '오후 수업이 좋아요'),
-    (TimePreference.mixed, '적당히 섞어주세요'),
+    (TimePreference.mixed, '적당히 섞어 주세요'),
     (TimePreference.any, '상관없어요'),
   ];
 
@@ -691,7 +691,7 @@ class _MajorRatioStepState extends State<_MajorRatioStep> {
 
     return _StepChrome(
       step: 4,
-      title: '전공과 교양 비율을\n정해주세요',
+      title: '전공과 교양 비율을\n정해 주세요',
       description:
           '전공은 내 학과 학생이 듣는 수업이에요.\n'
           '교양은 모든 학과 학생이 함께 듣는 수업이에요.\n'
@@ -961,7 +961,7 @@ class _ExtraOptionStep extends StatefulWidget {
 
 class _ExtraOptionStepState extends State<_ExtraOptionStep> {
   static const _options = [
-    (ExtraOption.honeyLecturesPreferred, '꿀강의 위주로 담아주세요!'),
+    (ExtraOption.honeyLecturesPreferred, '꿀강의 위주로 담아 주세요!'),
     (ExtraOption.any, '상관없어요'),
   ];
 

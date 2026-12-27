@@ -292,7 +292,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('다음'));
     await tester.pumpAndSettle();
-    expect(find.text('전화번호를 입력해주세요'), findsOneWidget);
+    expect(find.text('전화번호를 입력해 주세요'), findsOneWidget);
 
     final phoneFields = find.byType(TextField);
     expect(phoneFields, findsNWidgets(3));
@@ -304,7 +304,7 @@ void main() {
 
     await tester.tap(find.text('다음'));
     await tester.pumpAndSettle();
-    expect(find.text('이메일을 입력해주세요'), findsOneWidget);
+    expect(find.text('이메일을 입력해 주세요'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'test@daejin.ac.kr');
     await tester.pumpAndSettle();
 
@@ -315,7 +315,7 @@ void main() {
     // 아무것도 입력하지 않으면 "상담 신청하기"가 눌리지 않는다.
     await tester.tap(find.text('상담 신청하기'), warnIfMissed: false);
     await tester.pump();
-    expect(find.textContaining('자 이상 적어주세요 (현재'), findsNothing);
+    expect(find.textContaining('자 이상 적어 주세요 (현재'), findsNothing);
 
     // 10자 미만이면 신청되지 않고 안내가 뜬다.
     await tester.enterText(find.byType(TextField).first, '짧음');
@@ -324,7 +324,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('상담 신청하기'));
     await tester.pumpAndSettle();
-    expect(find.text('10자 이상 적어주세요 (현재 2자)'), findsOneWidget);
+    expect(find.text('10자 이상 적어 주세요 (현재 2자)'), findsOneWidget);
 
     // 자음·모음만으로는 글자 수에 포함되지 않는다.
     await tester.enterText(find.byType(TextField).first, 'ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ');
@@ -370,8 +370,8 @@ void main() {
     // 날짜/시간을 고르기 전에는 "다음"이 비활성 상태다.
     await tester.tap(find.text('다음'), warnIfMissed: false);
     await tester.pump();
-    expect(find.text('전화번호를 입력해주세요'), findsNothing);
-    expect(find.text('날짜를 먼저 선택해주세요'), findsOneWidget);
+    expect(find.text('전화번호를 입력해 주세요'), findsNothing);
+    expect(find.text('날짜를 먼저 선택해 주세요'), findsOneWidget);
 
     // 오늘은 이미 지난 시간일 수 있어, 다음 달 15일을 고른다.
     final now = DateTime.now();
@@ -403,7 +403,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(nextFinder);
     await tester.pumpAndSettle();
-    expect(find.text('전화번호를 입력해주세요'), findsOneWidget);
+    expect(find.text('전화번호를 입력해 주세요'), findsOneWidget);
     expect(find.text('2 / 4'), findsOneWidget);
 
     final phoneFields = find.byType(TextField);
@@ -412,7 +412,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('다음'));
     await tester.pumpAndSettle();
-    expect(find.text('이메일을 입력해주세요'), findsOneWidget);
+    expect(find.text('이메일을 입력해 주세요'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'a@daejin.ac.kr');
     await tester.pumpAndSettle();
     await tester.tap(find.text('다음'));

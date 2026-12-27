@@ -40,7 +40,7 @@ const Map<String, String> kDepartmentCodes = {
   '중국학전공': 'AA0481',
   '의생명과학과': 'AA0488',
   '에코응용화학전공': 'AA0489',
-  '휴면케어평생교육학과(야)': 'AA0514',
+  '휴먼케어평생교육학과(야)': 'AA0514',
   '역사,문화콘텐츠학과': 'AA0723',
   '전자공학과': 'AA0726',
   '현대미술전공': 'AA0769',
@@ -56,13 +56,17 @@ const Map<String, String> kDepartmentCodes = {
   '국제경영학과': 'CC0872',
 };
 
+/// 예전에 "휴면케어"로 잘못 적어 두었던 이름을 바로잡는다. 학교 응답이나 저장된
+/// 시간표에 옛 표기가 있어도 학과코드를 찾을 수 있게 한다.
+String fixDepartmentName(String name) => name.replaceAll('휴면케어', '휴먼케어');
+
 /// 학생 정보의 학과 이름을 [kDepartmentCodes]의 이름으로 맞춘다. 못 맞추면 null.
 ///
 /// 글자가 똑같으면 그대로 쓰고, 아니면 끝의 "학과/과/전공/학부"를 뗀 이름끼리
 /// 비교한다(예: "컴퓨터공학과" → "컴퓨터공학전공"). 맞는 학과가 둘 이상이면
 /// (예: "건축공학" → 건축공학과/건축공학전공) 어느 쪽인지 몰라 null.
 String? matchDepartmentName(String? name) {
-  final trimmed = name?.replaceAll(' ', '') ?? '';
+  final trimmed = fixDepartmentName(name?.replaceAll(' ', '') ?? '');
   if (trimmed.isEmpty) return null;
   if (kDepartmentCodes.containsKey(trimmed)) return trimmed;
   final bases = _departmentBases(trimmed);

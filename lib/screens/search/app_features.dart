@@ -18,7 +18,7 @@ import 'feature_usage_store.dart';
 class FeatureLinks {
   const FeatureLinks({this.userId2, this.onTabTap});
 
-  /// 포털 로그인으로 얻은 본인 SSO uid(학과 등수·졸업학점·파일공유·상담 예약).
+  /// 포털 로그인으로 얻은 본인 SSO uid(학과 등수·졸업학점·파일공유·지도교수 상담).
   final String? userId2;
 
   /// 홈의 하단 탭 이동(0 시간표). 시간표는 세션 쿠키가 필요해 이 경로로 연다.
@@ -184,15 +184,15 @@ abstract final class AppFeatures {
   /// AndroidManifest.xml에 주석으로 남겨 둔 권한·공유 설정도 되살려야 한다.
   static const bool fileShareReady = false;
 
-  /// 상담 예약을 보여 줄지. 실제 신청이 꺼져 있으면 완성되지 않은 기능이므로
-  /// 모아보기·검색·온보딩에서 숨긴다(2026-11-29). 화면 코드는 남겨 둔다.
+  /// 지도교수 상담을 보여 줄지. 실제 신청이 꺼져 있으면 완성되지 않은 기능이므로
+  /// 모아보기·검색에서 숨긴다(2026-11-29). 화면 코드는 남겨 둔다.
   static const bool advisorReady = kAllowRealAdvisorSubmit;
 
   static final advisor = AppFeature(
-    label: '상담 예약',
+    label: '지도교수 상담',
     description: '교수님과 상담해요',
     icon: Icons.forum_rounded,
-    keywords: const ['상담', '지도교수', '교수', '면담'],
+    keywords: const ['상담', '상담 예약', '교수', '면담'],
     open: (context, links) =>
         _push(context, AdvisorConsultationScreen(userId2: links.userId2)),
   );

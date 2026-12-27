@@ -55,7 +55,9 @@ void main() {
     expect(find.text('캘린더'), findsOneWidget);
   });
 
-  testWidgets('파일공유는 많이 열었던 사람에게도 숨기고, 상담 예약은 다시 보인다', (tester) async {
+  testWidgets('파일공유는 많이 열었던 사람에게도 숨기고, 상담은 예전 이름의 기록까지 이어서 보인다', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'feature_usage_counts': '{"파일공유": 9, "상담 예약": 8}',
     });
@@ -66,7 +68,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('파일공유'), findsNothing);
-    expect(find.text('상담 예약'), findsWidgets);
+    expect(find.text('지도교수 상담'), findsWidgets);
     expect(AppFeatures.all, isNot(contains(AppFeatures.fileShare)));
     expect(AppFeatures.all, contains(AppFeatures.advisor));
   });
