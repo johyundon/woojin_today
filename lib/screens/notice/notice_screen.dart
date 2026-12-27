@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -103,13 +105,24 @@ class _NoticeScreenState extends State<NoticeScreen> {
 
   @override
   void dispose() {
+    _bodySearchTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
+  /// 본문까지 찾기 시작하는 최소 글자 수와, 입력을 멈춘 뒤 기다리는 시간.
+  static const _minBodyQueryLength = 2;
+  static const _bodySearchDelay = Duration(milliseconds: 500);
+  Timer? _bodySearchTimer;
+
+  bool get _wantsBodies => mounted && _query.length >= _minBodyQueryLength;
+
+  /// 제목은 바로 찾는다. 본문은 공지 수만큼 학교에 요청해야 해서, 두 글자 이상
+  /// 쓰고 잠깐 멈췄을 때만 받는다.
   void _onQueryChanged(String value) {
     setState(() => _query = value.trim());
-    if (_query.isNotEmpty) _loadBodies();
+    _bodySearchTimer?.cancel();
+    if (_wantsBodies) _bodySearchTimer = Timer(_bodySearchDelay, _loadBodies);
   }
 
   /// 처음 검색할 때 한 번, 목록 공지의 본문을 받아 둔다(저장된 건 다시 받지
@@ -129,6 +142,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
       onProgress: () {
         if (mounted) setState(() {});
       },
+      shouldContinue: () => _wantsBodies,
     );
     if (mounted) setState(() => _bodiesLoading = false);
   }

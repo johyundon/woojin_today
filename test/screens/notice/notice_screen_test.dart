@@ -195,6 +195,7 @@ void main() {
       await _pump(tester, service);
 
       await tester.enterText(find.byType(TextField), '셔틀');
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
 
       expect(find.text('학사팀 업무 일시 중단 안내'), findsOneWidget);
@@ -206,8 +207,28 @@ void main() {
       // 본문은 처음 검색할 때 한 번만 받는다.
       final calls = service.detailCalls.length;
       await tester.enterText(find.byType(TextField), '셔틀버스');
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
       expect(service.detailCalls.length, calls);
+    });
+
+    testWidgets('한 글자이거나 아직 쓰는 중이면 본문을 요청하지 않는다', (tester) async {
+      final service = _FakeNotices();
+      await _pump(tester, service);
+      final before = service.detailCalls.length;
+
+      await tester.enterText(find.byType(TextField), '수');
+      await tester.pump(const Duration(seconds: 2));
+      await tester.enterText(find.byType(TextField), '수업');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.enterText(find.byType(TextField), '수업평');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(service.detailCalls.length, before);
+      expect(find.text('중간시험 수업평가 시행 안내'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(service.detailCalls.length, greaterThan(before));
     });
 
     testWidgets('맞는 공지가 없으면 안내하고, 지우기 버튼으로 전체 목록이 돌아온다', (tester) async {

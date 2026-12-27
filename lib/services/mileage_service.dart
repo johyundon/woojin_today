@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xml/xml.dart';
 
 import '../screens/notice/models/notice_item.dart';
+import '../utils/batched.dart';
 import 'notice_service.dart';
 import 'twin_client.dart';
 
@@ -260,7 +261,7 @@ class MileageService implements MileageServiceBase {
 
   /// 비교과 이수 내역(T-WIN My-Status > 비교과 탭이 부르는 주소, 2026-11-14
   /// 실제 응답 확인). 학년·학기 구분 없이 지금까지 이수한 프로그램이 모두 온다.
-  /// 1페이지에서 전체 건수를 읽고, 나머지 페이지는 한꺼번에 요청한 뒤 이어 붙여
+  /// 1페이지에서 전체 건수를 읽고, 나머지 페이지는 세 쪽씩 요청한 뒤 이어 붙여
   /// 운영시작일 최신순으로 정렬한다(서버 순서는 날짜순이 아니다).
   Future<List<MileageEntry>> _fetchHistory(
     TwinClient twin,
@@ -289,8 +290,8 @@ class MileageService implements MileageServiceBase {
     final total =
         int.tryParse(_totalCntPattern.firstMatch(first)?.group(1) ?? '') ?? 0;
     final pageCount = total == 0 ? 1 : (total / _pageSize).ceil();
-    final rest = await Future.wait([
-      for (var i = 2; i <= pageCount; i++) page(i),
+    final rest = await runBatched([
+      for (var i = 2; i <= pageCount; i++) () => page(i),
     ]);
     final entries = [
       for (final body in [first, ...rest]) ...parseHistoryRows(body),

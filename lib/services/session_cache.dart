@@ -24,6 +24,11 @@ class SessionCache {
   static final Map<String, List<CourseCatalogItem>> _courseCatalogCache = {};
   static final Map<String, MyTimetableResponse> _myTimetableCache = {};
 
+  /// 개설과목이 비어 왔을 때 그 시각. 빈 목록은 [_emptyCatalogRetryAfter]
+  /// 동안만 기억하고, 그 뒤에는 다시 물어본다.
+  static final Map<String, DateTime> _emptyCatalogAt = {};
+  static const _emptyCatalogRetryAfter = Duration(minutes: 10);
+
   /// 아직 응답을 기다리는 요청. 끝나면(성공이든 실패든) 지운다.
   static final Map<String, Future<Object>> _inFlight = {};
 
@@ -109,6 +114,11 @@ class SessionCache {
     if (!forceRefresh) {
       final cached = _courseCatalogCache[key];
       if (cached != null) return cached;
+      final emptyAt = _emptyCatalogAt[key];
+      if (emptyAt != null &&
+          DateTime.now().difference(emptyAt) < _emptyCatalogRetryAfter) {
+        return const [];
+      }
     }
     return _shareInFlight('courseCatalog:$key', forceRefresh, () async {
       final result = await service.fetchCourseCatalog(
@@ -122,7 +132,11 @@ class SessionCache {
         // 다시 시도처럼 새로 받으라는 요청이면 기기에 저장된 목록도 건너뛴다.
         forceRefresh: forceRefresh,
       );
-      _courseCatalogCache[key] = result;
+      if (result.isEmpty) {
+        _emptyCatalogAt[key] = DateTime.now();
+      } else {
+        _courseCatalogCache[key] = result;
+      }
       return result;
     });
   }
@@ -162,6 +176,7 @@ class SessionCache {
   static void clear() {
     _studentInfoCache.clear();
     _courseCatalogCache.clear();
+    _emptyCatalogAt.clear();
     _myTimetableCache.clear();
     _inFlight.clear();
     lastMyTimetable = null;

@@ -27,8 +27,13 @@ class NoticeBodyCache {
 
   /// [paths] 중 아직 본문이 없는 공지를 받아 [bodies]에 채운다. 하나 받을
   /// 때마다 [onProgress]를 부른다. 실패한 공지는 건너뛴다(제목으로는 여전히
-  /// 찾을 수 있다).
-  Future<void> load(List<String> paths, {VoidCallback? onProgress}) async {
+  /// 찾을 수 있다). [shouldContinue]가 false가 되면(검색을 지웠거나 화면을
+  /// 나갔으면) 남은 공지는 요청하지 않는다.
+  Future<void> load(
+    List<String> paths, {
+    VoidCallback? onProgress,
+    bool Function()? shouldContinue,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final missing = <String>[];
     for (final path in paths) {
@@ -43,6 +48,7 @@ class NoticeBodyCache {
     onProgress?.call();
 
     for (var i = 0; i < missing.length; i += _parallel) {
+      if (shouldContinue != null && !shouldContinue()) return;
       final batch = missing.skip(i).take(_parallel);
       await Future.wait(
         batch.map((path) async {

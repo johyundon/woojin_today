@@ -633,6 +633,23 @@ void main() {
       expect(requested, isEmpty);
     });
 
+    test('빈 영역은 한 시간 뒤 다시 묻고, 받은 영역은 그대로 쓴다', () async {
+      final requested = <Uri>[];
+      var now = DateTime(2026, 12, 27, 9);
+      SyllabusService service() =>
+          SyllabusService(client: server(requested), now: () => now);
+      await fetch(service());
+      requested.clear();
+
+      now = now.add(const Duration(minutes: 59));
+      await fetch(service());
+      expect(requested, isEmpty);
+
+      now = now.add(const Duration(minutes: 1));
+      await fetch(service());
+      expect(requested, hasLength(10));
+    });
+
     test('중간에 끊기면 그때까지 받은 영역만 돌려준다', () async {
       final requested = <Uri>[];
       final inner = server(requested);

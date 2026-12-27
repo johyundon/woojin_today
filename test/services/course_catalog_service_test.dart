@@ -450,6 +450,28 @@ void main() {
       expect(calls, 2);
     });
 
+    test('빈 목록은 저장하지 않고, 예전에 저장된 빈 목록도 쓰지 않는다', () async {
+      SharedPreferences.setMockInitialValues({
+        'course_catalog_2026_2_%_': jsonEncode({
+          'savedAt': now.toIso8601String(),
+          'items': <Object>[],
+        }),
+      });
+      final empty = CourseCatalogService(
+        client: MockClient((_) async {
+          calls++;
+          return http.Response.bytes(_fixtureBytes([]), 200);
+        }),
+        now: () => now,
+      );
+      expect(await fetch(empty), isEmpty);
+      expect(calls, 1);
+
+      // 학교가 시간표를 올리면 바로 보인다.
+      expect(await fetch(service()), isNotEmpty);
+      expect(calls, 2);
+    });
+
     test('저장된 값이 깨져 있으면 새로 받는다', () async {
       SharedPreferences.setMockInitialValues({
         'course_catalog_2026_2_%_': '{깨짐',

@@ -146,6 +146,11 @@ class SyllabusService implements SyllabusServiceBase {
   /// 기기에 저장한 목록·상세를 다시 쓰는 기간. 교수번호와 강의계획서 내용은
   /// 학기 중 거의 바뀌지 않아 한 학기 정도인 3개월(90일)로 둔다(사용자 요청).
   static const cacheDuration = Duration(days: 90);
+
+  /// 빈 목록을 다시 쓰는 기간. 학교가 잠깐 빈 페이지를 줬거나 아직 안 올린
+  /// 학기일 수 있어 짧게 둔다. 아예 저장하지 않으면 과목이 없는 영역까지 화면을
+  /// 열 때마다 다시 묻게 된다.
+  static const emptyCacheDuration = Duration(hours: 1);
   static const _listPrefsPrefix = 'syllabus_list_';
   static const _detailPrefsPrefix = 'syllabus_detail_';
 
@@ -350,7 +355,7 @@ class SyllabusService implements SyllabusServiceBase {
     final stored = await _readStored('$_listPrefsPrefix$listKey');
     if (stored == null) return null;
     final links = (stored as Map<String, dynamic>).cast<String, String>();
-    _listCache[listKey] = links;
+    if (links.isNotEmpty) _listCache[listKey] = links;
     return links;
   }
 
@@ -368,7 +373,7 @@ class SyllabusService implements SyllabusServiceBase {
       '${_base}Blsn020302.jsp?fhd_yyyy=$year&fhd_shtm=$semester&$category',
     );
     final links = parseList(await _get(listUri, cookie));
-    _listCache[listKey] = links;
+    if (links.isNotEmpty) _listCache[listKey] = links;
     await _writeStored(prefsKey, links);
     return links;
   }
@@ -381,7 +386,13 @@ class SyllabusService implements SyllabusServiceBase {
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final savedAt = DateTime.parse(json['savedAt'] as String);
       if (_now().difference(savedAt) >= cacheDuration) return null;
-      return json['data'];
+      final data = json['data'];
+      if (data is Map &&
+          data.isEmpty &&
+          _now().difference(savedAt) >= emptyCacheDuration) {
+        return null;
+      }
+      return data;
     } catch (e) {
       // 못 읽어도 서버에서 새로 받으면 되므로 조회를 막지 않는다.
       debugPrint('[Syllabus] 저장된 값 읽기 실패: $e');
