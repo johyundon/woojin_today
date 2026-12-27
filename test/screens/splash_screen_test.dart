@@ -2,19 +2,28 @@
 // 학번·비밀번호를 지우고 로그인 화면에서 이유를 알려주는지 확인한다. 지우지
 // 않으면 앱을 켤 때마다 틀린 비밀번호가 학교에 쌓여 계정이 잠길 수 있다.
 // 네트워크 오류는 비밀번호와 상관없으므로 지우지 않는다.
+// 저장된 계정이 없는 첫 실행이면 로그인보다 온보딩이 먼저 나오는지도 본다.
 
 import 'package:daejin_app/screens/login_screen.dart';
+import 'package:daejin_app/screens/onboarding_screen.dart';
 import 'package:daejin_app/screens/splash_screen.dart';
 import 'package:daejin_app/services/credential_storage.dart';
 import 'package:daejin_app/services/portal_login_service.dart';
+import 'package:daejin_app/services/terms_acceptance_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 class _FakeStorage extends CredentialStorage {
   _FakeStorage(this.saved);
 
   ({String userId, String userPwd})? saved;
   var clearCount = 0;
+
+  /// 재설치 정리는 credential_storage_reinstall_test.dart에서 따로 확인한다.
+  @override
+  Future<void> clearIfReinstalled() async {}
 
   @override
   Future<({String userId, String userPwd})?> read() async => saved;
@@ -58,6 +67,11 @@ Future<void> _pumpSplash(
 }
 
 void main() {
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
   testWidgets('비밀번호 오류면 저장된 계정을 지우고 학번을 채운 채 이유를 알린다', (tester) async {
     final storage = _FakeStorage((userId: '20261234', userPwd: 'old'));
     final login = _FakeLogin(
@@ -116,7 +130,34 @@ void main() {
     expect(find.textContaining('학교 서버에 연결하지 못해'), findsOneWidget);
   });
 
+  testWidgets('첫 실행이면 온보딩부터 보여주고, 끝내면 로그인 화면으로 가며 다음부터는 안 나온다', (tester) async {
+    final storage = _FakeStorage(null);
+    final login = _FakeLogin(
+      () async => const PortalLoginResult(success: true),
+    );
+    await _pumpSplash(tester, storage, login);
+
+    expect(login.calls, 0);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
+
+    for (final label in ['다음', '다음', '시작하기']) {
+      expect(await TermsAcceptanceStorage().hasCompletedOnboarding(), isFalse);
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsNothing);
+
+    // 앱을 껐다 켠다.
+    await tester.pumpWidget(const SizedBox());
+    await _pumpSplash(tester, storage, login);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsNothing);
+  });
+
   testWidgets('저장된 계정이 없으면 로그인을 시도하지 않는다', (tester) async {
+    await TermsAcceptanceStorage().markOnboardingCompleted();
     final storage = _FakeStorage(null);
     final login = _FakeLogin(
       () async => const PortalLoginResult(success: true),

@@ -1,5 +1,5 @@
-// 약관 동의·온보딩 완료가 학번별로 저장되고, 약관 버전이 오르면 다시 받는지
-// 확인한다.
+// 약관 동의는 학번별, 온보딩 완료는 기기별로 저장되고, 약관 버전이 오르면 다시
+// 받는지 확인한다.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,17 +21,24 @@ void main() {
 
   test('처음에는 동의·온보딩 기록이 없다', () async {
     expect(await storage.hasAccepted('20211476'), isFalse);
-    expect(await storage.hasCompletedOnboarding('20211476'), isFalse);
+    expect(await storage.hasCompletedOnboarding(), isFalse);
   });
 
-  test('학번별로 따로 기억한다', () async {
+  test('약관은 학번별로 따로 기억한다', () async {
     await storage.markAccepted('20211476');
-    await storage.markOnboardingCompleted('20211476');
 
     expect(await storage.hasAccepted('20211476'), isTrue);
-    expect(await storage.hasCompletedOnboarding('20211476'), isTrue);
     expect(await storage.hasAccepted('20220001'), isFalse);
-    expect(await storage.hasCompletedOnboarding('20220001'), isFalse);
+  });
+
+  test('온보딩은 기기에 한 번만 기억한다', () async {
+    await storage.markOnboardingCompleted();
+    expect(await storage.hasCompletedOnboarding(), isTrue);
+  });
+
+  test('예전 버전에서 학번별로 저장한 온보딩 기록도 본 것으로 친다', () async {
+    await prefs.setBool('daejin_onboarding_done_20211476', true);
+    expect(await storage.hasCompletedOnboarding(), isTrue);
   });
 
   test('예전 버전 약관에 동의했으면 다시 받는다', () async {
@@ -50,6 +57,10 @@ void main() {
     );
     expect(
       TermsAcceptanceStorage.isKeptOnLogout('daejin_onboarding_done_20211476'),
+      isTrue,
+    );
+    expect(
+      TermsAcceptanceStorage.isKeptOnLogout('daejin_onboarding_done'),
       isTrue,
     );
     expect(

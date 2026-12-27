@@ -13,7 +13,7 @@ import 'terms_detail_screen.dart';
 ///
 /// v4 리디자인부터 로그인 "이후"에 학번별로 최초 1회만 보여주는 화면으로
 /// 옮겨졌다(언제 보여줄지는 post_login_route.dart). 그래서 로그인에서 받은
-/// 세션 쿠키를 그대로 들고 있다가, 동의가 끝나면 다음 화면(보통 온보딩)으로
+/// 세션 쿠키를 그대로 들고 있다가, 동의가 끝나면 다음 화면(로그인 완료)으로
 /// 넘겨준다.
 class TermsAgreementScreen extends StatefulWidget {
   const TermsAgreementScreen({
@@ -57,8 +57,7 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
 
   Future<void> _onSubmit() async {
     await TermsAcceptanceStorage().markAccepted(widget.userId);
-    // 온보딩을 이미 끝낸 사람(약관 버전이 바뀌어 다시 동의한 경우)은 온보딩
-    // 없이 바로 넘어가도록, 다음 화면은 로그인 후 공통 규칙으로 고른다.
+    // 다음 화면은 로그인 후 공통 규칙으로 고른다.
     final next = await postLoginScreen(
       userId: widget.userId,
       jsessionId: widget.jsessionId,

@@ -5,29 +5,16 @@ import '../services/terms_acceptance_storage.dart';
 import '../theme/app_colors.dart';
 import '../widgets/mascot_sticker.dart';
 import '../widgets/pressable.dart';
-import 'student_id_login_complete_screen.dart';
+import 'login_screen.dart';
 import 'search/app_features.dart';
 
 /// 온보딩 화면 ("우진이의 하루" v7 디자인 09~11).
-/// 최초 로그인 후 이용약관 동의가 끝나면 학번별로 한 번 보여주는 3장짜리 소개
-/// 화면으로, 마지막 장의 "시작하기"를 누르면 완료를 기록하고 로그인 완료
-/// 화면으로 넘어간다. "시작하기" 전에 앱을 끄면 다음 로그인 때 다시 나온다.
-/// 로그인 이후에 나오는 화면이라 로그인에서 받은 세션 쿠키를 그대로 들고
-/// 있다가 다음 화면에 넘긴다.
+/// 앱을 처음 켜면 로그인보다 먼저 기기에 한 번 보여주는 3장짜리 소개 화면으로
+/// (언제 보여줄지는 splash_screen.dart), 마지막 장의 "시작하기"를 누르면 완료를
+/// 기록하고 로그인 화면으로 넘어간다. "시작하기" 전에 앱을 끄면 다음에 켤 때
+/// 다시 나온다.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({
-    super.key,
-    required this.userId,
-    this.jsessionId,
-    this.wmonid,
-    this.userId2,
-  });
-
-  /// 온보딩 완료를 기록할 학번.
-  final String userId;
-  final String? jsessionId;
-  final String? wmonid;
-  final String? userId2;
+  const OnboardingScreen({super.key});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -49,7 +36,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _onNext() {
     if (_isLastPage) {
-      _goToLoginComplete();
+      _goToLogin();
       return;
     }
     _pageController.nextPage(
@@ -58,18 +45,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Future<void> _goToLoginComplete() async {
-    await TermsAcceptanceStorage().markOnboardingCompleted(widget.userId);
+  Future<void> _goToLogin() async {
+    try {
+      await TermsAcceptanceStorage().markOnboardingCompleted();
+    } catch (e) {
+      // 저장하지 못하면 다음에 한 번 더 나올 뿐이므로 로그인은 막지 않는다.
+      debugPrint('[Onboarding] 완료 저장 실패: $e');
+    }
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => StudentIdLoginCompleteScreen(
-          jsessionId: widget.jsessionId,
-          wmonid: widget.wmonid,
-          userId2: widget.userId2,
-        ),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
   }
 
   @override
