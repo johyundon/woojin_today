@@ -6,6 +6,7 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
 
 import 'host_cookie_jar.dart';
+import 'http_timeout.dart';
 import 'school_request_constants.dart';
 
 /// T-WIN 조회가 어디서 실패했는지.
@@ -177,9 +178,7 @@ class TwinClient {
 
       final http.Response response;
       try {
-        response = await http.Response.fromStream(
-          await _client.send(current).timeout(const Duration(seconds: 15)),
-        );
+        response = await sendWithTimeout(_client, current);
       } catch (e) {
         throw TwinException(TwinFailure.network, '네트워크 오류: $e');
       }

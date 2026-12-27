@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../screens/notice/models/notice_item.dart';
 import 'host_cookie_jar.dart';
+import 'http_timeout.dart';
 import 'school_request_constants.dart';
 
 /// 실제 데이터로 연결된 게시판(명세: 상세_2 "공지" 5·7번, 06 종합강의시간표).
@@ -389,9 +390,7 @@ class NoticeService implements NoticeServiceBase {
 
       final http.Response response;
       try {
-        response = await http.Response.fromStream(
-          await _client.send(request).timeout(const Duration(seconds: 15)),
-        );
+        response = await sendWithTimeout(_client, request);
       } catch (e) {
         throw NoticeException('네트워크 오류: $e', isNetwork: true);
       }

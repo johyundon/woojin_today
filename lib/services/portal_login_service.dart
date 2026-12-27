@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'host_cookie_jar.dart';
+import 'http_timeout.dart';
 import 'school_request_constants.dart';
 
 /// `POST /subLogin/daejin/login.do` (+ 필요시 `GET /sugang/LinkPortal.jsp?dvd=P`
@@ -379,10 +380,7 @@ class PortalLoginService implements PortalLoginServiceBase {
 
       final http.Response response;
       try {
-        final streamedResponse = await client
-            .send(request)
-            .timeout(const Duration(seconds: 15));
-        response = await http.Response.fromStream(streamedResponse);
+        response = await sendWithTimeout(client, request);
       } catch (e) {
         throw PortalLoginException('네트워크 오류: $e');
       }
