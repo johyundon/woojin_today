@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:daejin_app/screens/cafeteria/cafeteria_screen.dart';
 import 'package:daejin_app/screens/cafeteria/widgets/small_menu_card.dart';
 import 'package:daejin_app/screens/cafeteria/widgets/cafeteria_date_picker_dialog.dart';
+import 'package:daejin_app/screens/cafeteria/models/cafeteria_menu.dart';
+import 'package:daejin_app/services/cafeteria_menu_service.dart';
 import 'package:daejin_app/services/fakes/fake_cafeteria_menu_service.dart';
 
 DateTime get _today {
@@ -47,7 +49,32 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder) =>
           .last,
     );
 
+/// 식당 하나를 못 받아 메뉴가 비어 있는 날. 다시 물으면 [next]를 준다.
+class _IncompleteService implements CafeteriaMenuServiceBase {
+  DailyCafeteriaMenu next = const DailyCafeteriaMenu(incomplete: true);
+
+  @override
+  Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async => next;
+}
+
 void main() {
+  testWidgets('못 받은 식당이 있으면 학식이 없다고 하지 않고 다시 시도하게 한다', (tester) async {
+    final service = _IncompleteService();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CafeteriaScreen(now: _today, service: service),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('학식이 없어요'), findsNothing);
+    expect(find.text('일부 식당 메뉴를 불러오지 못했어요'), findsOneWidget);
+
+    service.next = const DailyCafeteriaMenu();
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.text('오늘은 학식이 없어요!'), findsOneWidget);
+  });
+
   testWidgets('"학식" 제목, 날짜 칩, 식당 탭, 조식·중식·석식 카드가 보인다', (tester) async {
     await _pump(tester);
 
@@ -93,7 +120,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('날짜 칩을 누르면 그 날 메뉴로 바뀌고, 메뉴가 없는 날은 "오늘은 학식이 없어요!"가 나온다', (
+  testWidgets('날짜 칩을 누르면 그 날 메뉴로 바뀌고, 메뉴가 없는 날은 "이 날은 학식이 없어요!"가 나온다', (
     tester,
   ) async {
     await _pump(tester);
@@ -105,7 +132,7 @@ void main() {
     await _scrollTo(tester, find.text('치즈돈까스 · 쌀밥 · 우동국 · 양배추샐러드'));
     expect(find.text('치즈돈까스 · 쌀밥 · 우동국 · 양배추샐러드'), findsOneWidget);
 
-    // 어제는 목데이터가 없어 구역 없이 "오늘은 학식이 없어요!"만 나온다.
+    // 어제는 목데이터가 없어 구역 없이 "이 날은 학식이 없어요!"만 나온다.
     final yesterday = _today.subtract(const Duration(days: 1));
     await tester.drag(
       find.text('${tomorrow.day}'),
@@ -114,7 +141,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('${yesterday.day}'));
     await tester.pumpAndSettle();
-    expect(find.text('오늘은 학식이 없어요!'), findsOneWidget);
+    expect(find.text('이 날은 학식이 없어요!'), findsOneWidget);
     expect(find.text('조식'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -218,9 +245,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('넓은 화면(펼친 듀오)에서는 메뉴 카드를 네 장씩 놓아 카드가 넓어지지 않는다', (
-    tester,
-  ) async {
+  testWidgets('넓은 화면(펼친 듀오)에서는 메뉴 카드를 네 장씩 놓아 카드가 넓어지지 않는다', (tester) async {
     tester.view.physicalSize = const Size(951, 669);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
