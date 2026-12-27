@@ -757,6 +757,18 @@ class _TimetableScreenState extends State<TimetableScreen>
 
   @override
   Widget build(BuildContext context) {
+    // 시간표 만들기 중에 휴대폰의 뒤로가기를 누르면 화면을 통째로 나가 담은
+    // 과목이 말없이 사라졌다. 위쪽 뒤로 버튼과 똑같이 처리한다.
+    return PopScope(
+      canPop: !_editMode,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onEditBack();
+      },
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final now = _now();
     // 거의 흰 바탕이라 상태 표시줄 글자를 어둡게 둔다(앱 테마는 아직 어두운 테마).
     return AnnotatedRegion<SystemUiOverlayStyle>(
