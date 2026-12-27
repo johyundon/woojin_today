@@ -42,6 +42,10 @@ const _sunIcon = Color(0xFFF2A81D); // 맑음 아이콘 rgb(242, 168, 29)
   return (icon: _iconFor(code), color: _cloudIcon);
 }
 
+/// 눈 예보 코드인지(71~77 눈, 85·86 소낙눈).
+bool _isSnow(int code) =>
+    (code >= 71 && code <= 77) || code == 85 || code == 86;
+
 /// 날씨 코드에 맞는 아이콘(기존 [weatherDisplay] 구분을 둥근 아이콘으로).
 IconData _iconFor(int code) {
   if (code == 0) return Icons.wb_sunny_rounded;
@@ -49,7 +53,7 @@ IconData _iconFor(int code) {
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
     return Icons.umbrella_rounded;
   }
-  if (code >= 71 && code <= 77) return Icons.ac_unit_rounded;
+  if (_isSnow(code)) return Icons.ac_unit_rounded;
   if (code >= 95 && code <= 99) return Icons.thunderstorm_rounded;
   return Icons.cloud_rounded;
 }
@@ -77,6 +81,7 @@ class WeatherScreen extends StatelessWidget {
     final today = weather.daily.first;
     final slots = _hourSlots(current);
     final rainProbability = _rainProbability(current);
+    final rainName = _rainName(current);
     final airGrade = airQuality?.grade;
 
     // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
@@ -183,8 +188,10 @@ class WeatherScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _InfoCard(
-                        icon: Icons.umbrella_rounded,
-                        label: '비 올 확률',
+                        icon: rainName == '눈'
+                            ? Icons.ac_unit_rounded
+                            : Icons.umbrella_rounded,
+                        label: '$rainName 올 확률',
                         value: '$rainProbability%',
                         // 비 걱정이 없으면 파랑, 높으면(50% 이상) 회색.
                         good: rainProbability < _rainyProbability,
@@ -249,19 +256,43 @@ class WeatherScreen extends StatelessWidget {
   /// 새벽 비 예보가 하루 종일 남아 보이지 않게 하려는 것이다. 시간별 값이
   /// 하나도 없으면 하루 최대값을 그대로 쓴다.
   int _rainProbability(DateTime now) {
-    final today = weather.daily.first;
-    final nowKey =
-        '${now.year}-${_two(now.month)}-${_two(now.day)}T${_two(now.hour)}:00';
     int? highest;
-    for (final h in weather.hourly) {
-      if (!h.time.startsWith(today.date) || h.time.compareTo(nowKey) < 0) {
-        continue;
-      }
+    for (final h in _restOfToday(now)) {
       if (highest == null || h.precipitationProbability > highest) {
         highest = h.precipitationProbability;
       }
     }
-    return highest ?? today.precipitationProbabilityMax;
+    return highest ?? weather.daily.first.precipitationProbabilityMax;
+  }
+
+  /// 지금 시각부터 오늘 밤 23시까지의 시간별 예보.
+  Iterable<HourlyWeather> _restOfToday(DateTime now) {
+    final date = weather.daily.first.date;
+    final nowKey =
+        '${now.year}-${_two(now.month)}-${_two(now.day)}T${_two(now.hour)}:00';
+    return weather.hourly.where(
+      (h) => h.time.startsWith(date) && h.time.compareTo(nowKey) >= 0,
+    );
+  }
+
+  /// 오늘 남은 시간에 올 것: "비", "눈", "비·눈". 예보 그림이 맑음·흐림이어도
+  /// 확률이 높은 시각이 있어, 그때는 영하면 눈, 아니면 비로 본다. 아무 소식이
+  /// 없으면 "비"다.
+  String _rainName(DateTime now) {
+    var rain = false;
+    var snow = false;
+    for (final h in _restOfToday(now)) {
+      final code = h.weatherCode;
+      if (_isSnow(code)) {
+        snow = true;
+      } else if (code >= 51) {
+        rain = true;
+      } else if (h.precipitationProbability >= _rainyProbability) {
+        h.temperature < 0 ? snow = true : rain = true;
+      }
+    }
+    if (!snow) return '비';
+    return rain ? '비·눈' : '눈';
   }
 
   /// 연한 파랑 말풍선 한 줄 조언. 비 소식이 우선이고, 그다음 저녁(18시) 기온이
@@ -270,7 +301,9 @@ class WeatherScreen extends StatelessWidget {
     final today = weather.daily.first;
     final rainProbability = _rainProbability(now);
     if (rainProbability >= _rainyProbability) {
-      return '비 올 확률 $rainProbability%, 우산 챙기세요!';
+      final name = _rainName(now);
+      final tip = name == '눈' ? '미끄럼 조심하세요!' : '우산 챙기세요!';
+      return '$name 올 확률 $rainProbability%, $tip';
     }
     final date = today.date;
     for (final h in weather.hourly) {
@@ -441,7 +474,7 @@ class _WeeklyCard extends StatelessWidget {
 
   final List<DailyWeather> days;
 
-  /// 오늘 줄의 확률. 위쪽 "비 올 확률"과 같게 지나간 시간을 뺀 값이다.
+  /// 오늘 줄의 확률. 위쪽 확률 칸과 같게 지나간 시간을 뺀 값이다.
   final int todayRain;
 
   @override
@@ -660,13 +693,19 @@ class _InfoCard extends StatelessWidget {
             children: [
               Icon(icon, size: 15, color: AppColors.textSub),
               const SizedBox(width: 5),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.textSub,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  height: 1.4,
+              // "비·눈 올 확률"은 좁은 폰의 큰 글씨에서 칸에 꽉 찬다.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      color: AppColors.textSub,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      height: 1.4,
+                    ),
+                  ),
                 ),
               ),
             ],

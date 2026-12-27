@@ -198,4 +198,81 @@ void main() {
     }
     expect(find.text('-17°  /  -10°'), findsNWidgets(6));
   });
+
+  group('눈과 비 문구', () {
+    /// 저녁 시간대(17~23시)를 [evening]의 (날씨 코드, 기온)으로 채운 날.
+    Future<void> pumpEvening(
+      WidgetTester tester,
+      List<(int, double)> evening, {
+      int probability = 74,
+    }) async {
+      tester.view.physicalSize = const Size(320 * 3, 1600 * 3);
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final base = _weather();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: 'Pretendard'),
+          home: WeatherScreen(
+            weather: WeatherResponse(
+              currentTemp: -5,
+              currentWeatherCode: 2,
+              currentPrecipitation: 0,
+              hourly: [
+                // 이미 지나간 새벽 비는 문구에 영향을 주지 않는다.
+                const HourlyWeather(
+                  time: '2026-10-14T05:00',
+                  temperature: 3,
+                  weatherCode: 61,
+                  precipitationProbability: 90,
+                ),
+                for (final (i, (code, temp)) in evening.indexed)
+                  HourlyWeather(
+                    time: '2026-10-14T${17 + i}:00',
+                    temperature: temp,
+                    weatherCode: code,
+                    precipitationProbability: probability,
+                  ),
+              ],
+              daily: base.daily,
+            ),
+            now: DateTime(2026, 10, 14, 16),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    }
+
+    testWidgets('눈 예보면 눈이라고 하고 미끄럼을 알린다', (tester) async {
+      await pumpEvening(tester, [(71, -5), (86, -5), (3, -4)]);
+      expect(find.text('눈 올 확률'), findsOneWidget);
+      expect(find.text('눈 올 확률 74%, 미끄럼 조심하세요!'), findsOneWidget);
+      expect(find.textContaining('비 올'), findsNothing);
+    });
+
+    testWidgets('그림은 흐림이어도 영하에 확률이 높으면 눈으로 본다', (tester) async {
+      await pumpEvening(tester, [(3, -4)]);
+      expect(find.text('눈 올 확률'), findsOneWidget);
+    });
+
+    testWidgets('비 예보면 지금처럼 비와 우산을 알린다', (tester) async {
+      await pumpEvening(tester, [(61, 4), (3, 4)]);
+      expect(find.text('비 올 확률'), findsOneWidget);
+      expect(find.text('비 올 확률 74%, 우산 챙기세요!'), findsOneWidget);
+    });
+
+    testWidgets('비와 눈이 다 있으면 둘 다 알린다', (tester) async {
+      await pumpEvening(tester, [(61, 2), (71, -1)]);
+      expect(find.text('비·눈 올 확률'), findsOneWidget);
+      expect(find.text('비·눈 올 확률 74%, 우산 챙기세요!'), findsOneWidget);
+    });
+
+    testWidgets('영하여도 비나 눈 소식이 없으면 비 올 확률로 둔다', (tester) async {
+      await pumpEvening(tester, [(0, -5)], probability: 10);
+      expect(find.text('비 올 확률'), findsOneWidget);
+      expect(find.textContaining('미끄럼'), findsNothing);
+    });
+  });
 }

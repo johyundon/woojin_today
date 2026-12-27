@@ -69,8 +69,8 @@ class WeatherIndicator extends StatelessWidget {
 /// WMO Weather Code(현재 날씨 코드)를 아이콘+한글 라벨로 단순 매핑한다.
 /// 전체 코드 표를 그대로 옮기지 않고, 명세에서 언급한 자주 쓰는 범위만
 /// 구간으로 묶어서 구분한다:
-/// 0=맑음, 1~3=대체로 흐림, 45·48=안개, 51~67=비, 71~77=눈, 80~82=소나기,
-/// 95~99=뇌우. 그 외 값은 "알 수 없음"으로 처리한다.
+/// 0=맑음, 1~3=대체로 흐림, 45·48=안개, 51~67=비, 71~77·85·86=눈,
+/// 80~82=소나기, 95~99=뇌우. 그 외 값은 "알 수 없음"으로 처리한다.
 ///
 /// 날씨 상세 모달(weather_detail_dialog.dart)에서도 같은 매핑을 쓰므로
 /// public으로 둔다.
@@ -79,7 +79,9 @@ class WeatherIndicator extends StatelessWidget {
   if (code >= 1 && code <= 3) return (icon: Icons.cloud, label: '흐림');
   if (code == 45 || code == 48) return (icon: Icons.foggy, label: '안개');
   if (code >= 51 && code <= 67) return (icon: Icons.umbrella, label: '비');
-  if (code >= 71 && code <= 77) return (icon: Icons.ac_unit, label: '눈');
+  if ((code >= 71 && code <= 77) || code == 85 || code == 86) {
+    return (icon: Icons.ac_unit, label: '눈');
+  }
   if (code >= 80 && code <= 82) return (icon: Icons.grain, label: '소나기');
   if (code >= 95 && code <= 99) {
     return (icon: Icons.thunderstorm, label: '뇌우');
