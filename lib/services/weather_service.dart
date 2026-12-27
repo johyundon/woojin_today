@@ -55,25 +55,27 @@ class WeatherResponse {
       currentPrecipitation: (current['precipitation'] as num).toDouble(),
       currentApparentTemp: (current['apparent_temperature'] as num?)
           ?.toDouble(),
-      hourly: List.generate(
-        hourlyTime.length,
-        (i) => HourlyWeather(
-          time: hourlyTime[i] as String,
-          temperature: (hourlyTemp[i] as num).toDouble(),
-          weatherCode: (hourlyCode[i] as num).toInt(),
-          precipitationProbability: (hourlyRain?[i] as num?)?.toInt() ?? 0,
-        ),
-      ),
+      // 값이 빈 시각은 건너뛴다. 빈칸 하나 때문에 화면 전체가 실패하지 않게 한다.
+      hourly: [
+        for (var i = 0; i < hourlyTime.length; i++)
+          if (hourlyTemp[i] != null && hourlyCode[i] != null)
+            HourlyWeather(
+              time: hourlyTime[i] as String,
+              temperature: (hourlyTemp[i] as num).toDouble(),
+              weatherCode: (hourlyCode[i] as num).toInt(),
+              precipitationProbability: (hourlyRain?[i] as num?)?.toInt() ?? 0,
+            ),
+      ],
       daily: List.generate(
         dailyDate.length,
         (i) => DailyWeather(
           date: dailyDate[i] as String,
-          tempMax: (dailyTempMax[i] as num).toDouble(),
-          tempMin: (dailyTempMin[i] as num).toDouble(),
-          precipitationSum: (dailyPrecipitationSum[i] as num).toDouble(),
+          tempMax: (dailyTempMax[i] as num?)?.toDouble(),
+          tempMin: (dailyTempMin[i] as num?)?.toDouble(),
+          precipitationSum: (dailyPrecipitationSum[i] as num?)?.toDouble(),
           precipitationProbabilityMax:
-              (dailyPrecipitationProbabilityMax[i] as num).toInt(),
-          weatherCode: (dailyCode[i] as num).toInt(),
+              (dailyPrecipitationProbabilityMax[i] as num?)?.toInt(),
+          weatherCode: (dailyCode[i] as num?)?.toInt(),
         ),
       ),
     );
@@ -97,7 +99,8 @@ class HourlyWeather {
   final int precipitationProbability;
 }
 
-/// daily 응답 하루치 데이터. 요청한 5개 필드를 전부 사용한다.
+/// daily 응답 하루치 데이터. 요청한 5개 필드를 전부 사용한다. 응답에서 빈 값은
+/// null이고 화면에는 "-"로 보여 준다.
 class DailyWeather {
   const DailyWeather({
     required this.date,
@@ -109,11 +112,11 @@ class DailyWeather {
   });
 
   final String date;
-  final double tempMax;
-  final double tempMin;
-  final double precipitationSum;
-  final int precipitationProbabilityMax;
-  final int weatherCode;
+  final double? tempMax;
+  final double? tempMin;
+  final double? precipitationSum;
+  final int? precipitationProbabilityMax;
+  final int? weatherCode;
 }
 
 /// 날씨 조회 요청이 실패한 원인. "네트워크 연결 실패/타임아웃"과

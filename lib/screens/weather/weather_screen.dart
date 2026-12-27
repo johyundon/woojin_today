@@ -29,8 +29,10 @@ const _sunIcon = Color(0xFFF2A81D); // 맑음 아이콘 rgb(242, 168, 29)
 /// 시간대 줄 아이콘과 색. Flutter 기본 아이콘에는 디자인의 partly_cloudy_day·
 /// rainy가 없어 wb_cloudy·umbrella로 대신한다.
 ({IconData icon, Color color}) _hourIconStyle(int code) {
-  if (code == 0) return (icon: Icons.wb_sunny_rounded, color: _sunIcon);
-  if (code == 1 || code == 2) {
+  if (code == 0 || code == 1) {
+    return (icon: Icons.wb_sunny_rounded, color: _sunIcon);
+  }
+  if (code == 2) {
     return (icon: Icons.wb_cloudy_rounded, color: _partlyIcon);
   }
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
@@ -46,9 +48,12 @@ const _sunIcon = Color(0xFFF2A81D); // 맑음 아이콘 rgb(242, 168, 29)
 bool _isSnow(int code) =>
     (code >= 71 && code <= 77) || code == 85 || code == 86;
 
+/// 비 예보 코드인지(이슬비·비·소나기·뇌우).
+bool _isRain(int code) => code >= 51 && !_isSnow(code);
+
 /// 날씨 코드에 맞는 아이콘(기존 [weatherDisplay] 구분을 둥근 아이콘으로).
 IconData _iconFor(int code) {
-  if (code == 0) return Icons.wb_sunny_rounded;
+  if (code == 0 || code == 1) return Icons.wb_sunny_rounded;
   if (code == 45 || code == 48) return Icons.foggy;
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
     return Icons.umbrella_rounded;
@@ -192,9 +197,11 @@ class WeatherScreen extends StatelessWidget {
                             ? Icons.ac_unit_rounded
                             : Icons.umbrella_rounded,
                         label: '$rainName 올 확률',
-                        value: '$rainProbability%',
+                        value: _percent(rainProbability),
                         // 비 걱정이 없으면 파랑, 높으면(50% 이상) 회색.
-                        good: rainProbability < _rainyProbability,
+                        good:
+                            rainProbability != null &&
+                            rainProbability < _rainyProbability,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -254,8 +261,8 @@ class WeatherScreen extends StatelessWidget {
 
   /// 지금 시각부터 오늘 밤 23시까지 중 가장 높은 비 올 확률. 이미 지나간
   /// 새벽 비 예보가 하루 종일 남아 보이지 않게 하려는 것이다. 시간별 값이
-  /// 하나도 없으면 하루 최대값을 그대로 쓴다.
-  int _rainProbability(DateTime now) {
+  /// 하나도 없으면 하루 최대값을 그대로 쓰고, 그것도 없으면 null이다.
+  int? _rainProbability(DateTime now) {
     int? highest;
     for (final h in _restOfToday(now)) {
       if (highest == null || h.precipitationProbability > highest) {
@@ -285,7 +292,7 @@ class WeatherScreen extends StatelessWidget {
       final code = h.weatherCode;
       if (_isSnow(code)) {
         snow = true;
-      } else if (code >= 51) {
+      } else if (_isRain(code)) {
         rain = true;
       } else if (h.precipitationProbability >= _rainyProbability) {
         h.temperature < 0 ? snow = true : rain = true;
@@ -295,15 +302,27 @@ class WeatherScreen extends StatelessWidget {
     return rain ? '비·눈' : '눈';
   }
 
-  /// 연한 파랑 말풍선 한 줄 조언. 비 소식이 우선이고, 그다음 저녁(18시) 기온이
-  /// 쌀쌀하면 겉옷을 권한다.
+  /// 연한 파랑 말풍선 한 줄 조언. 지금 오는 비·눈, 비·눈 소식 순으로 먼저 알리고,
+  /// 그다음 저녁(18시) 기온이 쌀쌀하면 겉옷을 권한다. 저녁이 되면 지금 기온으로 말한다.
   String _advice(DateTime now) {
     final today = weather.daily.first;
+    if (_isSnow(weather.currentWeatherCode)) {
+      return '지금 눈이 와요, 미끄럼 조심하세요!';
+    }
+    if (_isRain(weather.currentWeatherCode)) {
+      return '지금 비가 와요, 우산 챙기세요!';
+    }
     final rainProbability = _rainProbability(now);
-    if (rainProbability >= _rainyProbability) {
+    if (rainProbability != null && rainProbability >= _rainyProbability) {
       final name = _rainName(now);
       final tip = name == '눈' ? '미끄럼 조심하세요!' : '우산 챙기세요!';
       return '$name 올 확률 $rainProbability%, $tip';
+    }
+    if (now.hour >= 18) {
+      final temp = weather.currentTemp.round();
+      return weather.currentTemp <= 15
+          ? '지금은 $temp°, 겉옷 챙기세요!'
+          : '지금은 $temp°, 가볍게 입어도 돼요!';
     }
     final date = today.date;
     for (final h in weather.hourly) {
@@ -318,10 +337,17 @@ class WeatherScreen extends StatelessWidget {
 
   static String _two(int n) => n.toString().padLeft(2, '0');
 
-  /// 큰 카드에 쓰는 상태 문구. 1~3은 "구름 많음"으로 묶는다.
-  static String _conditionLabel(int code) =>
-      code >= 1 && code <= 3 ? '구름 많음' : weatherDisplay(code).label;
+  /// 큰 카드에 쓰는 상태 문구. 1은 거의 맑은 날이고, 2~3은 "구름 많음"으로 묶는다.
+  static String _conditionLabel(int code) => switch (code) {
+    1 => '대체로 맑음',
+    2 || 3 => '구름 많음',
+    _ => weatherDisplay(code).label,
+  };
 }
+
+String _degrees(double? value) => value == null ? '-' : '${value.round()}°';
+
+String _percent(int? value) => value == null ? '-' : '$value%';
 
 class _HourSlot {
   const _HourSlot({
@@ -365,15 +391,15 @@ class _CurrentCard extends StatelessWidget {
   final IconData icon;
   final String conditionLabel;
   final double temp;
-  final double tempMax;
-  final double tempMin;
+  final double? tempMax;
+  final double? tempMin;
   final double? apparentTemp;
 
   @override
   Widget build(BuildContext context) {
     final detail = [
-      '최고 ${tempMax.round()}°',
-      '최저 ${tempMin.round()}°',
+      '최고 ${_degrees(tempMax)}',
+      '최저 ${_degrees(tempMin)}',
       if (apparentTemp != null) '체감 ${apparentTemp!.round()}°',
     ].join(' · ');
 
@@ -475,7 +501,7 @@ class _WeeklyCard extends StatelessWidget {
   final List<DailyWeather> days;
 
   /// 오늘 줄의 확률. 위쪽 확률 칸과 같게 지나간 시간을 뺀 값이다.
-  final int todayRain;
+  final int? todayRain;
 
   @override
   Widget build(BuildContext context) {
@@ -509,7 +535,8 @@ class _WeeklyCard extends StatelessWidget {
     TextStyle style(Color color, FontWeight weight) =>
         TextStyle(color: color, fontSize: 14, fontWeight: weight, height: 1.4);
     final weekday = weekdayLabelsMonFirst[DateTime.parse(day.date).weekday - 1];
-    final icon = _hourIconStyle(day.weatherCode);
+    final code = day.weatherCode;
+    final icon = code == null ? null : _hourIconStyle(code);
     final rain = index == 0 ? todayRain : day.precipitationProbabilityMax;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -523,15 +550,15 @@ class _WeeklyCard extends StatelessWidget {
               _ => '$weekday요일',
             }, style: style(_darkText, FontWeight.w800)),
           ),
-          Icon(icon.icon, size: 19, color: icon.color),
+          Icon(icon?.icon, size: 19, color: icon?.color),
           Expanded(
             flex: 3,
             child: Padding(
               padding: const EdgeInsets.only(left: 8),
               child: Text(
-                '$rain%',
+                _percent(rain),
                 style: style(
-                  rain >= _rainyProbability
+                  rain != null && rain >= _rainyProbability
                       ? AppColors.blue
                       : AppColors.textSub,
                   FontWeight.w700,
@@ -543,12 +570,12 @@ class _WeeklyCard extends StatelessWidget {
             flex: 5,
             child: Text.rich(
               TextSpan(
-                text: '${day.tempMin.round()}°',
+                text: _degrees(day.tempMin),
                 style: style(AppColors.textSub, FontWeight.w700),
                 children: [
                   const TextSpan(text: '  /  '),
                   TextSpan(
-                    text: '${day.tempMax.round()}°',
+                    text: _degrees(day.tempMax),
                     style: style(_darkText, FontWeight.w800),
                   ),
                 ],

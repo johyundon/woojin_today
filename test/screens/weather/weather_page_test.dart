@@ -31,7 +31,102 @@ String _json() => jsonEncode({
   },
 });
 
+/// 앱을 뒤로 보냈다가 다시 연다.
+Future<void> _leaveAndReturn(WidgetTester tester) async {
+  for (final state in const [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+  await tester.pumpAndSettle();
+}
+
+Widget _page(
+  DateTime Function() now,
+  Future<http.Response> Function() respond,
+) => MaterialApp(
+  theme: ThemeData(fontFamily: 'Pretendard'),
+  home: WeatherPage(
+    now: now,
+    service: WeatherService(client: MockClient((_) => respond())),
+    airQualityService: AirQualityService(
+      client: MockClient((_) async => http.Response('', 500)),
+    ),
+  ),
+);
+
 void main() {
+  testWidgets('앱으로 돌아왔을 때 10분이 지났으면 새로 받고, 다음 날 못 받으면 어제 날씨를 치운다', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 10, 14, 10);
+    var calls = 0;
+    var fail = false;
+    await tester.pumpWidget(
+      _page(() => now, () async {
+        calls++;
+        return http.Response(_json(), fail ? 500 : 200);
+      }),
+    );
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+
+    now = DateTime(2026, 10, 14, 10, 9);
+    await _leaveAndReturn(tester);
+    expect(calls, 1);
+
+    now = DateTime(2026, 10, 14, 10, 10);
+    await _leaveAndReturn(tester);
+    expect(calls, 2);
+
+    // 같은 날 못 받으면 아까 날씨를 그대로 둔다.
+    fail = true;
+    now = DateTime(2026, 10, 14, 11);
+    await _leaveAndReturn(tester);
+    expect(calls, 3);
+    expect(find.text('오늘 학교 날씨'), findsOneWidget);
+
+    now = DateTime(2026, 10, 15, 9);
+    await _leaveAndReturn(tester);
+    expect(find.text('오늘 학교 날씨'), findsNothing);
+    expect(find.text('날씨를 불러오지 못했어요'), findsOneWidget);
+  });
+
+  testWidgets('예보에 빈칸이 있으면 그 칸만 "-"로 둔다', (tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 1200 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final json = jsonDecode(_json()) as Map<String, dynamic>;
+    for (final (part, time) in [
+      ('daily', '2026-10-15'),
+      ('hourly', '2026-10-14T11:00'),
+    ]) {
+      final columns = json[part] as Map<String, dynamic>;
+      for (final key in columns.keys) {
+        columns[key] = [
+          ...columns[key] as List<dynamic>,
+          key == 'time' ? time : null,
+        ];
+      }
+    }
+    await tester.pumpWidget(
+      _page(
+        () => DateTime(2026, 10, 14, 10),
+        () async => http.Response(jsonEncode(json), 200),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('내일'), findsOneWidget);
+    expect(find.text('-  /  -'), findsOneWidget);
+    expect(find.text('7°  /  18°'), findsOneWidget);
+  });
+
   testWidgets('조회 성공하면 날씨 화면이 뜬다', (tester) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;

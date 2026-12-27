@@ -275,4 +275,53 @@ void main() {
       expect(find.textContaining('미끄럼'), findsNothing);
     });
   });
+
+  group('지금 날씨에 맞는 말', () {
+    Future<void> pumpNow(
+      WidgetTester tester, {
+      required int code,
+      double temp = 20,
+      int hour = 12,
+    }) async {
+      final base = _weather();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: 'Pretendard'),
+          home: WeatherScreen(
+            key: UniqueKey(),
+            weather: WeatherResponse(
+              currentTemp: temp,
+              currentWeatherCode: code,
+              currentPrecipitation: 0,
+              hourly: base.hourly,
+              daily: base.daily,
+            ),
+            now: DateTime(2026, 10, 14, hour),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('저녁 6시가 지나면 지난 저녁 기온 대신 지금 기온으로 말한다', (tester) async {
+      await pumpNow(tester, code: 0, temp: 8, hour: 22);
+      expect(find.text('지금은 8°, 겉옷 챙기세요!'), findsOneWidget);
+      await pumpNow(tester, code: 0, temp: 24, hour: 18);
+      expect(find.text('지금은 24°, 가볍게 입어도 돼요!'), findsOneWidget);
+      await pumpNow(tester, code: 0, temp: 8, hour: 17);
+      expect(find.text('저녁에도 19°, 가볍게 입어도 돼요!'), findsOneWidget);
+    });
+
+    testWidgets('거의 맑은 날은 대체로 맑음과 해 그림이다', (tester) async {
+      await pumpNow(tester, code: 1);
+      expect(find.text('지금 · 대체로 맑음'), findsOneWidget);
+      expect(find.byIcon(Icons.wb_sunny_rounded), findsWidgets);
+    });
+
+    testWidgets('확률이 낮아도 지금 비나 눈이 오면 먼저 알린다', (tester) async {
+      await pumpNow(tester, code: 61);
+      expect(find.text('지금 비가 와요, 우산 챙기세요!'), findsOneWidget);
+      await pumpNow(tester, code: 85);
+      expect(find.text('지금 눈이 와요, 미끄럼 조심하세요!'), findsOneWidget);
+    });
+  });
 }
