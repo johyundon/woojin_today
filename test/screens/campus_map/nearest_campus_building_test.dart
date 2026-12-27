@@ -27,6 +27,17 @@ void main() {
     expect(b?.name, '학생회관');
   });
 
+  test('캠퍼스 안과 정문 근처는 가깝고, 서울은 멀다고 본다', () {
+    expect(
+      metersToCampus(const GeoPoint(lat: 37.88, lng: 127.17)),
+      lessThan(offCampusMeters),
+    );
+    expect(
+      metersToCampus(const GeoPoint(lat: 37.5665, lng: 126.978)),
+      greaterThan(30000),
+    );
+  });
+
   test('건물에서 먼 곳(60m 넘게)을 누르면 null', () {
     final b = nearestCampusBuilding(const GeoPoint(lat: 37.88, lng: 127.17));
     expect(b, isNull);
