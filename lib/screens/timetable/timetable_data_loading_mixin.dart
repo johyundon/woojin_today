@@ -10,6 +10,10 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
 
   Future<void> _loadCatalog({bool forceRefresh = false}) async {
     if (!_hasSession) return;
+    final year = _year;
+    final semester = _semester;
+    // 받는 사이 학기를 바꿨으면 늦게 온 결과(실패 포함)를 버린다.
+    bool stale() => !mounted || _year != year || _semester != semester;
     setState(() {
       _catalogLoading = true;
       _catalogLoaded = false;
@@ -18,28 +22,28 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
     try {
       final catalog = await SessionCache.getCourseCatalog(
         _courseCatalogService,
-        year: _year,
-        semester: _semester,
+        year: year,
+        semester: semester,
         jsessionId: widget.jsessionId!,
         wmonid: widget.wmonid!,
         icKwa: '%',
         userId: widget.userId2,
         forceRefresh: forceRefresh,
       );
-      if (!mounted) return;
+      if (stale()) return;
       setState(() {
         _catalog = catalog;
         _catalogLoading = false;
         _catalogLoaded = true;
       });
     } on CourseCatalogException catch (e) {
-      if (!mounted) return;
+      if (stale()) return;
       setState(() {
         _catalogLoading = false;
         _catalogError = e.message;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (stale()) return;
       setState(() {
         _catalogLoading = false;
         _catalogError = '개설과목을 불러오지 못했어요.';
@@ -138,6 +142,18 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
     }
   }
 
+  /// 내 시간표 요청 번호. 늦게 온 응답이 지금 화면을 덮어쓰지 않게, 마지막
+  /// 요청의 결과만 쓴다.
+  int _myTimetableRequest = 0;
+
+  /// 받고 있던 내 시간표를 버린다. 학기를 바꾸거나 저장한 시간표를 열 때
+  /// setState 안에서 부른다.
+  void _discardMyTimetableLoad() {
+    _myTimetableRequest++;
+    _myTimetableLoading = false;
+    _myTimetableStatus = MyTimetableStatus.idle;
+  }
+
   /// 내 시간표 응답에 과목 정보가 다 들어 있어 개설과목 조회 없이 그리드를
   /// 채운다. 결과는 [_myTimetableStatus]로 화면 아래 안내(빈 상태/실패+다시
   /// 시도)에 쓰인다.
@@ -146,6 +162,7 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
   /// 것처럼 보여서다. 화면을 열 때의 자동 불러오기에서는 띄우지 않는다.
   Future<void> _loadMyTimetable({bool announce = false}) async {
     if (!_hasFullSession) return;
+    final request = ++_myTimetableRequest;
     setState(() {
       _myTimetableLoading = true;
       _myTimetableStatus = MyTimetableStatus.idle;
@@ -159,7 +176,7 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
         wmonid: widget.wmonid!,
         userId2: widget.userId2!,
       );
-      if (!mounted) return;
+      if (!mounted || request != _myTimetableRequest) return;
       setState(() {
         _confirmedCourses = myTimetable.courses
             .map(PlannedCourse.fromCatalogItem)
@@ -179,7 +196,7 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
       }
     } catch (e) {
       debugPrint('[Timetable] 내 시간표 조회 실패: $e');
-      if (!mounted) return;
+      if (!mounted || request != _myTimetableRequest) return;
       setState(() {
         _myTimetableLoading = false;
         _myTimetableStatus = MyTimetableStatus.failed;
