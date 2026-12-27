@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../services/air_quality_service.dart';
 import '../../services/weather_service.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/weekday_labels.dart';
 import '../../widgets/data_credit.dart';
 import '../../widgets/pressable.dart';
 import '../home/widgets/weather_indicator.dart' show weatherDisplay;
@@ -204,6 +205,8 @@ class WeatherScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 13),
+              _WeeklyCard(days: weather.daily, todayRain: rainProbability),
               const SizedBox(height: 14),
               const DataCredit(
                 links: [
@@ -427,6 +430,100 @@ class _AdviceChip extends StatelessWidget {
           fontWeight: FontWeight.w800,
           height: 1.4,
         ),
+      ),
+    );
+  }
+}
+
+/// 오늘부터 일주일 날씨. 한 줄에 하루씩 요일·그림·비나 눈 올 확률·최저/최고 기온.
+class _WeeklyCard extends StatelessWidget {
+  const _WeeklyCard({required this.days, required this.todayRain});
+
+  final List<DailyWeather> days;
+
+  /// 오늘 줄의 확률. 위쪽 "비 올 확률"과 같게 지나간 시간을 뺀 값이다.
+  final int todayRain;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '일주일 날씨',
+            style: TextStyle(
+              color: AppColors.textSub,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final (i, day) in days.indexed) _dayRow(i, day),
+        ],
+      ),
+    );
+  }
+
+  Widget _dayRow(int index, DailyWeather day) {
+    TextStyle style(Color color, FontWeight weight) =>
+        TextStyle(color: color, fontSize: 14, fontWeight: weight, height: 1.4);
+    final weekday = weekdayLabelsMonFirst[DateTime.parse(day.date).weekday - 1];
+    final icon = _hourIconStyle(day.weatherCode);
+    final rain = index == 0 ? todayRain : day.precipitationProbabilityMax;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Text(switch (index) {
+              0 => '오늘',
+              1 => '내일',
+              _ => '$weekday요일',
+            }, style: style(_darkText, FontWeight.w800)),
+          ),
+          Icon(icon.icon, size: 19, color: icon.color),
+          Expanded(
+            flex: 3,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: Text(
+                '$rain%',
+                style: style(
+                  rain >= _rainyProbability
+                      ? AppColors.blue
+                      : AppColors.textSub,
+                  FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 5,
+            child: Text.rich(
+              TextSpan(
+                text: '${day.tempMin.round()}°',
+                style: style(AppColors.textSub, FontWeight.w700),
+                children: [
+                  const TextSpan(text: '  /  '),
+                  TextSpan(
+                    text: '${day.tempMax.round()}°',
+                    style: style(_darkText, FontWeight.w800),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.right,
+            ),
+          ),
+        ],
       ),
     );
   }

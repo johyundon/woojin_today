@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('오늘 학교 날씨'), findsOneWidget);
-    expect(find.text('20%'), findsOneWidget);
+    expect(find.text('20%'), findsNWidgets(2)); // 확률 칸과 일주일 날씨의 오늘
     expect(find.text('보통'), findsOneWidget); // PM10 40 → 보통
     expect(find.textContaining('Open-Meteo.com'), findsOneWidget);
     expect(find.text('CC BY 4.0'), findsOneWidget);

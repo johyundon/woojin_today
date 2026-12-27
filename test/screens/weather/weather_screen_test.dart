@@ -2,6 +2,7 @@ import 'package:daejin_app/screens/weather/weather_screen.dart';
 import 'package:daejin_app/services/air_quality_service.dart';
 import 'package:daejin_app/services/weather_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 WeatherResponse _weather({int rainProbability = 20}) {
@@ -53,6 +54,15 @@ Future<void> _pump(
 }
 
 void main() {
+  setUpAll(() async {
+    // 테스트 기본 글꼴은 글자가 넓어 실제로는 안 넘치는 곳도 넘친다.
+    final loader = FontLoader('Pretendard');
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+      loader.addFont(rootBundle.load('assets/fonts/Pretendard-$w.otf'));
+    }
+    await loader.load();
+  });
+
   testWidgets('미세먼지 값이 없으면 "-"로 보인다', (tester) async {
     await _pump(tester, _weather());
     expect(find.text('-'), findsOneWidget);
@@ -66,7 +76,7 @@ void main() {
     expect(find.text('14'), findsWidgets); // 숫자와 "°"는 따로 그린다
     expect(find.text('지금 · 구름 많음'), findsOneWidget);
     expect(find.text('최고 18° · 최저 7° · 체감 12°'), findsOneWidget);
-    expect(find.text('20%'), findsOneWidget);
+    expect(find.text('20%'), findsNWidgets(2)); // 확률 칸과 일주일 날씨의 오늘
     expect(find.text('미세먼지'), findsOneWidget);
     expect(find.text('좋음'), findsOneWidget);
     // 10시 기준 +1,+2,+3,+5,+8시간 = 11/12/13/15/18시
@@ -133,12 +143,59 @@ void main() {
 
     // 오후 4시: 남은 시간은 모두 0%라 우산 안내가 없다.
     await pumpAt(16);
-    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('0%'), findsNWidgets(2)); // 일주일 날씨의 오늘도 같다
     expect(find.textContaining('우산'), findsNothing);
 
     // 아침 7시: 남은 시간 중 가장 높은 값은 7시의 82%.
     await pumpAt(7);
-    expect(find.text('82%'), findsOneWidget);
+    expect(find.text('82%'), findsNWidgets(2));
     expect(find.text('비 올 확률 82%, 우산 챙기세요!'), findsOneWidget);
+  });
+
+  testWidgets('맨 아래에 오늘부터 7일 날씨가 보이고, 좁은 폭·큰 글씨에도 넘치지 않는다', (tester) async {
+    tester.view.physicalSize = const Size(320 * 3, 1600 * 3);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final today = _weather();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(fontFamily: 'Pretendard'),
+        home: WeatherScreen(
+          weather: WeatherResponse(
+            currentTemp: today.currentTemp,
+            currentWeatherCode: today.currentWeatherCode,
+            currentPrecipitation: 0,
+            hourly: today.hourly,
+            daily: [
+              today.daily.first,
+              for (var d = 15; d <= 20; d++)
+                DailyWeather(
+                  date: '2026-10-$d',
+                  tempMax: -10,
+                  tempMin: -17,
+                  precipitationSum: 0,
+                  precipitationProbabilityMax: 100,
+                  weatherCode: 73,
+                ),
+            ],
+          ),
+          now: DateTime(2026, 10, 14, 10),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    // 2026년 10월 14일은 수요일이다.
+    for (final label in ['오늘', '내일', '금요일', '토요일', '일요일', '월요일', '화요일']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.text('100%'), findsNWidgets(6));
+    for (final text in ['100%', '-17°  /  -10°']) {
+      final height = tester.getSize(find.text(text).first).height;
+      expect(height, lessThan(30), reason: '$text가 한 줄에 들어간다');
+    }
+    expect(find.text('-17°  /  -10°'), findsNWidgets(6));
   });
 }
