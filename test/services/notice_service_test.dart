@@ -279,6 +279,7 @@ void main() {
           isA<NoticeException>().having((e) => e.isNetwork, 'isNetwork', true),
         ),
       );
+      NoticeService.clearMemoryCache();
       await expectLater(
         NoticeService(
           client: MockClient((_) async => http.Response('err', 500)),
@@ -288,6 +289,7 @@ void main() {
         ),
       );
 
+      NoticeService.clearMemoryCache();
       final log = <http.Request>[];
       await NoticeService(
         client: _server(log, listBody: _list([_row(title: '공지 A')])),
@@ -436,6 +438,65 @@ void main() {
         stale.downloadAttachment(url),
         throwsA(isA<NoticeLoginRequiredException>()),
       );
+    });
+  });
+
+  group('학교에 덜 묻기', () {
+    var now = DateTime(2026, 12, 27, 9);
+    var calls = 0;
+    late Future<http.Response> Function() respond;
+    NoticeService service() => NoticeService(
+      client: MockClient((_) {
+        calls++;
+        return respond();
+      }),
+      now: () => now,
+    );
+    Future<http.Response> list(List<String> rows) async =>
+        http.Response.bytes(utf8.encode(_list(rows)), 200);
+
+    setUp(() {
+      calls = 0;
+      now = DateTime(2026, 12, 27, 9);
+    });
+
+    test('같은 게시판을 동시에 물어도 한 번만 요청한다', () async {
+      respond = () => list([_row(title: '안내')]);
+      final results = await Future.wait([
+        service().fetchNotices(NoticeBoard.academic),
+        service().fetchNotices(NoticeBoard.academic),
+      ]);
+      expect(calls, 1);
+      expect(results.map((r) => r.single.title), ['안내', '안내']);
+    });
+
+    test('방금 실패했으면 30초 동안 다시 묻지 않는다', () async {
+      respond = () async => http.Response('', 503);
+      Future<void> fails({bool forceRefresh = false}) => expectLater(
+        service().fetchNotices(
+          NoticeBoard.academic,
+          forceRefresh: forceRefresh,
+        ),
+        throwsA(isA<NoticeException>()),
+      );
+      await fails();
+      await fails();
+      expect(calls, 1);
+
+      // 다시 시도를 누르면 바로 묻고, 30초가 지나도 다시 묻는다.
+      await fails(forceRefresh: true);
+      expect(calls, 2);
+      now = now.add(const Duration(seconds: 30));
+      respond = () => list([_row(title: '안내')]);
+      expect(await service().fetchNotices(NoticeBoard.academic), hasLength(1));
+      expect(calls, 3);
+    });
+
+    test('빈 목록은 저장하지 않는다', () async {
+      respond = () => list([]);
+      expect(await service().fetchNotices(NoticeBoard.academic), isEmpty);
+      respond = () => list([_row(title: '안내')]);
+      expect(await service().fetchNotices(NoticeBoard.academic), hasLength(1));
     });
   });
 }

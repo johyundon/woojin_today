@@ -5,6 +5,7 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/batched.dart';
 import 'twin_client.dart';
 
 /// T-WIN 성적 조회가 어디서 실패했는지. 로그인 코드를 [TwinClient]로 옮기면서
@@ -156,7 +157,7 @@ class TwinRankService implements TwinRankServiceBase {
     return (myGpa, number('li.grade_same strong'));
   }
 
-  /// 명세 3번. 1페이지에서 전체 인원수를 읽고, 나머지 페이지는 한꺼번에 요청한 뒤
+  /// 명세 3번. 1페이지에서 전체 인원수를 읽고, 나머지 페이지는 세 쪽씩 요청한 뒤
   /// 페이지 순서대로 이어 붙인다.
   Future<(List<double>, int)> _fetchPeers(
     TwinClient twin,
@@ -186,8 +187,8 @@ class TwinRankService implements TwinRankServiceBase {
     final total =
         int.tryParse(_totalCntPattern.firstMatch(first)?.group(1) ?? '') ?? 0;
     final pageCount = total == 0 ? 1 : (total / _pageSize).ceil();
-    final rest = await Future.wait([
-      for (var i = 2; i <= pageCount; i++) page(i),
+    final rest = await runBatched([
+      for (var i = 2; i <= pageCount; i++) () => page(i),
     ]);
     return (
       [

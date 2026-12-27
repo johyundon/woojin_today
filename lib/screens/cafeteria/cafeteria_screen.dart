@@ -210,34 +210,9 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
       );
     }
     if (_loadFailed) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              '학식을 불러오지 못했어요',
-              style: TextStyle(
-                color: AppColors.textSub,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Pressable.effect(
-              child: TextButton(
-                onPressed: _loadMenu,
-                child: const Text(
-                  '다시 시도',
-                  style: TextStyle(
-                    color: AppColors.blue,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
+      return Center(child: _buildLoadError('학식을 불러오지 못했어요'));
     }
+    final incomplete = _menu?.incomplete ?? false;
 
     // 메뉴가 있는 끼니만 구역으로 보여준다(디자인 "중식만 있을 경우"). 하나도
     // 없으면 구역 없이 안내 문구만 가운데에 띄운다(디자인 "학식_데이터 없음").
@@ -246,10 +221,15 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
         if (_itemsFor(meal).isNotEmpty) meal,
     ];
     if (meals.isEmpty) {
-      return const Center(
+      // 못 받은 식당이 있으면 메뉴가 없는 날인지 알 수 없다.
+      if (incomplete) {
+        return Center(child: _buildLoadError('일부 식당 메뉴를 불러오지 못했어요'));
+      }
+      final isToday = _selectedDate == _dateOnly(_now);
+      return Center(
         child: Text(
-          '오늘은 학식이 없어요!',
-          style: TextStyle(
+          isToday ? '오늘은 학식이 없어요!' : '이 날은 학식이 없어요!',
+          style: const TextStyle(
             color: CafeteriaColors.tabText,
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -276,8 +256,41 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
             ],
             _buildMealSection(meals[i], isLast: i == meals.length - 1),
           ],
+          if (incomplete) ...[
+            const SizedBox(height: 16),
+            Center(child: _buildLoadError('일부 식당 메뉴를 불러오지 못했어요')),
+          ],
         ],
       ),
+    );
+  }
+
+  /// "불러오지 못했어요" 한 줄과 다시 시도 버튼.
+  Widget _buildLoadError(String message) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          message,
+          style: const TextStyle(
+            color: AppColors.textSub,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        Pressable.effect(
+          child: TextButton(
+            onPressed: _loadMenu,
+            child: const Text(
+              '다시 시도',
+              style: TextStyle(
+                color: AppColors.blue,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

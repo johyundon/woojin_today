@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/onboarding_screen.dart';
 import 'package:daejin_app/screens/post_login_route.dart';
 import 'package:daejin_app/screens/student_id_login_complete_screen.dart';
@@ -41,6 +42,19 @@ void main() {
       await storage.markOnboardingCompleted(_id);
       final next = await postLoginScreen(userId: _id, storage: storage);
       expect(next, isA<StudentIdLoginCompleteScreen>());
+    });
+
+    test('자동 로그인이면 완료 화면 없이 바로 홈, 약관이 남았으면 약관부터', () async {
+      expect(
+        await postLoginScreen(userId: _id, storage: storage, autoLogin: true),
+        isA<TermsAgreementScreen>(),
+      );
+      await storage.markAccepted(_id);
+      await storage.markOnboardingCompleted(_id);
+      expect(
+        await postLoginScreen(userId: _id, storage: storage, autoLogin: true),
+        isA<HomeScreen>(),
+      );
     });
 
     test('온보딩은 끝냈지만 약관 버전이 바뀌었으면 약관 화면', () async {

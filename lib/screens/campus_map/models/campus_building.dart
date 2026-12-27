@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'geo_point.dart';
 
 /// 캠퍼스 건물 하나(이름 + 실측 위경도 좌표).
@@ -63,6 +65,15 @@ const List<CampusBuilding> campusBuildings = [
   CampusBuilding(name: '국제학관', lat: 37.8707321, lng: 127.1561071),
   CampusBuilding(name: '교수회관', lat: 37.8699074, lng: 127.1575756),
 ];
+
+/// 이보다 멀면 캠퍼스 밖으로 보고 길을 안내하지 않는다. 정문·근처 정류장은
+/// 들어오게 넉넉히 둔다.
+const double offCampusMeters = 2000;
+
+/// [point]에서 가장 가까운 캠퍼스 건물까지의 직선거리(m).
+double metersToCampus(GeoPoint point) => campusBuildings
+    .map((b) => haversineMeters(point, GeoPoint(lat: b.lat, lng: b.lng)))
+    .reduce(math.min);
 
 /// 지도를 누른 자리 [point]에서 가장 가까운 건물. [maxMeters]보다 멀면
 /// 건물이 아닌 곳을 누른 것으로 보고 null.

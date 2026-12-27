@@ -21,6 +21,19 @@ void main() {
     );
   });
 
+  test('내 위치가 학교에서 멀면 걷는 시간 대신 떨어진 거리를 알려 준다', () {
+    expect(
+      routeSheetSubtitle(
+        route: null,
+        originLabel: '내 위치',
+        destinationLabel: '체육관',
+        sameEndpoints: false,
+        farAwayMeters: 40400,
+      ),
+      '학교에서 약 40.4km 떨어져 있어요. 캠퍼스 안에서만 길을 안내해요',
+    );
+  });
+
   test('다른 건물이면 걷는 시간과 거리를 보여 준다', () {
     expect(
       routeSheetSubtitle(

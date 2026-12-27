@@ -17,13 +17,21 @@ import 'student_id_find_screen.dart';
 /// 화면을 한 번 거치고, 이미 동의한 적이 있으면 바로 로그인 완료 화면으로
 /// 넘어간다.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.initialUserId, this.notice});
+  const LoginScreen({
+    super.key,
+    this.initialUserId,
+    this.notice,
+    this.portalLoginService,
+  });
 
   /// 학번 칸에 미리 채워 둘 값(자동 로그인이 비밀번호 오류로 실패했을 때).
   final String? initialUserId;
 
   /// 처음 열 때 오류 칸에 보여줄 안내(자동 로그인 실패 이유).
   final String? notice;
+
+  /// 테스트에서 가짜 서비스를 넣을 때 쓴다(없으면 실제 서비스).
+  final PortalLoginServiceBase? portalLoginService;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -37,7 +45,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _autoLogin = true;
 
-  final _portalLoginService = ServiceFactory.portalLogin();
+  late final _portalLoginService =
+      widget.portalLoginService ?? ServiceFactory.portalLogin();
 
   @override
   void initState() {
@@ -114,8 +123,24 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// 자동 로그인을 끄면 전에 저장해 둔 계정도 바로 지운다. 남겨 두면 다음에 앱을
+  /// 켤 때 그 계정으로 로그인된다.
+  void _onAutoLoginChanged(bool value) {
+    setState(() => _autoLogin = value);
+    if (!value) _clearStoredAccount();
+  }
+
+  Future<void> _clearStoredAccount() async {
+    try {
+      await CredentialStorage().clear();
+    } catch (e) {
+      debugPrint('[CredentialStorage] 저장된 계정 지우기 실패: $e');
+    }
+  }
+
   Future<void> _onSubmit() async {
-    final userId = _idController.text;
+    // 자동 완성이나 붙여넣기로 앞뒤에 공백이 붙는 일이 있다.
+    final userId = _idController.text.trim();
     final userPwd = _passwordController.text;
     final hasInput = userId.isNotEmpty && userPwd.isNotEmpty;
     if (!hasInput) {
@@ -158,6 +183,8 @@ class _LoginScreenState extends State<LoginScreen> {
           // 자동 재로그인만 안 될 뿐이므로 로그만 남기고 진행한다.
           debugPrint('[CredentialStorage] 자격증명 저장 실패: $e');
         }
+      } else {
+        await _clearStoredAccount();
       }
       if (!mounted) return;
 
@@ -283,6 +310,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 비밀번호 앱이 학번과 비밀번호를 한 번에 채울 수 있게 묶는다. 저장할지는
+    // "자동 로그인"으로 정하므로 따로 저장하라고 묻지는 않는다.
+    return AutofillGroup(
+      onDisposeAction: AutofillContextAction.cancel,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     // 키가 작은 화면(예 360x640)에서는 제목을 가리지 않도록 마스코트를 줄인다.
@@ -363,6 +399,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   icon: Icons.badge_rounded,
                                   label: '학번',
                                   controller: _idController,
+                                  keyboardType: TextInputType.number,
+                                  textInputAction: TextInputAction.next,
+                                  autofillHints: const [AutofillHints.username],
                                   valueStyle: const TextStyle(
                                     color: AppColors.textStrong,
                                     fontSize: 16,
@@ -377,6 +416,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   label: '비밀번호',
                                   controller: _passwordController,
                                   obscureText: _obscurePassword,
+                                  textInputAction: TextInputAction.done,
+                                  autofillHints: const [AutofillHints.password],
+                                  onSubmitted: (_) {
+                                    if (!_isLoading) _onSubmit();
+                                  },
                                   valueStyle: TextStyle(
                                     color: AppColors.textStrong,
                                     fontSize: _obscurePassword ? 17 : 16,
@@ -441,9 +485,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                                       const WidgetStatePropertyAll(
                                                         Colors.transparent,
                                                       ),
-                                                  onChanged: (v) => setState(
-                                                    () => _autoLogin = v,
-                                                  ),
+                                                  onChanged:
+                                                      _onAutoLoginChanged,
                                                 ),
                                               ),
                                             ),
@@ -626,7 +669,11 @@ class _LoginField extends StatefulWidget {
     required this.label,
     required this.controller,
     required this.valueStyle,
+    required this.textInputAction,
+    required this.autofillHints,
     this.obscureText = false,
+    this.keyboardType,
+    this.onSubmitted,
     this.trailing,
   });
 
@@ -634,7 +681,11 @@ class _LoginField extends StatefulWidget {
   final String label;
   final TextEditingController controller;
   final TextStyle valueStyle;
+  final TextInputAction textInputAction;
+  final List<String> autofillHints;
   final bool obscureText;
+  final TextInputType? keyboardType;
+  final ValueChanged<String>? onSubmitted;
   final Widget? trailing;
 
   @override
@@ -715,6 +766,12 @@ class _LoginFieldState extends State<_LoginField> {
                     focusNode: _focusNode,
                     obscureText: widget.obscureText,
                     obscuringCharacter: '•',
+                    keyboardType: widget.keyboardType,
+                    textInputAction: widget.textInputAction,
+                    autofillHints: widget.autofillHints,
+                    onSubmitted: widget.onSubmitted,
+                    autocorrect: false,
+                    enableSuggestions: false,
                     cursorColor: AppColors.blue,
                     cursorWidth: 2,
                     style: widget.valueStyle,

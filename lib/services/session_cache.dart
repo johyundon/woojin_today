@@ -24,6 +24,11 @@ class SessionCache {
   static final Map<String, List<CourseCatalogItem>> _courseCatalogCache = {};
   static final Map<String, MyTimetableResponse> _myTimetableCache = {};
 
+  /// 개설과목이 비어 왔을 때 그 시각. 빈 목록은 [_emptyCatalogRetryAfter]
+  /// 동안만 기억하고, 그 뒤에는 다시 물어본다.
+  static final Map<String, DateTime> _emptyCatalogAt = {};
+  static const _emptyCatalogRetryAfter = Duration(minutes: 10);
+
   /// 아직 응답을 기다리는 요청. 끝나면(성공이든 실패든) 지운다.
   static final Map<String, Future<Object>> _inFlight = {};
 
@@ -49,8 +54,10 @@ class SessionCache {
   /// 로그인 화면·자동 로그인(스플래시)에서 채우고 [clear]로 지운다.
   static String? homepageCookie;
 
-  /// 가장 최근에 받은 내 시간표. 로그인 정보가 없는 화면(캠퍼스 지도 검색의
-  /// "오늘 수업" 등)이 홈에서 이미 받아 둔 시간표를 다시 쓰려고 둔다.
+  /// 이번 학기 내 시간표. 로그인 정보가 없는 화면(캠퍼스 지도 검색의 "오늘
+  /// 수업" 등)이 이미 받아 둔 시간표를 다시 쓰려고 둔다. 시간표 화면에서 다른
+  /// 학기를 보기만 해도 바뀌면 안 되므로, 이번 학기를 받은 화면(홈·시간표)이
+  /// 직접 채운다.
   static MyTimetableResponse? lastMyTimetable;
 
   /// 방학·계절학기 기간에 지금 듣는 과목(계절학기 과목, 안 들으면 빈 목록).
@@ -109,6 +116,11 @@ class SessionCache {
     if (!forceRefresh) {
       final cached = _courseCatalogCache[key];
       if (cached != null) return cached;
+      final emptyAt = _emptyCatalogAt[key];
+      if (emptyAt != null &&
+          DateTime.now().difference(emptyAt) < _emptyCatalogRetryAfter) {
+        return const [];
+      }
     }
     return _shareInFlight('courseCatalog:$key', forceRefresh, () async {
       final result = await service.fetchCourseCatalog(
@@ -122,7 +134,11 @@ class SessionCache {
         // 다시 시도처럼 새로 받으라는 요청이면 기기에 저장된 목록도 건너뛴다.
         forceRefresh: forceRefresh,
       );
-      _courseCatalogCache[key] = result;
+      if (result.isEmpty) {
+        _emptyCatalogAt[key] = DateTime.now();
+      } else {
+        _courseCatalogCache[key] = result;
+      }
       return result;
     });
   }
@@ -152,7 +168,6 @@ class SessionCache {
         userId2: userId2,
       );
       _myTimetableCache[key] = result;
-      lastMyTimetable = result;
       return result;
     });
   }
@@ -162,6 +177,7 @@ class SessionCache {
   static void clear() {
     _studentInfoCache.clear();
     _courseCatalogCache.clear();
+    _emptyCatalogAt.clear();
     _myTimetableCache.clear();
     _inFlight.clear();
     lastMyTimetable = null;

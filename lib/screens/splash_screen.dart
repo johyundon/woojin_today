@@ -12,7 +12,7 @@ import 'login_screen.dart';
 import 'post_login_route.dart';
 
 /// 스플래시 화면 ("우진이의 하루" v7 디자인 00).
-/// 파란 그라데이션 배경 + 마스코트를 2초간 보여주는 동안, 저장된 로그인 자격증명이
+/// 파란 그라데이션 배경 + 마스코트를 최소 1초 보여주는 동안, 저장된 로그인 자격증명이
 /// 있으면 조용히 재로그인을 시도한다. 성공하면 로그인 화면을 거치지
 /// 않고 로그인 후 화면(post_login_route.dart)으로, 저장된 값이 없거나 재로그인에 실패하면
 /// 로그인 화면으로 이동한다.
@@ -41,7 +41,7 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _attemptAutoLogin() async {
-    // 스플래시를 최소 2초간 보여주는 동안 재로그인 시도를 병렬로 진행해,
+    // 스플래시를 최소 1초 보여주는 동안 재로그인 시도를 병렬로 진행해,
     // 로그인 응답이 빨라도 화면이 번쩍이지 않고 느려도 추가로 기다린다.
     // Timer로 직접 만들어 dispose() 시 취소할 수 있게 한다(그냥
     // Future.delayed를 쓰면 위젯이 일찍 dispose돼도 타이머가 계속 남는다).
@@ -77,13 +77,14 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
     if (loginSucceeded && result != null) {
       SessionCache.homepageCookie = result.homepageCookie;
-      // 보통은 바로 로그인 완료 화면이지만, 약관 버전이 바뀌었거나 온보딩을
+      // 보통은 바로 홈이지만, 약관 버전이 바뀌었거나 온보딩을
       // 끝내지 않은 학번이면 그 화면부터 보여준다.
       final next = await postLoginScreen(
         userId: credentials.userId,
         jsessionId: result.jsessionId,
         wmonid: result.wmonid,
         userId2: result.userId2,
+        autoLogin: true,
       );
       if (!mounted) return;
       Navigator.of(context)
@@ -125,7 +126,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _startMinDisplayTimer() {
     final completer = Completer<void>();
-    _minDisplayTimer = Timer(const Duration(seconds: 2), () {
+    _minDisplayTimer = Timer(const Duration(seconds: 1), () {
       if (!completer.isCompleted) completer.complete();
     });
     return completer.future;

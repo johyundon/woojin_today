@@ -39,6 +39,7 @@ Future<void> _saveDefaultReminder(WidgetTester tester) async {
 class _RecordingIosPlatform extends IOSFlutterLocalNotificationsPlugin {
   final scheduled = <int, DateTime>{};
   final cancelled = <int>{};
+  bool granted = true;
 
   @override
   Future<bool?> requestPermissions({
@@ -49,7 +50,7 @@ class _RecordingIosPlatform extends IOSFlutterLocalNotificationsPlugin {
     bool critical = false,
     bool carPlay = false,
     bool providesAppNotificationSettings = false,
-  }) async => true;
+  }) async => granted;
 
   @override
   Future<void> zonedSchedule({
@@ -175,9 +176,7 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
   });
 
-  testWidgets('넓은 화면(펼친 듀오)에서는 그날 일정 목록이 달력 오른쪽에 나란히 보인다', (
-    tester,
-  ) async {
+  testWidgets('넓은 화면(펼친 듀오)에서는 그날 일정 목록이 달력 오른쪽에 나란히 보인다', (tester) async {
     tester.view.physicalSize = const Size(951, 669);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -1105,6 +1104,64 @@ void main() {
 
         expect(platform.active, isEmpty);
         expect(await CalendarEventStorage().loadAll(), isEmpty);
+      });
+    });
+
+    testWidgets('권한이 꺼져 알림을 못 바꾸면 화면도 걸려 있던 알림도 예전 그대로다', (tester) async {
+      final platform = _RecordingIosPlatform();
+      FlutterLocalNotificationsPlatform.instance = platform;
+      await _withIosPlatform(() async {
+        await pumpWithMyEvent(tester, days: const [], daysAhead: 2);
+        await _saveDefaultReminder(tester);
+        final before = platform.active;
+        expect(before, hasLength(1));
+
+        platform.granted = false;
+        await tester.tap(find.byIcon(Icons.notifications_active));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('1일 전'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('저장'));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('알림 권한을 허용해주세요'), findsOneWidget);
+        expect(platform.active, before);
+        final saved = await CalendarEventStorage().loadAll();
+        expect(saved.single.reminderDaysBefore, [0]);
+      });
+    });
+
+    testWidgets('다른 달에 일정을 추가하면 그 달 학사일정도 받는다', (tester) async {
+      await _withIosPlatform(() async {
+        final schedule = _FakeSchedule();
+        await _pump(tester, schedule: schedule);
+        final now = DateTime.now();
+        final next = DateTime(now.year, now.month + 1, 2);
+        const sunFirst = ['일', '월', '화', '수', '목', '금', '토'];
+
+        await tester.tap(find.byIcon(Icons.add_rounded));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, '스터디');
+        await tester.tap(
+          find
+              .text('${now.month}.${now.day} ${sunFirst[now.weekday % 7]}')
+              .first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.chevron_right_rounded).last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('2').last);
+        await tester.pump();
+        await tester.tap(find.text('저장'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('저장하기'));
+        await tester.pumpAndSettle();
+
+        expect(_card('스터디'), findsOneWidget);
+        expect(schedule.requested, [
+          '${now.year}-${now.month}',
+          '${next.year}-${next.month}',
+        ]);
       });
     });
 

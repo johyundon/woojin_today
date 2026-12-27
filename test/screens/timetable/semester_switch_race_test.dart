@@ -138,6 +138,13 @@ void main() {
     expect(_shown(tester), ['내과목2025-2']);
   });
 
+  testWidgets('다른 학기를 봐도 캠퍼스맵의 "오늘 수업"은 이번 학기 그대로다', (tester) async {
+    await _pump(tester, _FakeCatalog(), _FakeMyTimetable());
+    await _switchTo(tester, '2026년 2학기', '2026년 1학기');
+    expect(_shown(tester), ['내과목2026-1']);
+    expect(SessionCache.currentCourses.map((c) => c.courseName), ['내과목2026-2']);
+  });
+
   testWidgets('늦게 온 이전 학기의 실패는 지금 학기에 안내하지 않는다', (tester) async {
     final mine = _FakeMyTimetable();
     final late = mine.slow['2026-1'] = Completer();

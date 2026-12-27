@@ -42,7 +42,11 @@ class CampusMapScreen extends StatefulWidget {
     this.initialSelectedBuilding,
     this.initialRouteClasses,
     this.initialRoomCodes = const {},
+    this.locationService,
   });
+
+  /// 테스트에서 가짜 위치를 넣을 때 쓴다(없으면 실제 위치).
+  final CurrentLocationService? locationService;
 
   final String? initialOriginBuilding;
   final String? initialDestinationBuilding;
@@ -121,7 +125,12 @@ String? routeSheetSubtitle({
   required String? originLabel,
   required String? destinationLabel,
   required bool sameEndpoints,
+  double? farAwayMeters,
 }) {
+  if (farAwayMeters != null) {
+    final km = (farAwayMeters / 1000).toStringAsFixed(1);
+    return '학교에서 약 ${km}km 떨어져 있어요. 캠퍼스 안에서만 길을 안내해요';
+  }
   if (sameEndpoints) return '출발지와 도착지가 같은 건물이에요';
   if (route != null) {
     return '걸어서 ${route.walkMinutes}분 · ${route.distanceMeters.round()}m';
@@ -133,7 +142,8 @@ String? routeSheetSubtitle({
 
 class _CampusMapScreenState extends State<CampusMapScreen> {
   final _routeService = CampusRouteService();
-  final _locationService = const CurrentLocationService();
+  late final CurrentLocationService _locationService =
+      widget.locationService ?? const CurrentLocationService();
 
   KakaoMapController? _mapController;
 
@@ -187,6 +197,16 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   bool get _sameEndpoints {
     final origin = _originPoint;
     return origin != null && origin == _destinationPoint;
+  }
+
+  /// 출발·도착이 "내 위치"인데 캠퍼스 밖 멀리 있으면 캠퍼스까지의 거리(m).
+  /// 길 자료가 캠퍼스 안뿐이라, 그대로 계산하면 직선으로 "걸어서 606분"처럼
+  /// 나왔다.
+  double? get _farAwayMeters {
+    final me = _myLocation;
+    if (me == null || (!_originIsMe && !_destinationIsMe)) return null;
+    final meters = metersToCampus(me);
+    return meters > offCampusMeters ? meters : null;
   }
 
   GeoPoint? _pointOf(CampusBuilding? b) =>
@@ -245,15 +265,19 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       }
       setState(() => _locating = true);
     }
-    final location = await _locationService.current();
+    final (:point, :problem) = await _locationService.current();
+    final location = point;
     if (!mounted) return;
     if (moveCamera) setState(() => _locating = false);
     if (location == null) {
       if (moveCamera) {
+        final (title, message) = locationProblemText(
+          problem ?? LocationProblem.notFound,
+        );
         showTopBanner(
           context,
-          title: '현재 위치를 알 수 없어요',
-          message: '설정에서 위치 권한을 켜 주세요.',
+          title: title,
+          message: message,
           icon: Icons.location_off_rounded,
         );
       }
@@ -284,6 +308,15 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     final origin = _originPoint;
     final destination = _destinationPoint;
     setState(() => _sheetHidden = false);
+    if (_farAwayMeters != null) {
+      // 캠퍼스 길 자료로는 안내할 수 없다. 건물 쪽 지도는 보여 준다.
+      setState(() => _route = null);
+      final point = _originIsMe ? destination : origin;
+      if (point != null) {
+        await _panTo(point.lat, point.lng, zoomLevel: campusBuildingZoomLevel);
+      }
+      return;
+    }
     if (origin != null && origin == destination) {
       setState(() => _route = null);
       await _panTo(origin.lat, origin.lng, zoomLevel: campusBuildingZoomLevel);
@@ -490,11 +523,23 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     await _fetchRoute();
   }
 
+  /// 시간표 등에서 바로 길안내로 들어왔는지.
+  bool get _openedAsRoute =>
+      widget.initialOriginBuilding != null ||
+      widget.initialDestinationBuilding != null;
+
+  void _onSystemBack() {
+    if (_pickerTarget != _PickerTarget.none) {
+      _closePicker();
+    } else {
+      _onRouteBack();
+    }
+  }
+
   /// 길안내 화면의 뒤로가기. 시간표에서 바로 길안내로 들어왔으면 지도를
   /// 닫고, 지도 안에서 길안내로 넘어왔으면 기본 화면으로 돌아간다.
   void _onRouteBack() {
-    if (widget.initialOriginBuilding != null ||
-        widget.initialDestinationBuilding != null) {
+    if (_openedAsRoute) {
       Navigator.of(context).pop();
       return;
     }
@@ -809,10 +854,24 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     originLabel: _originLabel,
     destinationLabel: _destinationLabel,
     sameEndpoints: _sameEndpoints,
+    farAwayMeters: _farAwayMeters,
   );
 
   @override
   Widget build(BuildContext context) {
+    // 휴대폰의 뒤로가기도 위쪽 뒤로 버튼처럼, 지도 안에서 연 것부터 닫는다.
+    return PopScope(
+      canPop:
+          _pickerTarget == _PickerTarget.none &&
+          (!_isRouteMode || _openedAsRoute),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onSystemBack();
+      },
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final route = _route;
     final selected = _selectedBuilding;
     _scheduleHeaderMeasurement();
@@ -923,7 +982,10 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                       '',
                   subtitle: _routeSubtitle(route),
                   onClose: () => setState(() => _sheetHidden = true),
-                  showButton: route == null && !_sameEndpoints,
+                  showButton:
+                      route == null &&
+                      !_sameEndpoints &&
+                      _farAwayMeters == null,
                   onShowRoute: _originPoint != null && _destinationPoint != null
                       ? _showRoute
                       : null,

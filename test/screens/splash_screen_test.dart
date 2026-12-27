@@ -52,7 +52,7 @@ Future<void> _pumpSplash(
       home: SplashScreen(portalLoginService: login, credentialStorage: storage),
     ),
   );
-  // 스플래시는 최소 2초 보인다.
+  // 스플래시는 최소 1초 보인다.
   await tester.pump(const Duration(seconds: 3));
   await tester.pumpAndSettle();
 }

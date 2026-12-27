@@ -1,10 +1,10 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:nsd/nsd.dart' as nsd;
 
 import '../../../theme/app_colors.dart';
+import '../../../widgets/mascot_sticker.dart';
 import '../fileshare_colors.dart';
 
 /// 발견된 사람들을 가운데 원 바깥 타원 둘레에 배치한 레이더 시각화(v7).
@@ -42,11 +42,7 @@ class RadarView extends StatelessWidget {
                 ),
                 child: Transform.translate(
                   offset: const Offset(0, 8),
-                  child: SvgPicture.asset(
-                    'assets/images/mascot_wave.svg',
-                    width: 50,
-                    height: 62,
-                  ),
+                  child: const MascotImage(width: 50),
                 ),
               ),
               for (var i = 0; i < peers.length; i++)

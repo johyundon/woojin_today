@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,6 +16,7 @@ import '../calendar/widgets/ringing_bell.dart';
 import '../../widgets/mascot_sticker.dart';
 import 'models/notice_item.dart';
 import 'services/notice_body_cache.dart';
+import 'services/notice_bookmark_storage.dart';
 import 'services/notice_read_storage.dart';
 import 'widgets/notice_list_card.dart';
 
@@ -98,18 +101,31 @@ class _NoticeScreenState extends State<NoticeScreen> {
   /// null이면 "전체".
   NoticeTag? _filter;
   bool _notifyEnabled = false;
+  final _bookmarkStorage = NoticeBookmarkStorage();
+  late final Future<void> _bookmarksLoaded;
   final Set<String> _bookmarked = {};
   final Set<String> _read = {};
 
   @override
   void dispose() {
+    _bodySearchTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
+  /// 본문까지 찾기 시작하는 최소 글자 수와, 입력을 멈춘 뒤 기다리는 시간.
+  static const _minBodyQueryLength = 2;
+  static const _bodySearchDelay = Duration(milliseconds: 500);
+  Timer? _bodySearchTimer;
+
+  bool get _wantsBodies => mounted && _query.length >= _minBodyQueryLength;
+
+  /// 제목은 바로 찾는다. 본문은 공지 수만큼 학교에 요청해야 해서, 두 글자 이상
+  /// 쓰고 잠깐 멈췄을 때만 받는다.
   void _onQueryChanged(String value) {
     setState(() => _query = value.trim());
-    if (_query.isNotEmpty) _loadBodies();
+    _bodySearchTimer?.cancel();
+    if (_wantsBodies) _bodySearchTimer = Timer(_bodySearchDelay, _loadBodies);
   }
 
   /// 처음 검색할 때 한 번, 목록 공지의 본문을 받아 둔다(저장된 건 다시 받지
@@ -129,6 +145,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
       onProgress: () {
         if (mounted) setState(() {});
       },
+      shouldContinue: () => _wantsBodies,
     );
     if (mounted) setState(() => _bodiesLoading = false);
   }
@@ -145,6 +162,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
   @override
   void initState() {
     super.initState();
+    _bookmarksLoaded = _loadBookmarks();
     _loadRead();
     _loadNotices();
     _loadNotifySetting();
@@ -198,6 +216,22 @@ class _NoticeScreenState extends State<NoticeScreen> {
     setState(() => _read.addAll(read));
   }
 
+  Future<void> _loadBookmarks() async {
+    final saved = await _bookmarkStorage.load();
+    if (!mounted) return;
+    setState(() => _bookmarked.addAll(saved));
+  }
+
+  Future<void> _toggleBookmark(NoticeItem notice) async {
+    // 저장된 북마크를 읽기 전에 누르면 예전 북마크를 덮어쓰므로 기다린다.
+    await _bookmarksLoaded;
+    if (!mounted) return;
+    setState(() {
+      if (!_bookmarked.remove(notice.key)) _bookmarked.add(notice.key);
+    });
+    await _bookmarkStorage.save(_bookmarked);
+  }
+
   void _markRead(NoticeItem notice) {
     if (!_read.add(notice.key)) return;
     setState(() {});
@@ -224,11 +258,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
       bookmarked: _bookmarked.contains(notice.key),
       unread: _isUnread(notice),
       detailService: _service,
-      onBookmarkTap: () => setState(() {
-        if (!_bookmarked.remove(notice.key)) {
-          _bookmarked.add(notice.key);
-        }
-      }),
+      onBookmarkTap: () => _toggleBookmark(notice),
       onOpened: () => _markRead(notice),
     );
   }

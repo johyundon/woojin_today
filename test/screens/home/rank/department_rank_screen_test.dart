@@ -190,6 +190,30 @@ void main() {
     expect(service.calls.last['forceRefresh'], true);
   });
 
+  testWidgets('새로고침이 실패해도 보고 있던 등수는 그대로 둔다', (tester) async {
+    final service = _FakeTwin();
+    await _pump(tester, service: service);
+
+    service.failure = TwinRankFailure.network;
+    await tester.fling(find.text('저 몇 등이에요?'), const Offset(0, 400), 1000);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('새로 불러오지 못했어요'), findsOneWidget);
+    expect(find.text('학과 6명 중'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3)); // 배너가 사라질 때까지
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('저장된 비밀번호가 바뀌었으면 학번을 채운 입력 칸을 보여준다', (tester) async {
+    await _pump(
+      tester,
+      service: _FakeTwin(failure: TwinRankFailure.loginFailed),
+    );
+    expect(find.text('학번과 비밀번호가 필요해요'), findsOneWidget);
+    expect(find.text('20240001'), findsOneWidget);
+  });
+
   testWidgets('작은 화면(360w)에서도 넘치지 않는다', (tester) async {
     await _pump(tester, service: _FakeTwin(), w: 360);
     expect(tester.takeException(), isNull);

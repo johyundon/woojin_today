@@ -48,6 +48,11 @@ mixin TimetableSaveLoadMixin on TimetableDataLoadingMixin {
     await _loadSavedCount();
     if (selected == null || !mounted) return;
     setState(() {
+      if (_year != selected.year || _semester != selected.semester) {
+        // 다른 학기의 교양 영역이 과목 칸·필터에 남지 않게 비운다.
+        _filters.areaByCourse = const {};
+        _electiveAreasFor = null;
+      }
       _year = selected.year;
       _semester = selected.semester;
       _confirmedCourses = selected.courses;

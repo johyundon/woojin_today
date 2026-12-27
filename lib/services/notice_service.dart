@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../screens/notice/models/notice_item.dart';
 import 'host_cookie_jar.dart';
+import 'http_timeout.dart';
 import 'school_request_constants.dart';
 
 /// 실제 데이터로 연결된 게시판(명세: 상세_2 "공지" 5·7번, 06 종합강의시간표).
@@ -167,6 +168,16 @@ class NoticeService implements NoticeServiceBase {
   /// 로그인이 필요한 게시판 글에 달린 첨부파일 주소.
   static final Set<String> _loginAttachmentUrls = {};
 
+  /// 게시판 → 지금 받고 있는 목록. 홈의 알림 점과 배너가 거의 동시에 물어도
+  /// 학교에는 한 번만 요청한다.
+  static final Map<NoticeBoard, Future<List<NoticeItem>>> _inFlight = {};
+
+  /// 게시판 → 방금 실패한 시각과 오류. [failureCooldown] 동안은 다시 묻지 않고
+  /// 같은 오류로 끝낸다. 학교 서버가 멈춘 날 홈을 열면 게시판마다 세 번씩
+  /// 물어보며 1분 넘게 기다렸다(2026-12-27 확인).
+  static final Map<NoticeBoard, (DateTime, NoticeException)> _failures = {};
+  static const failureCooldown = Duration(seconds: 30);
+
   /// 로그인 없이 받으면 오는 안내 문구(상태 코드는 200).
   static const _noPermissionText = '접근 권한이 없습니다';
 
@@ -178,6 +189,8 @@ class NoticeService implements NoticeServiceBase {
   @visibleForTesting
   static void clearMemoryCache() {
     _detailCache.clear();
+    _inFlight.clear();
+    _failures.clear();
     _loginDetailPaths.clear();
     _loginAttachmentUrls.clear();
   }
@@ -195,6 +208,31 @@ class NoticeService implements NoticeServiceBase {
     if (board.requiresLogin && _loginCookies.isEmpty) {
       throw const NoticeLoginRequiredException();
     }
+    if (!forceRefresh) {
+      final pending = _inFlight[board];
+      if (pending != null) return pending;
+      if (_failures[board] case (final at, final error)
+          when _now().difference(at) < failureCooldown) {
+        throw error;
+      }
+    }
+    final request = _fetchList(board, key);
+    _inFlight[board] = request;
+    try {
+      final items = await request;
+      _failures.remove(board);
+      return items;
+    } on NoticeLoginRequiredException {
+      rethrow; // 다시 로그인하면 바로 풀리므로 기억하지 않는다.
+    } on NoticeException catch (e) {
+      _failures[board] = (_now(), e);
+      rethrow;
+    } finally {
+      if (identical(_inFlight[board], request)) _inFlight.remove(board);
+    }
+  }
+
+  Future<List<NoticeItem>> _fetchList(NoticeBoard board, String key) async {
     final body = await _get(
       '$_base${board.path}',
       withLogin: board.requiresLogin,
@@ -203,7 +241,8 @@ class NoticeService implements NoticeServiceBase {
       throw const NoticeLoginRequiredException();
     }
     final items = parseList(body, board);
-    await _writeStored(key, items);
+    // 빈 목록은 학교가 잠깐 빈 페이지를 준 것일 수 있어 저장하지 않는다.
+    if (items.isNotEmpty) await _writeStored(key, items);
     return _remember(board, items);
   }
 
@@ -389,9 +428,7 @@ class NoticeService implements NoticeServiceBase {
 
       final http.Response response;
       try {
-        response = await http.Response.fromStream(
-          await _client.send(request).timeout(const Duration(seconds: 15)),
-        );
+        response = await sendWithTimeout(_client, request);
       } catch (e) {
         throw NoticeException('네트워크 오류: $e', isNetwork: true);
       }
@@ -419,8 +456,11 @@ class NoticeService implements NoticeServiceBase {
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final savedAt = DateTime.parse(json['savedAt'] as String);
       if (_now().difference(savedAt) >= cacheDuration) return null;
+      final stored = json['items'] as List<dynamic>;
+      // 예전 버전이 저장해 둔 빈 목록은 없는 것으로 본다.
+      if (stored.isEmpty) return null;
       return [
-        for (final e in json['items'] as List<dynamic>)
+        for (final e in stored)
           NoticeItem(
             title: e['title'] as String,
             author: e['author'] as String,

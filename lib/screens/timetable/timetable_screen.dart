@@ -463,9 +463,7 @@ class _TimetableScreenState extends State<TimetableScreen>
     if (_hasSession) {
       _loadCatalog();
     }
-    if (_hasFullSession) {
-      _loadMyTimetable();
-    }
+    _loadInitialTimetable();
   }
 
   @override
@@ -757,6 +755,18 @@ class _TimetableScreenState extends State<TimetableScreen>
 
   @override
   Widget build(BuildContext context) {
+    // 시간표 만들기 중에 휴대폰의 뒤로가기를 누르면 화면을 통째로 나가 담은
+    // 과목이 말없이 사라졌다. 위쪽 뒤로 버튼과 똑같이 처리한다.
+    return PopScope(
+      canPop: !_editMode,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onEditBack();
+      },
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final now = _now();
     // 거의 흰 바탕이라 상태 표시줄 글자를 어둡게 둔다(앱 테마는 아직 어두운 테마).
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -1100,7 +1110,9 @@ class _TimetableScreenState extends State<TimetableScreen>
   String? _areaOf(CourseCatalogItem item) =>
       _filters.areaByCourse['${item.courseCode}-${item.section}'];
 
-  Widget _buildResultsList() {
+  /// 과목 목록 대신 보여 줄 것(불러오는 중·실패·결과 없음). 목록을 보여 줄 수
+  /// 있으면 null.
+  Widget? _buildResultsStatus() {
     if (!_hasSession) {
       return const Center(
         child: Padding(
@@ -1148,8 +1160,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       );
     }
 
-    final results = _filteredResults;
-    if (results.isEmpty) {
+    if (_filteredResults.isEmpty) {
       return const Center(
         child: Text(
           '검색 결과가 없어요',
@@ -1157,20 +1168,34 @@ class _TimetableScreenState extends State<TimetableScreen>
         ),
       );
     }
+    return null;
+  }
+
+  Widget _buildResultsList() {
+    final status = _buildResultsStatus();
+    final pinned = _useFigmaTopBar ? _pinnedCourse : null;
+    if (status != null && pinned == null) return status;
 
     if (_useFigmaTopBar) {
       // 격자에서 고른 과목은 (목록 아래쪽에 있어도) 맨 위로 올려 펼쳐 둔다.
-      final pinned = _pinnedCourse;
+      // 개설과목을 못 받았거나 아직 안 나온 학기여도 고른 과목은 보여 준다.
       final pinnedKey = pinned == null ? null : _courseKey(pinned);
       final items = [
         ?pinned,
-        ...results.where((r) => _courseKey(r) != pinnedKey),
+        if (status == null)
+          ..._filteredResults.where((r) => _courseKey(r) != pinnedKey),
       ];
       return ListView.builder(
         controller: _resultsScroll,
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
-        itemCount: items.length,
+        itemCount: items.length + (status == null ? 0 : 1),
         itemBuilder: (context, index) {
+          if (index == items.length) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: status,
+            );
+          }
           final item = items[index];
           final key = _courseKey(item);
           final expanded = _expandedCourseKey == key;
@@ -1192,6 +1217,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       );
     }
 
+    final results = _filteredResults;
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
       itemCount: results.length,

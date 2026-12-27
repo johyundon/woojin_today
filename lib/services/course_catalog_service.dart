@@ -170,6 +170,9 @@ class CourseCatalogService implements CourseCatalogServiceBase {
   // 명세: "각 행의 직계 자식 td가 14개 미만이면 폐기".
   static const _minColumnCount = 14;
 
+  /// 응답이 이 글자 수를 넘으면 다른 스레드에서 읽는다.
+  static const _backgroundParseLength = 100000;
+
   final http.Client _client;
   final DateTime Function() _now;
 
@@ -247,13 +250,19 @@ class CourseCatalogService implements CourseCatalogServiceBase {
 
     final List<CourseCatalogItem> items;
     try {
-      items = _parse(body);
+      // 전체 목록(약 1.3MB, 1,500과목)은 읽는 데 오래 걸려 화면이 멈칫하므로
+      // 다른 스레드에서 읽는다.
+      items = body.length < _backgroundParseLength
+          ? _parse(body)
+          : await compute(_parse, body);
     } on CourseCatalogParseException {
       rethrow;
     } catch (e) {
       throw CourseCatalogParseException('응답 구조가 예상과 다릅니다: $e');
     }
-    await _writeStored(storeKey, items);
+    // 빈 목록은 저장하지 않는다. 학교가 잠깐 빈 페이지를 주거나 아직 시간표를
+    // 올리지 않은 것이라, 하루 동안 "아직 안 나왔어요"에 갇히지 않게 한다.
+    if (items.isNotEmpty) await _writeStored(storeKey, items);
     return items;
   }
 
@@ -264,10 +273,10 @@ class CourseCatalogService implements CourseCatalogServiceBase {
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final savedAt = DateTime.parse(json['savedAt'] as String);
       if (_now().difference(savedAt) >= cacheDuration) return null;
-      return [
-        for (final row in json['items'] as List<dynamic>)
-          itemFromRow(row as List<dynamic>),
-      ];
+      final rows = json['items'] as List<dynamic>;
+      // 예전 버전이 저장해 둔 빈 목록은 없는 것으로 본다.
+      if (rows.isEmpty) return null;
+      return [for (final row in rows) itemFromRow(row as List<dynamic>)];
     } catch (e) {
       // 저장된 값을 못 읽어도 서버에서 새로 받으면 되므로 조회를 막지 않는다.
       debugPrint('[CourseCatalog] 저장된 목록 읽기 실패: $e');
@@ -375,7 +384,7 @@ class CourseCatalogService implements CourseCatalogServiceBase {
     }
   }
 
-  List<CourseCatalogItem> _parse(String body) {
+  static List<CourseCatalogItem> _parse(String body) {
     final document = html_parser.parse(body);
     // "tr[class^=tr_a]" prefix 매칭 — tr_a0_chrm/tr_a1_chrm은 걸리고
     // 헤더행 tr_chrm_n은 자연히 제외된다.

@@ -172,7 +172,8 @@ class _CalendarScreenState extends State<CalendarScreen>
       await _cancelReminders(event);
     }
     for (final event in merged.changed) {
-      await _syncReminder(event);
+      final result = (await _syncReminder(event)).result;
+      if (result != _ReminderResult.ok) await _cancelReminders(event);
     }
     await _persist();
   }
@@ -573,7 +574,8 @@ class _CalendarScreenState extends State<CalendarScreen>
   /// 걸리면 성공이고, 건 시각들을 [scheduled]로 돌려준다. 전부 지났으면
   /// [_ReminderResult.past], 권한이 없으면 안내 메시지를 띄우고
   /// [_ReminderResult.denied]를 돌려준다. [skipped]는 지나서 건너뛴 "며칠 전"(시작일
-  /// 기준 알림)의 수다. 실패하면 호출한 쪽이 알림 상태를 되돌린다.
+  /// 기준 알림)의 수다. 실패하면 걸려 있던 알림은 건드리지 않는다 — 설정을
+  /// 되돌릴지, 예전 알림까지 취소할지는 호출한 쪽이 정한다.
   Future<({_ReminderResult result, List<DateTime> scheduled, int skipped})>
   _syncReminder(CalendarEvent event) async {
     const none = <DateTime>[];
@@ -589,19 +591,20 @@ class _CalendarScreenState extends State<CalendarScreen>
     }
     if (!granted) {
       _showMessage('알림을 받으려면 설정에서 알림 권한을 허용해주세요');
-      await _cancelReminders(event);
       return (result: _ReminderResult.denied, scheduled: none, skipped: 0);
     }
 
     final now = DateTime.now();
     final scheduled = <DateTime>[];
-    var skipped = 0;
+    final upcoming = all.where((r) => !r.at.isBefore(now)).toList();
+    final skipped = all
+        .where((r) => r.at.isBefore(now) && r.kind == ReminderKind.start)
+        .length;
+    if (upcoming.isEmpty) {
+      return (result: _ReminderResult.past, scheduled: none, skipped: skipped);
+    }
     await _cancelReminders(event);
-    for (final reminder in all) {
-      if (reminder.at.isBefore(now)) {
-        if (reminder.kind == ReminderKind.start) skipped++;
-        continue;
-      }
+    for (final reminder in upcoming) {
       await _notifications.scheduleReminder(
         // "며칠 전"마다, 그리고 마감 하루 전·마감일 알림을 따로 취소할 수 있게
         // 번호를 나눈다.
@@ -612,11 +615,7 @@ class _CalendarScreenState extends State<CalendarScreen>
       );
       scheduled.add(reminder.at);
     }
-    return (
-      result: scheduled.isEmpty ? _ReminderResult.past : _ReminderResult.ok,
-      scheduled: scheduled,
-      skipped: skipped,
-    );
+    return (result: _ReminderResult.ok, scheduled: scheduled, skipped: skipped);
   }
 
   /// 일정 카드를 눌렀을 때 — 상세 팝업을 열고, 거기서 고른 동작을 처리한다.
@@ -670,8 +669,13 @@ class _CalendarScreenState extends State<CalendarScreen>
     // 알림을 걸 수 없으면(권한 거부/이미 지난 시각) 일정은 저장하고 알림만 뺀다.
     final attemptedAt = saved.reminderAt;
     final result = (await _syncReminder(saved)).result;
-    if (result != _ReminderResult.ok) saved.setReminderDaysBefore(const []);
+    if (result != _ReminderResult.ok) {
+      saved.setReminderDaysBefore(const []);
+      await _cancelReminders(saved);
+      if (!mounted) return;
+    }
 
+    final previousMonth = _focusedMonth;
     setState(() {
       final index = _events.indexWhere((e) => e.id == saved.id);
       if (index == -1) {
@@ -684,6 +688,8 @@ class _CalendarScreenState extends State<CalendarScreen>
       _selectedDate = saved.startDate;
     });
     await _persist();
+    // 다른 달로 옮겨 갔으면 그 달 학사일정도 불러온다(달을 넘길 때와 같게).
+    if (_focusedMonth != previousMonth) unawaited(_syncMonth(_focusedMonth));
     if (result == _ReminderResult.past && attemptedAt != null && mounted) {
       await showReminderPastDialog(context, attemptedAt: attemptedAt);
     }

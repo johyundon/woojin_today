@@ -450,6 +450,44 @@ void main() {
       expect(calls, 2);
     });
 
+    test('큰 응답은 다른 스레드에서 읽어도 결과가 같다', () async {
+      final rows = [
+        for (var i = 0; i < 600; i++) _row('tr_a0_chrm', _validCells()),
+      ];
+      expect(_fixtureHtml(rows).length, greaterThan(100000));
+      final big = CourseCatalogService(
+        client: MockClient(
+          (_) async => http.Response.bytes(_fixtureBytes(rows), 200),
+        ),
+        now: () => now,
+      );
+      final items = await fetch(big);
+      expect(items, hasLength(600));
+      expect(items.first.courseName, (await fetch(service())).first.courseName);
+    });
+
+    test('빈 목록은 저장하지 않고, 예전에 저장된 빈 목록도 쓰지 않는다', () async {
+      SharedPreferences.setMockInitialValues({
+        'course_catalog_2026_2_%_': jsonEncode({
+          'savedAt': now.toIso8601String(),
+          'items': <Object>[],
+        }),
+      });
+      final empty = CourseCatalogService(
+        client: MockClient((_) async {
+          calls++;
+          return http.Response.bytes(_fixtureBytes([]), 200);
+        }),
+        now: () => now,
+      );
+      expect(await fetch(empty), isEmpty);
+      expect(calls, 1);
+
+      // 학교가 시간표를 올리면 바로 보인다.
+      expect(await fetch(service()), isNotEmpty);
+      expect(calls, 2);
+    });
+
     test('저장된 값이 깨져 있으면 새로 받는다', () async {
       SharedPreferences.setMockInitialValues({
         'course_catalog_2026_2_%_': '{깨짐',

@@ -1,7 +1,6 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 /// 마스코트("우진이")를 다이컷 스티커처럼 보여주는 위젯.
 ///
@@ -34,6 +33,7 @@ class MascotSticker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = width / _referenceWidth;
+    final image = MascotImage(width: width);
 
     return Transform.rotate(
       angle: angle,
@@ -53,11 +53,7 @@ class MascotSticker extends StatelessWidget {
                   sigmaX: 9 * scale,
                   sigmaY: 9 * scale,
                 ),
-                child: SvgPicture.asset(
-                  'assets/images/mascot_wave.svg',
-                  width: width,
-                  fit: BoxFit.contain,
-                ),
+                child: image,
               ),
             ),
           ),
@@ -69,20 +65,37 @@ class MascotSticker extends StatelessWidget {
                   Colors.white,
                   BlendMode.srcIn,
                 ),
-                child: SvgPicture.asset(
-                  'assets/images/mascot_wave.svg',
-                  width: width,
-                  fit: BoxFit.contain,
-                ),
+                child: image,
               ),
             ),
-          SvgPicture.asset(
-            'assets/images/mascot_wave.svg',
-            width: width,
-            fit: BoxFit.contain,
-          ),
+          image,
         ],
       ),
+    );
+  }
+}
+
+/// 마스코트 그림 자체. 원본 벡터(docs/design/mascot_wave.svg)는 곡선이 많아
+/// 읽는 데 30ms쯤 걸리고 [MascotSticker]가 열 번 겹쳐 그리므로, 폭 900px 그림으로
+/// 바꿔 둔 것을 보여 줄 크기에 맞춰 읽는다.
+class MascotImage extends StatelessWidget {
+  const MascotImage({super.key, required this.width});
+
+  final double width;
+
+  static const _heightRatio = 2784 / 2232;
+
+  @override
+  Widget build(BuildContext context) {
+    final pixels = (width * MediaQuery.devicePixelRatioOf(context)).ceil();
+    return Image.asset(
+      'assets/images/mascot_wave.webp',
+      width: width,
+      // 그림을 읽기 전에도 자리가 잡혀 있게 높이를 정해 둔다.
+      height: width * _heightRatio,
+      cacheWidth: pixels < 900 ? pixels : null,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
     );
   }
 }
