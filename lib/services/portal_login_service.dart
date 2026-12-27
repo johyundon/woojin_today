@@ -25,7 +25,7 @@ class PortalLoginResult {
 
   final bool success;
 
-  /// null | "계정없음" | "비밀번호오류"
+  /// null | "계정없음" | "비밀번호오류" | "계정잠김"
   final String? failReason;
 
   /// failReason이 "비밀번호오류"일 때만 값이 있을 수 있다.
@@ -34,8 +34,8 @@ class PortalLoginResult {
   final String? wmonid;
   final String? jsessionId;
 
-  /// SSO uid. 1단계에서 못 찾으면 2단계 폴백으로 재시도하며, 그래도 못 찾으면
-  /// null이지만 로그인 자체는 성공으로 처리한다.
+  /// SSO uid. 1단계에서 못 찾으면 2단계 폴백으로 재시도한다. 그래도 못 찾았는데
+  /// 1단계가 SSO 서버(nsso)까지 갔으면 null인 채로 로그인 성공으로 본다.
   final String? userId2;
 
   /// 비밀번호를 6개월 넘게 바꾸지 않은 계정이면 true.
@@ -74,6 +74,7 @@ class _RedirectChainResult {
     required this.finalStatusCode,
     required this.finalUrl,
     required this.passedPasswordNotice,
+    required this.reachedSso,
   });
 
   final List<String> setCookies;
@@ -86,6 +87,10 @@ class _RedirectChainResult {
 
   /// 체인 중 어느 홉의 HTML에든 비밀번호 6개월 미변경 안내 문구가 있었는지.
   final bool passedPasswordNotice;
+
+  /// 체인이 학교 SSO 서버(nsso)를 거쳤는지. 로그인 실패나 점검 안내는 그 자리에서
+  /// 끝나고, 로그인이 됐을 때만 SSO로 넘어간다.
+  final bool reachedSso;
 }
 
 /// [PortalLoginService]의 공개 API. 화면/팩토리는 이 인터페이스 타입으로
@@ -121,6 +126,10 @@ class PortalLoginService implements PortalLoginServiceBase {
   static final _passwordNoticePattern = RegExp(
     r'6\s*개월\s*(?:간|동안)?\s*(?:비밀번호를?\s*)?변경\s*하지\s*않',
   );
+  // 잠긴 계정의 실제 안내 문구는 확인하지 못해 느슨하게 맞춘다. 비밀번호 오류
+  // 문구의 "계정이 잠깁니다"(아직 안 잠김)는 맞지 않아야 한다.
+  static final _lockedPattern = RegExp(r'계정[이은]?\s*잠(?:겼|겨|김|긴)');
+  static const _ssoHost = 'nsso.daejin.ac.kr';
   static final _metaRefreshPattern = RegExp(
     r'''<meta[^>]+http-equiv=["']?refresh["']?[^>]+content=["']?\d+\s*;\s*url=([^"'>]+)["']?''',
     caseSensitive: false,
@@ -159,7 +168,13 @@ class PortalLoginService implements PortalLoginServiceBase {
     }
 
     try {
-      final step1 = await _step1(client, cookieJar, hostJar, userId, userPwd);
+      final (result: step1, :reachedSso) = await _step1(
+        client,
+        cookieJar,
+        hostJar,
+        userId,
+        userPwd,
+      );
       if (step1.failReason != null) {
         return step1;
       }
@@ -174,6 +189,13 @@ class PortalLoginService implements PortalLoginServiceBase {
         );
       }
       final fallbackUid = await _step2Fallback(client, cookieJar, hostJar);
+      // 실패 문구가 없다는 것만으로는 성공이 아니다. 점검 안내나 404도 그렇게
+      // 보인다. uid도 없고 SSO로 넘어간 적도 없으면 로그인됐다는 근거가 없으므로
+      // 서버 오류로 처리한다(비밀번호를 저장하거나 지우지 않는다).
+      final hasUid = fallbackUid != null && fallbackUid.isNotEmpty;
+      if (!hasUid && !reachedSso) {
+        throw const PortalLoginException('로그인 결과를 확인할 수 없는 응답');
+      }
       // 2단계 폴백(LinkPortal.jsp)은 www.daejin.ac.kr이 아니라
       // dreams2.daejin.ac.kr(+ nsso.daejin.ac.kr SSO 리다이렉트)을 거치는데,
       // 이 흐름에서 dreams2 쪽이 1단계와는 다른 자체 JSESSIONID/WMONID를
@@ -186,7 +208,7 @@ class PortalLoginService implements PortalLoginServiceBase {
         success: true,
         wmonid: cookieJar['WMONID'] ?? step1.wmonid,
         jsessionId: cookieJar['JSESSIONID'] ?? step1.jsessionId,
-        userId2: fallbackUid,
+        userId2: hasUid ? fallbackUid : null,
         passwordChangeOverdue: step1.passwordChangeOverdue,
         homepageCookie: homepageCookie(),
       );
@@ -199,7 +221,7 @@ class PortalLoginService implements PortalLoginServiceBase {
     }
   }
 
-  Future<PortalLoginResult> _step1(
+  Future<({PortalLoginResult result, bool reachedSso})> _step1(
     http.Client client,
     Map<String, String> cookieJar,
     HostCookieJar hostJar,
@@ -231,43 +253,57 @@ class PortalLoginService implements PortalLoginServiceBase {
 
     // 로그인 성공 시에도 nsso.daejin.ac.kr의 SSO 리다이렉트가 자체 라우팅
     // 문제로 404를 내는 경우가 실제로 확인됐다(pmi-issue 티켓까지는 정상
-    // 발급됨). 최종 상태코드로 성공/실패를 단정하지 않고, 명세대로 본문의
-    // 실패 문구 존재 여부로만 판정한다. 5xx(실제 서버 장애)만 별도로 처리.
+    // 발급됨). 그래서 최종 상태코드로 성공/실패를 단정하지 않고 본문의 실패
+    // 문구를 먼저 본다. 5xx(실제 서버 장애)만 별도로 처리. 실패 문구가 없을 때
+    // 정말 로그인됐는지는 [login]이 uid와 SSO 이동 여부로 확인한다.
     if (chain.finalStatusCode >= 500) {
       throw PortalLoginException('서버 오류 (${chain.finalStatusCode})');
     }
 
-    if (chain.finalBody.contains('회원정보이(가) 존재 하지 않습니다')) {
-      return PortalLoginResult(
+    ({PortalLoginResult result, bool reachedSso}) failed(
+      String reason, {
+      int? remainingAttempts,
+    }) => (
+      result: PortalLoginResult(
         success: false,
-        failReason: '계정없음',
+        failReason: reason,
+        remainingAttempts: remainingAttempts,
         wmonid: wmonid,
         jsessionId: jsessionId,
         userId2: userId2,
-      );
+      ),
+      reachedSso: chain.reachedSso,
+    );
+
+    if (chain.finalBody.contains('회원정보이(가) 존재 하지 않습니다')) {
+      return failed('계정없음');
     }
     if (chain.finalBody.contains('입력하신 계정정보가 올바르지 않습니다')) {
       final remainingText = _remainingAttemptsPattern
           .firstMatch(chain.finalBody)
           ?.group(1);
-      return PortalLoginResult(
-        success: false,
-        failReason: '비밀번호오류',
+      return failed(
+        '비밀번호오류',
         remainingAttempts: remainingText == null
             ? null
             : int.tryParse(remainingText),
+      );
+    }
+    if (userId2 == null &&
+        !chain.reachedSso &&
+        _lockedPattern.hasMatch(chain.finalBody)) {
+      return failed('계정잠김');
+    }
+
+    return (
+      result: PortalLoginResult(
+        success: true,
         wmonid: wmonid,
         jsessionId: jsessionId,
         userId2: userId2,
-      );
-    }
-
-    return PortalLoginResult(
-      success: true,
-      wmonid: wmonid,
-      jsessionId: jsessionId,
-      userId2: userId2,
-      passwordChangeOverdue: chain.passedPasswordNotice,
+        passwordChangeOverdue: chain.passedPasswordNotice,
+      ),
+      reachedSso: chain.reachedSso,
     );
   }
 
@@ -329,10 +365,12 @@ class PortalLoginService implements PortalLoginServiceBase {
     final setCookies = <String>[];
     final locations = <String>[];
     var passedPasswordNotice = false;
+    var reachedSso = false;
 
     var request = initialRequest;
     for (var hop = 0; hop < _maxRedirects; hop++) {
       request.followRedirects = false;
+      if (request.url.host == _ssoHost) reachedSso = true;
       if (cookieJar.isNotEmpty) {
         request.headers['Cookie'] = cookieJar.entries
             .map((e) => '${e.key}=${e.value}')
@@ -388,6 +426,7 @@ class PortalLoginService implements PortalLoginServiceBase {
           finalStatusCode: response.statusCode,
           finalUrl: request.url,
           passedPasswordNotice: passedPasswordNotice,
+          reachedSso: reachedSso,
         );
       }
 

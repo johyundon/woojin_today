@@ -103,7 +103,7 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
       // 학기를 바꾸면 이전 학기 데이터는 더 이상 유효하지 않다 — 그리드/검색
       // 결과를 비우고 새 학기 데이터를 다시 불러온다.
       _confirmedCourses = [];
-      _myTimetableStatus = MyTimetableStatus.idle;
+      _discardMyTimetableLoad();
       _catalog = [];
       _pendingSlot = null;
       _filters.clear();
@@ -115,7 +115,12 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
     // 내 시간표도 있을 수 없으니 학교에 묻지 않고 알림창으로 알린다.
     if (_hasSession) {
       await _loadCatalog();
-      if (!mounted) return;
+      // 받는 사이 학기를 또 바꿨으면 나머지는 그쪽에서 이어서 한다.
+      if (!mounted ||
+          _year != selected.year ||
+          _semester != selected.semester) {
+        return;
+      }
       if (_catalogNotReady) {
         await showCatalogNotReadyDialog(
           context,

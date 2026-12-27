@@ -19,7 +19,8 @@ double gridHourRowHeightOf(BuildContext context) =>
 /// 과목 블록 글자(12, 줄 높이 1.4) 한 줄이 휴대폰 글자 크기에서 차지하는 높이.
 double blockLineHeight(BuildContext context) => 12 * 1.4 * textGrowth(context);
 
-/// 그리드에 표시하는 요일(월~금만 — Figma 디자인에 토/일 열이 없다).
+/// 그리드에 늘 표시하는 요일(월~금 — Figma 디자인에 토/일 열이 없다). 토/일
+/// 수업이 있는 시간표는 [gridWeekdaysFor]로 열을 늘린다.
 const List<Weekday> gridWeekdays = [
   Weekday.mon,
   Weekday.tue,
@@ -33,6 +34,24 @@ int? gridColumnIndexOf(Weekday day) {
   final index = gridWeekdays.indexOf(day);
   return index < 0 ? null : index;
 }
+
+/// [courses]를 모두 보여 주는 데 필요한 요일. 보통은 월~금이고, 토요일 수업이
+/// 있으면 토까지, 일요일 수업이 있으면 일까지 늘어난다.
+List<Weekday> gridWeekdaysFor(Iterable<PlannedCourse> courses) {
+  var last = Weekday.fri.index;
+  for (final course in courses) {
+    for (final slot in parseRawSchedule(course.rawSchedule)) {
+      if (slot.day.index > last) last = slot.day.index;
+    }
+  }
+  return Weekday.values.sublist(0, last + 1);
+}
+
+/// 요일·시각이 없어 격자에 그릴 자리가 없는 과목(온라인 강의 등).
+List<PlannedCourse> coursesWithoutTime(List<PlannedCourse> courses) => [
+  for (final course in courses)
+    if (parseRawSchedule(course.rawSchedule).isEmpty) course,
+];
 
 /// 그리드에 그릴 과목 블록 하나(한 요일에서 연속된 교시를 하나로 합친 범위).
 class CourseBlockLayout {
@@ -54,14 +73,17 @@ class CourseBlockLayout {
 /// [courses]의 `rawSchedule`을 파싱해(`parseRawSchedule`,
 /// class_schedule_parser.dart) 그리드에 그릴 블록 목록을 만든다. 원문에
 /// 이미 요일별 시작~종료 시각이 그대로 들어있어(예: "월09:30-11:30"),
-/// 교시 병합 같은 추가 가공 없이 슬롯 하나당 블록 하나로 그린다. 토/일
-/// 슬롯은 그리드에 요일 열이 없어 제외한다.
-List<CourseBlockLayout> buildBlockLayouts(List<PlannedCourse> courses) {
+/// 교시 병합 같은 추가 가공 없이 슬롯 하나당 블록 하나로 그린다. [weekdays]에
+/// 없는 요일의 슬롯은 그릴 열이 없어 제외한다.
+List<CourseBlockLayout> buildBlockLayouts(
+  List<PlannedCourse> courses, {
+  List<Weekday> weekdays = gridWeekdays,
+}) {
   final layouts = <CourseBlockLayout>[];
 
   for (final course in courses) {
     for (final slot in parseRawSchedule(course.rawSchedule)) {
-      if (gridColumnIndexOf(slot.day) == null) continue;
+      if (!weekdays.contains(slot.day)) continue;
       layouts.add(
         CourseBlockLayout(
           course: course,

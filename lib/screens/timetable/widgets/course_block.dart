@@ -14,54 +14,78 @@ class CourseBlock extends StatelessWidget {
   final CourseBlockLayout layout;
   final VoidCallback onTap;
 
+  static const double _margin = 2;
+  static const double _padding = 5;
+
   @override
   Widget build(BuildContext context) {
     final color = colorForCourseKey(layout.course.key);
     final textColor = textColorOnBlock(color);
     return Pressable(
       onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Stack(
-          children: [
-            // 과목명이 길면 2줄까지 보인다.
-            Padding(
-              padding: const EdgeInsets.all(5),
-              child: CourseBlockText(
-                name: layout.course.courseName,
-                nameMaxLines: 2,
-                nameStyle: TextStyle(
-                  color: textColor,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.36,
-                  height: 1.4,
-                ),
-                below: [
-                  Opacity(
-                    opacity: 0.9,
-                    child: Text(
-                      layout.course.room,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.36,
-                        height: 1.4,
-                      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            _block(context, constraints.maxHeight, color, textColor),
+      ),
+    );
+  }
+
+  Widget _block(
+    BuildContext context,
+    double height,
+    Color color,
+    Color textColor,
+  ) {
+    // 1시간 15분 수업은 과목명 두 줄과 강의실이, 50분 수업은 과목명과 강의실이
+    // 보통 줄 간격으로는 조금 모자라 글자가 잘린다. 모자란 만큼 줄 간격을 좁힌다.
+    final textHeight = height - 2 * (_margin + _padding);
+    final double lineHeight;
+    if (textGrowth(context) > 1 || textHeight >= 3 * 12 * 1.4) {
+      lineHeight = 1.4;
+    } else {
+      lineHeight = textHeight >= 2 * 12 * 1.25 ? 1.25 : 1.15;
+    }
+    return Container(
+      margin: const EdgeInsets.all(_margin),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Stack(
+        children: [
+          // 과목명이 길면 2줄까지 보인다.
+          Padding(
+            padding: const EdgeInsets.all(_padding),
+            child: CourseBlockText(
+              name: layout.course.courseName,
+              nameMaxLines: 2,
+              nameStyle: TextStyle(
+                color: textColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.36,
+                height: lineHeight,
+              ),
+              below: [
+                Opacity(
+                  opacity: 0.9,
+                  child: Text(
+                    layout.course.room,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.36,
+                      height: lineHeight,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -69,9 +93,9 @@ class CourseBlock extends StatelessWidget {
 
 /// 과목 블록 안의 글자: 과목명 아래에 [below](강의실·시각)를 한 줄씩 쌓는다.
 ///
-/// 보통 글자 크기에서는 줄마다 높이를 똑같이 나눠 쓴다. 휴대폰 글자를 키우면
-/// 과목명이 더 여러 줄로 접혀 반쯤 잘리므로, 들어가는 줄 수를 세어 과목명에
-/// 세 줄까지 주고 자리가 없는 아래 줄은 뺀다.
+/// 들어가는 줄 수를 세어, 과목명이 반쯤 잘린 줄 없이 보이게 한다. 휴대폰 글자를
+/// 키우면 과목명이 더 여러 줄로 접히므로 세 줄까지 주고 자리가 없는 아래 줄은
+/// 뺀다.
 class CourseBlockText extends StatelessWidget {
   const CourseBlockText({
     super.key,
@@ -97,6 +121,7 @@ class CourseBlockText extends StatelessWidget {
         // 짧은 시간대로 블록 높이가 아주 작을 때 Text가 고정 크기를 요구하면
         // RenderFlex가 넘친다 — Flexible로 감싸 남는 공간만큼만 쓰게 한다.
         Flexible(
+          flex: nameLines,
           child: Text(
             name,
             maxLines: nameLines,
@@ -108,11 +133,15 @@ class CourseBlockText extends StatelessWidget {
       ],
     );
 
-    if (textGrowth(context) <= 1) {
-      return column(nameMaxLines, [for (final w in below) Flexible(child: w)]);
-    }
     return LayoutBuilder(
       builder: (context, constraints) {
+        if (textGrowth(context) <= 1) {
+          final lineHeight = nameStyle.fontSize! * nameStyle.height!;
+          final lines = constraints.maxHeight ~/ lineHeight;
+          return column((lines - below.length).clamp(1, nameMaxLines), [
+            for (final w in below) Flexible(child: w),
+          ]);
+        }
         final lines = constraints.maxHeight ~/ blockLineHeight(context);
         return column(
           (lines - below.length).clamp(1, 3),
