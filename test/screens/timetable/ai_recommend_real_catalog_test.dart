@@ -143,7 +143,7 @@ void main() {
     expect(keys.toSet(), hasLength(3));
   });
 
-  test('"적당히 섞어주세요"면 오전·오후 수업이 한쪽으로 쏠리지 않는다', () {
+  test('"적당히 섞어 주세요"면 오전·오후 수업이 한쪽으로 쏠리지 않는다', () {
     final candidates = _generate(
       AiRecommendAnswers(majorRatio: 0, timePreference: TimePreference.mixed),
     );

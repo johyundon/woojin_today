@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../utils/direction_particle.dart';
 import '../../../widgets/pressable.dart';
 
 /// 흰 시트 위쪽 그림자(검정 6%, 위로 4, 번짐 20, v7 디자인 30).
@@ -453,7 +454,7 @@ class _ConfirmSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            '$departmentName로 바꿀까요?',
+            '$departmentName${directionParticle(departmentName)} 바꿀까요?',
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.textStrong,

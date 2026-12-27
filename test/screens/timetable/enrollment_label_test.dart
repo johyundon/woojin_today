@@ -29,16 +29,16 @@ Future<void> _pump(WidgetTester tester, Widget child) =>
     tester.pumpWidget(MaterialApp(home: Scaffold(body: child)));
 
 void main() {
-  testWidgets('과목 추가 패널 줄은 담은인원을 N/M명으로', (tester) async {
+  testWidgets('과목 추가 패널 줄은 담은 인원을 N/M명으로', (tester) async {
     await _pump(
       tester,
       CourseResultCard(course: _course(), onAdd: () {}, onViewDetail: () {}),
     );
-    expect(find.text('담은인원 21/32명'), findsOneWidget);
+    expect(find.text('담은 인원 21/32명'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
   });
 
-  testWidgets('시간표 만들기 시트 줄도 담은인원을 N/M명으로', (tester) async {
+  testWidgets('시간표 만들기 시트 줄도 담은 인원을 N/M명으로', (tester) async {
     await _pump(
       tester,
       CourseResultTile(
@@ -50,11 +50,11 @@ void main() {
         onViewSyllabus: () {},
       ),
     );
-    expect(find.text('담은인원 21/32명'), findsOneWidget);
+    expect(find.text('담은 인원 21/32명'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
   });
 
-  testWidgets('정원을 모르면 시트 줄은 담은인원을 숨긴다', (tester) async {
+  testWidgets('정원을 모르면 시트 줄은 담은 인원을 숨긴다', (tester) async {
     await _pump(
       tester,
       CourseResultTile(
@@ -66,6 +66,6 @@ void main() {
         onViewSyllabus: () {},
       ),
     );
-    expect(find.textContaining('담은인원'), findsNothing);
+    expect(find.textContaining('담은 인원'), findsNothing);
   });
 }

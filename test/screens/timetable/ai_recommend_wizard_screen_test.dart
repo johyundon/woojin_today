@@ -44,7 +44,7 @@ void main() {
     await tester.tap(find.text('다음'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('전공과 교양 비율을\n정해주세요'), findsOneWidget);
+    expect(find.text('전공과 교양 비율을\n정해 주세요'), findsOneWidget);
 
     // 4/5 → 5/5
     await tester.tap(find.text('다음'));
@@ -86,11 +86,11 @@ void main() {
 
     await tester.tap(find.text('열기'));
     await tester.pumpAndSettle();
-    expect(find.text('이번학기 몇학점\n들으실건가요?'), findsOneWidget);
+    expect(find.text('이번 학기 몇 학점\n들으실 건가요?'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
-    expect(find.text('이번학기 몇학점\n들으실건가요?'), findsNothing);
+    expect(find.text('이번 학기 몇 학점\n들으실 건가요?'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -161,7 +161,7 @@ void main() {
         await tester.tap(find.text('다음'));
         await tester.pumpAndSettle();
       }
-      expect(find.text('전공과 교양 비율을\n정해주세요'), findsOneWidget);
+      expect(find.text('전공과 교양 비율을\n정해 주세요'), findsOneWidget);
     }
 
     final secondMajorSwitch = find.byKey(

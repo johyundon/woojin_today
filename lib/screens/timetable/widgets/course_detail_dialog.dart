@@ -109,7 +109,7 @@ class CourseDetailDialog extends StatelessWidget {
             if (onShowOnMap case final show?)
               for (final name in buildingsForRooms(course.room))
                 _MapLink(buildingName: name, onTap: () => show(name)),
-            _Row('담은인원', enrollmentLabel(course)),
+            _Row('담은 인원', enrollmentLabel(course)),
             _Row('비고', course.note ?? '-'),
             const SizedBox(height: 13),
             _DialogButton(

@@ -65,6 +65,10 @@ class CampusMapTopBar extends StatelessWidget {
   final ValueChanged<int> onCategoryTap;
 
   static const String title = CampusMapTitleRow.title;
+
+  /// 길찾기에서 비어 있는 출발 칸의 안내 문구.
+  static const String originHint = '출발지를 골라 주세요';
+
   static const String searchHint = '어디를 가시나요? (예: 인302, VR실습실)';
 
   @override

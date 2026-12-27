@@ -171,7 +171,7 @@ void main() {
 
     await _search(tester, '학식');
 
-    expect(find.text('공지를 불러오지 못해 공지는 찾지 못했어요'), findsOneWidget);
+    expect(find.text('공지를 불러오지 못해 검색 결과에서 빠졌어요'), findsOneWidget);
     expect(_row('학식'), findsOneWidget);
   });
 

@@ -35,7 +35,7 @@ class AdvisorPhoneStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AdvisorApplyFormStep(
-      title: '전화번호를 입력해주세요',
+      title: '전화번호를 입력해 주세요',
       step: step,
       totalSteps: totalSteps,
       content: Row(

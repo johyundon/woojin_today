@@ -41,8 +41,8 @@ class AdvisorContentStep extends StatelessWidget {
     final hasJamo = _jamoPattern.hasMatch(controller.text);
     return hasJamo
         ? '자음·모음만으로는 글자 수에 포함되지 않아요. 완성된 글자로 '
-              '$minContentLength자 이상 적어주세요 (현재 $count자)'
-        : '$minContentLength자 이상 적어주세요 (현재 $count자)';
+              '$minContentLength자 이상 적어 주세요 (현재 $count자)'
+        : '$minContentLength자 이상 적어 주세요 (현재 $count자)';
   }
 
   @override
@@ -57,7 +57,7 @@ class AdvisorContentStep extends StatelessWidget {
         maxLines: 8,
         style: const TextStyle(color: AppColors.textStrong, fontSize: 15),
         decoration: InputDecoration(
-          hintText: '$minContentLength자 이상 적어주세요',
+          hintText: '$minContentLength자 이상 적어 주세요',
           hintStyle: const TextStyle(color: AppColors.textMuted),
           errorText: showError ? _errorMessage : null,
           errorStyle: const TextStyle(color: _errorColor, fontSize: 12),

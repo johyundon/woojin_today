@@ -590,7 +590,7 @@ class _CalendarScreenState extends State<CalendarScreen>
       return (result: _ReminderResult.denied, scheduled: none, skipped: 0);
     }
     if (!granted) {
-      _showMessage('알림을 받으려면 설정에서 알림 권한을 허용해주세요');
+      _showMessage('알림을 받으려면 설정에서 알림 권한을 허용해 주세요');
       return (result: _ReminderResult.denied, scheduled: none, skipped: 0);
     }
 

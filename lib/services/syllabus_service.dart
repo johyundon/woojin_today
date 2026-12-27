@@ -186,7 +186,8 @@ class SyllabusService implements SyllabusServiceBase {
 
   /// 개설학과의 전공 목록 쿼리. 학과를 모르면 null.
   static String? departmentQuery(CourseCatalogItem course) {
-    final code = kDepartmentCodes[course.department?.trim()];
+    final code =
+        kDepartmentCodes[fixDepartmentName(course.department?.trim() ?? '')];
     if (code == null) return null;
     return 'ic_kwa=B41005&ic_kwa_1=$code%20';
   }

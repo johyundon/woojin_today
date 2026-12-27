@@ -6,7 +6,6 @@ import '../theme/app_colors.dart';
 import '../widgets/mascot_sticker.dart';
 import '../widgets/pressable.dart';
 import 'login_screen.dart';
-import 'search/app_features.dart';
 
 /// 온보딩 화면 ("우진이의 하루" v7 디자인 09~11).
 /// 앱을 처음 켜면 로그인보다 먼저 기기에 한 번 보여주는 3장짜리 소개 화면으로
@@ -290,7 +289,7 @@ class _CampusPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const _OnboardingPage(
-      badge: '대진대 26학번 필수템',
+      badge: '대진대 새내기 필수템',
       title: '캠퍼스 처음이죠?\n제가 다\n알려 드릴게요!',
       decor: [
         _Placed(
@@ -382,7 +381,7 @@ class _FeaturesPage extends StatelessWidget {
             soft: true,
             textColor: AppColors.textStrong,
             caption: '학과 등수',
-            value: '12위',
+            value: '12등',
           ),
         ),
         _Placed(
@@ -442,24 +441,23 @@ class _NotificationsPage extends StatelessWidget {
             iconBackground: AppColors.blueSoft,
             iconColor: AppColors.textStrong,
             time: '10분 전',
-            title: '중간고사 D-12',
-            subtitle: '학사일정에 등록했어요',
+            title: '중간고사',
+            subtitle: '3일 뒤 시작 · 10월 20일 ~ 10월 24일',
           ),
         ),
-        if (AppFeatures.advisorReady)
-          _Placed(
-            cx: 189.5,
-            cy: 336.5,
-            angle: -0.0175, // -1˚
-            child: _NotificationCard(
-              icon: Icons.forum_rounded,
-              iconBackground: AppColors.blue,
-              iconColor: Colors.white,
-              time: '1시간 전',
-              title: '상담 예약이 확정됐어요',
-              subtitle: '장윤석 교수님 · 10/28 14:00',
-            ),
+        _Placed(
+          cx: 189.5,
+          cy: 336.5,
+          angle: -0.0175, // -1˚
+          child: _NotificationCard(
+            icon: Icons.schedule_rounded,
+            iconBackground: AppColors.blue,
+            iconColor: Colors.white,
+            time: '1시간 전',
+            title: '자료구조 수업 10분 전',
+            subtitle: '10:30 시작 · 공다A 410',
           ),
+        ),
       ],
     );
   }

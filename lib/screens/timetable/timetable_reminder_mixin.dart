@@ -59,7 +59,7 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
         context,
         icon: Icons.notifications_paused_rounded,
         title: '알림 권한이 꺼져 있어요',
-        message: '설정에서 알림 권한을 허용해주세요.',
+        message: '설정에서 알림 권한을 허용해 주세요.',
       );
       return;
     }

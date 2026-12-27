@@ -139,8 +139,9 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
     } on GraduationCreditException catch (e) {
       if (!mounted) return;
       final message = switch (e) {
-        GraduationCreditNetworkException() => '인터넷 연결을 확인해주세요.',
-        GraduationCreditServerException() => '학교 서버가 응답하지 않아요. 잠시 후 다시 시도해주세요.',
+        GraduationCreditNetworkException() => '인터넷 연결을 확인해 주세요.',
+        GraduationCreditServerException() =>
+          '학교 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.',
         GraduationCreditParseException() => '학교 이수구분표를 읽지 못했어요.',
       };
       setState(() {
@@ -947,7 +948,7 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
                           ),
                           // 이번 학기 수강 중인 과목은 성적 칸이 비어 있다.
                           Text(
-                            course.grade.isEmpty ? '수강중' : course.grade,
+                            course.grade.isEmpty ? '수강 중' : course.grade,
                             style: TextStyle(
                               color: course.grade.isEmpty
                                   ? AppColors.textMuted
@@ -1166,7 +1167,7 @@ class _GraduationRuleNotice extends StatelessWidget {
           ],
           const Text(
             '학교 이수구분표 기준이며, 취득 학점에는 이번 학기 수강 중인 과목도 '
-            '들어 있어요. 정확한 사정 결과는 학사정보시스템에서 확인해주세요.',
+            '들어 있어요. 정확한 사정 결과는 학사정보시스템에서 확인해 주세요.',
             style: TextStyle(
               color: AppColors.textSub,
               fontSize: 12,

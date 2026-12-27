@@ -35,7 +35,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('인사말(오늘은 수업 N개 남았어요!/오늘 하루도 화이팅 해요!)', () {
+  group('인사말(오늘은 수업 N개 남았어요!/오늘 하루도 파이팅이에요!)', () {
     // "내 정보"는 이 그룹의 관심사가 아니므로, userId2를 쓰는 테스트마다
     // 실제 네트워크를 타지 않도록 항상 mock StudentInfoService를 주입한다.
     StudentInfoService fakeStudentInfoService() => StudentInfoService(
@@ -90,7 +90,7 @@ void main() {
 
       expect(find.text('오늘은\n수업 1개 남았어요!'), findsOneWidget);
       expect(find.text('자료구조'), findsOneWidget);
-      expect(find.text('오늘 하루도\n화이팅 해요!'), findsNothing);
+      expect(find.text('오늘 하루도\n파이팅이에요!'), findsNothing);
     });
 
     testWidgets('다음 수업 강의실 건물을 못 찾으면 걷는 거리 대신 교수님 이름을 보여준다', (tester) async {
@@ -181,7 +181,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: HomeScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘 하루도\n화이팅 해요!'), findsOneWidget);
+      expect(find.text('오늘 하루도\n파이팅이에요!'), findsOneWidget);
     });
 
     testWidgets('세션은 있지만 오늘 수업이 모두 끝났으면 그 안내 문구를 보여준다', (tester) async {
@@ -253,7 +253,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘 하루도\n화이팅 해요!'), findsOneWidget);
+      expect(find.text('오늘 하루도\n파이팅이에요!'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -390,7 +390,7 @@ void main() {
 
       await openMyInfoDialog(tester);
 
-      expect(find.text('로그인 정보를 찾을 수 없어요.\n다시 로그인해주세요.'), findsOneWidget);
+      expect(find.text('로그인 정보를 찾을 수 없어요.\n다시 로그인해 주세요.'), findsOneWidget);
       expect(find.text('로그인 화면으로 이동'), findsOneWidget);
     });
 
@@ -416,14 +416,14 @@ void main() {
 
       await openMyInfoDialog(tester);
 
-      expect(find.text('네트워크 연결을 확인해주세요.'), findsOneWidget);
+      expect(find.text('네트워크 연결을 확인해 주세요.'), findsOneWidget);
       expect(find.text('다시 시도'), findsOneWidget);
 
       await tester.tap(find.text('다시 시도'));
       await tester.pumpAndSettle();
 
       expect(find.text('테스트학생'), findsOneWidget);
-      expect(find.text('네트워크 연결을 확인해주세요.'), findsNothing);
+      expect(find.text('네트워크 연결을 확인해 주세요.'), findsNothing);
     });
   });
 

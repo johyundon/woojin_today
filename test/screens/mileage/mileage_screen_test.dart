@@ -246,7 +246,7 @@ void main() {
     service.targetResult = MileageTargetResult.notTarget;
     await tester.tap(find.text('대상자 확인').last);
     await tester.pumpAndSettle();
-    expect(find.text('아쉽게도 대상자 명단에 없어요..'), findsOneWidget);
+    expect(find.text('아쉽게도 대상자 명단에 없어요'), findsOneWidget);
 
     // "명단 보기"는 실제 명단 학번을 검색과 함께 보여준다.
     await tester.tap(find.text('명단 보기'));
@@ -265,7 +265,7 @@ void main() {
     expect(find.text('11110001'), findsNothing);
     await tester.tap(find.text('닫기'));
     await tester.pumpAndSettle();
-    expect(find.text('아쉽게도 대상자 명단에 없어요..'), findsOneWidget);
+    expect(find.text('아쉽게도 대상자 명단에 없어요'), findsOneWidget);
 
     // "공지 원문 보기"는 결과 창을 닫고 학교 공지 상세 화면으로 간다(목록 조회는
     // 이 테스트의 관심사가 아니라 화면 전환만 짧게 기다린다).
@@ -273,7 +273,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(NoticeDetailScreen), findsOneWidget);
-    expect(find.text('아쉽게도 대상자 명단에 없어요..'), findsNothing);
+    expect(find.text('아쉽게도 대상자 명단에 없어요'), findsNothing);
   });
 
   testWidgets('작은 화면(360w)에서도 넘치지 않는다', (tester) async {

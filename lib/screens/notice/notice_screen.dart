@@ -89,6 +89,9 @@ class _NoticeScreenState extends State<NoticeScreen> {
   /// 불러오지 못한 게시판 이름들(예: "학사공지"). 비어 있으면 모두 성공.
   List<String> _failedBoards = const [];
 
+  /// 로그인이 만료돼 종합강의시간표 공지를 받지 못했는지.
+  bool _timetableNeedsLogin = false;
+
   /// 검색어(앞뒤 공백 제거). 비어 있으면 검색하지 않는다.
   final _searchController = TextEditingController();
   String _query = '';
@@ -185,17 +188,18 @@ class _NoticeScreenState extends State<NoticeScreen> {
     if (!mounted) return;
     setState(() {
       _loading = false;
+      _timetableNeedsLogin = loginExpired;
       _failedBoards = [
         for (var i = 0; i < _boards.length; i++)
-          if (results[i] == null)
+          if (results[i] == null &&
+              !(loginExpired && _boards[i] == NoticeBoard.timetable))
             switch (_boards[i]) {
               NoticeBoard.academic => '학사공지',
               NoticeBoard.general => '일반공지',
               NoticeBoard.scholarship => '장학공지',
               NoticeBoard.career => '취업공지',
               NoticeBoard.mileage => '마일리지장학 공지',
-              NoticeBoard.timetable =>
-                loginExpired ? '종합강의시간표 공지(다시 로그인 필요)' : '종합강의시간표 공지',
+              NoticeBoard.timetable => '종합강의시간표 공지',
             },
       ];
       // 날짜가 "2026.10.29" 형식이라 문자열 비교가 곧 날짜 비교다.
@@ -359,9 +363,15 @@ class _NoticeScreenState extends State<NoticeScreen> {
                               24 + MediaQuery.paddingOf(context).bottom,
                             ),
                             children: [
-                              if (_failedBoards.isNotEmpty)
+                              if (_failedBoards.isNotEmpty ||
+                                  _timetableNeedsLogin)
                                 _LoadErrorCard(
-                                  boards: _failedBoards,
+                                  message: [
+                                    if (_failedBoards.isNotEmpty)
+                                      '${_failedBoards.join(', ')}를 불러오지 못했어요',
+                                    if (_timetableNeedsLogin)
+                                      '종합강의시간표 공지는 다시 로그인하면 볼 수 있어요',
+                                  ].join('\n'),
                                   onRetry: () {
                                     setState(() => _loading = true);
                                     _loadNotices(forceRefresh: true);
@@ -428,7 +438,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
         context,
         icon: Icons.notifications_off_rounded,
         title: '새 공지 알림을 껐어요',
-        message: '다시 켜려면 종 버튼을 눌러주세요.',
+        message: '다시 켜려면 종 버튼을 눌러 주세요.',
       );
       await _watcher.setEnabled(false);
       return;
@@ -441,7 +451,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
         context,
         icon: Icons.notifications_paused_rounded,
         title: '알림 권한이 꺼져 있어요',
-        message: '설정에서 알림 권한을 허용해주세요.',
+        message: '설정에서 알림 권한을 허용해 주세요.',
       );
       return;
     }
@@ -586,9 +596,9 @@ class _Header extends StatelessWidget {
 
 /// 게시판을 불러오지 못했을 때 목록 위에 띄우는 안내.
 class _LoadErrorCard extends StatelessWidget {
-  const _LoadErrorCard({required this.boards, required this.onRetry});
+  const _LoadErrorCard({required this.message, required this.onRetry});
 
-  final List<String> boards;
+  final String message;
   final VoidCallback onRetry;
 
   @override
@@ -605,7 +615,7 @@ class _LoadErrorCard extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '${boards.join(', ')}를 불러오지 못했어요',
+              message,
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 13,

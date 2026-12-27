@@ -208,6 +208,9 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
       required Widget icon,
     }) {
       final editing = origin == _editingOrigin;
+      final hint = origin
+          ? CampusMapTopBar.originHint
+          : CampusMapTopBar.searchHint;
       final box = Container(
         height: 40,
         padding: const EdgeInsets.only(left: 8, right: 4),
@@ -236,7 +239,7 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                       decoration: InputDecoration(
-                        hintText: name ?? CampusMapTopBar.searchHint,
+                        hintText: name ?? hint,
                         // 안내 문구는 글자를 키워도 끝까지 보이게 크기를 지킨다.
                         hintStyle: TextStyle(
                           color: AppColors.textMuted,
@@ -247,7 +250,7 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
                       ),
                     )
                   : Text(
-                      name ?? CampusMapTopBar.searchHint,
+                      name ?? hint,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

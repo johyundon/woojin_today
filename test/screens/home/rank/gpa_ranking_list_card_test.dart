@@ -48,7 +48,7 @@ void main() {
       ),
     );
     expect(find.text('컴퓨터공학전공(3학년) 성적 분포'), findsOneWidget);
-    expect(find.text('1위'), findsOneWidget);
+    expect(find.text('1등'), findsOneWidget);
     expect(find.text('4.20'), findsOneWidget);
     expect(find.text('3.80'), findsOneWidget);
   });
