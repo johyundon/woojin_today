@@ -131,6 +131,18 @@ void main() {
     expect(alerts, isEmpty);
   });
 
+  test('새 공지가 수백 개 쌓여도 계속 고정된 공지를 다시 알리지 않는다', () async {
+    final pinned = _n('고정 공지');
+    service.academic = [pinned];
+    await watcher.check();
+    await watcher.setEnabled(true);
+    for (var i = 0; i < 110; i++) {
+      service.academic = [pinned, for (var k = 0; k < 3; k++) _n('새 글 $i-$k')];
+      await watcher.check();
+    }
+    expect(alerts.where((a) => a.contains('고정 공지')), isEmpty);
+  });
+
   test('clearPending으로 점을 끈다', () async {
     await watcher.check();
     service.academic = [_n('학사 3'), ...service.academic];

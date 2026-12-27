@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -156,10 +158,7 @@ class NoticeWatcher {
     }
 
     final lists = await Future.wait(boards.map(fetch));
-    return {
-      for (var i = 0; i < boards.length; i++)
-        boards[i]: ?lists[i],
-    };
+    return {for (var i = 0; i < boards.length; i++) boards[i]: ?lists[i]};
   }
 
   Future<List<NoticeItem>> check() async {
@@ -186,14 +185,18 @@ class NoticeWatcher {
         }
       }
 
-      for (final items in byBoard.values) {
-        for (final n in items) {
-          if (seenSet.add(n.key)) seen.add(n.key);
-        }
-      }
+      // 지금 목록에 있는 공지를 맨 뒤로 옮긴 다음 오래된 것부터 버린다. 처음 본
+      // 순서대로 버리면 몇 달째 위에 고정된 공지가 먼저 빠져서, 새 공지인 줄 알고
+      // 확인할 때마다 다시 알린다.
+      final listed = {
+        for (final items in byBoard.values)
+          for (final n in items) n.key,
+      };
+      final kept = [...seen.where((k) => !listed.contains(k)), ...listed];
+      final limit = max(_maxSeen, listed.length);
       await _prefs.setStringList(
         _seenKey,
-        seen.length > _maxSeen ? seen.sublist(seen.length - _maxSeen) : seen,
+        kept.length > limit ? kept.sublist(kept.length - limit) : kept,
       );
       await _prefs.setStringList(_boardsKey, [
         ...knownBoards,

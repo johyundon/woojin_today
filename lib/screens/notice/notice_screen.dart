@@ -16,6 +16,7 @@ import '../calendar/widgets/ringing_bell.dart';
 import '../../widgets/mascot_sticker.dart';
 import 'models/notice_item.dart';
 import 'services/notice_body_cache.dart';
+import 'services/notice_bookmark_storage.dart';
 import 'services/notice_read_storage.dart';
 import 'widgets/notice_list_card.dart';
 
@@ -100,6 +101,8 @@ class _NoticeScreenState extends State<NoticeScreen> {
   /// null이면 "전체".
   NoticeTag? _filter;
   bool _notifyEnabled = false;
+  final _bookmarkStorage = NoticeBookmarkStorage();
+  late final Future<void> _bookmarksLoaded;
   final Set<String> _bookmarked = {};
   final Set<String> _read = {};
 
@@ -159,6 +162,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
   @override
   void initState() {
     super.initState();
+    _bookmarksLoaded = _loadBookmarks();
     _loadRead();
     _loadNotices();
     _loadNotifySetting();
@@ -212,6 +216,22 @@ class _NoticeScreenState extends State<NoticeScreen> {
     setState(() => _read.addAll(read));
   }
 
+  Future<void> _loadBookmarks() async {
+    final saved = await _bookmarkStorage.load();
+    if (!mounted) return;
+    setState(() => _bookmarked.addAll(saved));
+  }
+
+  Future<void> _toggleBookmark(NoticeItem notice) async {
+    // 저장된 북마크를 읽기 전에 누르면 예전 북마크를 덮어쓰므로 기다린다.
+    await _bookmarksLoaded;
+    if (!mounted) return;
+    setState(() {
+      if (!_bookmarked.remove(notice.key)) _bookmarked.add(notice.key);
+    });
+    await _bookmarkStorage.save(_bookmarked);
+  }
+
   void _markRead(NoticeItem notice) {
     if (!_read.add(notice.key)) return;
     setState(() {});
@@ -238,11 +258,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
       bookmarked: _bookmarked.contains(notice.key),
       unread: _isUnread(notice),
       detailService: _service,
-      onBookmarkTap: () => setState(() {
-        if (!_bookmarked.remove(notice.key)) {
-          _bookmarked.add(notice.key);
-        }
-      }),
+      onBookmarkTap: () => _toggleBookmark(notice),
       onOpened: () => _markRead(notice),
     );
   }

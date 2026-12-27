@@ -387,6 +387,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(topOf(target), lessThan(topOf(newest)));
 
+    // 화면을 나갔다 와도 북마크가 남아 있다.
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, _FakeNotices());
+    expect(topOf(target), lessThan(topOf(newest)));
+
     await tester.tap(find.byIcon(Icons.bookmark_rounded));
     await tester.pumpAndSettle();
     expect(topOf(target), greaterThan(topOf(newest)));
