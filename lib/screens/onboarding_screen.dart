@@ -310,11 +310,11 @@ class _CampusPage extends StatelessWidget {
           cy: 201.5,
           angle: 0.0873, // +5˚
           child: _InfoChip(
-            icon: Icons.directions_bus_rounded,
+            icon: Icons.event_rounded,
             iconColor: AppColors.textStrong,
             textColor: AppColors.textStrong,
             soft: true,
-            label: '셔틀 몇 분 남았어요?',
+            label: '수강신청 언제예요',
           ),
         ),
         _Placed(
