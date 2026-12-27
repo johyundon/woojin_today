@@ -94,9 +94,9 @@ class _SplashScreenState extends State<SplashScreen> {
     // 비밀번호를 학교에서 바꿨거나 계정이 없어진 경우. 저장된 값으로 또 시도하면
     // 앱을 켤 때마다 틀린 비밀번호가 학교에 쌓여 계정이 잠길 수 있으므로 지우고,
     // 로그인 화면에서 다시 입력하게 한다. 네트워크 오류 등은 비밀번호와 상관없어
-    // 지우지 않는다.
+    // 지우지 않는다. 이미 잠긴 계정도 켤 때마다 다시 시도하지 않게 지운다.
     final reason = result?.failReason;
-    if (reason == '비밀번호오류' || reason == '계정없음') {
+    if (reason == '비밀번호오류' || reason == '계정없음' || reason == '계정잠김') {
       try {
         await storage.clear();
       } catch (e) {
@@ -104,8 +104,10 @@ class _SplashScreenState extends State<SplashScreen> {
       }
       final remaining = result?.remainingAttempts;
       _goToLogin(
-        userId: reason == '비밀번호오류' ? credentials.userId : null,
-        notice: reason == '비밀번호오류'
+        userId: reason == '계정없음' ? null : credentials.userId,
+        notice: reason == '계정잠김'
+            ? '계정이 잠겨 있어요. 학교 홈페이지에서 잠금을 푼 뒤 다시 로그인해 주세요.'
+            : reason == '비밀번호오류'
             ? '저장된 비밀번호로 로그인하지 못했어요. 비밀번호를 바꿨다면 새 비밀번호로 '
                   '다시 로그인해 주세요.'
                   '${remaining != null ? ' ($remaining회 더 틀리면 계정이 잠길 수 있어요)' : ''}'

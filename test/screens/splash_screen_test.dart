@@ -90,6 +90,18 @@ void main() {
     expect(find.textContaining('저장된 학번으로 로그인하지 못했어요'), findsOneWidget);
   });
 
+  testWidgets('계정이 잠겼으면 저장된 계정을 지우고 학번을 채운 채 이유를 알린다', (tester) async {
+    final storage = _FakeStorage((userId: '20261234', userPwd: 'pw'));
+    final login = _FakeLogin(
+      () async => const PortalLoginResult(success: false, failReason: '계정잠김'),
+    );
+    await _pumpSplash(tester, storage, login);
+
+    expect(storage.clearCount, 1);
+    expect(find.text('20261234'), findsOneWidget);
+    expect(find.textContaining('계정이 잠겨 있어요'), findsOneWidget);
+  });
+
   testWidgets('네트워크 오류면 저장된 계정을 지우지 않는다', (tester) async {
     final storage = _FakeStorage((userId: '20261234', userPwd: 'pw'));
     final login = _FakeLogin(

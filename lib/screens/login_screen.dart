@@ -189,6 +189,10 @@ class _LoginScreenState extends State<LoginScreen> {
               ? '비밀번호가 올바르지 않아요. 비밀번호가 $remaining회 더 틀리면 계정이 잠길 수 있어요.'
               : '비밀번호가 올바르지 않아요.',
         );
+      case '계정잠김':
+        setState(
+          () => _errorMessage = '계정이 잠겨 있어요. 학교 홈페이지에서 잠금을 푼 뒤 다시 로그인해 주세요.',
+        );
       default:
         setState(() => _errorMessage = '로그인에 실패했어요. 잠시 후 다시 시도해주세요.');
     }

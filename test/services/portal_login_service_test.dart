@@ -309,6 +309,76 @@ void main() {
       expect(result.remainingAttempts, 5);
     });
 
+    // 로그인 실패 문구가 없어도, 로그인됐다는 근거(uid 또는 SSO 이동)가 없으면
+    // 성공으로 보지 않는다.
+    for (final (name, status, body) in [
+      ('점검 안내', 200, '서비스 점검 중입니다'),
+      ('404', 404, 'Not Found'),
+      ('빈 응답', 200, ''),
+    ]) {
+      test('$name 응답은 로그인 성공이 아니라 서버 오류로 처리한다', () async {
+        final service = PortalLoginService(
+          clientFactory: () => MockClient(
+            (_) async => http.Response(
+              body,
+              status,
+              headers: {'content-type': 'text/html; charset=utf-8'},
+            ),
+          ),
+        );
+
+        await expectLater(
+          service.login(userId: '20211476', userPwd: 'pw'),
+          throwsA(isA<PortalLoginException>()),
+        );
+      });
+    }
+
+    test('계정이 잠겼다는 안내면 failReason이 "계정잠김"이고 더 요청하지 않는다', () async {
+      var requests = 0;
+      final service = PortalLoginService(
+        clientFactory: () => MockClient((_) async {
+          requests++;
+          return http.Response(
+            '계정이 잠겼습니다',
+            200,
+            headers: {'content-type': 'text/html; charset=utf-8'},
+          );
+        }),
+      );
+
+      final result = await service.login(userId: '20211476', userPwd: 'pw');
+
+      expect(result.success, isFalse);
+      expect(result.failReason, '계정잠김');
+      expect(requests, 1);
+    });
+
+    test('SSO까지 넘어갔으면 거기서 404가 나고 uid를 못 찾아도 로그인 성공이다', () async {
+      // 실기기에서 확인된 상황: 로그인은 됐는데 nsso 쪽 라우팅 문제로 404가 난다.
+      final service = PortalLoginService(
+        clientFactory: () => MockClient((request) async {
+          if (request.url.path == '/subLogin/daejin/login.do') {
+            return http.Response(
+              '',
+              302,
+              headers: {
+                'location': 'https://nsso.daejin.ac.kr/pmi-issue',
+                'set-cookie': 'WMONID=wmo; Path=/, JSESSIONID=js; Path=/',
+              },
+            );
+          }
+          return http.Response('Not Found', 404);
+        }),
+      );
+
+      final result = await service.login(userId: '20211476', userPwd: 'pw');
+
+      expect(result.success, isTrue);
+      expect(result.userId2, isNull);
+      expect(result.jsessionId, 'js');
+    });
+
     test('네트워크 예외가 발생하면 PortalLoginException을 던진다', () async {
       final mockClient = MockClient((request) async {
         throw const SocketExceptionStub();
