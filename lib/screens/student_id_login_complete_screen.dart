@@ -104,7 +104,7 @@ class _StudentIdLoginCompleteScreenState
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Text(
-                        '학생 정보를 불러왔어요',
+                        '반가워요',
                         style: TextStyle(
                           color: AppColors.blueText,
                           fontSize: 13,

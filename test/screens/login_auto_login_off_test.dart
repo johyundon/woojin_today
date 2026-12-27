@@ -1,4 +1,5 @@
-// 자동 로그인을 끄면 전에 저장한 계정이 남지 않는지 확인한다.
+// 자동 로그인을 끄면 전에 저장한 계정이 남지 않는지, 키보드만으로 로그인할 수
+// 있는지 확인한다.
 import 'package:daejin_app/screens/login_screen.dart';
 import 'package:daejin_app/services/credential_storage.dart';
 import 'package:daejin_app/services/portal_login_service.dart';
@@ -10,24 +11,29 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 /// 어떤 계정이든 로그인에 성공하는 가짜 서비스.
 class _FakeLogin implements PortalLoginServiceBase {
+  String? lastUserId;
+
   @override
   Future<PortalLoginResult> login({
     required String userId,
     required String userPwd,
-  }) async => const PortalLoginResult(
-    success: true,
-    userId2: 'u',
-    jsessionId: 'j',
-    wmonid: 'w',
-  );
+  }) async {
+    lastUserId = userId;
+    return const PortalLoginResult(
+      success: true,
+      userId2: 'u',
+      jsessionId: 'j',
+      wmonid: 'w',
+    );
+  }
 }
 
-Future<void> _pump(WidgetTester tester) async {
+Future<void> _pump(WidgetTester tester, [_FakeLogin? login]) async {
   tester.view.physicalSize = const Size(780, 1688);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(home: LoginScreen(portalLoginService: _FakeLogin())),
+    MaterialApp(home: LoginScreen(portalLoginService: login ?? _FakeLogin())),
   );
   await tester.pump(const Duration(seconds: 1));
 }
@@ -72,5 +78,18 @@ void main() {
     await _login(tester);
     expect(find.byType(LoginScreen), findsNothing);
     expect((await CredentialStorage().read())?.userId, 'NEW');
+  });
+
+  testWidgets('비밀번호 칸에서 키보드의 완료를 누르면 로그인하고, 학번 앞뒤 공백은 뺀다', (tester) async {
+    final login = _FakeLogin();
+    await _pump(tester, login);
+    await tester.enterText(find.byType(TextField).at(0), ' 20261234 ');
+    await tester.enterText(find.byType(TextField).at(1), 'pw');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(login.lastUserId, '20261234');
+    expect(find.byType(LoginScreen), findsNothing);
   });
 }
