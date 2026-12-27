@@ -1,15 +1,22 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
 import '../../../theme/app_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
+import '../course_filters.dart';
 import '../grid_layout.dart';
 import '../models/planned_course.dart';
 import '../timetable_colors.dart';
 import 'course_block.dart';
 
 const double _hourLabelColumnWidth = 22;
+
+/// 요일·시각이 없는 과목 줄의 높이(보통 글자 크기). 누르기 쉬운 44.
+const double _untimedRowHeight = 44;
 
 /// 빈 셀 탭으로 만든 "미확정" 시간 선택. 탭 하나 = 1시간 블록으로 단순화했다
 /// (Figma의 드래그 리사이즈 핸들은 구현하지 않음 — course_block.dart 참고).
@@ -23,7 +30,8 @@ class PendingSlot {
   int get endMinutes => (startHour + 1) * 60;
 }
 
-/// 월~금 × 8~22시 주간 시간표 그리드.
+/// 월~금 × 8~22시 주간 시간표 그리드. 주말 수업이 있으면 토·일 열이 늘어나고,
+/// 요일·시각이 없는 과목은 격자 위에 한 줄로 보여 준다.
 class TimetableGrid extends StatelessWidget {
   const TimetableGrid({
     super.key,
@@ -45,7 +53,7 @@ class TimetableGrid extends StatelessWidget {
   final void Function(Weekday day, int startHour) onEmptyCellTap;
   final ValueChanged<PlannedCourse> onCourseTap;
 
-  /// 오늘 요일. 월~금 밖(주말)이면 null — 요일 헤더에서 오늘 칸만 강조
+  /// 오늘 요일 — 요일 헤더에서 오늘 칸만 강조
   /// 표시하는 데 쓴다.
   final Weekday? today;
 
@@ -77,30 +85,62 @@ class TimetableGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layouts = buildBlockLayouts(courses);
+    final preview = previewCourse;
+    final weekdays = gridWeekdaysFor([...courses, ?preview]);
+    final layouts = buildBlockLayouts(courses, weekdays: weekdays);
+    final untimed = coursesWithoutTime(courses);
+    // 줄 높이만큼 격자를 줄여 전체 높이는 그대로 둔다(화면이 [viewportHeight]로
+    // 남은 자리를 계산하므로, 더 커지면 아래로 넘친다).
+    final untimedHeight = untimed.isEmpty
+        ? 0.0
+        : _untimedRowHeight + extraTextHeight(context, 17);
 
-    return _buildGridColumn(layouts, gridHourRowHeightOf(context));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (untimed.isNotEmpty)
+          SizedBox(
+            height: untimedHeight,
+            child: _UntimedCourseRow(
+              courses: untimed,
+              onTap: onCourseTap,
+              onRemove: onCourseRemove,
+            ),
+          ),
+        _buildGridColumn(
+          layouts,
+          weekdays,
+          gridHourRowHeightOf(context),
+          math.max(0, viewportHeight - untimedHeight),
+        ),
+      ],
+    );
   }
 
-  Widget _buildGridColumn(List<CourseBlockLayout> layouts, double rowHeight) {
+  Widget _buildGridColumn(
+    List<CourseBlockLayout> layouts,
+    List<Weekday> weekdays,
+    double rowHeight,
+    double gridHeight,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             const SizedBox(width: _hourLabelColumnWidth),
-            for (var i = 0; i < gridWeekdays.length; i++)
+            for (final day in weekdays)
               Expanded(
                 child: _WeekdayLabel(
-                  label: weekdayLabelsWeekdaysOnly[i],
-                  isToday: gridWeekdays[i] == today,
+                  label: weekdayLabelsMonFirst[day.index],
+                  isToday: day == today,
                 ),
               ),
           ],
         ),
         const SizedBox(height: 6),
         SizedBox(
-          height: viewportHeight,
+          height: gridHeight,
           child: SingleChildScrollView(
             controller: scrollController,
             child: SizedBox(
@@ -108,7 +148,8 @@ class TimetableGrid extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final columnWidth =
-                      (constraints.maxWidth - _hourLabelColumnWidth) / 5;
+                      (constraints.maxWidth - _hourLabelColumnWidth) /
+                      weekdays.length;
                   return Stack(
                     children: [
                       _buildHourLabelsAndLines(rowHeight),
@@ -124,6 +165,7 @@ class TimetableGrid extends StatelessWidget {
                             columnWidth,
                             rowHeight,
                             layouts,
+                            weekdays,
                           ),
                         ),
                       ),
@@ -145,7 +187,7 @@ class TimetableGrid extends StatelessWidget {
                       if (previewCourse != null)
                         for (final layout in buildBlockLayouts([
                           previewCourse!,
-                        ]))
+                        ], weekdays: weekdays))
                           _positionedCoursePreview(
                             layout,
                             columnWidth,
@@ -206,7 +248,7 @@ class TimetableGrid extends StatelessWidget {
     double columnWidth,
     double rowHeight,
   ) {
-    final columnIndex = gridColumnIndexOf(layout.day)!;
+    final columnIndex = layout.day.index;
     final top = _minutesToY(layout.startMinutes, rowHeight);
     final height = _minutesToY(layout.endMinutes, rowHeight) - top;
     return Positioned(
@@ -234,7 +276,7 @@ class TimetableGrid extends StatelessWidget {
     // 블록의 보이는 오른쪽 위 모서리에서 오른쪽으로 5, 위로 5 나가게 둔다
     // (사용자 요청 2026-11-16: 모서리에 걸치도록 더 바깥으로).
     const inset = -3.0;
-    final columnIndex = gridColumnIndexOf(layout.day)!;
+    final columnIndex = layout.day.index;
     final blockLeft = _hourLabelColumnWidth + columnIndex * columnWidth;
     final top = _minutesToY(layout.startMinutes, rowHeight);
     final badgeCenterX = blockLeft + columnWidth - inset - badgeSize / 2;
@@ -273,8 +315,7 @@ class TimetableGrid extends StatelessWidget {
     double columnWidth,
     double rowHeight,
   ) {
-    final columnIndex = gridColumnIndexOf(slot.day);
-    if (columnIndex == null) return const SizedBox.shrink();
+    final columnIndex = slot.day.index;
     final top = _minutesToY(slot.startMinutes, rowHeight);
     final height = _minutesToY(slot.endMinutes, rowHeight) - top;
     return Positioned(
@@ -291,7 +332,7 @@ class TimetableGrid extends StatelessWidget {
     double columnWidth,
     double rowHeight,
   ) {
-    final columnIndex = gridColumnIndexOf(layout.day)!;
+    final columnIndex = layout.day.index;
     final top = _minutesToY(layout.startMinutes, rowHeight);
     final height = _minutesToY(layout.endMinutes, rowHeight) - top;
     return Positioned(
@@ -314,11 +355,12 @@ class TimetableGrid extends StatelessWidget {
     double columnWidth,
     double rowHeight,
     List<CourseBlockLayout> layouts,
+    List<Weekday> weekdays,
   ) {
     if (columnWidth <= 0) return;
     final columnIndex = (localPosition.dx / columnWidth).floor();
-    if (columnIndex < 0 || columnIndex >= gridWeekdays.length) return;
-    final day = gridWeekdays[columnIndex];
+    if (columnIndex < 0 || columnIndex >= weekdays.length) return;
+    final day = weekdays[columnIndex];
 
     final hour = gridStartHour + (localPosition.dy / rowHeight).floor();
     if (hour < gridStartHour || hour >= gridEndHour) return;
@@ -332,6 +374,84 @@ class TimetableGrid extends StatelessWidget {
     if (overlapsExisting) return;
 
     onEmptyCellTap(day, hour);
+  }
+}
+
+/// 요일·시각이 없는 과목을 격자 위에 옆으로 늘어놓는 줄. 누르면 격자의 블록과
+/// 똑같이 동작하고, 편집 화면([onRemove]가 있을 때)에서는 ×로 뺄 수 있다.
+class _UntimedCourseRow extends StatelessWidget {
+  const _UntimedCourseRow({
+    required this.courses,
+    required this.onTap,
+    required this.onRemove,
+  });
+
+  final List<PlannedCourse> courses;
+  final ValueChanged<PlannedCourse> onTap;
+  final ValueChanged<PlannedCourse>? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      itemCount: courses.length,
+      separatorBuilder: (_, _) => const SizedBox(width: 6),
+      itemBuilder: (_, i) => _chip(courses[i]),
+    );
+  }
+
+  Widget _chip(PlannedCourse course) {
+    final color = colorForCourseKey(course.key);
+    final textColor = textColorOnBlock(color);
+    final kind = looksOnline(course.room) ? '온라인' : '시간 미정';
+    return Container(
+      key: ValueKey('untimed-course-${course.key}'),
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Pressable(
+            onTap: () => onTap(course),
+            child: Container(
+              color: Colors.transparent,
+              constraints: const BoxConstraints(maxWidth: 220),
+              padding: EdgeInsets.fromLTRB(10, 0, onRemove == null ? 10 : 2, 0),
+              // 글자 폭만큼만 차지하고 세로로는 가운데에 둔다.
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  '$kind · ${course.courseName}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.36,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (onRemove != null)
+            Pressable.icon(
+              key: ValueKey('course-remove-${course.key}'),
+              onTap: () => onRemove!(course),
+              child: Container(
+                width: 44,
+                color: Colors.transparent,
+                alignment: Alignment.center,
+                child: Icon(Icons.close_rounded, size: 15, color: textColor),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

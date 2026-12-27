@@ -666,7 +666,7 @@ class _TimetableScreenState extends State<TimetableScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final preview = _gridPreviewCourse;
       if (!mounted || preview == null || !_gridScroll.hasClients) return;
-      final layouts = buildBlockLayouts([preview]);
+      final layouts = buildBlockLayouts([preview], weekdays: Weekday.values);
       if (layouts.isEmpty) return;
       final start = layouts.map((l) => l.startMinutes).reduce(math.min);
       final end = layouts
