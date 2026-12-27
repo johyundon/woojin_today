@@ -163,6 +163,17 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 과목 상세가 떠 있으면 휴대폰의 뒤로가기는 화면이 아니라 상세를 닫는다.
+    return PopScope(
+      canPop: _selected == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _closeDetail();
+      },
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final summary = _summary;
     final selected = _selected;
     final bottomInset = MediaQuery.paddingOf(context).bottom;

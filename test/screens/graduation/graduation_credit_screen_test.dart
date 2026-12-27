@@ -209,6 +209,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('휴대폰 뒤로가기는 화면이 아니라 과목 상세를 먼저 닫는다', (tester) async {
+    await tester.pumpWidget(_app(_FakeService([_summary])));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('교양'));
+    await tester.pumpAndSettle();
+    expect(find.text('과목01'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('과목01'), findsNothing);
+    expect(find.byType(GraduationCreditScreen), findsOneWidget);
+  });
+
   testWidgets('상세보기에서 세부 영역·학기로 과목을 거른다', (tester) async {
     await tester.pumpWidget(_app(_FakeService([_summary])));
     await tester.pumpAndSettle();
