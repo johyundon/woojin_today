@@ -130,9 +130,7 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
         return;
       }
     }
-    if (_hasFullSession) {
-      _loadMyTimetable();
-    }
+    _loadInitialTimetable();
   }
 
   Widget _semesterMenuRow(String label, {required bool selected}) {

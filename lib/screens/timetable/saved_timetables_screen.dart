@@ -24,6 +24,9 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
   bool _loading = true;
   int? _expandedIndex;
 
+  /// "먼저 보기"로 정한 시간표의 id. 없으면 학교의 내 시간표가 먼저 보인다.
+  String? _preferredId;
+
   @override
   void initState() {
     super.initState();
@@ -32,9 +35,11 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
 
   Future<void> _load() async {
     final items = await widget.storage.loadAll();
+    final preferredId = await widget.storage.loadPreferredId();
     if (!mounted) return;
     setState(() {
       _items = items;
+      _preferredId = preferredId;
       _loading = false;
     });
   }
@@ -42,6 +47,52 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
   Future<void> _delete(SavedTimetable item) async {
     await widget.storage.delete(item.id);
     await _load();
+  }
+
+  Future<void> _togglePreferred(SavedTimetable item) async {
+    final id = _preferredId == item.id ? null : item.id;
+    setState(() => _preferredId = id);
+    await widget.storage.setPreferredId(id);
+  }
+
+  /// 시간표 화면을 열 때 이 시간표가 먼저 보이게 하는 체크 줄.
+  Widget _buildPreferredToggle(SavedTimetable item) {
+    final preferred = _preferredId == item.id;
+    final color = preferred ? AppColors.blue : AppColors.textSub;
+    return Semantics(
+      button: true,
+      checked: preferred,
+      child: Pressable(
+        key: ValueKey('preferred-${item.id}'),
+        onTap: () => _togglePreferred(item),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Row(
+            children: [
+              Icon(
+                preferred
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                size: 18,
+                color: color,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  '시간표를 열 때 먼저 보기',
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   String _formatSavedAt(DateTime dt) {
@@ -223,6 +274,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
                   ),
                 ],
               ),
+              _buildPreferredToggle(item),
               if (expanded) ...[
                 const SizedBox(height: 10),
                 const Divider(color: AppColors.line, height: 17),

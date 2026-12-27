@@ -17,6 +17,9 @@ class SavedTimetableStorage {
 
   static const _storageKey = 'daejin_saved_timetables';
 
+  /// "먼저 보기"로 정한 시간표의 id. 하나만 둔다.
+  static const _preferredKey = 'daejin_preferred_timetable';
+
   final SharedPreferencesAsync _prefs;
 
   Future<List<SavedTimetable>> loadAll() async {
@@ -44,6 +47,27 @@ class SavedTimetableStorage {
     final all = await loadAll();
     all.removeWhere((t) => t.id == id);
     await _writeAll(all);
+  }
+
+  Future<String?> loadPreferredId() => _prefs.getString(_preferredKey);
+
+  /// [id]를 먼저 볼 시간표로 정한다. null이면 학교의 내 시간표로 되돌린다.
+  Future<void> setPreferredId(String? id) => id == null
+      ? _prefs.remove(_preferredKey)
+      : _prefs.setString(_preferredKey, id);
+
+  /// [year]년 [semester]학기에 먼저 볼 저장한 시간표. 정하지 않았거나, 지웠거나,
+  /// 다른 학기 것이면 null.
+  Future<SavedTimetable?> loadPreferred({
+    required int year,
+    required int semester,
+  }) async {
+    final id = await loadPreferredId();
+    if (id == null) return null;
+    for (final t in await loadAll()) {
+      if (t.id == id && t.year == year && t.semester == semester) return t;
+    }
+    return null;
   }
 
   Future<void> _writeAll(List<SavedTimetable> all) async {

@@ -154,6 +154,31 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
     _myTimetableStatus = MyTimetableStatus.idle;
   }
 
+  /// 화면을 열거나 학기를 바꿨을 때 처음 보일 시간표. 저장한 시간표 중 "먼저
+  /// 보기"로 정해 둔 것이 이 학기 것이면 그것을, 아니면 학교의 내 시간표를
+  /// 보여 준다.
+  Future<void> _loadInitialTimetable() async {
+    final request = ++_myTimetableRequest;
+    if (_hasFullSession) setState(() => _myTimetableLoading = true);
+    SavedTimetable? preferred;
+    try {
+      preferred = await _savedTimetableStorage.loadPreferred(
+        year: _year,
+        semester: _semester,
+      );
+    } catch (e) {
+      debugPrint('[Timetable] 먼저 볼 시간표 읽기 실패: $e');
+    }
+    if (!mounted || request != _myTimetableRequest) return;
+    if (preferred == null) return _loadMyTimetable();
+    final courses = preferred.courses;
+    setState(() {
+      _confirmedCourses = courses;
+      _myTimetableLoading = false;
+      _myTimetableStatus = MyTimetableStatus.idle;
+    });
+  }
+
   /// 내 시간표 응답에 과목 정보가 다 들어 있어 개설과목 조회 없이 그리드를
   /// 채운다. 결과는 [_myTimetableStatus]로 화면 아래 안내(빈 상태/실패+다시
   /// 시도)에 쓰인다.
