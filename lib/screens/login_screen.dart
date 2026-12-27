@@ -17,13 +17,21 @@ import 'student_id_find_screen.dart';
 /// 화면을 한 번 거치고, 이미 동의한 적이 있으면 바로 로그인 완료 화면으로
 /// 넘어간다.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.initialUserId, this.notice});
+  const LoginScreen({
+    super.key,
+    this.initialUserId,
+    this.notice,
+    this.portalLoginService,
+  });
 
   /// 학번 칸에 미리 채워 둘 값(자동 로그인이 비밀번호 오류로 실패했을 때).
   final String? initialUserId;
 
   /// 처음 열 때 오류 칸에 보여줄 안내(자동 로그인 실패 이유).
   final String? notice;
+
+  /// 테스트에서 가짜 서비스를 넣을 때 쓴다(없으면 실제 서비스).
+  final PortalLoginServiceBase? portalLoginService;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -37,7 +45,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _autoLogin = true;
 
-  final _portalLoginService = ServiceFactory.portalLogin();
+  late final _portalLoginService =
+      widget.portalLoginService ?? ServiceFactory.portalLogin();
 
   @override
   void initState() {
@@ -114,6 +123,21 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// 자동 로그인을 끄면 전에 저장해 둔 계정도 바로 지운다. 남겨 두면 다음에 앱을
+  /// 켤 때 그 계정으로 로그인된다.
+  void _onAutoLoginChanged(bool value) {
+    setState(() => _autoLogin = value);
+    if (!value) _clearStoredAccount();
+  }
+
+  Future<void> _clearStoredAccount() async {
+    try {
+      await CredentialStorage().clear();
+    } catch (e) {
+      debugPrint('[CredentialStorage] 저장된 계정 지우기 실패: $e');
+    }
+  }
+
   Future<void> _onSubmit() async {
     final userId = _idController.text;
     final userPwd = _passwordController.text;
@@ -158,6 +182,8 @@ class _LoginScreenState extends State<LoginScreen> {
           // 자동 재로그인만 안 될 뿐이므로 로그만 남기고 진행한다.
           debugPrint('[CredentialStorage] 자격증명 저장 실패: $e');
         }
+      } else {
+        await _clearStoredAccount();
       }
       if (!mounted) return;
 
@@ -441,9 +467,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                                       const WidgetStatePropertyAll(
                                                         Colors.transparent,
                                                       ),
-                                                  onChanged: (v) => setState(
-                                                    () => _autoLogin = v,
-                                                  ),
+                                                  onChanged:
+                                                      _onAutoLoginChanged,
                                                 ),
                                               ),
                                             ),
