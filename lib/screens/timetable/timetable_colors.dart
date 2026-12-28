@@ -52,37 +52,59 @@ class TimetableColors {
   static const Color headerButtonText = Color(0xFF3F4558);
 }
 
-/// 강의 블록 색상 팔레트(과목마다 순환). v7 디자인 시간표 블록 색(oklch 값을
-/// sRGB로 바꾼 값)과 각 색 위의 글자색.
+/// 강의 블록 색상 팔레트("맑은 하늘"). 하늘색 판 위에서 서로 헷갈리지 않게
+/// 색상을 넓게 벌려 골랐다. 글자색은 [_blockTextColors]에 있다.
 const List<Color> timetableBlockPalette = [
-  Color(0xFF5376EA), // oklch(0.6 0.18 268) 남보라
-  Color(0xFFF2A359), // oklch(0.78 0.13 62) 주황
-  Color(0xFF88D9A5), // oklch(0.82 0.11 155) 연두
-  AppColors.blue,
-  Color(0xFF7B57C8), // oklch(0.55 0.17 295) 보라
-  Color(0xFF64D1D7), // oklch(0.8 0.1 200) 청록
+  Color(0xFF0E5FC2), // 파랑
+  Color(0xFFFFD5C2), // 살구
+  Color(0xFFCDEBDD), // 민트
+  Color(0xFFDDD5FF), // 연보라
+  Color(0xFFFFE7A6), // 노랑
+  Color(0xFFFFFFFF), // 흰색
+  Color(0xFFFFC9DA), // 분홍
+  Color(0xFFB5E6EC), // 청록
 ];
 
 final Map<Color, Color> _blockTextColors = {
-  Color(0xFFF2A359): Color(0xFF2F3347),
-  Color(0xFF88D9A5): Color(0xFF14452A),
-  Color(0xFF64D1D7): Color(0xFF0F3F4A),
+  Color(0xFF0E5FC2): Colors.white,
+  Color(0xFFFFD5C2): Color(0xFF6E2A0C),
+  Color(0xFFCDEBDD): Color(0xFF0F4A33),
+  Color(0xFFDDD5FF): Color(0xFF38268A),
+  Color(0xFFFFE7A6): Color(0xFF5A4000),
+  Color(0xFFFFFFFF): Color(0xFF12315E),
+  Color(0xFFFFC9DA): Color(0xFF7A1B40),
+  Color(0xFFB5E6EC): Color(0xFF0B4650),
 };
 
-/// 같은 과목(courseCode-section)은 항상 같은 색을 쓰도록 키 해시로 팔레트
-/// 인덱스를 고정한다.
-Color colorForCourseKey(String key) {
-  final index = key.hashCode.abs() % timetableBlockPalette.length;
-  return timetableBlockPalette[index];
+/// 과목 블록 그림자. 흰 블록이 흰 바탕에서도 보이게 한다.
+const List<BoxShadow> courseBlockShadow = [
+  BoxShadow(color: Color(0x262B5C9A), offset: Offset(0, 2), blurRadius: 6),
+];
+
+/// 한 시간표 안의 과목마다 색을 정한다. 같은 과목은 되도록 늘 같은 색이 되게 키
+/// 해시로 고르되, 이미 다른 과목이 쓴 색이면 남은 색 중 다음 것을 준다(과목이
+/// 팔레트보다 많을 때만 색이 겹친다).
+Map<String, Color> assignCourseColors(Iterable<String> keys) {
+  const palette = timetableBlockPalette;
+  final colors = <String, Color>{};
+  for (final key in keys) {
+    if (colors.containsKey(key)) continue;
+    var index = key.hashCode.abs() % palette.length;
+    if (colors.length < palette.length) {
+      while (colors.containsValue(palette[index])) {
+        index = (index + 1) % palette.length;
+      }
+    }
+    colors[key] = palette[index];
+  }
+  return colors;
 }
 
-/// [timetableBlockPalette] 색상 위에 올릴 텍스트 색. 디자인이 밝은 블록에는
-/// 그 색의 진한 글자색을, 나머지에는 흰색을 쓴다. 팔레트 밖 색이면 밝기로
-/// 고른다.
+/// [timetableBlockPalette] 색상 위에 올릴 텍스트 색(그 색의 진한 글자색). 팔레트
+/// 밖 색이면 밝기로 고른다.
 Color textColorOnBlock(Color background) {
   final mapped = _blockTextColors[background];
   if (mapped != null) return mapped;
-  if (timetableBlockPalette.contains(background)) return Colors.white;
   return background.computeLuminance() > 0.5
       ? AppColors.textStrong
       : Colors.white;

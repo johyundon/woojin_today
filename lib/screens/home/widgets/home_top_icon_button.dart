@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../widgets/pressable.dart';
-import '../home_colors.dart';
 
 /// 홈 화면 상단의 원형 아이콘 버튼(검색/알림). [dot]이 true면 오른쪽 위에 작은
 /// 점(읽지 않은 알림 등 표시)을 겹쳐 보여준다. 누르면 살짝 작아졌다 튕기듯
@@ -55,12 +55,9 @@ class HomeTopIconButton extends StatelessWidget {
   }
 }
 
-/// v7 홈 위쪽의 흰 네모 아이콘 버튼(검색/알림). Figma "03 홈"의 Box(40×40,
-/// 모서리 12, 그림자 0·2·7 검정 6%)와 아이콘(Material Symbols Rounded, FILL 1,
-/// 굵기 600, 19×19)을 그대로 옮겼다. 아이콘은 Figma에서 받은 SVG 파일을 쓴다
-/// (Flutter 기본 아이콘은 선 굵기와 모양이 달라서). [dot]이 true면 오른쪽 위에
-/// 빨간 둥근 네모(12×12, 흰 테두리 2)를 겹친다. [HomeTopIconButton]은 아직 v7로
-/// 바꾸지 않은 셔틀 화면 뒤로가기로도 쓰여서 따로 둔다.
+/// 홈·전체 화면 위쪽의 동그란 반투명 아이콘 버튼(검색/알림, 44×44). [dot]이 true면
+/// 오른쪽 위에 빨간 점을 겹친다. [HomeTopIconButton]은 셔틀 화면 뒤로가기로도
+/// 쓰여서 따로 둔다.
 class HomeV7IconButton extends StatelessWidget {
   const HomeV7IconButton({
     super.key,
@@ -86,36 +83,34 @@ class HomeV7IconButton extends StatelessWidget {
       child: Pressable.icon(
         onTap: onTap,
         child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0F000000),
-                offset: Offset(0, 2),
-                blurRadius: 7,
-              ),
-            ],
+          width: 44,
+          height: 44,
+          decoration: const BoxDecoration(
+            color: Color(0x99FFFFFF),
+            shape: BoxShape.circle,
           ),
           child: Stack(
+            alignment: Alignment.center,
             children: [
-              Positioned(
-                left: 10.5,
-                top: 10.5,
-                child: SvgPicture.asset(asset, width: 19, height: 19),
+              SvgPicture.asset(
+                asset,
+                width: 22,
+                height: 22,
+                colorFilter: const ColorFilter.mode(
+                  SkyColors.navy,
+                  BlendMode.srcIn,
+                ),
               ),
               if (dot)
                 Positioned(
                   top: 9,
-                  left: 18,
+                  right: 9,
                   child: Container(
-                    width: 12,
-                    height: 12,
+                    width: 11,
+                    height: 11,
                     decoration: BoxDecoration(
-                      color: HomeV7Colors.alertDot,
-                      borderRadius: BorderRadius.circular(4),
+                      color: SkyColors.red,
+                      shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                     ),
                   ),

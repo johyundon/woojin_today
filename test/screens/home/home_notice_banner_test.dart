@@ -206,7 +206,7 @@ void main() {
                   .first,
             )
             .height,
-        64,
+        68,
       );
 
       await tester.pump(HomeNoticeBanner.autoSlide);

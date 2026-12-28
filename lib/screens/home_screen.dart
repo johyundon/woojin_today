@@ -22,6 +22,8 @@ import 'calendar/calendar_screen.dart';
 import 'collection_screen.dart';
 import 'home/home_colors.dart';
 import 'home/home_enums.dart';
+import 'home/widgets/home_hero.dart';
+import 'home/widgets/today_strip.dart';
 import 'home/widgets/cafeteria_menu_card.dart';
 import 'home/widgets/home_bottom_nav.dart';
 import 'home/widgets/upcoming_event_card.dart';
@@ -29,10 +31,9 @@ import 'home/widgets/home_top_icon_button.dart';
 import 'home/services/home_banner_items.dart';
 import 'home/widgets/home_notice_banner.dart';
 import 'home/widgets/my_info_dialog.dart';
-import 'home/widgets/my_menu_sheet.dart';
 import 'home/widgets/next_class_card.dart';
-import '../theme/app_colors.dart';
-import '../widgets/mascot_sticker.dart';
+import '../theme/sky_colors.dart';
+import '../widgets/sky.dart';
 import 'campus_map/campus_map_screen.dart';
 import 'campus_map/models/route_classes.dart';
 import 'campus_map/models/room_building.dart';
@@ -45,11 +46,12 @@ import 'timetable/models/planned_course.dart';
 import 'timetable/services/class_reminder_planner.dart';
 import 'timetable/services/class_reminder_settings.dart';
 import 'timetable/timetable_screen.dart';
+import 'timetable/widgets/course_remove_dialog.dart';
 
-/// "우진이의 하루" 홈 화면(메인 대시보드) (v7 디자인 12 수업 있는 날 / 13 공강인 날).
+/// "우진이의 하루" 홈 화면("맑은 하늘" 디자인).
 ///
-/// 거의 흰 바탕 위에 인사말, "다음 수업" 카드, 학과 등수·오늘 점심 작은 카드를 둔다.
-/// 홈 카드 전용 색은 `home/home_colors.dart`의 [HomeV7Colors]에 있다.
+/// 하늘 위에 다음 수업까지 남은 시간과 우진이, 수업 카드, 오늘 수업 띠, 오늘
+/// 학식·다가오는 일정 카드, 공지 배너를 차례로 둔다.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -132,6 +134,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   late final StudentInfoServiceBase _studentInfoService;
   StudentInfoResponse? _studentInfoData;
+
+  /// 전체 화면 맨 위 내 정보 카드가 보는 값. 전체 화면을 연 뒤에 늦게 받아 와도
+  /// 카드에 바로 나온다.
+  final _student = ValueNotifier<StudentInfoResponse?>(null);
   bool _studentInfoLoading = true;
   StudentInfoErrorKind? _studentInfoError;
 
@@ -161,6 +167,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     _clockTimer?.cancel();
+    _student.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -302,6 +309,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void _updateStudentInfoState(void Function() updates) {
     if (!mounted) return;
     setState(updates);
+    _student.value = _studentInfoData;
     _myInfoDialogRefresh?.call(() {});
   }
 
@@ -423,7 +431,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  // 탭 화면(시간표/모아보기/캘린더)으로 가는 경로. 하단 탭 바에서 서로 오갈 때도
+  // 탭 화면(시간표/전체/일정)으로 가는 경로. 하단 탭 바에서 서로 오갈 때도
   // 같은 경로를 쓰려고 따로 만들어 둔다.
   Route<void> _timetableRoute() => MaterialPageRoute(
     builder: (_) => TimetableScreen(
@@ -435,8 +443,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   );
 
   Route<void> _collectionRoute() => MaterialPageRoute(
-    builder: (_) =>
-        CollectionScreen(userId2: widget.userId2, onTabTap: _goToTab),
+    builder: (_) => CollectionScreen(
+      userId2: widget.userId2,
+      onTabTap: _goToTab,
+      student: _student,
+      onMyInfo: _showMyInfoDialog,
+      onTerms: _openTerms,
+      onLogout: _confirmLogout,
+      onSearch: _openSearch,
+    ),
   );
 
   Route<void> _calendarRoute() => _refreshEventCardAfter(
@@ -518,23 +533,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _handleMenuAction(AvatarMenuAction action) {
-    switch (action) {
-      case AvatarMenuAction.myInfo:
-        _showMyInfoDialog();
-      case AvatarMenuAction.terms:
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const TermsDetailScreen(
-              title: '이용약관',
-              body: TermsDetailScreen.termsOfServiceBody,
-              showPrivacyLink: true,
-            ),
-          ),
-        );
-      case AvatarMenuAction.logout:
-        _logout();
-    }
+  void _openTerms() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const TermsDetailScreen(
+          title: '이용약관',
+          body: TermsDetailScreen.termsOfServiceBody,
+          showPrivacyLink: true,
+        ),
+      ),
+    );
+  }
+
+  /// 로그아웃은 이 기기에 저장한 시간표·일정까지 지우므로 한 번 더 묻는다.
+  Future<void> _confirmLogout() async {
+    final ok = await showAppConfirmModal(
+      context,
+      title: '로그아웃할까요?',
+      message: '이 휴대폰에 저장한 시간표와 일정도 지워져요.',
+      cancelLabel: '취소',
+      confirmLabel: '로그아웃',
+    );
+    if (ok && mounted) await _logout();
   }
 
   /// 로그아웃하면 다른 학생이 같은 기기로 재로그인할 수 있으므로, 기기에 남은
@@ -549,10 +569,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 홈 위에 열린 탭 화면(시간표/모아보기/캘린더)의 하단 탭 바를 눌렀을 때. 지금
+  /// 홈 위에 열린 탭 화면(시간표/전체/일정)의 하단 탭 바를 눌렀을 때. 지금
   /// 화면을 닫고 홈으로 돌아가는 게 아니라, 누른 탭의 화면으로 바로 바꿔 준다 —
   /// 홈 위의 화면들을 걷어내고 그 탭 화면 하나만 올리므로 뒤로가기는 홈으로 간다.
-  /// 홈 탭은 홈으로 돌아가고, MY 탭은 지금 화면 위에 메뉴를 띄운다.
+  /// 홈 탭은 홈으로 돌아간다.
   void _goToTab(int index) {
     switch (index) {
       case 0:
@@ -566,12 +586,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       case 3:
         Navigator.of(context)
             .pushAndRemoveUntil(_calendarRoute(), (route) => route.isFirst);
-      case 4:
-        _showMyMenu();
     }
   }
 
-  /// 하단 탭 바의 탭을 눌렀을 때. 0(홈)은 이미 홈이라 아무것도 하지 않는다.
+  /// 하단 탭 바의 탭을 눌렀을 때. 2(홈)는 이미 홈이라 아무것도 하지 않는다.
   void _onTabTap(int index) {
     switch (index) {
       case 0:
@@ -580,23 +598,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _openCollection();
       case 3:
         _openCalendar();
-      case 4:
-        _showMyMenu();
     }
-  }
-
-  /// MY 탭: 아바타 메뉴와 같은 항목(내 정보/이용약관/로그아웃)을 바텀시트로 보여준다.
-  Future<void> _showMyMenu() async {
-    final selected = await showModalBottomSheet<AvatarMenuAction>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => const MyMenuSheet(),
-    );
-    if (!mounted || selected == null) return;
-    _handleMenuAction(selected);
   }
 
   /// "내 정보" 모달 (Figma node 6:17). 홈 화면 진입 시 미리 불러온(또는
@@ -655,14 +657,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         : onVacation
         ? '오늘도\n좋은 하루 보내요!'
         : _todayClasses.isEmpty
-        ? (name.isEmpty ? '오늘은\n공강이에요!' : '$name님\n오늘은 공강이에요!')
-        : remaining.isEmpty
-        ? '오늘도\n수고했어요!'
-        : '오늘은\n수업 ${remaining.length}개 남았어요!';
-    final dateBadge =
-        '${now.month.toString().padLeft(2, '0')}.'
-        '${now.day.toString().padLeft(2, '0')} '
-        '${weekdayLabelsMonFirst[now.weekday - 1]}요일';
+        ? (name.isEmpty ? '오늘은\n공강이에요!' : '$name님\n오늘은\n공강이에요!')
+        : '오늘도\n수고했어요!';
+    final dateLabel =
+        '${now.month}월 ${now.day}일 ${weekdayLabelsMonFirst[now.weekday - 1]}요일';
     var upcoming = next == null
         ? nextClassAfterToday(courses: _enrolledCourses, now: now)
         : null;
@@ -683,157 +681,120 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: AppColors.canvas,
+        backgroundColor: SkyColors.sky.colors.last,
         extendBody: true,
         bottomNavigationBar: HomeBottomNav(selectedIndex: 2, onTap: _onTabTap),
-        body: SafeArea(
-          bottom: false,
-          child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          HomeV7IconButton(
-                            asset: HomeV7IconButton.searchAsset,
-                            semanticLabel: '검색',
-                            onTap: _openSearch,
-                          ),
-                          const SizedBox(width: 8),
-                          HomeV7IconButton(
-                            asset: HomeV7IconButton.notificationsAsset,
-                            semanticLabel: '알림',
-                            onTap: _openNotice,
-                            dot: _hasNewNotice,
-                          ),
-                        ],
-                      ),
-                    ),
-                    HomeNoticeBanner(
-                      load: _loadBanner,
-                      onOpenCalendar: _openCalendar,
-                      now: _now,
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 17),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          SizedBox(
-                            width: double.infinity,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: HomeV7Colors.dateBadge,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    dateBadge,
-                                    style: const TextStyle(
-                                      color: AppColors.textStrong,
-                                      fontSize: 12,
-                                      height: 1.4,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                // 인사말이 한 줄이어도 디자인처럼 두 줄 높이를
-                                // 잡아, 오른쪽 마스코트가 아래 카드를 덮지 않게 한다.
-                                Container(
-                                  constraints: const BoxConstraints(
-                                    minHeight: 60,
-                                  ),
-                                  padding: const EdgeInsets.only(right: 80),
-                                  child: Text(
-                                    greeting,
-                                    style: const TextStyle(
-                                      color: AppColors.inkNavy,
-                                      fontSize: 20,
-                                      height: 1.5,
-                                      letterSpacing: -0.6,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ],
+        body: SkyBackground(
+          bigClouds: true,
+          child: SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  // 우진이 머리가 알림 버튼 옆까지 올라오므로, 버튼이 가려지지
+                  // 않게 날짜 줄을 나중에(위에) 그린다.
+                  Stack(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 48),
+                        child: HomeHero(
+                          next: next,
+                          nowMinutes: nowMinutes,
+                          greeting: greeting,
+                          card: NextClassCard(
+                            next: next,
+                            nowMinutes: nowMinutes,
+                            timetableLoaded: _timetableLoaded,
+                            hasClassesToday: _todayClasses.isNotEmpty,
+                            vacation: onVacation ? _break : null,
+                            seasonal: _break != null,
+                            upcoming: upcoming,
+                            upcomingDayLabel: upcomingDayLabel,
+                            room: nextRoom,
+                            walkOrigin: walkOrigin,
+                            walkDestination: walkDestination,
+                            onDirectionsTap: () => _openCampusMap(
+                              origin: walkOrigin?.name,
+                              destination: walkDestination?.name,
+                              classes: walkOrigin != null && next != null
+                                  ? RouteClasses(
+                                      from: _todayClasses[nextIndex - 1],
+                                      to: next,
+                                    )
+                                  : null,
                             ),
+                            onTimetableTap: _openTimetable,
                           ),
-                          const Positioned(
-                            right: -13,
-                            top: 23,
-                            child: MascotSticker(width: 75, angle: 0.14),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                      child: NextClassCard(
-                        next: next,
-                        nowMinutes: nowMinutes,
-                        timetableLoaded: _timetableLoaded,
-                        hasClassesToday: _todayClasses.isNotEmpty,
-                        vacation: onVacation ? _break : null,
-                        seasonal: _break != null,
-                        upcoming: upcoming,
-                        upcomingDayLabel: upcomingDayLabel,
-                        room: nextRoom,
-                        walkOrigin: walkOrigin,
-                        walkDestination: walkDestination,
-                        onDirectionsTap: () => _openCampusMap(
-                          origin: walkOrigin?.name,
-                          destination: walkDestination?.name,
-                          classes: walkOrigin != null && next != null
-                              ? RouteClasses(
-                                  from: _todayClasses[nextIndex - 1],
-                                  to: next,
-                                )
-                              : null,
                         ),
-                        onTimetableTap: _openTimetable,
                       ),
-                    ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 4, 20, 0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                dateLabel,
+                                style: const TextStyle(
+                                  color: SkyColors.navy,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            HomeV7IconButton(
+                              asset: HomeV7IconButton.notificationsAsset,
+                              semanticLabel: '알림',
+                              onTap: _openNotice,
+                              dot: _hasNewNotice,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  // 하나뿐이면 위 카드와 같은 내용이라 띠를 두지 않는다.
+                  if (_todayClasses.length > 1)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            // 셔틀은 운행 정보 API가 없어 이 자리에 다가오는
-                            // 일정을 보여준다. 캘린더에서 돌아오면 다시 읽는다.
-                            child: UpcomingEventCard(
-                              key: ValueKey(_eventCardVersion),
-                              now: now,
-                              onTap: _openCalendar,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: CafeteriaMenuCard(
-                              now: now,
-                              onTap: _openCafeteria,
-                              service: widget.cafeteriaMenuService,
-                            ),
-                          ),
-                        ],
+                      child: TodayStrip(
+                        classes: _todayClasses,
+                        next: next,
+                        onTap: _openTimetable,
                       ),
                     ),
-                    const SizedBox(height: 140),
-                  ],
-                ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: CafeteriaMenuCard(
+                            now: now,
+                            onTap: _openCafeteria,
+                            service: widget.cafeteriaMenuService,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          // 캘린더에서 돌아오면 다시 읽는다.
+                          child: UpcomingEventCard(
+                            key: ValueKey(_eventCardVersion),
+                            now: now,
+                            onTap: _openCalendar,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  HomeNoticeBanner(
+                    load: _loadBanner,
+                    onOpenCalendar: _openCalendar,
+                    now: _now,
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  ),
+                  const SizedBox(height: 130),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

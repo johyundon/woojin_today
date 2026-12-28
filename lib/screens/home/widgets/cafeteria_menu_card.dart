@@ -4,12 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../../../services/cafeteria_menu_service.dart';
 import '../../../services/service_factory.dart';
-import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../cafeteria/models/cafeteria_menu.dart';
-import '../home_colors.dart';
 import 'home_mini_card.dart';
 
-/// 연한 파랑 "오늘 점심" 카드(v7). 지금 시각의 끼니([mealAt]: 아침·점심·저녁)
+/// "오늘 점심" 카드. 지금 시각의 끼니([mealAt]: 아침·점심·저녁)
 /// 메뉴를 곁들이(음료·김치 등)를 빼고 한 장에 하나씩([menuPages]) 보여 주고,
 /// 장이 둘 이상이면 [autoSlide]마다 다음 장으로 넘겨 계속 돈다. 저녁이 끝나면
 /// ([dinnerEndHour]) 내일 첫 끼니를 보여 준다. 메뉴가 없으면 없다고 알리고, 아직
@@ -101,9 +100,6 @@ List<String> _mainDishes(List<String> dishes) {
 }
 
 class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
-  /// 식당 이름 옆 가격 칩(숨김). 다시 보이려면 true로 바꾼다.
-  static const _showPrice = false;
-
   DailyCafeteriaMenu? _menu;
 
   /// 내일 메뉴. 저녁이 끝난 뒤에만 받는다. 못 받았으면 null.
@@ -263,70 +259,75 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
         : _isDinnerOver(widget.now)
         ? '오늘 학식'
         : '오늘 ${_meal.label}';
-    const footerLabel = TextStyle(
-      color: HomeV7Colors.label,
-      fontSize: 12,
-      height: 1.4,
-      fontWeight: FontWeight.w700,
+    final titleText = Text(
+      title,
+      maxLines: page == null ? null : 2,
+      overflow: page == null ? null : TextOverflow.ellipsis,
+      style: const TextStyle(
+        color: SkyColors.navy,
+        fontSize: 18,
+        height: 1.35,
+        letterSpacing: -0.54,
+        fontWeight: FontWeight.w800,
+      ),
     );
     // 메뉴 묶음이 바뀔 때 카드 내용을 서서히 바꿔 보여 준다.
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 350),
       child: HomeMiniCard(
         key: ValueKey('$label-${_pages.isEmpty ? 0 : _index % _pages.length}'),
-        icon: Icons.restaurant_rounded,
-        iconColor: AppColors.blueText,
-        label: label,
-        labelColor: AppColors.textStrong.withValues(alpha: 0.75),
-        title: title,
-        titleColor: HomeV7Colors.lunchTitle,
-        titleFontSize: 20,
-        titleMaxLines: 2,
-        footer: item == null
-            // 글자를 키운 휴대폰에서도 한 줄로 끝까지 보이게 한다.
-            ? FittedBox(
+        onTap: () =>
+            widget.onTap(tomorrowMeal != null ? _tomorrow : widget.now),
+        footer: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 줄을 나눠 적은 안내 문구는 글자를 키워도 줄이 더 접히지 않게, 폭을
+            // 넘으면 줄여서 보여 준다.
+            page == null
+                ? FittedBox(fit: BoxFit.scaleDown, child: titleText)
+                : titleText,
+            const SizedBox(height: 2),
+            if (item == null)
+              FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(emptyFooter ?? '', style: footerLabel),
+                child: Text(emptyFooter ?? '', style: HomeMiniCard.subStyle),
               )
-            : Row(
+            else
+              Row(
                 children: [
                   Expanded(
                     child: Text(
                       item.restaurant,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: footerLabel,
+                      style: HomeMiniCard.subStyle,
                     ),
                   ),
-                  // 가격 칩은 Figma "03 홈"에 없어 숨겼다.
-                  if (_showPrice) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        item.priceText,
-                        style: const TextStyle(
-                          color: HomeV7Colors.cardTitle,
-                          fontSize: 12,
-                          height: 1.4,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
+                  if (item.price != null) ...[
+                    const SizedBox(width: 4),
+                    Text(item.priceText, style: HomeMiniCard.subStyle),
                   ],
                 ],
               ),
-        backgroundColor: AppColors.blueSoft,
-        borderColor: AppColors.blueSoftLine,
-        onTap: () =>
-            widget.onTap(tomorrowMeal != null ? _tomorrow : widget.now),
+          ],
+        ),
+        children: [
+          Text(label, style: HomeMiniCard.labelStyle),
+          const SizedBox(height: 10),
+          Container(
+            width: 48,
+            height: 48,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.restaurant_rounded,
+              size: 24,
+              color: SkyColors.blue,
+            ),
+          ),
+        ],
       ),
     );
   }

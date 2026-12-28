@@ -166,8 +166,8 @@ void main() {
     final timetable = _Timetable(seasonal: [_course('계절과목', '수10:00-12:00')]);
     await _pump(tester, wed, timetable: timetable);
 
-    expect(find.text('오늘은\n수업 1개 남았어요!'), findsOneWidget);
-    expect(find.text('다음 계절학기 수업'), findsOneWidget);
+    expect(find.text('다음 수업까지'), findsOneWidget);
+    expect(find.text('계절학기'), findsOneWidget);
     expect(find.text('계절과목'), findsOneWidget);
     expect(find.textContaining('정규과목'), findsNothing);
     expect(timetable.requested, ['202622']);
@@ -208,9 +208,9 @@ void main() {
   testWidgets('학기 중과 수강 신청 기간에는 전처럼 수업을 보여 준다', (tester) async {
     await _pump(tester, DateTime(2026, 11, 18, 9));
 
-    expect(find.text('오늘은\n수업 1개 남았어요!'), findsOneWidget);
+    expect(find.text('다음 수업까지'), findsOneWidget);
     expect(find.text('정규과목'), findsOneWidget);
-    expect(find.text('다음 수업'), findsOneWidget);
+    expect(find.text('계절학기'), findsNothing);
     expect(SessionCache.breakCourses, isNull);
   });
 

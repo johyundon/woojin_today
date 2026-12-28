@@ -234,8 +234,8 @@ Future<({String userId, String userPwd})?> _account() async =>
 final _screens = <String, Widget Function()>{
   '홈': _home,
   '홈(학식 없음)': () => _home(_NoMenu()),
-  '모아보기': () => const CollectionScreen(),
-  '캘린더': () => CalendarScreen(scheduleService: _Schedule()),
+  '전체': () => const CollectionScreen(),
+  '일정': () => CalendarScreen(scheduleService: _Schedule()),
   '일정 수정': () => EventEditScreen(initialDate: DateTime(2026, 12, 24)),
   '학식': () => CafeteriaScreen(service: FakeCafeteriaMenuService()),
   '시간표 격자': () => Scaffold(

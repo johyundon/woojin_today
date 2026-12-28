@@ -1,5 +1,5 @@
 // 홈 "다가오는 일정" 카드(셔틀버스 카드 자리): 내 일정 → 학사일정 순으로 가장
-// 가까운 일정을 고르고, 남은 날을 "D-3 · 11.11(수)"처럼 보여준다.
+// 가까운 일정을 고르고, 남은 날을 "D-3"처럼 보여준다.
 
 import 'package:daejin_app/screens/calendar/models/calendar_event.dart';
 import 'package:daejin_app/screens/calendar/services/calendar_event_storage.dart';
@@ -159,33 +159,34 @@ void main() {
     expect(at(19, 0), isNull);
   });
 
-  group('upcomingEventFooter', () {
-    test('앞으로의 일정은 D-day와 날짜·요일', () {
-      final e = UpcomingEvent(
-        title: 'x',
-        start: DateTime(2026, 11, 11),
-        end: DateTime(2026, 11, 11),
-      );
-      expect(upcomingEventFooter(e, _now), 'D-3 · 11.11(수)');
+  group('D-day와 날짜 줄', () {
+    UpcomingEvent event(DateTime start, {DateTime? end, TimeOfDay? time}) =>
+        UpcomingEvent(
+          title: 'x',
+          start: start,
+          end: end ?? start,
+          startTime: time,
+        );
+
+    test('앞으로의 일정은 남은 날과 날짜·요일', () {
+      final e = event(DateTime(2026, 11, 11));
+      expect(upcomingEventDday(e, _now), 'D-3');
+      expect(upcomingEventDate(e, _now), '11월 11일 수요일');
     });
 
     test('오늘 일정은 시각을 함께', () {
-      final e = UpcomingEvent(
-        title: 'x',
-        start: DateTime(2026, 11, 8),
-        end: DateTime(2026, 11, 8),
-        startTime: const TimeOfDay(hour: 14, minute: 0),
+      final e = event(
+        DateTime(2026, 11, 8),
+        time: const TimeOfDay(hour: 14, minute: 0),
       );
-      expect(upcomingEventFooter(e, _now), '오늘 14:00');
+      expect(upcomingEventDday(e, _now), '오늘');
+      expect(upcomingEventDate(e, _now), '14:00');
     });
 
-    test('이미 시작한 여러 날 일정은 시작일부터 끝나는 날까지', () {
-      final e = UpcomingEvent(
-        title: 'x',
-        start: DateTime(2026, 11, 5),
-        end: DateTime(2026, 11, 12),
-      );
-      expect(upcomingEventFooter(e, _now), '11.05 ~ 11.12');
+    test('이미 시작한 여러 날 일정은 끝나는 날', () {
+      final e = event(DateTime(2026, 11, 5), end: DateTime(2026, 11, 12));
+      expect(upcomingEventDday(e, _now), '진행 중');
+      expect(upcomingEventDate(e, _now), '11월 12일까지');
     });
   });
 

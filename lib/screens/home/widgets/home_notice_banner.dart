@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../../../services/academic_schedule_service.dart';
 import '../../../services/service_factory.dart';
-import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../../notice/notice_detail_screen.dart';
 import '../services/home_banner_items.dart';
 
-/// 홈·모아보기 위쪽의 공지·이벤트 배너(Figma v7 "03 홈"/"04 모아보기"의 353×76 칸).
+/// 홈의 공지·이벤트 배너.
 ///
 /// 최근 공지와 2주 안의 학사일정을 한 장씩 보여주고 4초마다 옆으로 넘긴다.
 /// 공지를 누르면 그 공지 상세, 학사일정을 누르면 [onOpenCalendar]로 간다.
@@ -128,16 +128,11 @@ class _HomeNoticeBannerState extends State<HomeNoticeBanner> {
     return Padding(
       padding: widget.padding,
       child: Container(
-        height: 64,
+        height: 68,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        // 테두리는 내용 위에 그린다. 바탕(decoration)에 두면 흰 카드가 둥근
-        // 모서리의 테두리를 덮어 모서리만 테두리가 끊겨 보인다.
-        foregroundDecoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.line),
+          color: SkyColors.glass,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: SkyColors.glassLine),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -154,8 +149,8 @@ class _HomeNoticeBannerState extends State<HomeNoticeBanner> {
             ),
             if (_items.length > 1)
               Positioned(
-                right: 12,
-                bottom: 10,
+                right: 18,
+                bottom: 13,
                 child: IgnorePointer(
                   child: Row(
                     children: [
@@ -167,8 +162,8 @@ class _HomeNoticeBannerState extends State<HomeNoticeBanner> {
                           height: 5,
                           decoration: BoxDecoration(
                             color: i == _page
-                                ? AppColors.blue
-                                : AppColors.checkLine,
+                                ? SkyColors.blue
+                                : const Color(0xFFA9C3E6),
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
@@ -203,18 +198,19 @@ class _BannerCard extends StatelessWidget {
         : (Icons.event_rounded, _eventLabel(event!), event.title, false);
 
     return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+      // 빈 곳도 눌리게 투명 바탕을 깐다.
+      color: Colors.transparent,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
         children: [
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.blueSoft,
-              borderRadius: BorderRadius.circular(12),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: AppColors.blue, size: 22),
+            child: Icon(icon, color: SkyColors.blue, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -230,7 +226,7 @@ class _BannerCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: AppColors.blueText,
+                          color: SkyColors.sub,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -258,7 +254,7 @@ class _BannerCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AppColors.textStrong,
+                      color: SkyColors.navy,
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                     ),

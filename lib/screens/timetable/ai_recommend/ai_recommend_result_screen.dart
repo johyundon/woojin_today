@@ -533,6 +533,7 @@ class _CandidateGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = assignCourseColors(courses.map((c) => c.key));
     final layouts = buildBlockLayouts(courses);
     final freeDayIndex = freeDay == null ? null : gridColumnIndexOf(freeDay!);
     final (displayStartHour, displayEndHour) = _displayHourRange(layouts);
@@ -609,6 +610,7 @@ class _CandidateGrid extends StatelessWidget {
                         for (final layout in layouts)
                           _positionedBlock(
                             layout,
+                            colors[layout.course.key]!,
                             columnWidth,
                             displayStartHour,
                             rowHeight,
@@ -653,6 +655,7 @@ class _CandidateGrid extends StatelessWidget {
 
   Widget _positionedBlock(
     CourseBlockLayout layout,
+    Color color,
     double columnWidth,
     int startHour,
     double rowHeight,
@@ -665,7 +668,7 @@ class _CandidateGrid extends StatelessWidget {
       top: top,
       width: columnWidth,
       height: height,
-      child: _LockedCourseBlock(layout: layout),
+      child: _LockedCourseBlock(layout: layout, color: color),
     );
   }
 
@@ -678,13 +681,13 @@ class _CandidateGrid extends StatelessWidget {
 /// 달리 삭제(×) 버튼이 없다(탭해도 동작 없음 — 이 화면은 결과를 보여주기만
 /// 할 뿐 편집은 할 수 없다).
 class _LockedCourseBlock extends StatelessWidget {
-  const _LockedCourseBlock({required this.layout});
+  const _LockedCourseBlock({required this.layout, required this.color});
 
   final CourseBlockLayout layout;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final color = colorForCourseKey(layout.course.key);
     final textColor = textColorOnBlock(color);
     final subStyle = TextStyle(
       color: textColor.withValues(alpha: 0.9),
@@ -702,6 +705,7 @@ class _LockedCourseBlock extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(8),
+        boxShadow: courseBlockShadow,
       ),
       child: CourseBlockText(
         name: layout.course.courseName,

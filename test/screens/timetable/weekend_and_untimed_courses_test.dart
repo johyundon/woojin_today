@@ -94,7 +94,9 @@ void main() {
     Weekday? day;
     await _pump(tester, [_saturday], onCell: (d, _) => day = d);
     final x = tester.getCenter(find.text('토')).dx;
-    await tester.tapAt(Offset(x, tester.getCenter(find.text('8')).dy + 10));
+    await tester.tapAt(
+      Offset(x, tester.getCenter(find.text('8').first).dy + 10),
+    );
     expect(day, Weekday.sat);
   });
 

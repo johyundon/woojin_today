@@ -9,9 +9,15 @@ import '../timetable_colors.dart';
 
 /// 그리드 위의 색깔 강의 블록 하나. 누르면 과목 상세가 열린다.
 class CourseBlock extends StatelessWidget {
-  const CourseBlock({super.key, required this.layout, required this.onTap});
+  const CourseBlock({
+    super.key,
+    required this.layout,
+    required this.color,
+    required this.onTap,
+  });
 
   final CourseBlockLayout layout;
+  final Color color;
   final VoidCallback onTap;
 
   static const double _margin = 2;
@@ -19,7 +25,6 @@ class CourseBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = colorForCourseKey(layout.course.key);
     final textColor = textColorOnBlock(color);
     return Pressable(
       onTap: onTap,
@@ -49,7 +54,8 @@ class CourseBlock extends StatelessWidget {
       margin: const EdgeInsets.all(_margin),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: courseBlockShadow,
       ),
       child: Stack(
         children: [
@@ -164,7 +170,7 @@ class CourseBlockPreview extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: TimetableColors.accent, width: 1.5),
         color: TimetableColors.accent.withValues(alpha: 0.12),
       ),
@@ -197,7 +203,7 @@ class CourseSlotPreview extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: const Color(0xFF8E939B).withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: conflict
           ? null

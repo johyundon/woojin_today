@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
-import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../utils/school_break.dart';
 import '../../../utils/time_format.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/sky.dart';
 import '../../campus_map/models/campus_building.dart';
 import '../../campus_map/models/geo_point.dart';
 import '../../campus_map/services/campus_route_service.dart';
-import '../home_colors.dart';
 
-/// 홈 화면의 "다음 수업" 큰 카드 (v7 디자인 12 수업 있는 날 / 13 공강인 날).
+/// 홈 화면의 흰 수업 카드. 다음 수업의 이름·시각·강의실과 "가는 길 보기" 버튼을
+/// 보여준다(남은 시간은 카드 위 [HomeHero]가 크게 보여준다).
 /// [next]가 null이면 시간표를 아직 못 불러왔거나(= ![timetableLoaded]) 오늘
-/// 남은 수업이 없는 경우라, 대신 "오늘은 수업 없음" 안내 + [upcoming](다음
+/// 남은 수업이 없는 경우라, 대신 "수업 없음" 안내 + [upcoming](다음
 /// 수업일의 첫 수업)을 보여준다.
 class NextClassCard extends StatelessWidget {
   const NextClassCard({
@@ -34,7 +35,7 @@ class NextClassCard extends StatelessWidget {
 
   final TodayClass? next;
 
-  /// 00:00부터 지금까지의 분. "N분 남음" 계산에 쓴다.
+  /// 00:00부터 지금까지의 분. 수업 중인지 볼 때 쓴다.
   final int nowMinutes;
 
   /// 시간표 조회가 끝났는지. 끝나기 전에는 [next]/[hasClassesToday]/
@@ -55,437 +56,230 @@ class NextClassCard extends StatelessWidget {
   /// 방학이라 들을 수업이 없을 때 그 방학. 공강 안내 대신 방학 문구를 보여준다.
   final SchoolBreak? vacation;
 
-  /// [next]가 계절학기 수업인지. 카드 제목을 "다음 계절학기 수업"으로 바꾼다.
+  /// [next]가 계절학기 수업인지. 카드에 "계절학기" 표시를 붙인다.
   final bool seasonal;
 
-  /// "길찾기" 버튼(캠퍼스 지도 열기).
+  /// "가는 길 보기" 버튼(캠퍼스 지도 열기).
   final VoidCallback onDirectionsTap;
 
-  /// [upcoming] 블록의 "시간표" 버튼을 눌렀을 때.
+  /// [upcoming] 블록의 "시간표 보기" 버튼을 눌렀을 때.
   final VoidCallback onTimetableTap;
 
   /// [next]의 이번 시간대 강의실. 비어 있으면 "강의실 정보 없음".
   final String room;
 
   /// 오늘 바로 앞 수업 건물과 [next] 강의실 건물. 둘 다 있고 서로 다르면
-  /// 교수님 이름 대신 "걸어서 N분 · Mm"를 보여준다.
+  /// 버튼 오른쪽에 "걸어서 N분"을 보여준다.
   final CampusBuilding? walkOrigin;
   final CampusBuilding? walkDestination;
-
-  static String _remainingLabel(int minutes) {
-    if (minutes < 60) return '$minutes분 남음';
-    final h = minutes ~/ 60;
-    final m = minutes % 60;
-    return m == 0 ? '$h시간 남음' : '$h시간 $m분 남음';
-  }
-
-  static const _radius = 16.0;
-
-  /// 수업 없음 카드 오른쪽 위의 연한 파란 원. Figma "03-2 홈 · 수업 없음"에
-  /// 없어 숨겼다. 다시 보이려면 true로 바꾼다.
-  static const _showEmptyCircle = false;
 
   @override
   Widget build(BuildContext context) {
     final item = next;
-    if (!timetableLoaded) return _buildLoading();
-    if (item != null) return _buildContent(item);
-    return _buildEmpty();
-  }
-
-  /// 흰 바탕 + 테두리 카드 틀. 안쪽(파란 칸, 장식 원, 노치)이 둥근 모서리를
-  /// 넘지 않도록 잘라낸다.
-  Widget _frame({required Color borderColor, required Widget child}) {
-    return Container(
-      width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(_radius),
-        border: Border.all(color: borderColor),
-      ),
-      child: child,
+    return SkyCard(
+      solid: true,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      child: !timetableLoaded
+          ? _loading()
+          : item != null
+          ? _content(item)
+          : _empty(),
     );
   }
 
-  Widget _buildLoading() {
-    return _frame(
-      borderColor: AppColors.fillDisabled,
-      child: const Padding(
-        padding: EdgeInsets.all(20),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: AppColors.blue,
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                '수업 정보를 불러오는 중이에요',
-                style: TextStyle(
-                  color: AppColors.textStrong,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+  static const _titleStyle = TextStyle(
+    color: SkyColors.navy,
+    fontSize: 24,
+    height: 1.35,
+    letterSpacing: -0.72,
+    fontWeight: FontWeight.w800,
+  );
+
+  static const _subStyle = TextStyle(
+    color: SkyColors.sub,
+    fontSize: 16,
+    height: 1.4,
+    fontWeight: FontWeight.w500,
+  );
+
+  Widget _loading() {
+    return const Row(
+      children: [
+        SizedBox(
+          width: 22,
+          height: 22,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: SkyColors.blue,
+          ),
         ),
-      ),
+        SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            '수업 정보를 불러오는 중이에요',
+            style: TextStyle(
+              color: SkyColors.navy,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildEmpty() {
+  Widget _empty() {
     final vacation = this.vacation;
-    final (headline, subtitle, badge) = vacation != null
-        ? ('지금은 방학이에요', '푹 쉬고 새 학기에 만나요!', null)
+    final (headline, subtitle) = vacation != null
+        ? ('지금은 방학이에요', '푹 쉬고 새 학기에 만나요!')
         : hasClassesToday
-        ? ('오늘 수업 다 끝났어요!', '오늘 하루도 수고했어요!', '완료')
-        : ('수업 없음', '오늘 하루 푹 쉬어요.', '공강');
+        ? ('오늘 수업 다 끝났어요!', '오늘 하루도 수고했어요!')
+        : ('수업 없음', '오늘 하루 푹 쉬어요.');
     final item = upcoming;
-
-    return _frame(
-      borderColor: AppColors.fillDisabled,
-      child: Stack(
-        children: [
-          if (_showEmptyCircle)
-            Positioned(
-              top: -29,
-              right: -29,
-              child: Container(
-                width: 150,
-                height: 150,
-                decoration: const BoxDecoration(
-                  color: AppColors.blueSoft,
-                  shape: BoxShape.circle,
-                ),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (vacation != null) ...[
+          _Tag(
+            icon: vacation.isSummer
+                ? Icons.wb_sunny_rounded
+                : Icons.ac_unit_rounded,
+            label: vacation.isSummer ? '여름방학' : '겨울방학',
+          ),
+          const SizedBox(height: 8),
+        ],
+        Text(headline, style: _titleStyle),
+        const SizedBox(height: 2),
+        Text(subtitle, style: _subStyle),
+        if (item != null) ...[
+          const SizedBox(height: 16),
+          const Divider(height: 1, color: Color(0xFFDCE7F5)),
+          const SizedBox(height: 14),
+          Text('$upcomingDayLabel 수업', style: _subStyle.copyWith(fontSize: 14)),
+          Text(
+            '${formatMinutesAsTime(item.slot.startMinutes)} '
+            '${item.course.courseName}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: SkyColors.navy,
+              fontSize: 17,
+              height: 1.4,
+              letterSpacing: -0.4,
+              fontWeight: FontWeight.w700,
             ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+          ),
+          const SizedBox(height: 14),
+          _WideButton(label: '시간표 보기', onTap: onTimetableTap),
+        ],
+      ],
+    );
+  }
+
+  Widget _content(TodayClass item) {
+    final ongoing = nowMinutes >= item.slot.startMinutes;
+    final professor = item.course.professor.trim();
+    final place = room.isEmpty ? '강의실 정보 없음' : room;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (ongoing || seasonal) ...[
+          Row(
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  18,
-                  20,
-                  item == null ? 18 : 16,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: AppColors.blueSoft,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            vacation == null
-                                ? Icons.event_available_rounded
-                                : vacation.isSummer
-                                ? Icons.wb_sunny_rounded
-                                : Icons.ac_unit_rounded,
-                            color: AppColors.blue,
-                            size: 16,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            vacation == null
-                                ? '오늘 수업'
-                                : vacation.isSummer
-                                ? '여름방학'
-                                : '겨울방학',
-                            style: const TextStyle(
-                              color: HomeV7Colors.label,
-                              fontSize: 13,
-                              height: 1.4,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        if (badge != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.blue,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              badge,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                height: 1.4,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      headline,
-                      style: const TextStyle(
-                        color: HomeV7Colors.emptyHeadline,
-                        fontSize: 27,
-                        height: 1.4,
-                        letterSpacing: -1.08,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        color: AppColors.textBody,
-                        fontSize: 14,
-                        height: 1.4,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                ),
-              ),
-              if (item != null) ...[
-                const _TicketDivider(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '$upcomingDayLabel 수업',
-                              style: const TextStyle(
-                                color: AppColors.textBody,
-                                fontSize: 12,
-                                height: 1.4,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${formatMinutesAsTime(item.slot.startMinutes)} ${item.course.courseName}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: HomeV7Colors.cardTitle,
-                                fontSize: 15,
-                                height: 1.4,
-                                letterSpacing: -0.3,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      _ActionButton(
-                        label: '시간표',
-                        onTap: onTimetableTap,
-                        radius: 16,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              if (ongoing) const _Tag(label: '수업 중'),
+              if (ongoing && seasonal) const SizedBox(width: 6),
+              if (seasonal) const _Tag(label: '계절학기'),
             ],
           ),
+          const SizedBox(height: 8),
         ],
-      ),
-    );
-  }
-
-  Widget _buildContent(TodayClass item) {
-    final ongoing = nowMinutes >= item.slot.startMinutes;
-    final badge = ongoing
-        ? '수업 중'
-        : _remainingLabel(item.slot.startMinutes - nowMinutes);
-    final professor = item.course.professor.trim();
-    return _frame(
-      borderColor: HomeV7Colors.nextCardBorder,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            color: AppColors.blue,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: HomeV7Colors.onBlueTitle,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.event_available_rounded,
-                        color: AppColors.blue,
-                        size: 16,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        seasonal ? '다음 계절학기 수업' : '다음 수업',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          height: 1.4,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: HomeV7Colors.remainBadge,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        badge,
-                        style: const TextStyle(
-                          color: AppColors.blueText,
-                          fontSize: 13,
-                          height: 1.4,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '${formatMinutesAsTime(item.slot.startMinutes)} ~ '
-                  '${formatMinutesAsTime(item.slot.endMinutes)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 32,
-                    height: 1.4,
-                    letterSpacing: -0.96,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  item.course.courseName,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: HomeV7Colors.onBlueTitle,
-                    fontSize: 15,
-                    height: 1.4,
-                    letterSpacing: -0.3,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+        Text(
+          item.course.courseName,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: _titleStyle,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          [
+            '${formatMinutesAsTime(item.slot.startMinutes)}, $place',
+            if (professor.isNotEmpty) '$professor 교수님',
+          ].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _subStyle,
+        ),
+        const SizedBox(height: 14),
+        _WalkRoute(
+          origin: walkOrigin,
+          destination: walkDestination,
+          builder: (context, route) => _WideButton(
+            label: '가는 길 보기',
+            trailing: route == null ? null : '걸어서 ${route.walkMinutes}분',
+            onTap: onDirectionsTap,
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _WalkOrProfessorLine(
-                        professor: professor,
-                        origin: walkOrigin,
-                        destination: walkDestination,
-                      ),
-                      Text(
-                        room.isEmpty ? '강의실 정보 없음' : room,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: HomeV7Colors.cardTitle,
-                          fontSize: 15,
-                          height: 1.4,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                _ActionButton(
-                  label: '길찾기',
-                  onTap: onDirectionsTap,
-                  radius: 12,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [HomeV7Colors.directionsStart, AppColors.blue],
-                  ),
-                  shadow: const [
-                    BoxShadow(
-                      color: HomeV7Colors.directionsShadow,
-                      offset: Offset(0, 3),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// 강의실 위 한 줄. 앞 수업 건물에서 걷는 시간을 구하면 "걸어서 N분 · Mm",
-/// 못 구하면(첫 수업, 같은 건물, 건물을 못 찾음) 교수님 이름을 보여준다.
-class _WalkOrProfessorLine extends StatefulWidget {
-  const _WalkOrProfessorLine({
-    required this.professor,
-    required this.origin,
-    required this.destination,
-  });
+/// 카드 맨 위의 작은 표시("수업 중", "계절학기", "겨울방학").
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label, this.icon});
 
-  final String professor;
-  final CampusBuilding? origin;
-  final CampusBuilding? destination;
+  final String label;
+  final IconData? icon;
 
   @override
-  State<_WalkOrProfessorLine> createState() => _WalkOrProfessorLineState();
+  Widget build(BuildContext context) {
+    final icon = this.icon;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE3EFFF),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 15, color: SkyColors.blue),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: const TextStyle(
+              color: SkyColors.blue,
+              fontSize: 13,
+              height: 1.4,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _WalkOrProfessorLineState extends State<_WalkOrProfessorLine> {
+/// 앞 수업 건물에서 다음 수업 건물까지 걷는 시간을 구해 [builder]에 넘긴다.
+/// 못 구하면(첫 수업, 같은 건물, 건물을 못 찾음) null을 넘긴다.
+class _WalkRoute extends StatefulWidget {
+  const _WalkRoute({
+    required this.origin,
+    required this.destination,
+    required this.builder,
+  });
+
+  final CampusBuilding? origin;
+  final CampusBuilding? destination;
+  final Widget Function(BuildContext context, CampusRoute? route) builder;
+
+  @override
+  State<_WalkRoute> createState() => _WalkRouteState();
+}
+
+class _WalkRouteState extends State<_WalkRoute> {
   /// 캠퍼스 길 데이터는 한 번만 읽도록 화면 전체에서 같이 쓴다.
   static final _routeService = CampusRouteService();
 
@@ -498,7 +292,7 @@ class _WalkOrProfessorLineState extends State<_WalkOrProfessorLine> {
   }
 
   @override
-  void didUpdateWidget(_WalkOrProfessorLine oldWidget) {
+  void didUpdateWidget(_WalkRoute oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.origin?.name != widget.origin?.name ||
         oldWidget.destination?.name != widget.destination?.name) {
@@ -532,145 +326,52 @@ class _WalkOrProfessorLineState extends State<_WalkOrProfessorLine> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final route = _route;
-    final text = route != null
-        ? '걸어서 ${route.walkMinutes}분 · ${route.distanceMeters.round()}m'
-        : widget.professor.isNotEmpty
-        ? '${widget.professor} 교수님'
-        : null;
-    if (text == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: HomeV7Colors.cardSub,
-          fontSize: 13,
-          height: 1.4,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => widget.builder(context, _route);
 }
 
-/// 카드 오른쪽 아래의 파란 버튼("길찾기 →", "시간표 →"). 높이 40.
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.label,
-    required this.onTap,
-    required this.radius,
-    required this.fontSize,
-    required this.fontWeight,
-    this.gradient,
-    this.shadow,
-  });
+/// 카드 아래쪽을 꽉 채우는 파란 버튼. 오른쪽 끝에 [trailing]을 보여준다.
+class _WideButton extends StatelessWidget {
+  const _WideButton({required this.label, required this.onTap, this.trailing});
 
   final String label;
+  final String? trailing;
   final VoidCallback onTap;
-  final double radius;
-  final double fontSize;
-  final FontWeight fontWeight;
 
-  /// null이면 [AppColors.blue] 단색.
-  final Gradient? gradient;
-  final List<BoxShadow>? shadow;
+  static const _style = TextStyle(
+    color: Colors.white,
+    fontSize: 16,
+    height: 1.4,
+    fontWeight: FontWeight.w700,
+  );
 
   @override
   Widget build(BuildContext context) {
+    final trailing = this.trailing;
     return Pressable(
       onTap: onTap,
-      pressedScale: 0.92,
       child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        height: 50,
+        padding: const EdgeInsets.only(left: 18, right: 14),
         decoration: BoxDecoration(
-          color: gradient == null ? AppColors.blue : null,
-          gradient: gradient,
-          borderRadius: BorderRadius.circular(radius),
-          boxShadow: shadow,
+          color: SkyColors.blue,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: fontSize,
-                height: 1.4,
-                fontWeight: fontWeight,
+            Expanded(child: Text(label, style: _style)),
+            if (trailing != null)
+              Text(
+                trailing,
+                style: _style.copyWith(fontWeight: FontWeight.w500),
               ),
-            ),
             const SizedBox(width: 4),
             const Icon(
-              Icons.arrow_forward_rounded,
+              Icons.chevron_right_rounded,
               color: Colors.white,
-              size: 18,
+              size: 22,
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// 티켓처럼 보이는 점선 구분선. 카드 양쪽 가장자리에 바탕색 반원이 파여 있다
-/// (화면 바탕색 원을 카드 가장자리에 걸쳐 놓고, 카드 밖으로 나간 반쪽은 카드가
-/// 잘라낸다).
-class _TicketDivider extends StatelessWidget {
-  const _TicketDivider();
-
-  /// 점선 양 끝의 반원 홈. 배경색으로 카드 테두리를 덮어 선이 끊겨 보이고
-  /// Figma "03-2 홈 · 수업 없음"에도 없어 숨겼다. 다시 보이려면 true로.
-  static const _showNotches = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 1,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final count = (constraints.maxWidth / 6).floor();
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: List.generate(
-                    count,
-                    (_) => Container(
-                      width: 3,
-                      height: 1,
-                      color: HomeV7Colors.dashLine,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          if (_showNotches)
-            for (final left in [true, false])
-              Positioned(
-                top: -10.5,
-                left: left ? -10 : null,
-                right: left ? null : -10,
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: const BoxDecoration(
-                    color: AppColors.canvas,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-        ],
       ),
     );
   }

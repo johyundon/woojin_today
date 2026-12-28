@@ -1,10 +1,12 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
-import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../utils/text_scale.dart';
+import '../../../utils/time_format.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 import '../course_filters.dart';
@@ -13,7 +15,7 @@ import '../models/planned_course.dart';
 import '../timetable_colors.dart';
 import 'course_block.dart';
 
-const double _hourLabelColumnWidth = 22;
+const double _hourLabelColumnWidth = 24;
 
 /// 요일·시각이 없는 과목 줄의 높이(보통 글자 크기). 누르기 쉬운 44.
 const double _untimedRowHeight = 44;
@@ -46,6 +48,8 @@ class TimetableGrid extends StatelessWidget {
     this.previewCourse,
     this.previewConflicts = false,
     this.scrollController,
+    this.onlyDay,
+    this.now,
   });
 
   final List<PlannedCourse> courses;
@@ -81,12 +85,22 @@ class TimetableGrid extends StatelessWidget {
   /// 격자 세로 스크롤. 미리보기 자리로 스크롤을 옮길 때 화면이 쓴다.
   final ScrollController? scrollController;
 
+  /// 있으면 이 요일 하나만 넓게 보여 준다("오늘" 보기).
+  final Weekday? onlyDay;
+
+  /// 있으면 지금 시각에 빨간 줄을 긋는다. 매 분 다시 불러 줄을 옮긴다.
+  final DateTime Function()? now;
+
   static const int _hourCount = gridEndHour - gridStartHour;
 
   @override
   Widget build(BuildContext context) {
     final preview = previewCourse;
-    final weekdays = gridWeekdaysFor([...courses, ?preview]);
+    final only = onlyDay;
+    final weekdays = only == null
+        ? gridWeekdaysFor([...courses, ?preview])
+        : [only];
+    final colors = assignCourseColors(courses.map((c) => c.key));
     final layouts = buildBlockLayouts(courses, weekdays: weekdays);
     final untimed = coursesWithoutTime(courses);
     // 줄 높이만큼 격자를 줄여 전체 높이는 그대로 둔다(화면이 [viewportHeight]로
@@ -103,6 +117,7 @@ class TimetableGrid extends StatelessWidget {
             height: untimedHeight,
             child: _UntimedCourseRow(
               courses: untimed,
+              colors: colors,
               onTap: onCourseTap,
               onRemove: onCourseRemove,
             ),
@@ -110,6 +125,7 @@ class TimetableGrid extends StatelessWidget {
         _buildGridColumn(
           layouts,
           weekdays,
+          colors,
           gridHourRowHeightOf(context),
           math.max(0, viewportHeight - untimedHeight),
         ),
@@ -120,6 +136,7 @@ class TimetableGrid extends StatelessWidget {
   Widget _buildGridColumn(
     List<CourseBlockLayout> layouts,
     List<Weekday> weekdays,
+    Map<String, Color> colors,
     double rowHeight,
     double gridHeight,
   ) {
@@ -170,17 +187,25 @@ class TimetableGrid extends StatelessWidget {
                         ),
                       ),
                       for (final layout in layouts)
-                        _positionedBlock(layout, columnWidth, rowHeight),
+                        _positionedBlock(
+                          layout,
+                          weekdays,
+                          colors[layout.course.key]!,
+                          columnWidth,
+                          rowHeight,
+                        ),
                       if (onCourseRemove != null)
                         for (final layout in layouts)
                           _positionedRemoveButton(
                             layout,
+                            weekdays,
                             columnWidth,
                             rowHeight,
                           ),
                       if (pendingSlot != null)
                         _positionedPreview(
                           pendingSlot!,
+                          weekdays,
                           columnWidth,
                           rowHeight,
                         ),
@@ -190,9 +215,16 @@ class TimetableGrid extends StatelessWidget {
                         ], weekdays: weekdays))
                           _positionedCoursePreview(
                             layout,
+                            weekdays,
                             columnWidth,
                             rowHeight,
                           ),
+                      if (now case final now?)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: _NowLine(now: now, rowHeight: rowHeight),
+                          ),
+                        ),
                     ],
                   );
                 },
@@ -216,9 +248,10 @@ class TimetableGrid extends StatelessWidget {
                 SizedBox(
                   width: _hourLabelColumnWidth,
                   child: Text(
-                    '$hour',
+                    // 13시부터는 1, 2, 3…으로 적는다.
+                    '${hour > 12 ? hour - 12 : hour}',
                     style: const TextStyle(
-                      color: TimetableColors.textSecondary,
+                      color: SkyColors.sub,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       height: 1.4,
@@ -230,7 +263,7 @@ class TimetableGrid extends StatelessWidget {
                     decoration: showHourLines
                         ? const BoxDecoration(
                             border: Border(
-                              top: BorderSide(color: TimetableColors.gridLine),
+                              top: BorderSide(color: SkyColors.gridLine),
                             ),
                           )
                         : null,
@@ -245,10 +278,12 @@ class TimetableGrid extends StatelessWidget {
 
   Widget _positionedBlock(
     CourseBlockLayout layout,
+    List<Weekday> weekdays,
+    Color color,
     double columnWidth,
     double rowHeight,
   ) {
-    final columnIndex = layout.day.index;
+    final columnIndex = weekdays.indexOf(layout.day);
     final top = _minutesToY(layout.startMinutes, rowHeight);
     final height = _minutesToY(layout.endMinutes, rowHeight) - top;
     return Positioned(
@@ -258,6 +293,7 @@ class TimetableGrid extends StatelessWidget {
       height: height,
       child: CourseBlock(
         layout: layout,
+        color: color,
         onTap: () => onCourseTap(layout.course),
       ),
     );
@@ -268,6 +304,7 @@ class TimetableGrid extends StatelessWidget {
   /// 블록 밖 부분은 눌리지 않는다).
   Widget _positionedRemoveButton(
     CourseBlockLayout layout,
+    List<Weekday> weekdays,
     double columnWidth,
     double rowHeight,
   ) {
@@ -276,7 +313,7 @@ class TimetableGrid extends StatelessWidget {
     // 블록의 보이는 오른쪽 위 모서리에서 오른쪽으로 5, 위로 5 나가게 둔다
     // (사용자 요청 2026-11-16: 모서리에 걸치도록 더 바깥으로).
     const inset = -3.0;
-    final columnIndex = layout.day.index;
+    final columnIndex = weekdays.indexOf(layout.day);
     final blockLeft = _hourLabelColumnWidth + columnIndex * columnWidth;
     final top = _minutesToY(layout.startMinutes, rowHeight);
     final badgeCenterX = blockLeft + columnWidth - inset - badgeSize / 2;
@@ -312,10 +349,11 @@ class TimetableGrid extends StatelessWidget {
 
   Widget _positionedPreview(
     PendingSlot slot,
+    List<Weekday> weekdays,
     double columnWidth,
     double rowHeight,
   ) {
-    final columnIndex = slot.day.index;
+    final columnIndex = weekdays.indexOf(slot.day);
     final top = _minutesToY(slot.startMinutes, rowHeight);
     final height = _minutesToY(slot.endMinutes, rowHeight) - top;
     return Positioned(
@@ -329,10 +367,11 @@ class TimetableGrid extends StatelessWidget {
 
   Widget _positionedCoursePreview(
     CourseBlockLayout layout,
+    List<Weekday> weekdays,
     double columnWidth,
     double rowHeight,
   ) {
-    final columnIndex = layout.day.index;
+    final columnIndex = weekdays.indexOf(layout.day);
     final top = _minutesToY(layout.startMinutes, rowHeight);
     final height = _minutesToY(layout.endMinutes, rowHeight) - top;
     return Positioned(
@@ -382,11 +421,13 @@ class TimetableGrid extends StatelessWidget {
 class _UntimedCourseRow extends StatelessWidget {
   const _UntimedCourseRow({
     required this.courses,
+    required this.colors,
     required this.onTap,
     required this.onRemove,
   });
 
   final List<PlannedCourse> courses;
+  final Map<String, Color> colors;
   final ValueChanged<PlannedCourse> onTap;
   final ValueChanged<PlannedCourse>? onRemove;
 
@@ -401,7 +442,7 @@ class _UntimedCourseRow extends StatelessWidget {
   }
 
   Widget _chip(PlannedCourse course) {
-    final color = colorForCourseKey(course.key);
+    final color = colors[course.key]!;
     final textColor = textColorOnBlock(color);
     final kind = looksOnline(course.room) ? '온라인' : '시간 미정';
     return Container(
@@ -409,7 +450,8 @@ class _UntimedCourseRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: courseBlockShadow,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -455,8 +497,7 @@ class _UntimedCourseRow extends StatelessWidget {
   }
 }
 
-/// 요일 헤더 글자 하나(v7 디자인 23: 12/800 회색). 오늘이면 디자인 16처럼
-/// 파란 바탕(모서리 8) + 흰 글자로 강조한다.
+/// 요일 헤더 글자 하나. 오늘이면 파란 알약 바탕에 흰 글자로 강조한다.
 class _WeekdayLabel extends StatelessWidget {
   const _WeekdayLabel({required this.label, required this.isToday});
 
@@ -465,25 +506,108 @@ class _WeekdayLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 24,
-      margin: const EdgeInsets.symmetric(horizontal: 2),
-      alignment: Alignment.center,
-      decoration: isToday
-          ? BoxDecoration(
-              color: AppColors.blue,
-              borderRadius: BorderRadius.circular(8),
-            )
-          : null,
-      child: Text(
-        label,
-        style: TextStyle(
-          color: isToday ? Colors.white : TimetableColors.textSecondary,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-          height: 1.4,
+    return SizedBox(
+      height: 26 + extraTextHeight(context, 18),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
+          decoration: isToday
+              ? BoxDecoration(
+                  color: SkyColors.blue,
+                  borderRadius: BorderRadius.circular(14),
+                )
+              : null,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: isToday ? Colors.white : SkyColors.sub,
+              fontSize: 14,
+              fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+              height: 1.35,
+            ),
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// 지금 시각의 빨간 줄. 왼쪽 끝에 "10:25"를 적고, 매 분 0초에 줄을 옮긴다.
+/// 격자가 보여 주는 시간 밖이면 아무것도 그리지 않는다.
+class _NowLine extends StatefulWidget {
+  const _NowLine({required this.now, required this.rowHeight});
+
+  final DateTime Function() now;
+  final double rowHeight;
+
+  @override
+  State<_NowLine> createState() => _NowLineState();
+}
+
+class _NowLineState extends State<_NowLine> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  void _schedule() {
+    _timer = Timer(Duration(seconds: 60 - DateTime.now().second), () {
+      setState(() {});
+      _schedule();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = widget.now();
+    final minutes = now.hour * 60 + now.minute;
+    if (minutes < gridStartHour * 60 || minutes >= gridEndHour * 60) {
+      return const SizedBox.shrink();
+    }
+    final y = (minutes - gridStartHour * 60) / 60 * widget.rowHeight;
+    final labelHeight = 18 * textGrowth(context);
+    return Stack(
+      key: const ValueKey('timetable-now-line'),
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: y - 1,
+          height: 2,
+          child: const ColoredBox(color: SkyColors.red),
+        ),
+        Positioned(
+          left: 0,
+          top: math.max(0, y - labelHeight / 2),
+          height: labelHeight,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: SkyColors.red,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              formatMinutesAsTime(minutes),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                height: 1.2,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

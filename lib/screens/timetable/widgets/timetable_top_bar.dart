@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/sky.dart';
 
-/// 시간표 상단 한 줄(Figma 2152-1429 "05 시간표", 2026-11-16).
-/// 왼쪽 "시간표" 제목과 연한 파란 학기 칩, 오른쪽 연필(과목 추가)과 햄버거 메뉴.
-/// 예전 [TimetableHeader](뒤로가기·"내 시간표" 제목·마스코트·버튼 줄)를
-/// 대신한다.
+/// 시간표 상단 두 줄("맑은 하늘"). 첫 줄은 큰 제목, "한 주/오늘" 전환, 연필(과목
+/// 추가), 햄버거 메뉴이고, 둘째 줄은 학기 칩과 오늘 수업이 언제 끝나는지다.
 class TimetableTopBar extends StatelessWidget {
   const TimetableTopBar({
     super.key,
@@ -16,6 +16,9 @@ class TimetableTopBar extends StatelessWidget {
     required this.onSemesterTap,
     required this.onMoreTap,
     this.onEditTap,
+    this.todayOnly = false,
+    this.onTodayOnlyChanged,
+    this.message,
   });
 
   final String semesterLabel;
@@ -29,95 +32,188 @@ class TimetableTopBar extends StatelessWidget {
   /// 있을 때는 "시간표 만들기" 버튼이 대신한다).
   final VoidCallback? onEditTap;
 
+  /// "오늘" 보기인지.
+  final bool todayOnly;
+
+  /// "한 주/오늘"을 바꿨을 때. null이면 전환 버튼을 숨긴다.
+  final ValueChanged<bool>? onTodayOnlyChanged;
+
+  /// 학기 칩 옆 안내("오늘은 2시 15분이면 끝나요"). null이면 없다.
+  final String? message;
+
   @override
   Widget build(BuildContext context) {
     final onEdit = onEditTap;
+    final onTodayOnly = onTodayOnlyChanged;
+    final message = this.message;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 10, 4),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(24, 4, 12, 4),
+      child: Column(
         children: [
-          // 시안 캡처 비율(제목 약 18, 학기 칩 글자 약 12.5)에 맞춰 줄임
-          // (사용자 요청, 2026-11-16).
-          const Text(
-            '시간표',
-            style: TextStyle(
-              color: AppColors.textStrong,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.6,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Pressable(
-            key: semesterKey,
-            onTap: onSemesterTap,
-            child: Container(
-              height: 32,
-              padding: const EdgeInsets.only(left: 12, right: 8),
-              decoration: BoxDecoration(
-                color: AppColors.blueSoft,
-                borderRadius: BorderRadius.circular(8),
+          Row(
+            children: [
+              const Text('시간표', style: skyTitleStyle),
+              const SizedBox(width: 12),
+              Expanded(
+                child: onTodayOnly == null
+                    ? const SizedBox(height: 44)
+                    : Align(
+                        alignment: Alignment.centerRight,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _WeekTodaySwitch(
+                            todayOnly: todayOnly,
+                            onChanged: onTodayOnly,
+                          ),
+                        ),
+                      ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    semesterLabel,
+              const SizedBox(width: 4),
+              if (onEdit != null)
+                Pressable.icon(
+                  key: const ValueKey('timetable-edit'),
+                  onTap: onEdit,
+                  child: SizedBox(
+                    width: 40,
+                    height: 44,
+                    child: Center(
+                      // Material Symbols "edit_square"(네모는 테두리만, 연필은
+                      // 칠함). Flutter 기본 Icons.edit_square는 네모 안이 검게 칠해진
+                      // 옛 모양이라 쓰지 않는다(2026-11-16).
+                      child: SvgPicture.string(
+                        _editSquareSvg,
+                        width: 22,
+                        height: 22,
+                        colorFilter: const ColorFilter.mode(
+                          SkyColors.navy,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              Pressable.icon(
+                key: const ValueKey('timetable-more'),
+                onTap: onMoreTap,
+                child: const SizedBox(
+                  width: 40,
+                  height: 44,
+                  // ⋮ 대신 햄버거(줄 세 개) 아이콘(사용자 요청, 2026-11-16).
+                  child: Icon(
+                    Icons.menu_rounded,
+                    size: 24,
+                    color: SkyColors.navy,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Pressable(
+                key: semesterKey,
+                onTap: onSemesterTap,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(12, 7, 8, 7),
+                  decoration: BoxDecoration(
+                    color: const Color(0x99FFFFFF),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        semesterLabel,
+                        style: const TextStyle(
+                          color: SkyColors.navy,
+                          fontSize: 13,
+                          height: 1.35,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        Icons.expand_more_rounded,
+                        size: 17,
+                        color: SkyColors.navy,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (message != null) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    message,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AppColors.blueText,
-                      fontSize: 12.5,
+                      color: SkyColors.navy,
+                      fontSize: 15,
+                      letterSpacing: -0.4,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(width: 2),
-                  const Icon(
-                    Icons.expand_more_rounded,
-                    size: 16,
-                    color: AppColors.blueText,
-                  ),
-                ],
-              ),
-            ),
+                ),
+              ],
+            ],
           ),
-          const Spacer(),
-          if (onEdit != null)
-            Pressable.icon(
-              key: const ValueKey('timetable-edit'),
-              onTap: onEdit,
-              // 시안(2152-1429 "만든 후 상태")의 연필: 테두리만 있는 둥근 네모 위에
-              // 꽉 찬 연필이 걸친 모양, 짙은 회색(2026-11-16). 누르는 범위는 40.
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: Center(
-                  // 시안과 같은 Material Symbols "edit_square"(네모는 테두리만, 연필은
-                  // 칠함). Flutter 기본 Icons.edit_square는 네모 안이 검게 칠해진
-                  // 옛 모양이라 쓰지 않는다(2026-11-16).
-                  child: SvgPicture.string(
-                    _editSquareSvg,
-                    width: 22,
-                    height: 22,
-                    colorFilter: const ColorFilter.mode(
-                      AppColors.textBody,
-                      BlendMode.srcIn,
+        ],
+      ),
+    );
+  }
+}
+
+/// "한 주 | 오늘" 전환 버튼.
+class _WeekTodaySwitch extends StatelessWidget {
+  const _WeekTodaySwitch({required this.todayOnly, required this.onChanged});
+
+  final bool todayOnly;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0x80FFFFFF),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (label, value) in [('한 주', false), ('오늘', true)])
+            Semantics(
+              button: true,
+              selected: value == todayOnly,
+              child: Pressable(
+                onTap: () => onChanged(value),
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 54),
+                  height: 38,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: value == todayOnly
+                        ? Colors.white
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: SkyColors.navy,
+                      fontSize: 14,
+                      fontWeight: value == todayOnly
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                     ),
                   ),
                 ),
               ),
             ),
-          Pressable.icon(
-            key: const ValueKey('timetable-more'),
-            onTap: onMoreTap,
-            child: const Padding(
-              padding: EdgeInsets.all(8),
-              // ⋮ 대신 햄버거(줄 세 개) 아이콘(사용자 요청, 2026-11-16).
-              child: Icon(
-                Icons.menu_rounded,
-                size: 24,
-                color: AppColors.textStrong,
-              ),
-            ),
-          ),
         ],
       ),
     );

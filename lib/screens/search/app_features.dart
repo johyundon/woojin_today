@@ -25,7 +25,7 @@ class FeatureLinks {
   final ValueChanged<int>? onTabTap;
 }
 
-/// 앱 기능 하나. 모아보기 화면과 검색 화면이 같은 목록을 쓴다.
+/// 앱 기능 하나. 전체 화면과 검색 화면이 같은 목록을 쓴다.
 class AppFeature {
   const AppFeature({
     required this.label,
@@ -44,7 +44,7 @@ class AppFeature {
 
   final void Function(BuildContext context, FeatureLinks links) open;
 
-  /// 연 횟수를 기록하고 [open]한다. 모아보기·검색 화면은 이걸로 연다.
+  /// 연 횟수를 기록하고 [open]한다. 전체·검색 화면은 이걸로 연다.
   void openAndRecord(BuildContext context, FeatureLinks links) {
     const FeatureUsageStore().record(label);
     open(context, links);
@@ -89,10 +89,10 @@ abstract final class AppFeatures {
   );
 
   static final calendar = AppFeature(
-    label: '캘린더',
+    label: '일정',
     description: '학사일정을 확인해요',
     icon: Icons.event_rounded,
-    keywords: const ['일정', '달력', '시험', '방학', '개강'],
+    keywords: const ['캘린더', '달력', '시험', '방학', '개강'],
     open: (context, links) =>
         _push(context, CalendarScreen(onTabTap: links.onTabTap)),
   );
@@ -133,7 +133,7 @@ abstract final class AppFeatures {
     open: (context, links) => _push(context, const MileageScreen()),
   );
 
-  /// 캠퍼스 지도와 같은 화면을 열어 메뉴가 중복돼 모아보기·검색 목록에서 뺐다.
+  /// 캠퍼스 지도와 같은 화면을 열어 메뉴가 중복돼 전체·검색 목록에서 뺐다.
   /// 검색어는 [campusMap]으로 옮겼다. 다시 쓸 일이 있을 때를 위해 정의만 남겨 둔다.
   static final consecutiveClasses = AppFeature(
     label: '연강',
@@ -179,13 +179,13 @@ abstract final class AppFeatures {
   );
 
   /// 파일공유를 보여 줄지. 완성되지 않은 기능이 메뉴에 있으면 앱스토어
-  /// 심사(2.1)에서 문제가 될 수 있어 모아보기·검색에서 숨긴다(2026-11-29).
+  /// 심사(2.1)에서 문제가 될 수 있어 전체·검색에서 숨긴다(2026-11-29).
   /// 화면 코드는 지우지 않고 남겨 둔다. 다시 켤 때는 ios/Runner/Info.plist와
   /// AndroidManifest.xml에 주석으로 남겨 둔 권한·공유 설정도 되살려야 한다.
   static const bool fileShareReady = false;
 
   /// 지도교수 상담을 보여 줄지. 실제 신청이 꺼져 있으면 완성되지 않은 기능이므로
-  /// 모아보기·검색에서 숨긴다(2026-11-29). 화면 코드는 남겨 둔다.
+  /// 전체·검색에서 숨긴다(2026-11-29). 화면 코드는 남겨 둔다.
   static const bool advisorReady = kAllowRealAdvisorSubmit;
 
   static final advisor = AppFeature(

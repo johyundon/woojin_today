@@ -9,9 +9,11 @@ import '../../services/academic_schedule_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/service_factory.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/sky_colors.dart';
 import '../../utils/wide_layout.dart';
 import '../../utils/weekday_labels.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/sky.dart';
 import '../../widgets/top_banner.dart';
 import 'event_edit_screen.dart';
 import 'models/calendar_event.dart';
@@ -19,6 +21,7 @@ import 'services/academic_schedule_merge.dart';
 import 'services/calendar_event_storage.dart';
 import '../home/widgets/home_bottom_nav.dart';
 import 'widgets/calendar_colors.dart';
+import 'widgets/calendar_circle_grid.dart';
 import 'widgets/calendar_expanded_grid.dart';
 import 'widgets/calendar_month_grid.dart';
 import 'widgets/event_delete_dialog.dart';
@@ -72,16 +75,16 @@ class _CalendarScreenState extends State<CalendarScreen>
   List<CalendarEvent> _events = [];
   bool _loaded = false;
 
+  /// 달력에서 날짜를 눌러 골랐는지. 고르기 전에는 [_selectedDate]가 있어도(새 일정의
+  /// 기본 날짜로만 씀) 아래에 그날 일정 대신 다가오는 일정을 보여 준다.
+  bool _dayPicked = false;
+
   /// 달력이 펼쳐진 정도(0=접힘: 점 달력 + 그날 일정 목록, 1=펼침: 날짜 칸 안에
   /// 일정 막대). 끄는 동안은 손가락을 따라 움직이고, 손을 떼면 가까운 쪽(또는
   /// 튕긴 방향)으로 마저 움직인다.
-  /// 시안(Figma 2242-14759, 2026-11-15)대로 "위는 막대 달력, 아래는 고른 날의
-  /// 일정"을 한 장으로 스크롤하는 화면을 쓸지. false면 예전의 "점 달력 + 끌어서
+  /// 달력과 일정 목록을 한 장으로 스크롤하는 "맑은 하늘" 화면을 쓸지. false면 예전의 "점 달력 + 끌어서
   /// 펼치기" 화면이다(안 쓰는 화면이지만 지우지 않고 남겨 둔다).
   static const bool _useScrollLayout = true;
-
-  /// 스크롤 화면에서 날짜를 누르면 아래 일정 영역으로 내려가려고 쓰는 표시.
-  final _dayListKey = GlobalKey();
 
   late final AnimationController _expand = AnimationController(
     vsync: this,
@@ -211,6 +214,35 @@ class _CalendarScreenState extends State<CalendarScreen>
     return _events.where((e) => _eventCoversDate(e, selected)).toList();
   }
 
+  /// 다가오는 일정: 아직 안 끝난 일정을 가까운 순서로. 이미 시작한 일정은 끝나는
+  /// 날, 아직인 일정은 시작하는 날로 견준다(홈의 다가오는 일정 카드와 같은 기준).
+  List<CalendarEvent> get _upcomingEvents {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final upcoming = _events
+        .where((e) => !_lastDay(e).isBefore(today))
+        .toList();
+    upcoming.sort((a, b) {
+      final byDue = _dueDay(a).compareTo(_dueDay(b));
+      return byDue != 0 ? byDue : b.startDate.compareTo(a.startDate);
+    });
+    return upcoming;
+  }
+
+  static DateTime _lastDay(CalendarEvent e) => DateUtils.dateOnly(e.endDate);
+
+  /// 남은 날을 셀 날: 이미 시작했으면 끝나는 날, 아니면 시작하는 날.
+  static DateTime _dueDay(CalendarEvent e) {
+    final start = DateUtils.dateOnly(e.startDate);
+    return start.isBefore(DateUtils.dateOnly(DateTime.now()))
+        ? _lastDay(e)
+        : start;
+  }
+
+  bool get _isThisMonth {
+    final now = DateTime.now();
+    return _focusedMonth.year == now.year && _focusedMonth.month == now.month;
+  }
+
   void _goToPreviousMonth() => _moveMonth(-1);
 
   void _goToNextMonth() => _moveMonth(1);
@@ -234,6 +266,7 @@ class _CalendarScreenState extends State<CalendarScreen>
     final isTodayMonth = now.year == month.year && now.month == month.month;
     setState(() {
       _focusedMonth = month;
+      _dayPicked = false;
       _selectedDate = DateTime(
         month.year,
         month.month,
@@ -243,30 +276,14 @@ class _CalendarScreenState extends State<CalendarScreen>
     _syncMonth(month);
   }
 
-  /// 스크롤 화면에서 일정 막대를 누르면 누른 칸의 날짜를 고르고, 아래 일정
-  /// 영역으로 부드럽게 내려간다. 날짜 칸을 누르면 고르기만 하고 내려가지 않는다
-  /// (사용자 결정 2026-11-15). 직접 스크롤해도 일정 영역이 보인다.
-  void _onScrollEventTap(CalendarEvent event, int day) {
-    _onDaySelected(day);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _dayListKey.currentContext;
-      if (!mounted || target == null) return;
-      Scrollable.ensureVisible(
-        target,
-        duration: const Duration(milliseconds: 380),
-        curve: Curves.easeOutCubic,
-      );
-    });
-  }
-
+  /// 날짜를 누르면 그날 일정을 보여 주고, 같은 날을 다시 누르면 다가오는 일정으로
+  /// 돌아간다.
   void _onDaySelected(int day) {
-    setState(
-      () => _selectedDate = DateTime(
-        _focusedMonth.year,
-        _focusedMonth.month,
-        day,
-      ),
-    );
+    final date = DateTime(_focusedMonth.year, _focusedMonth.month, day);
+    setState(() {
+      _dayPicked = !(_dayPicked && _selectedDate == date);
+      _selectedDate = date;
+    });
   }
 
   /// 펼친 달력에서 날짜를 누르면 그날을 고르고 접어서 일정 목록을 보여 준다.
@@ -685,7 +702,8 @@ class _CalendarScreenState extends State<CalendarScreen>
       }
       // 저장한 일정이 보이는 날짜로 따라간다.
       _focusedMonth = DateTime(saved.startDate.year, saved.startDate.month);
-      _selectedDate = saved.startDate;
+      _selectedDate = DateUtils.dateOnly(saved.startDate);
+      _dayPicked = true;
     });
     await _persist();
     // 다른 달로 옮겨 갔으면 그 달 학사일정도 불러온다(달을 넘길 때와 같게).
@@ -715,11 +733,12 @@ class _CalendarScreenState extends State<CalendarScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        // 시안: 영역 구분용 배경색 없이 전체 흰색(2026-11-15).
-        backgroundColor: _useScrollLayout ? Colors.white : AppColors.canvas,
+        backgroundColor: _useScrollLayout
+            ? SkyColors.sky.colors.last
+            : AppColors.canvas,
         extendBody: true,
-        // "+"는 하단 탭 바 바로 위 오른쪽에 떠 있다(v7).
-        floatingActionButton: _addButton(),
+        // 예전 화면에서만 "+"가 하단 탭 바 바로 위 오른쪽에 떠 있다.
+        floatingActionButton: _useScrollLayout ? null : _addButton(),
         // 다른 탭은 홈이 그 탭 화면으로 바꿔 준다(콜백이 없으면 이전 화면으로 돌아감).
         bottomNavigationBar: HomeBottomNav(
           selectedIndex: 3,
@@ -733,60 +752,67 @@ class _CalendarScreenState extends State<CalendarScreen>
             }
           },
         ),
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_useScrollLayout) ...[
-                _scrollAppBar(),
-                _scrollMonthNav(),
-              ] else
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                  child: Row(
-                    children: [
-                      _monthButton(
-                        Icons.chevron_left_rounded,
-                        _goToPreviousMonth,
-                      ),
-                      Expanded(
-                        child: Text(
-                          '${_focusedMonth.year}년 ${_focusedMonth.month}월',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.textStrong,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.88,
+        body: _withSky(
+          SafeArea(
+            bottom: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_useScrollLayout)
+                  _skyHeader()
+                else
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                    child: Row(
+                      children: [
+                        _monthButton(
+                          Icons.chevron_left_rounded,
+                          _goToPreviousMonth,
+                        ),
+                        Expanded(
+                          child: Text(
+                            '${_focusedMonth.year}년 ${_focusedMonth.month}월',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppColors.textStrong,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.88,
+                            ),
                           ),
                         ),
-                      ),
-                      _monthButton(Icons.chevron_right_rounded, _goToNextMonth),
-                    ],
+                        _monthButton(
+                          Icons.chevron_right_rounded,
+                          _goToNextMonth,
+                        ),
+                      ],
+                    ),
                   ),
+                Expanded(
+                  child: _useScrollLayout
+                      ? _buildScrollBody(
+                          context,
+                          selectedDay: _dayPicked ? selectedDay : null,
+                          dayEvents: dayEvents,
+                        )
+                      : _buildPanelBody(
+                          context,
+                          selectedDay: selectedDay,
+                          selectedDate: selectedDate,
+                          dayEvents: dayEvents,
+                        ),
                 ),
-              Expanded(
-                child: _useScrollLayout
-                    ? _buildScrollBody(
-                        context,
-                        selectedDay: selectedDay,
-                        selectedDate: selectedDate,
-                        dayEvents: dayEvents,
-                      )
-                    : _buildPanelBody(
-                        context,
-                        selectedDay: selectedDay,
-                        selectedDate: selectedDate,
-                        dayEvents: dayEvents,
-                      ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  /// 새 화면에는 하늘 배경을 깐다(예전 화면은 흰 바탕 그대로).
+  Widget _withSky(Widget child) =>
+      _useScrollLayout ? SkyBackground(smallCloud: false, child: child) : child;
 
   /// 예전 화면(점 달력 + 끌어서 펼치기 + 그날 일정 목록). [_useScrollLayout]이
   /// false일 때만 쓴다.
@@ -949,19 +975,38 @@ class _CalendarScreenState extends State<CalendarScreen>
     );
   }
 
-  /// 시안대로 바꾼 화면: 위는 일정 막대가 보이는 달력, 아래는 고른 날의 일정.
-  /// 둘을 한 장으로 이어 스크롤한다. 배경은 모두 흰색이다.
+  /// "맑은 하늘" 화면: 위는 동그라미 달력, 아래는 다가오는 일정(날짜를 눌렀으면
+  /// 그날 일정). 둘을 한 장으로 이어 스크롤한다.
   Widget _buildScrollBody(
     BuildContext context, {
     required int? selectedDay,
-    required DateTime? selectedDate,
     required List<CalendarEvent> dayEvents,
   }) {
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final bottom = MediaQuery.paddingOf(context).bottom + 20;
+    final upcoming = _upcomingEvents;
+    final calendar = SkyCard(
+      padding: const EdgeInsets.fromLTRB(10, 18, 10, 8),
+      // 달력을 좌우로 밀면 달을 넘긴다(왼쪽으로 밀면 다음 달, 오른쪽은 이전 달,
+      // 피드백 반영 2026-11-16). 세로 스크롤과는 따로 인식된다.
+      child: GestureDetector(
+        key: const ValueKey('calendar-month-swipe'),
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragEnd: _onMonthSwipeEnd,
+        child: CalendarCircleGrid(
+          focusedMonth: _focusedMonth,
+          events: _eventsInFocusedMonth,
+          selectedDay: selectedDay,
+          today: DateTime.now(),
+          dueDate: upcoming.isEmpty ? null : _dueDay(upcoming.first),
+          onDaySelected: _onDaySelected,
+        ),
+      ),
+    );
+    final list = _eventList(dayEvents, upcoming);
 
-    // 넓은 화면(펼친 듀오 등)에서는 달력과 그날 일정 목록을 나란히 둔다. 펼친
-    // 화면은 가로로 넓고 세로가 짧아, 아래에 두면 목록이 거의 안 보인다(사용자
-    // 요청, 2026-11-28). 양쪽은 따로 스크롤된다.
+    // 넓은 화면(펼친 듀오 등)에서는 달력과 일정 목록을 나란히 둔다. 펼친 화면은
+    // 가로로 넓고 세로가 짧아, 아래에 두면 목록이 거의 안 보인다(사용자 요청,
+    // 2026-11-28). 양쪽은 따로 스크롤된다.
     if (isWideLayout(context)) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -969,205 +1014,179 @@ class _CalendarScreenState extends State<CalendarScreen>
           Expanded(
             flex: 3,
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(16, 0, 8, bottomInset + 100),
-              child: GestureDetector(
-                key: const ValueKey('calendar-month-swipe'),
-                behavior: HitTestBehavior.translucent,
-                onHorizontalDragEnd: _onMonthSwipeEnd,
-                child: CalendarExpandedGrid(
-                  focusedMonth: _focusedMonth,
-                  events: _eventsInFocusedMonth,
-                  selectedDay: selectedDay,
-                  today: DateTime.now(),
-                  onDaySelected: _onDaySelected,
-                  onEventTap: _onScrollEventTap,
-                  fitWeeksToContent: true,
-                ),
-              ),
+              padding: EdgeInsets.fromLTRB(16, 4, 8, bottom),
+              child: calendar,
             ),
           ),
           Expanded(
             flex: 2,
-            child: Container(
-              key: _dayListKey,
-              margin: EdgeInsets.fromLTRB(8, 0, 16, bottomInset + 100),
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: AppColors.cardShadow,
-              ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 22, 16, 22),
-                child: _dayListColumn(selectedDate, dayEvents),
-              ),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(8, 4, 16, bottom),
+              child: list,
             ),
           ),
         ],
       );
     }
-
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              // 달력(막대 포함) 양옆 여백 16(사용자 요청, 2026-11-15).
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              // 주 줄 높이는 그 주 일정 막대 수에 맞춘다(일정 없는 주는
-              // 낮게, 사용자 요청 2026-11-15).
-              // 달력을 좌우로 밀면 달을 넘긴다(왼쪽으로 밀면 다음 달, 오른쪽은
-              // 이전 달, 피드백 반영 2026-11-16). 세로 스크롤과는 따로 인식된다.
-              child: GestureDetector(
-                key: const ValueKey('calendar-month-swipe'),
-                behavior: HitTestBehavior.translucent,
-                onHorizontalDragEnd: _onMonthSwipeEnd,
-                child: CalendarExpandedGrid(
-                  focusedMonth: _focusedMonth,
-                  events: _eventsInFocusedMonth,
-                  selectedDay: selectedDay,
-                  today: DateTime.now(),
-                  onDaySelected: _onDaySelected,
-                  onEventTap: _onScrollEventTap,
-                  fitWeeksToContent: true,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              key: _dayListKey,
-              width: double.infinity,
-              // 날짜를 눌러 내려왔을 때 일정 영역이 화면 위쪽에 붙을 수 있게
-              // 최소한 화면 한 장 높이를 준다.
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              padding: EdgeInsets.fromLTRB(16, 22, 16, bottomInset + 88),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x0F000000),
-                    offset: Offset(0, -4),
-                    blurRadius: 20,
-                  ),
-                ],
-              ),
-              child: _dayListColumn(selectedDate, dayEvents),
-            ),
-          ],
-        ),
-      ),
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(16, 8, 16, bottom),
+      child: Column(children: [calendar, const SizedBox(height: 18), list]),
     );
   }
 
-  /// 고른 날의 제목("11월 28일 토요일 일정 1개")과 일정 목록.
-  Widget _dayListColumn(DateTime? selectedDate, List<CalendarEvent> dayEvents) {
+  /// 달력 아래 목록. 날짜를 골랐으면 그날 일정, 이번 달이면 다가오는 일정, 다른
+  /// 달을 보고 있으면 그 달 일정을 보여 준다.
+  Widget _eventList(
+    List<CalendarEvent> dayEvents,
+    List<CalendarEvent> upcoming,
+  ) {
+    final date = _selectedDate;
+    final String title;
+    final String emptyText;
+    final List<CalendarEvent> events;
+    if (_dayPicked && date != null) {
+      title =
+          '${date.month}월 ${date.day}일 '
+          '${weekdayLabelsSunFirst[date.weekday % 7]}요일';
+      emptyText = '이 날은 일정이 없어요';
+      events = dayEvents;
+    } else if (_isThisMonth) {
+      title = '다가오는 일정';
+      emptyText = '다가오는 일정이 없어요';
+      events = upcoming;
+    } else {
+      title = '${_focusedMonth.month}월 일정';
+      emptyText = '이 달은 일정이 없어요';
+      events = [..._eventsInFocusedMonth]
+        ..sort((a, b) => a.startDate.compareTo(b.startDate));
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (selectedDate != null) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  '${selectedDate.month}월 ${selectedDate.day}일 '
-                  '${weekdayLabelsSunFirst[selectedDate.weekday % 7]}요일',
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: Text(
+                  title,
                   style: const TextStyle(
-                    color: AppColors.textStrong,
-                    fontSize: 15,
+                    color: SkyColors.navy,
+                    fontSize: 18,
+                    height: 1.4,
+                    letterSpacing: -0.5,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -0.45,
                   ),
                 ),
+              ),
+              if (_dayPicked) ...[
                 const SizedBox(width: 8),
                 Text(
-                  '일정 ${dayEvents.length}개',
+                  '일정 ${events.length}개',
                   style: const TextStyle(
-                    color: AppColors.blue,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (dayEvents.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: Text(
-                  '이 날은 일정이 없어요',
-                  style: TextStyle(
-                    color: AppColors.textSub,
+                    color: SkyColors.sub,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
-            )
-          else
-            for (var i = 0; i < dayEvents.length; i++) ...[
-              if (i > 0) const SizedBox(height: 8),
-              EventRow(
-                event: dayEvents[i],
-                // 종 버튼은 바로 켜고 끄지 않고 알림 설정 창을 연다
-                // (사용자 결정, 2026-11-13).
-                onReminderToggled: (_) => _openReminderSettings(dayEvents[i]),
-                onTap: () => _openEventDetail(dayEvents[i]),
-              ),
+              ],
             ],
-        ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (events.isEmpty)
+          SkyCard(
+            padding: const EdgeInsets.symmetric(vertical: 28),
+            child: Text(
+              emptyText,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: SkyColors.sub,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          )
+        else
+          for (final (i, event) in events.indexed) ...[
+            if (i > 0) const SizedBox(height: 8),
+            EventRow(
+              event: event,
+              highlight:
+                  upcoming.isNotEmpty && identical(event, upcoming.first),
+              // 종 버튼은 바로 켜고 끄지 않고 알림 설정 창을 연다
+              // (사용자 결정, 2026-11-13).
+              onReminderToggled: (_) => _openReminderSettings(event),
+              onTap: () => _openEventDetail(event),
+            ),
+          ],
       ],
     );
   }
 
-  /// 스크롤 화면 맨 위 앱바 제목.
-  Widget _scrollAppBar() {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 4),
-      child: Text(
-        '캘린더',
-        style: TextStyle(
-          color: AppColors.textStrong,
-          fontSize: 20,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.6,
+  /// 맨 위 줄: 큰 달 이름("11월", 올해가 아니면 "2027년 1월"), 달 이동 화살표,
+  /// 오른쪽 끝의 일정 추가 버튼.
+  Widget _skyHeader() {
+    Widget arrow(IconData icon, String label, VoidCallback onTap) => Semantics(
+      button: true,
+      label: label,
+      child: Pressable.icon(
+        onTap: onTap,
+        child: SizedBox(
+          width: 40,
+          height: 44,
+          child: Icon(icon, size: 28, color: SkyColors.navy),
         ),
       ),
     );
-  }
-
-  /// 스크롤 화면의 달 이동 줄(시안: 네모 없이 화살표만).
-  Widget _scrollMonthNav() {
-    Widget arrow(IconData icon, VoidCallback onTap) => Pressable.icon(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Icon(icon, size: 26, color: AppColors.textStrong),
-      ),
-    );
+    final month = '${_focusedMonth.month}월';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      padding: const EdgeInsets.fromLTRB(24, 4, 20, 4),
       child: Row(
         children: [
-          arrow(Icons.chevron_left_rounded, _goToPreviousMonth),
           Expanded(
-            child: Text(
-              '${_focusedMonth.year}년 ${_focusedMonth.month}월',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textStrong,
-                // "2026년 11월" 글자 크기 20(사용자 요청, 2026-11-15).
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.5,
+            child: Row(
+              children: [
+                // 해가 붙은 긴 제목은 좁은 화면에서 줄 안에 맞게 줄인다.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _focusedMonth.year == DateTime.now().year
+                          ? month
+                          : '${_focusedMonth.year}년 $month',
+                      style: skyTitleStyle,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                arrow(Icons.chevron_left_rounded, '이전 달', _goToPreviousMonth),
+                arrow(Icons.chevron_right_rounded, '다음 달', _goToNextMonth),
+              ],
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: '일정 추가',
+            child: Pressable.icon(
+              onTap: _onAddPressed,
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.add_rounded,
+                  size: 28,
+                  color: SkyColors.navy,
+                ),
               ),
             ),
           ),
-          arrow(Icons.chevron_right_rounded, _goToNextMonth),
         ],
       ),
     );

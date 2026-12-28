@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../services/academic_schedule_service.dart';
 import '../../../services/service_factory.dart';
-import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../calendar/models/calendar_event.dart';
 import '../../calendar/services/calendar_event_storage.dart';
-import '../home_colors.dart';
 import 'home_mini_card.dart';
 
 /// 홈 카드에 보여줄 일정 하나.
@@ -104,25 +103,36 @@ UpcomingEvent? pickUpcomingEvent({
   );
 }
 
-/// 카드 아래 줄: "오늘 14:00", "11.05 ~ 11.12", "D-3 · 11.11(수)".
-String upcomingEventFooter(UpcomingEvent e, DateTime now) {
+/// 카드의 큰 글씨: "D-3", "오늘", 이미 시작한 여러 날 일정은 "진행 중".
+String upcomingEventDday(UpcomingEvent e, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
-  String two(int n) => n.toString().padLeft(2, '0');
-  String md(DateTime d) => '${two(d.month)}.${two(d.day)}';
-
   if (e.start.isAfter(today)) {
-    final days = e.start.difference(today).inDays;
-    final weekday = weekdayLabelsMonFirst[e.start.weekday - 1];
-    return 'D-$days · ${md(e.start)}($weekday)';
+    // 서머타임이 있는 곳에서도 하루가 줄지 않게 시각 대신 날짜로 센다.
+    final days = DateTime.utc(
+      e.start.year,
+      e.start.month,
+      e.start.day,
+    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+    return 'D-$days';
   }
-  if (e.start == today) {
-    final t = e.startTime;
-    return t == null ? '오늘' : '오늘 ${two(t.hour)}:${two(t.minute)}';
-  }
-  return '${md(e.start)} ~ ${md(e.end)}';
+  return e.start == today ? '오늘' : '진행 중';
 }
 
-/// 남색 "다가오는 일정" 카드(셔틀버스 카드 자리). 내 일정 → 학사일정 순으로
+/// 카드의 날짜 줄: "11월 11일 수요일", 오늘 시각이 있으면 "14:00", 진행 중이면
+/// "11월 12일까지".
+String upcomingEventDate(UpcomingEvent e, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  final t = e.startTime;
+  if (e.start == today && t != null) {
+    return '${t.hour.toString().padLeft(2, '0')}:'
+        '${t.minute.toString().padLeft(2, '0')}';
+  }
+  if (e.start.isBefore(today)) return '${e.end.month}월 ${e.end.day}일까지';
+  final weekday = weekdayLabelsMonFirst[e.start.weekday - 1];
+  return '${e.start.month}월 ${e.start.day}일 $weekday요일';
+}
+
+/// 다가오는 일정 카드. D-day를 크게 보여 준다. 내 일정 → 학사일정 순으로
 /// 가장 가까운 일정을 보여주고, 없으면 일정을 추가해 보라고 안내한다.
 ///
 /// 학사일정은 이번 달·다음 달을 읽는다. 학사일정 서비스는 받은 목록을 하루 동안
@@ -229,46 +239,73 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
   @override
   Widget build(BuildContext context) {
     final event = _event;
-    final more = event?.more ?? 0;
-    const footerStyle = TextStyle(
-      color: HomeV7Colors.onNavySub,
-      fontSize: 12,
-      height: 1.4,
-      fontWeight: FontWeight.w600,
-    );
+    if (event == null) {
+      return HomeMiniCard(
+        onTap: widget.onTap,
+        footer: const Text(
+          '눌러서 추가해 보세요',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: HomeMiniCard.subStyle,
+        ),
+        children: const [
+          Text('다가오는 일정', style: HomeMiniCard.labelStyle),
+          SizedBox(height: 12),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '예정된 일정이\n없어요',
+              style: TextStyle(
+                color: SkyColors.navy,
+                fontSize: 20,
+                height: 1.35,
+                letterSpacing: -0.6,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return HomeMiniCard(
-      icon: Icons.event_rounded,
-      iconColor: Colors.white,
-      // Figma "03 홈": 남색 카드 위 반투명 흰 상자에 흰 아이콘.
-      iconBackground: Colors.white.withValues(alpha: 0.18),
-      label: '다가오는 일정',
-      labelColor: HomeV7Colors.onNavySub,
-      title: event?.title ?? '예정된 일정이\n없어요',
-      titleColor: Colors.white,
-      // 아래 줄이 하나 늘면 제목은 두 줄까지만 들어간다.
-      titleMaxLines: more > 0 ? 2 : 3,
-      footer: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      onTap: widget.onTap,
+      children: [
+        Text(
+          event.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: HomeMiniCard.labelStyle,
+        ),
+        const SizedBox(height: 6),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            upcomingEventDday(event, widget.now),
+            maxLines: 1,
+            style: const TextStyle(
+              color: SkyColors.navy,
+              fontSize: 40,
+              height: 1.2,
+              letterSpacing: -2,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          upcomingEventDate(event, widget.now),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: HomeMiniCard.subStyle,
+        ),
+        if (event.more > 0)
           Text(
-            event == null
-                ? '캘린더에서 일정을 추가해 보세요'
-                : upcomingEventFooter(event, widget.now),
+            '일정 ${event.more}개 더 있어요',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: footerStyle,
+            style: HomeMiniCard.subStyle,
           ),
-          if (more > 0)
-            Text(
-              '일정 $more개 더 있어요',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: footerStyle,
-            ),
-        ],
-      ),
-      backgroundColor: AppColors.inkNavy,
-      onTap: widget.onTap,
+      ],
     );
   }
 }
