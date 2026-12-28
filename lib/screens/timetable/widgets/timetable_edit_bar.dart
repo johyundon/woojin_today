@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../widgets/pressable.dart';
 import 'timetable_header.dart';
 
@@ -81,7 +82,7 @@ class TimetableEditBar extends StatelessWidget {
   }
 }
 
-/// 편집 화면 상단 아래 버튼 줄: "내 시간표 불러오기"(연파랑) + "자동 생성"
+/// 편집 화면 상단 아래 버튼 줄: "내 시간표 불러오기"(반투명 흰색) + "자동 생성"
 /// (그라데이션 테두리).
 class TimetableEditActions extends StatelessWidget {
   const TimetableEditActions({
@@ -111,8 +112,8 @@ class TimetableEditActions extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.blueSoft,
-                borderRadius: BorderRadius.circular(8),
+                color: SkyColors.glass,
+                borderRadius: BorderRadius.circular(19),
               ),
               child: loading
                   ? const SizedBox(

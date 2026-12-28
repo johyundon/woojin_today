@@ -386,7 +386,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
       decoration: BoxDecoration(
         color: const Color(0x99FFFFFF),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
       // 판 한가운데(가로·세로 모두)에 놓는다(사용자 요청, 2026-11-16). 글자들은
       // 한 덩어리 글(Text.rich)로 묶어 아랫선이 맞게 한다.

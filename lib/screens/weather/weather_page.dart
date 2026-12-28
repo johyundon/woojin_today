@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../services/air_quality_service.dart';
 import '../../services/weather_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/sky.dart';
 import 'weather_screen.dart';
 
 /// 날씨를 직접 조회한 뒤 [WeatherScreen]을 보여주는 진입 화면. 모아보기처럼
@@ -103,73 +103,53 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
         now: widget.now?.call(),
       );
     }
-
-    // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 0, 0),
-                child: Pressable.icon(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: AppColors.cardShadow,
-                    ),
-                    child: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: AppColors.textStrong,
-                      size: 15,
-                      semanticLabel: '뒤로',
-                    ),
-                  ),
-                ),
+    return SkyScaffold(
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 8, 0, 0),
+              child: SkyRoundButton(
+                label: '뒤로',
+                onTap: () => Navigator.of(context).pop(),
               ),
-              Center(
-                child: _hasError
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            '날씨를 불러오지 못했어요',
-                            style: TextStyle(
-                              color: AppColors.textStrong,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
+            ),
+            Center(
+              child: _hasError
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          '날씨를 불러오지 못했어요',
+                          style: TextStyle(
+                            color: AppColors.textStrong,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
-                          const SizedBox(height: 12),
-                          Pressable.effect(
-                            child: ElevatedButton(
-                              onPressed: _load,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.blue,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: const Text(
-                                '다시 시도',
-                                style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 12),
+                        Pressable.effect(
+                          child: ElevatedButton(
+                            onPressed: _load,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.blue,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
+                            child: const Text(
+                              '다시 시도',
+                              style: TextStyle(fontWeight: FontWeight.w800),
+                            ),
                           ),
-                        ],
-                      )
-                    : const CircularProgressIndicator(color: AppColors.blue),
-              ),
-            ],
-          ),
+                        ),
+                      ],
+                    )
+                  : const CircularProgressIndicator(color: AppColors.blue),
+            ),
+          ],
         ),
       ),
     );

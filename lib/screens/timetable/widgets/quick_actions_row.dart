@@ -43,7 +43,7 @@ class QuickActionsRow extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AppColors.blueSoft,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(19),
               ),
               child: loading
                   ? const SizedBox(

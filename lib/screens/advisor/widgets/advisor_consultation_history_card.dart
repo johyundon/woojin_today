@@ -5,9 +5,9 @@ import '../../../widgets/pressable.dart';
 import '../../../services/advisor_consultation_service.dart';
 import 'advisor_consultation_detail_dialog.dart';
 
-const Color _cancelChipBackground = Color(0xFFE8EAEE);
+const Color _cancelChipBackground = AppColors.fillDisabled;
 
-/// 상담 이력 한 줄(v7) — 옅은 회색 행 안에 날짜 + "{상담방식} ·
+/// 상담 이력 한 줄(v7) — 흰 행 안에 날짜 + "{상담방식} ·
 /// {상태}" 2줄, 상태 배지("취소"는 회색, 그 외는 파랑 톤), "상세보기" 링크.
 /// 상세 내용은 "상세보기"를 누를 때 [loadDetail]로 불러온다.
 class AdvisorConsultationHistoryCard extends StatelessWidget {
@@ -31,8 +31,8 @@ class AdvisorConsultationHistoryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.fill,
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
@@ -45,7 +45,7 @@ class AdvisorConsultationHistoryCard extends StatelessWidget {
                   record.appliedAt,
                   style: const TextStyle(
                     color: AppColors.textStrong,
-                    fontSize: 14,
+                    fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -54,7 +54,7 @@ class AdvisorConsultationHistoryCard extends StatelessWidget {
                   '${record.method} · ${record.status}',
                   style: const TextStyle(
                     color: AppColors.textSub,
-                    fontSize: 12,
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -72,7 +72,7 @@ class AdvisorConsultationHistoryCard extends StatelessWidget {
               _badgeLabel,
               style: TextStyle(
                 color: _isCancelled ? AppColors.textSub : AppColors.blue,
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -87,7 +87,7 @@ class AdvisorConsultationHistoryCard extends StatelessWidget {
               '상세보기',
               style: TextStyle(
                 color: AppColors.blue,
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
             ),

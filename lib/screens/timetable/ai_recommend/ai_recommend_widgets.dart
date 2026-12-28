@@ -2,26 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/sky.dart';
 import '../timetable_colors.dart';
 
-/// AI 설문·결과 화면 왼쪽 위의 흰 네모 닫기(X) 버튼(v7 디자인 17~22).
+/// AI 설문·결과 화면 왼쪽 위의 닫기(X) 버튼.
 class AiCloseButton extends StatelessWidget {
   const AiCloseButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Pressable.icon(
+    return SkyRoundButton(
+      icon: Icons.close_rounded,
+      label: '닫기',
       onTap: () => Navigator.of(context).pop(),
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: AppColors.cardShadow,
-        ),
-        child: const Icon(Icons.close, color: AppColors.textStrong, size: 15),
-      ),
     );
   }
 }
@@ -40,11 +33,7 @@ class AiBackButton extends StatelessWidget {
       child: Container(
         width: 92,
         height: 60,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: AppColors.cardShadow,
-        ),
+        decoration: skyGlass(radius: 20),
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -70,12 +59,12 @@ class AiBackButton extends StatelessWidget {
 }
 
 /// v7 슬라이더 모양: 높이 8 연파랑 트랙 + 흰 바탕에 파란 5px 테두리의 둥근
-/// 네모 손잡이(28x28). 트랙은 슬라이더 폭을 꽉 채운다.
+/// 손잡이(28x28). 트랙은 슬라이더 폭을 꽉 채운다.
 SliderThemeData aiSliderTheme(BuildContext context) {
   return SliderTheme.of(context).copyWith(
     trackHeight: 8,
     activeTrackColor: AppColors.blue,
-    inactiveTrackColor: AppColors.blueSoft,
+    inactiveTrackColor: const Color(0xFFC4DBF8),
     thumbColor: Colors.white,
     overlayShape: SliderComponentShape.noOverlay,
     thumbShape: const _SquareThumbShape(),
@@ -159,7 +148,7 @@ class _SquareThumbShape extends SliderComponentShape {
   const _SquareThumbShape();
 
   static const double _size = 28;
-  static const double _radius = 8;
+  static const double _radius = 14;
   static const double _border = 5;
 
   @override

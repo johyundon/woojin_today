@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:daejin_app/screens/home/rank/department_rank_screen.dart';
+import 'package:daejin_app/screens/home/rank/widgets/rank_hero_card.dart';
 import 'package:daejin_app/services/twin_rank_service.dart';
 
 class _FakeTwin implements TwinRankServiceBase {
@@ -184,7 +185,7 @@ void main() {
     final service = _FakeTwin();
     await _pump(tester, service: service);
 
-    await tester.fling(find.text('저 몇 등이에요?'), const Offset(0, 400), 1000);
+    await tester.fling(find.byType(RankHeroCard), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
 
     expect(service.calls.last['forceRefresh'], true);
@@ -195,7 +196,7 @@ void main() {
     await _pump(tester, service: service);
 
     service.failure = TwinRankFailure.network;
-    await tester.fling(find.text('저 몇 등이에요?'), const Offset(0, 400), 1000);
+    await tester.fling(find.byType(RankHeroCard), const Offset(0, 400), 1000);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
+import '../theme/sky_colors.dart';
+import '../widgets/sky.dart';
 
 import '../services/credential_storage.dart';
 import '../services/portal_login_service.dart';
@@ -264,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textSub,
-                  fontSize: 13,
+                  fontSize: 15,
                   height: 1.4,
                 ),
               ),
@@ -323,269 +325,229 @@ class _LoginScreenState extends State<LoginScreen> {
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     // 키가 작은 화면(예 360x640)에서는 제목을 가리지 않도록 마스코트를 줄인다.
     final compact = MediaQuery.sizeOf(context).height < 740;
-    // 파란 머리 화면이라 상태 표시줄 글자(시계·배터리)를 흰색으로 그린다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        // 키보드 뒤쪽 빈 공간(둥근 키보드 양옆)에 파랑이 비치지 않도록 바탕은
-        // 흰색으로 두고, 파랑은 body 영역에만 깐다.
-        backgroundColor: Colors.white,
-        // 디자인에서 흰 카드가 화면 맨 밑(홈 인디케이터 뒤)까지 꽉 채워져 있어서
-        // 바깥 SafeArea는 아래쪽을 비우고, 카드 안쪽 여백으로 안전 영역을 띄운다.
-        body: ColoredBox(
-          color: AppColors.blue,
-          child: SafeArea(
-            bottom: false,
-            // 작은 화면에서 키보드가 올라오면 제목+카드가 남은 높이보다 커지므로
-            // 화면 전체를 스크롤되게 한다. 공간이 넉넉하면 최소 높이를 화면에
-            // 맞춰 카드가 지금처럼 맨 아래에 붙는다.
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Column(
-                    // 제목 영역이 가운데로 몰리지 않고 화면 폭을 다 쓰게 한다.
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return SkyScaffold(
+      body: SafeArea(
+        bottom: false,
+        // 작은 화면에서 키보드가 올라오면 제목+카드가 남은 높이보다 커지므로
+        // 화면 전체를 스크롤되게 한다. 공간이 넉넉하면 최소 높이를 화면에
+        // 맞춰 카드가 지금처럼 맨 아래에 붙는다.
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                // 제목 영역이 가운데로 몰리지 않고 화면 폭을 다 쓰게 한다.
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          '오늘 하루도\n우진이와 함께\n시작해요',
+                          style: TextStyle(
+                            color: SkyColors.navy,
+                            fontSize: 34,
+                            height: 1.3,
+                            letterSpacing: -1.4,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // 마스코트가 흰 카드 위로 걸쳐 보이도록 카드와 같은 Stack에
+                  // 넣고 카드보다 나중에 그린다. 카드 윗변 기준이라 화면 높이가
+                  // 달라도 카드에 발을 걸친 모양이 유지된다.
+                  Stack(
+                    clipBehavior: Clip.none,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(26, 14, 26, 16),
+                      Container(
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          0,
+                          16,
+                          bottomInset + 20,
+                        ),
+
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              '오늘 하루도\n우진이와 함께\n시작해요',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 32,
+                            _LoginField(
+                              icon: Icons.badge_rounded,
+                              label: '학번',
+                              controller: _idController,
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.username],
+                              valueStyle: const TextStyle(
+                                color: AppColors.textStrong,
+                                fontSize: 16,
                                 height: 1.4,
-                                letterSpacing: -1.6,
+                                letterSpacing: 0.48,
                                 fontWeight: FontWeight.w700,
                               ),
+                            ),
+                            const SizedBox(height: 12),
+                            _LoginField(
+                              icon: Icons.lock_rounded,
+                              label: '비밀번호',
+                              controller: _passwordController,
+                              obscureText: _obscurePassword,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.password],
+                              onSubmitted: (_) {
+                                if (!_isLoading) _onSubmit();
+                              },
+                              valueStyle: TextStyle(
+                                color: AppColors.textStrong,
+                                fontSize: _obscurePassword ? 17 : 16,
+                                height: 1.4,
+                                letterSpacing: _obscurePassword ? 3.4 : 0.48,
+                                fontWeight: _obscurePassword
+                                    ? FontWeight.w800
+                                    : FontWeight.w700,
+                              ),
+                              trailing: Pressable.icon(
+                                onTap: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
+                                    size: 19,
+                                    color: AppColors.textSub,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(6, 18, 6, 0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Pressable.effect(
+                                        child: SizedBox(
+                                          width: 44,
+                                          height: 26,
+                                          child: FittedBox(
+                                            child: Switch(
+                                              value: _autoLogin,
+                                              materialTapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                              activeTrackColor: AppColors.blue,
+                                              activeThumbColor: Colors.white,
+                                              inactiveTrackColor:
+                                                  AppColors.checkLine,
+                                              inactiveThumbColor: Colors.white,
+                                              trackOutlineColor:
+                                                  const WidgetStatePropertyAll(
+                                                    Colors.transparent,
+                                                  ),
+                                              onChanged: _onAutoLoginChanged,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      const Text(
+                                        '자동 로그인',
+                                        style: TextStyle(
+                                          color: AppColors.textStrong,
+                                          fontSize: 15,
+                                          height: 1.4,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Pressable(
+                                    onTap: _onFindStudentId,
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 4,
+                                      ),
+                                      child: Text(
+                                        '학번 찾기',
+                                        style: TextStyle(
+                                          color: AppColors.textBody,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (_errorMessage != null) ...[
+                              const SizedBox(height: 14),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 1),
+                                    child: Icon(
+                                      Icons.error_rounded,
+                                      size: 15,
+                                      color: _errorRed,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      _errorMessage!,
+                                      style: const TextStyle(
+                                        color: _errorRed,
+                                        fontSize: 14,
+                                        height: 1.4,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                            SizedBox(height: _errorMessage != null ? 20 : 28),
+                            _LoginButton(
+                              isLoading: _isLoading,
+                              onPressed: _onSubmit,
+                            ),
+                            const SizedBox(height: 14),
+                            PrivacyNotice(
+                              onDetails: () => showPrivacyDetailsSheet(context),
                             ),
                           ],
                         ),
                       ),
-                      // 마스코트가 흰 카드 위로 걸쳐 보이도록 카드와 같은 Stack에
-                      // 넣고 카드보다 나중에 그린다. 카드 윗변 기준이라 화면 높이가
-                      // 달라도 카드에 발을 걸친 모양이 유지된다.
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.fromLTRB(
-                              22,
-                              32,
-                              22,
-                              bottomInset + 10 > 44 ? bottomInset + 10 : 44,
-                            ),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(36),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Color(0x0F000000),
-                                  offset: Offset(0, -4),
-                                  blurRadius: 20,
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _LoginField(
-                                  icon: Icons.badge_rounded,
-                                  label: '학번',
-                                  controller: _idController,
-                                  keyboardType: TextInputType.number,
-                                  textInputAction: TextInputAction.next,
-                                  autofillHints: const [AutofillHints.username],
-                                  valueStyle: const TextStyle(
-                                    color: AppColors.textStrong,
-                                    fontSize: 16,
-                                    height: 1.4,
-                                    letterSpacing: 0.48,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                _LoginField(
-                                  icon: Icons.lock_rounded,
-                                  label: '비밀번호',
-                                  controller: _passwordController,
-                                  obscureText: _obscurePassword,
-                                  textInputAction: TextInputAction.done,
-                                  autofillHints: const [AutofillHints.password],
-                                  onSubmitted: (_) {
-                                    if (!_isLoading) _onSubmit();
-                                  },
-                                  valueStyle: TextStyle(
-                                    color: AppColors.textStrong,
-                                    fontSize: _obscurePassword ? 17 : 16,
-                                    height: 1.4,
-                                    letterSpacing: _obscurePassword
-                                        ? 3.4
-                                        : 0.48,
-                                    fontWeight: _obscurePassword
-                                        ? FontWeight.w800
-                                        : FontWeight.w700,
-                                  ),
-                                  trailing: Pressable.icon(
-                                    onTap: () => setState(
-                                      () =>
-                                          _obscurePassword = !_obscurePassword,
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(8),
-                                      child: Icon(
-                                        _obscurePassword
-                                            ? Icons.visibility_off_outlined
-                                            : Icons.visibility_outlined,
-                                        size: 19,
-                                        color: AppColors.textSub,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    6,
-                                    18,
-                                    6,
-                                    0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Pressable.effect(
-                                            child: SizedBox(
-                                              width: 44,
-                                              height: 26,
-                                              child: FittedBox(
-                                                child: Switch(
-                                                  value: _autoLogin,
-                                                  materialTapTargetSize:
-                                                      MaterialTapTargetSize
-                                                          .shrinkWrap,
-                                                  activeTrackColor:
-                                                      AppColors.blue,
-                                                  activeThumbColor:
-                                                      Colors.white,
-                                                  inactiveTrackColor:
-                                                      AppColors.checkLine,
-                                                  inactiveThumbColor:
-                                                      Colors.white,
-                                                  trackOutlineColor:
-                                                      const WidgetStatePropertyAll(
-                                                        Colors.transparent,
-                                                      ),
-                                                  onChanged:
-                                                      _onAutoLoginChanged,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          const Text(
-                                            '자동 로그인',
-                                            style: TextStyle(
-                                              color: AppColors.textStrong,
-                                              fontSize: 13,
-                                              height: 1.4,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Pressable(
-                                        onTap: _onFindStudentId,
-                                        child: const Padding(
-                                          padding: EdgeInsets.symmetric(
-                                            vertical: 4,
-                                          ),
-                                          child: Text(
-                                            '학번 찾기',
-                                            style: TextStyle(
-                                              color: AppColors.textBody,
-                                              fontSize: 12,
-                                              height: 1.4,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                if (_errorMessage != null) ...[
-                                  const SizedBox(height: 14),
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Padding(
-                                        padding: EdgeInsets.only(top: 1),
-                                        child: Icon(
-                                          Icons.error_rounded,
-                                          size: 15,
-                                          color: _errorRed,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Text(
-                                          _errorMessage!,
-                                          style: const TextStyle(
-                                            color: _errorRed,
-                                            fontSize: 12,
-                                            height: 1.4,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                                SizedBox(
-                                  height: _errorMessage != null ? 28 : 73,
-                                ),
-                                _LoginButton(
-                                  isLoading: _isLoading,
-                                  onPressed: _onSubmit,
-                                ),
-                                const SizedBox(height: 14),
-                                PrivacyNotice(
-                                  onDetails: () =>
-                                      showPrivacyDetailsSheet(context),
-                                ),
-                              ],
+                      // 마스코트. 키보드가 올라와 있는 동안은 입력창을 가리지
+                      // 않도록 숨긴다. 그림이 탭을 가로채지 않게 IgnorePointer로 감싼다.
+                      if (!keyboardOpen)
+                        Positioned(
+                          right: 12,
+                          // 그림 높이(폭의 약 1.2배)에서 카드에 걸치는 만큼을 뺀 위치.
+                          top: compact ? -158 : -246,
+                          child: IgnorePointer(
+                            child: MascotSticker(
+                              width: compact ? 132 : 206,
+                              angle: 0.0873,
                             ),
                           ),
-                          // 마스코트. 키보드가 올라와 있는 동안은 입력창을 가리지
-                          // 않도록 숨긴다. 그림이 탭을 가로채지 않게 IgnorePointer로 감싼다.
-                          if (!keyboardOpen)
-                            Positioned(
-                              right: 5,
-                              // 그림 높이(폭의 약 1.2배)에서 카드에 걸치는 만큼을 뺀 위치.
-                              top: compact ? -146 : -227,
-                              child: IgnorePointer(
-                                child: MascotSticker(
-                                  width: compact ? 150 : 232,
-                                  angle: 0.0873,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
+                        ),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -598,14 +560,12 @@ class _LoginScreenState extends State<LoginScreen> {
   static const _errorRed = Color(0xFFCC272E);
 }
 
-/// 파란 그라데이션 로그인 버튼(디자인 04). 로그인 중에는 눌리지 않고 옅어진다.
+/// 파란 로그인 버튼. 로그인 중에는 눌리지 않고 옅어진다.
 class _LoginButton extends StatelessWidget {
   const _LoginButton({required this.isLoading, required this.onPressed});
 
   final bool isLoading;
   final VoidCallback onPressed;
-
-  static const _gradientStart = Color(0xFF2B8CF0);
 
   @override
   Widget build(BuildContext context) {
@@ -617,12 +577,8 @@ class _LoginButton extends StatelessWidget {
         child: Container(
           height: 60,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [_gradientStart, AppColors.blue],
-            ),
-            borderRadius: BorderRadius.circular(16),
+            color: AppColors.blue,
+            borderRadius: BorderRadius.circular(20),
             boxShadow: AppColors.cardShadow,
           ),
           child: ElevatedButton(
@@ -635,7 +591,7 @@ class _LoginButton extends StatelessWidget {
               disabledForegroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
               ),
             ),
             child: Row(
@@ -644,7 +600,7 @@ class _LoginButton extends StatelessWidget {
                 Text(
                   isLoading ? '로그인 중...' : '로그인',
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -722,11 +678,11 @@ class _LoginFieldState extends State<_LoginField> {
         // 테두리 두께는 Container가 안쪽 여백에 더해 준다(1 또는 2).
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
-          color: AppColors.canvas,
-          borderRadius: BorderRadius.circular(16),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
           border: _focused
               ? Border.all(color: AppColors.blue, width: 2)
-              : Border.all(color: AppColors.fillDisabled),
+              : Border.all(color: Colors.white),
         ),
         child: Row(
           children: [
@@ -735,9 +691,8 @@ class _LoginFieldState extends State<_LoginField> {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: _focused ? AppColors.blue : Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: AppColors.cardShadow,
+                color: _focused ? AppColors.blue : AppColors.blueSoft,
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
                 widget.icon,
@@ -755,7 +710,7 @@ class _LoginFieldState extends State<_LoginField> {
                     widget.label,
                     style: const TextStyle(
                       color: AppColors.textBody,
-                      fontSize: 12,
+                      fontSize: 14,
                       height: 1.4,
                       fontWeight: FontWeight.w700,
                     ),

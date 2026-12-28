@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 
 import '../../../../theme/app_colors.dart';
+import '../../../../theme/sky_colors.dart';
 import '../models/department_rank.dart';
 import 'rank_hero_card.dart';
 
 /// 성적우수 장학 지원 기준(상위 몇 %까지).
 const _scholarshipTopPercent = 20;
 
-// v7 디자인(29 rank)의 카드 색. oklch 값은 sRGB로 바꿔 옮겼다.
-/// "내 평점" 카드 바탕 oklch(0.95 0.04 295)과 제목색 oklch(0.5 0.14 295).
-const _gpaCardBackground = Color(0xFFF0EAFF);
-const _gpaCardLabel = Color(0xFF6A4FA9);
+/// "내 평점" 카드 바탕과 제목색.
+const _gpaCardBackground = SkyColors.glass;
+const _gpaCardLabel = SkyColors.sub;
 
 /// "장학" 카드 바탕 oklch(0.96 0.05 75)과 제목색 rgb(194, 65, 12).
 const _scholarshipCardBackground = Color(0xFFFFEECD);
 const _scholarshipCardLabel = Color(0xFFC2410C);
 
-/// 카드 안 큰 값 rgb(43, 47, 59)과 보조 글자 rgb(107, 114, 128).
-const _cardValue = Color(0xFF2B2F3B);
-const _cardSub = Color(0xFF6B7280);
+/// 카드 안 큰 값과 보조 글자.
+const _cardValue = SkyColors.navy;
+const _cardSub = SkyColors.sub;
 
-/// 나란히 놓이는 "내 평점"(연보라) / "장학"(연노랑) 카드 두 장.
+/// 나란히 놓이는 "내 평점" / "장학"(연노랑) 카드 두 장.
 ///
 /// 장학 기준(상위 20%)이 확인되지 않아 지금은 [showScholarship]을 꺼서 "내 평점"
 /// 카드만 보여준다. 기준이 확인되면 켜면 된다.
@@ -71,7 +71,7 @@ class RankSummaryCards extends StatelessWidget {
                         '/ 4.5',
                         style: TextStyle(
                           color: _cardSub,
-                          fontSize: 12,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -87,7 +87,7 @@ class RankSummaryCards extends StatelessWidget {
                       '학과 평균 ${data.departmentAverageGpa.toStringAsFixed(2)}',
                       style: const TextStyle(
                         color: AppColors.textBody,
-                        fontSize: 12,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -123,7 +123,7 @@ class RankSummaryCards extends StatelessWidget {
                       '기준 상위 $_scholarshipTopPercent%',
                       style: TextStyle(
                         color: _cardSub,
-                        fontSize: 12,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -156,11 +156,11 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: SkyColors.glassLine),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,7 +173,7 @@ class _SummaryCard extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: labelColor,
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.w800,
                 ),
               ),

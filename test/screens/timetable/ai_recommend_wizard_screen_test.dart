@@ -88,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('이번 학기 몇 학점\n들으실 건가요?'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
     expect(find.text('이번 학기 몇 학점\n들으실 건가요?'), findsNothing);
     expect(tester.takeException(), isNull);

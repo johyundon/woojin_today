@@ -116,7 +116,7 @@ class _TopBannerState extends State<_TopBanner>
                 padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.line),
                   boxShadow: const [
                     BoxShadow(

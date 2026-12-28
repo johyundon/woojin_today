@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../services/credential_storage.dart';
 import '../../services/mileage_service.dart';
 import '../../services/service_factory.dart';
 import '../../services/twin_client.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/sky_colors.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/sky.dart';
 import '../../widgets/top_banner.dart';
 import '../../widgets/twin_credentials_form.dart';
 import 'models/mileage_models.dart';
@@ -163,26 +164,19 @@ class _MileageScreenState extends State<MileageScreen> {
     if (studentId == null) return;
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => Scaffold(
-          backgroundColor: AppColors.canvas,
-          appBar: AppBar(
-            backgroundColor: AppColors.canvas,
-            foregroundColor: AppColors.textStrong,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-            systemOverlayStyle: SystemUiOverlayStyle.dark,
-            title: const Text(
-              '장학 대상자 확인',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-            ),
-          ),
-          body: Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: MileageScholarshipTab(
-              service: _service,
-              studentId: studentId,
+        builder: (_) => SkyScaffold(
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                const SkyPageBar(title: '장학 대상자 확인'),
+                Expanded(
+                  child: MileageScholarshipTab(
+                    service: _service,
+                    studentId: studentId,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -192,81 +186,30 @@ class _MileageScreenState extends State<MileageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          child: RefreshIndicator(
-            color: AppColors.blue,
-            backgroundColor: Colors.white,
-            onRefresh: () => _load(forceRefresh: true),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Pressable.icon(
-                        onTap: () => Navigator.of(context).pop(),
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: AppColors.cardShadow,
-                          ),
-                          child: const Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            color: AppColors.textStrong,
-                            size: 15,
-                            semanticLabel: '뒤로',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.blueSoft,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          '비교과 · 활동',
-                          style: TextStyle(
-                            color: AppColors.blue,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        '마일리지',
-                        style: TextStyle(
-                          color: AppColors.textStrong,
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          height: 1.4,
-                          letterSpacing: -0.91,
-                        ),
-                      ),
-                    ],
+    return SkyScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const SkyPageBar(title: '마일리지'),
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.blue,
+                backgroundColor: Colors.white,
+                onRefresh: () => _load(forceRefresh: true),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    4,
+                    16,
+                    24 + MediaQuery.paddingOf(context).bottom,
                   ),
+                  children: [..._body()],
                 ),
-                const SizedBox(height: 18),
-                ..._body(),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -308,13 +251,7 @@ class _MileageScreenState extends State<MileageScreen> {
       const SizedBox(height: 12),
       // 원래 "장학 기준 2,000P" 카드였다. 기준 점수는 API에 없어 숨기고,
       // 같은 자리에서 대상자 확인으로 들어가게 했다.
-      _PointCard(
-        color: _scholarshipCardBackground,
-        valueColor: _scholarshipCardValue,
-        label: '장학 대상자',
-        value: '확인 →',
-        onTap: _openScholarshipTargets,
-      ),
+      _ScholarshipCard(onTap: _openScholarshipTargets),
       const SizedBox(height: 24),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -333,7 +270,7 @@ class _MileageScreenState extends State<MileageScreen> {
           ),
           style: const TextStyle(
             color: AppColors.textStrong,
-            fontSize: 17,
+            fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -379,11 +316,6 @@ class _MileageScreenState extends State<MileageScreen> {
   }
 }
 
-/// "장학 대상자" 카드 바탕 rgb(238, 240, 243)과 값 글자색 rgb(43, 47, 59)
-/// (v7 디자인 47 mileage의 "장학 기준" 카드 색).
-const _scholarshipCardBackground = Color(0xFFEEF0F3);
-const _scholarshipCardValue = Color(0xFF2B2F3B);
-
 class _Message extends StatelessWidget {
   const _Message({required this.text, required this.onRetry});
 
@@ -394,11 +326,7 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: skyGlass(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -436,60 +364,33 @@ class _Message extends StatelessWidget {
   }
 }
 
-class _PointCard extends StatelessWidget {
-  const _PointCard({
-    required this.color,
-    required this.valueColor,
-    required this.label,
-    required this.value,
-    this.onTap,
-  });
+/// 장학 대상자 확인으로 가는 카드.
+class _ScholarshipCard extends StatelessWidget {
+  const _ScholarshipCard({required this.onTap});
 
-  final Color color;
-  final Color valueColor;
-  final String label;
-  final String value;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Pressable(
       onTap: onTap,
-      enabled: onTap != null,
       pressedScale: 0.97,
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: AppColors.cardShadow,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: const SkyCard(
+        padding: EdgeInsets.fromLTRB(20, 18, 14, 18),
+        child: Row(
           children: [
-            Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.textBody,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
+            Expanded(
               child: Text(
-                value,
+                '장학 대상자 확인',
                 style: TextStyle(
-                  color: valueColor,
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  height: 1.4,
-                  letterSpacing: -0.945,
+                  color: SkyColors.navy,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.4,
                 ),
               ),
             ),
+            Icon(Icons.chevron_right_rounded, color: SkyColors.navy),
           ],
         ),
       ),

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:daejin_app/widgets/sky.dart';
 
 import '../../../theme/app_colors.dart';
 import '../models/mileage_models.dart';
 
-/// 적립 내역 줄 사이 선 rgb(232, 234, 238)(v7 디자인 47 mileage).
-const _rowLine = Color(0xFFE8EAEE);
+/// 적립 내역 줄 사이 선.
+const _rowLine = Color(0x3312315E);
 
 /// 흰 카드 안에 적립 내역(비교과 이수)을 줄줄이 보여준다("취업박람회 현장지도 +9").
 class MileageHistoryCard extends StatelessWidget {
@@ -16,11 +17,7 @@ class MileageHistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: skyGlass(),
       child: activities.isEmpty
           ? const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
@@ -58,10 +55,10 @@ class _ActivityRow extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: AppColors.fill,
-              borderRadius: BorderRadius.circular(10),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(activity.icon, size: 18, color: AppColors.textSub),
+            child: Icon(activity.icon, size: 18, color: AppColors.blue),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -72,7 +69,7 @@ class _ActivityRow extends StatelessWidget {
                   activity.title,
                   style: const TextStyle(
                     color: AppColors.textStrong,
-                    fontSize: 14,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -81,7 +78,7 @@ class _ActivityRow extends StatelessWidget {
                   activity.date,
                   style: const TextStyle(
                     color: AppColors.textBody,
-                    fontSize: 12,
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -91,8 +88,8 @@ class _ActivityRow extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.blueSoft,
-              borderRadius: BorderRadius.circular(8),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               '+${activity.points}',

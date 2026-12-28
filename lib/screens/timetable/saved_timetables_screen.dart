@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'models/saved_timetable.dart';
 import 'services/saved_timetable_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/sky.dart';
 
 /// "저장한 시간표" 목록 화면(상태 9). 전부 로컬(SharedPreferences) 저장분이다.
 ///
@@ -82,7 +82,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
                   '시간표를 열 때 먼저 보기',
                   style: TextStyle(
                     color: color,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                     height: 1.4,
                   ),
@@ -102,98 +102,43 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-                child: Pressable.icon(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: AppColors.cardShadow,
-                    ),
-                    child: const Icon(
-                      Icons.close_rounded,
-                      color: AppColors.textStrong,
-                      size: 15,
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 22, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.blueSoft,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+    return SkyScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SkyPageBar(title: '저장한 시간표', icon: Icons.close_rounded),
+            const SizedBox(height: 10),
+            Expanded(
+              child: _loading
+                  ? const Center(
+                      child: CircularProgressIndicator(color: AppColors.blue),
+                    )
+                  : _items.isEmpty
+                  ? const Center(
                       child: Text(
-                        '내 시간표 ${_items.length}개',
-                        style: const TextStyle(
-                          color: AppColors.blue,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          height: 1.4,
+                        '저장한 시간표가 없어요',
+                        style: TextStyle(
+                          color: AppColors.textSub,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      '저장한 시간표',
-                      style: TextStyle(
-                        color: AppColors.textStrong,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -1.04,
-                        height: 1.4,
+                    )
+                  : ListView.builder(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        0,
+                        16,
+                        20 + MediaQuery.paddingOf(context).bottom,
                       ),
+                      itemCount: _items.length,
+                      itemBuilder: (context, index) =>
+                          _buildCard(_items[index], index),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              Expanded(
-                child: _loading
-                    ? const Center(
-                        child: CircularProgressIndicator(color: AppColors.blue),
-                      )
-                    : _items.isEmpty
-                    ? const Center(
-                        child: Text(
-                          '저장한 시간표가 없어요',
-                          style: TextStyle(
-                            color: AppColors.textSub,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
-                        itemCount: _items.length,
-                        itemBuilder: (context, index) =>
-                            _buildCard(_items[index], index),
-                      ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -203,7 +148,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
     final expanded = _expandedIndex == index;
     const subStyle = TextStyle(
       color: AppColors.textSub,
-      fontSize: 12,
+      fontSize: 13,
       fontWeight: FontWeight.w600,
       height: 1.4,
     );
@@ -215,11 +160,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: AppColors.cardShadow,
-          ),
+          decoration: skyGlass(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -233,7 +174,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
                           item.name,
                           style: const TextStyle(
                             color: AppColors.textStrong,
-                            fontSize: 15,
+                            fontSize: 17,
                             fontWeight: FontWeight.w800,
                             height: 1.4,
                           ),
@@ -259,13 +200,13 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.blue,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(
                         '시간표로 보기',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: FontWeight.w800,
                           height: 1.4,
                         ),

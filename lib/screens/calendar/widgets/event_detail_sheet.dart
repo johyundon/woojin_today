@@ -26,7 +26,7 @@ Future<EventDetailAction?> showEventDetailSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (_) =>
         _EventDetailBody(event: event, onReminderTap: onReminderTap),
@@ -175,7 +175,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.fill,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: const Row(
                   children: [
@@ -282,7 +282,7 @@ class _SheetButton extends StatelessWidget {
     final style = ElevatedButton.styleFrom(
       backgroundColor: background,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     );
     return SizedBox(
       height: 52,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/sky.dart';
 import '../models/advisor_consultation_models.dart';
 import 'advisor_load_states.dart';
 
@@ -58,11 +59,7 @@ class AdvisorProfessorSearchCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: skyGlass(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

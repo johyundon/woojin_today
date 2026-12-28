@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../services/course_catalog_service.dart';
 import '../../services/department_codes.dart';
@@ -8,7 +7,9 @@ import '../../services/session_cache.dart';
 import '../../services/student_info_service.dart';
 import '../../services/syllabus_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/sky_colors.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/sky.dart';
 import 'timetable_colors.dart';
 
 /// "강의계획서" 화면(상태 7).
@@ -249,125 +250,63 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   @override
   Widget build(BuildContext context) {
     final course = widget.course;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-                child: Pressable.icon(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: AppColors.cardShadow,
-                    ),
-                    child: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
+    return SkyScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SkyPageBar(title: '강의계획서'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 17),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    course.courseName,
+                    style: const TextStyle(
                       color: AppColors.textStrong,
-                      size: 15,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.96,
+                      height: 1.4,
                     ),
                   ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 18, 24, 17),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.blueSoft,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Text(
-                        '강의계획서',
-                        style: TextStyle(
-                          color: AppColors.blue,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      course.courseName,
-                      style: const TextStyle(
-                        color: AppColors.textStrong,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.96,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      '${course.courseCode}-${course.section} · '
-                      '${course.courseType} · '
-                      '${_formatCredit(course.credit)}학점',
-                      style: const TextStyle(
-                        color: AppColors.textBody,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(36),
-                    ),
-                    boxShadow: TimetableColors.sheetShadow,
-                  ),
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(36),
-                    ),
-                    child: ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        18,
-                        22,
-                        18,
-                        20 + MediaQuery.of(context).padding.bottom,
-                      ),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
-                          child: Column(children: _metaRows(course)),
-                        ),
-                        const SizedBox(height: 12),
-                        const Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: TimetableColors.rowLine,
-                        ),
-                        const SizedBox(height: 12),
-                        ..._buildBody(),
-                      ],
+                  const SizedBox(height: 10),
+                  Text(
+                    '${course.courseCode}-${course.section} · '
+                    '${course.courseType} · '
+                    '${_formatCredit(course.credit)}학점',
+                    style: const TextStyle(
+                      color: AppColors.textBody,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      height: 1.4,
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  0,
+                  16,
+                  20 + MediaQuery.of(context).padding.bottom,
+                ),
+                children: [
+                  SkyCard(
+                    solid: true,
+                    padding: const EdgeInsets.all(20),
+                    child: Column(children: _metaRows(course)),
+                  ),
+                  const SizedBox(height: 12),
+                  ..._buildBody(),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -471,7 +410,7 @@ class _MetaCell extends StatelessWidget {
           label,
           style: const TextStyle(
             color: AppColors.textSub,
-            fontSize: 12,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
             height: 1.4,
           ),
@@ -515,8 +454,8 @@ class _AccordionSection extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(
-          color: expanded ? AppColors.blueSoft : AppColors.fill,
-          borderRadius: BorderRadius.circular(12),
+          color: expanded ? Colors.white : SkyColors.glass,
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -529,13 +468,13 @@ class _AccordionSection extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: expanded ? AppColors.blue : Colors.white,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(9),
                   ),
                   child: Text(
                     '$number',
                     style: TextStyle(
                       color: expanded ? Colors.white : AppColors.blue,
-                      fontSize: 12,
+                      fontSize: 14,
                       fontWeight: FontWeight.w800,
                       height: 1.4,
                     ),
@@ -547,7 +486,7 @@ class _AccordionSection extends StatelessWidget {
                     title,
                     style: const TextStyle(
                       color: AppColors.textStrong,
-                      fontSize: 14,
+                      fontSize: 16,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.28,
                       height: 1.4,
@@ -572,7 +511,7 @@ class _AccordionSection extends StatelessWidget {
                   body,
                   style: const TextStyle(
                     color: SyllabusColors.bodyText,
-                    fontSize: 12.5,
+                    fontSize: 14.5,
                     height: 1.4,
                   ),
                 ),

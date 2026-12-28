@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../widgets/pressable.dart';
 
-const Color _trackBackground = Color(0xFFEDEFF2);
-const Color _trackBorder = Color(0xFFE1E4E9);
-
-/// "상담 현황" / "상담 신청" 세그먼트 탭(v7). 옅은 회색 상자 안에서 선택된
-/// 쪽만 남색(inkNavy) 바탕 + 흰 글씨로 떠오른다.
+/// "상담 현황" / "상담 신청" 세그먼트 탭탭. 반투명 상자 안에서 선택된
+/// 쪽만 흰 바탕으로 떠오른다.
 class AdvisorSegmentedTabs extends StatelessWidget {
   const AdvisorSegmentedTabs({
     super.key,
@@ -25,9 +22,8 @@ class AdvisorSegmentedTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: _trackBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _trackBorder),
+        color: SkyColors.glass,
+        borderRadius: BorderRadius.circular(26),
       ),
       child: Row(
         children: [
@@ -36,22 +32,22 @@ class AdvisorSegmentedTabs extends StatelessWidget {
               child: Pressable(
                 onTap: () => onChanged(i),
                 child: Container(
-                  height: 40,
+                  height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: i == selectedIndex
-                        ? AppColors.inkNavy
+                        ? Colors.white
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(22),
                   ),
                   child: Text(
                     _labels[i],
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: i == selectedIndex
-                          ? Colors.white
-                          : AppColors.textBody,
-                      fontSize: 13,
+                          ? SkyColors.navy
+                          : SkyColors.sub,
+                      fontSize: 15,
                       fontWeight: FontWeight.w800,
                     ),
                   ),

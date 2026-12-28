@@ -1089,7 +1089,7 @@ class _MyLocationButton extends StatelessWidget {
         height: 44,
         decoration: BoxDecoration(
           color: CampusMapColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           boxShadow: AppColors.cardShadow,
         ),
         child: loading

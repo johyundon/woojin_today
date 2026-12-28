@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../services/notice_service.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/sky.dart';
 import '../../mileage/widgets/mileage_target_confirm_dialog.dart';
 import '../models/notice_item.dart';
 import '../notice_detail_screen.dart';
@@ -43,9 +45,9 @@ class NoticeListCard extends StatelessWidget {
   /// 검색어가 제목이 아니라 본문에 있을 때 보여줄 본문 한 줄. null이면 안 보인다.
   final String? matchSnippet;
 
-  /// v7 시안의 새 글 점(빨강)과 꺼진 북마크 아이콘(따뜻한 회색).
-  static const _unreadDot = Color(0xFFE64343);
-  static const _bookmarkOff = Color(0xFFC9C5BD);
+  /// 새 글 점과 꺼진 북마크 아이콘.
+  static const _unreadDot = SkyColors.red;
+  static const _bookmarkOff = SkyColors.navOff;
 
   /// "2026.10.08" → "10.08".
   String get _shortDate {
@@ -75,12 +77,9 @@ class NoticeListCard extends StatelessWidget {
       pressedScale: 0.97,
       pressedOpacity: 0.85,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: AppColors.cardShadow,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        // 안 읽은 새 글만 흰 카드로 도드라지게 한다.
+        decoration: skyGlass(solid: unread),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -101,7 +100,7 @@ class NoticeListCard extends StatelessWidget {
                     ),
                   ],
                   const Spacer(),
-                  // 아이콘은 17이지만 누르기 쉽게 왼쪽으로 넓힌 영역을 받는다.
+                  // 아이콘은 22지만 누르기 쉽게 왼쪽으로 넓힌 영역을 받는다.
                   Pressable.icon(
                     onTap: onBookmarkTap,
                     child: SizedBox(
@@ -118,7 +117,7 @@ class NoticeListCard extends StatelessWidget {
                                 ? Icons.bookmark_rounded
                                 : Icons.bookmark_border_rounded,
                             key: ValueKey(bookmarked),
-                            size: 17,
+                            size: 22,
                             color: bookmarked ? AppColors.blue : _bookmarkOff,
                           ),
                         ),
@@ -133,7 +132,7 @@ class NoticeListCard extends StatelessWidget {
               notice.title,
               style: const TextStyle(
                 color: AppColors.textStrong,
-                fontSize: 15,
+                fontSize: 17,
                 height: 1.4,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
@@ -144,7 +143,7 @@ class NoticeListCard extends StatelessWidget {
               '${notice.author} · $_shortDate',
               style: const TextStyle(
                 color: AppColors.textBody,
-                fontSize: 12,
+                fontSize: 14,
                 height: 1.4,
               ),
             ),

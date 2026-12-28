@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/sky_colors.dart';
+import 'pressable.dart';
 
-/// 네 탭 화면 뒤에 까는 하늘. 화면을 스크롤해도 하늘과 구름은 그대로 있다.
+/// 모든 화면 뒤에 까는 하늘. 화면을 스크롤해도 하늘과 구름은 그대로 있다.
 /// [bigClouds]는 홈에서만 켠다(다른 화면은 위쪽에 작은 구름 하나). 제목 줄이
 /// 버튼으로 차 있는 화면은 [smallCloud]를 꺼서 구름이 버튼 뒤에 비치지 않게 한다.
 class SkyBackground extends StatelessWidget {
@@ -125,12 +127,7 @@ class SkyCard extends StatelessWidget {
       width: double.infinity,
       height: height,
       padding: padding,
-      decoration: BoxDecoration(
-        color: solid ? Colors.white : SkyColors.glass,
-        borderRadius: BorderRadius.circular(radius),
-        border: solid ? null : Border.all(color: SkyColors.glassLine),
-        boxShadow: solid ? SkyColors.cardShadow : null,
-      ),
+      decoration: skyGlass(solid: solid, radius: radius),
       child: child,
     );
   }
@@ -144,3 +141,140 @@ const TextStyle skyTitleStyle = TextStyle(
   fontWeight: FontWeight.w800,
   letterSpacing: -1.1,
 );
+
+/// [SkyCard]의 모양만 필요할 때 쓰는 바탕(크기를 직접 정하는 카드용).
+BoxDecoration skyGlass({bool solid = false, double radius = 24}) =>
+    BoxDecoration(
+      color: solid ? Colors.white : SkyColors.glass,
+      borderRadius: BorderRadius.circular(radius),
+      border: solid ? null : Border.all(color: SkyColors.glassLine),
+      boxShadow: solid ? SkyColors.cardShadow : null,
+    );
+
+/// 하늘 위의 동그란 버튼(뒤로가기, 닫기 등). 누르기 쉬운 44×44.
+class SkyRoundButton extends StatelessWidget {
+  const SkyRoundButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon = Icons.chevron_left_rounded,
+  });
+
+  /// 화면을 읽어 주는 기능이 말할 이름.
+  final String label;
+  final VoidCallback onTap;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable.icon(
+      onTap: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: const BoxDecoration(
+          color: Color(0x8CFFFFFF),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          size: icon == Icons.close_rounded ? 22 : 28,
+          color: SkyColors.navy,
+          semanticLabel: label,
+        ),
+      ),
+    );
+  }
+}
+
+/// 눌러서 들어간 화면의 맨 위 줄: 동그란 뒤로가기, 제목, 오른쪽 버튼들.
+class SkyPageBar extends StatelessWidget {
+  const SkyPageBar({
+    super.key,
+    required this.title,
+    this.trailing,
+    this.icon = Icons.chevron_left_rounded,
+    this.onBack,
+  });
+
+  /// 비워 두면 제목 없이 버튼만 보인다(아래에 큰 제목이 따로 있는 화면).
+  final String title;
+  final Widget? trailing;
+
+  /// 닫는 화면이면 [Icons.close_rounded].
+  final IconData icon;
+
+  /// 없으면 이 화면을 닫는다.
+  final VoidCallback? onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+      child: Row(
+        children: [
+          SkyRoundButton(
+            icon: icon,
+            label: icon == Icons.close_rounded ? '닫기' : '뒤로',
+            onTap: onBack ?? () => Navigator.of(context).pop(),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: skyPageTitleStyle,
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+        ],
+      ),
+    );
+  }
+}
+
+/// [SkyPageBar]의 제목 글자.
+const TextStyle skyPageTitleStyle = TextStyle(
+  color: SkyColors.navy,
+  fontSize: 22,
+  height: 1.3,
+  fontWeight: FontWeight.w800,
+  letterSpacing: -0.8,
+);
+
+/// 뒤로가기 줄 아래에 크게 쓰는 문장("졸업까지 19학점 남았어요").
+const TextStyle skyHeadlineStyle = TextStyle(
+  color: SkyColors.navy,
+  fontSize: 28,
+  height: 1.35,
+  fontWeight: FontWeight.w800,
+  letterSpacing: -1.1,
+);
+
+/// 하늘을 깐 화면 틀. 밝은 하늘이라 상태 표시줄 글자는 어둡게 한다.
+class SkyScaffold extends StatelessWidget {
+  const SkyScaffold({
+    super.key,
+    required this.body,
+    this.resizeToAvoidBottomInset,
+  });
+
+  final Widget body;
+  final bool? resizeToAvoidBottomInset;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: SkyColors.sky.colors.last,
+        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+        // 내용이 짧아도 하늘이 화면을 다 덮게 한다.
+        body: SizedBox.expand(
+          child: SkyBackground(smallCloud: false, child: body),
+        ),
+      ),
+    );
+  }
+}

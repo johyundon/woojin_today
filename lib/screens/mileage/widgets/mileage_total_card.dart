@@ -9,7 +9,7 @@ String formatPoints(int value) => value.toString().replaceAllMapped(
   (_) => ',',
 );
 
-/// 파란 카드 위 연한 글자색 rgb(220, 234, 255)(v7 디자인 47 mileage).
+/// 파란 카드 위 연한 글자색 .
 const _onBlueSoftText = Color(0xFFDCEAFF);
 
 /// 파란 "현재 마일리지" 카드 — 지금 점수, 학기마다 초기화된다는 안내,
@@ -41,7 +41,7 @@ class MileageTotalCard extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: AppColors.blue,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(26),
         boxShadow: AppColors.cardShadow,
       ),
       child: Column(
@@ -55,7 +55,7 @@ class MileageTotalCard extends StatelessWidget {
                 '현재 마일리지',
                 style: TextStyle(
                   color: _onBlueSoftText,
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -75,7 +75,7 @@ class MileageTotalCard extends StatelessWidget {
                   formatPoints(total),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 45,
+                    fontSize: 56,
                     fontWeight: FontWeight.w800,
                     height: 1.4,
                     letterSpacing: -2.025,
@@ -86,7 +86,7 @@ class MileageTotalCard extends StatelessWidget {
                   'P',
                   style: TextStyle(
                     color: _onBlueSoftText,
-                    fontSize: 21,
+                    fontSize: 26,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -98,7 +98,7 @@ class MileageTotalCard extends StatelessWidget {
             '학기마다 초기화돼요',
             style: TextStyle(
               color: _onBlueSoftText,
-              fontSize: 12,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -108,7 +108,7 @@ class MileageTotalCard extends StatelessWidget {
               '${MileageMockData.nextTierName}까지 ${formatPoints(remaining)}P',
               style: const TextStyle(
                 color: _onBlueSoftText,
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
             ),

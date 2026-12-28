@@ -123,7 +123,7 @@ class AiRecommendColors {
   AiRecommendColors._();
 
   /// 진행바의 아직 안 간 칸 rgb(209, 213, 219).
-  static const Color progressTrack = Color(0xFFD1D5DB);
+  static const Color progressTrack = Color(0x80FFFFFF);
 
   /// 슬라이더 손잡이 그림자(파랑 28% 아래로 3 번짐 8 + 검정 16% 아래로 1 번짐 3).
   static const List<BoxShadow> thumbShadow = [

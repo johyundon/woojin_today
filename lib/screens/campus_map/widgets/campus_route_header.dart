@@ -46,7 +46,7 @@ class CampusRouteHeader extends StatelessWidget {
               onTap: onSwap,
               child: const SizedBox(
                 width: 32,
-                height: 88,
+                height: 96,
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Icon(
@@ -117,11 +117,11 @@ class _EndpointField extends StatelessWidget {
       onTap: onTap,
       pressedScale: 0.98,
       child: Container(
-        height: 40,
+        height: 44,
         padding: const EdgeInsets.only(left: 8),
         decoration: BoxDecoration(
           color: AppColors.fill,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           children: [
@@ -137,7 +137,7 @@ class _EndpointField extends StatelessWidget {
                       ? AppColors.textMuted
                       : AppColors.textStrong,
                   // 안내 문구는 글자를 키워도 끝까지 보이게 크기를 지킨다.
-                  fontSize: name == null ? 14 / textGrowth(context) : 14,
+                  fontSize: name == null ? 15 / textGrowth(context) : 15,
                   fontWeight: name == null ? FontWeight.w400 : FontWeight.w600,
                   letterSpacing: -0.3,
                 ),

@@ -189,7 +189,7 @@ void main() {
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
 
-    await tester.fling(find.text('마일리지'), const Offset(0, 400), 1000);
+    await tester.fling(find.text('1,240'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
 
     expect(service.calls.map((c) => c.forceRefresh), [false, true]);
@@ -201,7 +201,7 @@ void main() {
     await tester.pumpAndSettle();
 
     service.failure = TwinFailure.network;
-    await tester.fling(find.text('마일리지'), const Offset(0, 400), 1000);
+    await tester.fling(find.text('1,240'), const Offset(0, 400), 1000);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
@@ -225,7 +225,7 @@ void main() {
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('장학 대상자'));
+    await tester.tap(find.text('장학 대상자 확인'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('대상자 확인'), findsNWidgets(2));

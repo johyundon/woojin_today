@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
+import '../../../widgets/sky.dart';
 import '../cafeteria_colors.dart';
 import '../models/cafeteria_menu.dart';
 
@@ -20,12 +21,7 @@ class SmallMenuCard extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: minHeight),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: CafeteriaColors.cardBorder),
-        boxShadow: CafeteriaColors.cardShadow,
-      ),
+      decoration: skyGlass(),
       // 위(태그·코너·메뉴 구성)와 아래(가격)를 양 끝에 붙여, 옆 카드가 더 길어
       // 높이가 늘어나도 가격은 맨 아래에 온다.
       child: Column(
@@ -36,10 +32,10 @@ class SmallMenuCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
                   color: tagBackground,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   item.venue.label,
@@ -57,9 +53,10 @@ class SmallMenuCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: AppColors.textStrong,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  color: SkyColors.navy,
+                  fontSize: 17,
+                  letterSpacing: -0.4,
+                  fontWeight: FontWeight.w700,
                   height: 1.2,
                 ),
               ),
@@ -68,8 +65,8 @@ class SmallMenuCard extends StatelessWidget {
               Text(
                 item.dishesText,
                 style: const TextStyle(
-                  color: CafeteriaColors.gray700,
-                  fontSize: 12,
+                  color: SkyColors.sub,
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                   height: 1.5,
                 ),
@@ -80,9 +77,9 @@ class SmallMenuCard extends StatelessWidget {
           Text(
             item.priceText,
             style: const TextStyle(
-              color: CafeteriaColors.gray700,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+              color: SkyColors.navy,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
               height: 1.2,
             ),
           ),

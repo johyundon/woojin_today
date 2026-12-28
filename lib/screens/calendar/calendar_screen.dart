@@ -827,7 +827,7 @@ class _CalendarScreenState extends State<CalendarScreen>
       clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
             color: Color(0x0F000000),
@@ -1201,7 +1201,7 @@ class _CalendarScreenState extends State<CalendarScreen>
         height: 56,
         decoration: BoxDecoration(
           color: AppColors.blue,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
               color: AppColors.blue.withValues(alpha: 0.28),

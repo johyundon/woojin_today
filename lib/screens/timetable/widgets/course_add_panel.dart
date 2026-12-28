@@ -39,7 +39,7 @@ class CourseAddPanel extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: TimetableColors.panelBackground,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: TimetableColors.sheetShadow,
       ),
       child: Column(

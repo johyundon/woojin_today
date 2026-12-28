@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
-import '../cafeteria_colors.dart';
 
 /// 가로로 넘기는 날짜 칩 줄(디자인 "07 학식"). 주말까지 포함해 오늘 [daysBefore]일
 /// 전부터 [daysAfter]일 뒤까지 보여주고, 처음에는 오늘이 왼쪽 끝에 오게 놓는다. 양쪽
@@ -54,8 +53,8 @@ class _CafeteriaDateStripState extends State<CafeteriaDateStrip> {
     final count = widget.daysBefore + widget.daysAfter + 1;
 
     return SizedBox(
-      // 칩 높이(54) + 그림자가 잘리지 않게 위아래 여유.
-      height: 62 + extraTextHeight(context, 34),
+      // 칩 높이(약 60) + 그림자가 잘리지 않게 위아래 여유.
+      height: 70 + extraTextHeight(context, 39),
       child: ListView.separated(
         controller: _controller,
         scrollDirection: Axis.horizontal,
@@ -98,11 +97,10 @@ class _DayChip extends StatelessWidget {
       pressedScale: 0.9,
       child: Container(
         width: CafeteriaDateStrip.chipWidth,
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppColors.blueSoft : Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: selected ? null : CafeteriaColors.chipShadow,
+          color: selected ? SkyColors.blue : SkyColors.glass,
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -110,8 +108,8 @@ class _DayChip extends StatelessWidget {
             Text(
               weekdayLabelsMonFirst[date.weekday - 1],
               style: TextStyle(
-                color: selected ? AppColors.blue : CafeteriaColors.gray700,
-                fontSize: 12,
+                color: selected ? Colors.white : SkyColors.sub,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
                 height: 1.2,
               ),
@@ -120,9 +118,9 @@ class _DayChip extends StatelessWidget {
             Text(
               '${date.day}',
               style: TextStyle(
-                color: selected ? AppColors.blue : AppColors.textStrong,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+                color: selected ? Colors.white : SkyColors.navy,
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
                 height: 1.2,
               ),
             ),

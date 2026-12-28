@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/sky.dart';
+import '../../theme/sky_colors.dart';
+
 import '../../services/class_schedule_parser.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/text_scale.dart';
@@ -161,32 +164,23 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: CampusMapColors.surface,
+    return SkyScaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             if (widget.endpoints case final endpoints?)
               _endpointsHeader(endpoints)
             else
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 10, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                 child: Row(
                   children: [
-                    Pressable.icon(
+                    SkyRoundButton(
+                      label: '뒤로',
                       onTap: () => Navigator.of(context).pop(),
-                      child: const SizedBox(
-                        width: 44,
-                        height: 52,
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: AppColors.textStrong,
-                          size: 20,
-                          semanticLabel: '뒤로',
-                        ),
-                      ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 10),
                     Expanded(child: _searchField()),
                   ],
                 ),
@@ -212,14 +206,12 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
           ? CampusMapTopBar.originHint
           : CampusMapTopBar.searchHint;
       final box = Container(
-        height: 40,
+        height: 44,
         padding: const EdgeInsets.only(left: 8, right: 4),
         decoration: BoxDecoration(
-          color: editing ? CampusMapColors.surface : AppColors.fill,
-          borderRadius: BorderRadius.circular(10),
-          border: editing
-              ? Border.all(color: AppColors.textStrong, width: 1)
-              : null,
+          color: editing ? CampusMapColors.surface : SkyColors.glass,
+          borderRadius: BorderRadius.circular(20),
+          border: editing ? Border.all(color: AppColors.blue, width: 2) : null,
         ),
         child: Row(
           children: [
@@ -338,7 +330,7 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
       padding: const EdgeInsets.only(left: 16, right: 4),
       decoration: BoxDecoration(
         color: CampusMapColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.blue, width: 2),
       ),
       child: Row(
@@ -394,7 +386,12 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
         if (campusBuildings.any((b) => b.name == name)) name,
     ];
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        8,
+        20,
+        32 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         if (hop != null) ...[
           const _SectionTitle('오늘 수업 길찾기'),
@@ -489,7 +486,12 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
       size: 26,
     );
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        8,
+        20,
+        32 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         if (matches.isNotEmpty && rooms.isNotEmpty) const _SectionTitle('건물'),
         for (final b in matches)

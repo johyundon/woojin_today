@@ -30,7 +30,7 @@ Future<DateTime?> showDatePickSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (_) => _DatePickSheet(
       title: title,
@@ -189,7 +189,7 @@ Future<List<DateTime>?> showMultiDatePickSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (_) => _MultiDatePickSheet(
       title: title,
@@ -401,7 +401,7 @@ Future<DateTimeRange?> showDateRangePickSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (_) => _DateRangePickSheet(
       initialStart: initialStart,
@@ -556,7 +556,7 @@ class _MonthArrow extends StatelessWidget {
           height: 40,
           decoration: BoxDecoration(
             color: AppColors.fill,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(18),
           ),
           child: Icon(icon, color: AppColors.textStrong, size: 22),
         ),

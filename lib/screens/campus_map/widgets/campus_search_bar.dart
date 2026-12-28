@@ -31,7 +31,7 @@ class CampusSearchBar extends StatelessWidget {
       padding: const EdgeInsets.only(left: 18, right: 6),
       decoration: BoxDecoration(
         color: AppColors.fill,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

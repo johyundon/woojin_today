@@ -42,6 +42,7 @@ class TwinClient {
 
   static const base = 'https://together.daejin.ac.kr';
   static const _userAgent = kMobileUserAgent;
+
   /// 비밀번호 3개월 미변경 안내 흐름은 모바일 UA로 가면 에러 페이지로 튕긴다(명세).
   static const _desktopUserAgent =
       'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
@@ -102,10 +103,13 @@ class TwinClient {
   Future<void> _skipPasswordChange(Uri loginUrl, String loginBody) async {
     final match = _securityCheckUrl.firstMatch(loginBody);
     if (match == null) throw _loginFailed;
-    final securityUrl = loginUrl.resolve(match.group(1)!.replaceAll('&amp;', '&'));
+    final securityUrl = loginUrl.resolve(
+      match.group(1)!.replaceAll('&amp;', '&'),
+    );
 
     final (_, securityFinal, securityBody) = await send(
-      http.Request('GET', securityUrl)..headers['Referer'] = loginUrl.toString(),
+      http.Request('GET', securityUrl)
+        ..headers['Referer'] = loginUrl.toString(),
       userAgent: _desktopUserAgent,
     );
     final form = html_parser
@@ -128,7 +132,8 @@ class TwinClient {
         .replace(queryParameters: values);
 
     final (_, guideFinal, guideBody) = await send(
-      http.Request('GET', guideUrl)..headers['Referer'] = securityUrl.toString(),
+      http.Request('GET', guideUrl)
+        ..headers['Referer'] = securityUrl.toString(),
       userAgent: _desktopUserAgent,
     );
     String? laterHref;

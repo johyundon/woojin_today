@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../config/advisor_submit_config.dart';
 import '../../services/advisor_consultation_service.dart';
@@ -8,7 +7,7 @@ import '../../services/service_factory.dart';
 import '../../services/session_cache.dart';
 import '../../services/student_info_service.dart';
 import '../../theme/app_colors.dart';
-import '../../widgets/pressable.dart';
+import '../../widgets/sky.dart';
 import '../../widgets/top_banner.dart';
 import 'widgets/advisor_apply_tab.dart';
 import 'widgets/advisor_load_states.dart';
@@ -197,83 +196,48 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-                child: Pressable.icon(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: AppColors.cardShadow,
+    return SkyScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SkyPageBar(title: '지도교수 상담'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: _buildAdvisorCard(),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: AdvisorSegmentedTabs(
+                selectedIndex: _selectedTab,
+                onChanged: (index) => setState(() => _selectedTab = index),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: _selectedTab == 0
+                  ? AdvisorStatusTab(
+                      overview: _overview,
+                      loading: _overviewLoading,
+                      errorMessage: _overviewError,
+                      onRetry: _loadOverview,
+                      onRefresh: () => _loadOverview(forceRefresh: true),
+                      loadDetail: _loadDetail,
+                    )
+                  : AdvisorApplyTab(
+                      service: _consultationService,
+                      credentials: _credentials,
+                      advisorName: _advisorName,
+                      advisorLoading: _advisorLoading,
+                      advisorStaffNo: _overview?.advisorStaffNo,
+                      studentInfoLine: _studentInfoLine,
+                      allowRealSubmit: widget.allowRealSubmit,
+                      onViewStatus: () => setState(() => _selectedTab = 0),
+                      onSubmitted: () => _loadOverview(forceRefresh: true),
                     ),
-                    child: const Icon(
-                      Icons.arrow_back_ios_new,
-                      color: AppColors.textStrong,
-                      size: 15,
-                    ),
-                  ),
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(22, 14, 22, 0),
-                child: Text(
-                  '지도교수 상담',
-                  style: TextStyle(
-                    color: AppColors.textStrong,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.91,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                child: _buildAdvisorCard(),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                child: AdvisorSegmentedTabs(
-                  selectedIndex: _selectedTab,
-                  onChanged: (index) => setState(() => _selectedTab = index),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: _selectedTab == 0
-                    ? AdvisorStatusTab(
-                        overview: _overview,
-                        loading: _overviewLoading,
-                        errorMessage: _overviewError,
-                        onRetry: _loadOverview,
-                        onRefresh: () => _loadOverview(forceRefresh: true),
-                        loadDetail: _loadDetail,
-                      )
-                    : AdvisorApplyTab(
-                        service: _consultationService,
-                        credentials: _credentials,
-                        advisorName: _advisorName,
-                        advisorLoading: _advisorLoading,
-                        advisorStaffNo: _overview?.advisorStaffNo,
-                        studentInfoLine: _studentInfoLine,
-                        allowRealSubmit: widget.allowRealSubmit,
-                        onViewStatus: () => setState(() => _selectedTab = 0),
-                        onSubmitted: () => _loadOverview(forceRefresh: true),
-                      ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -283,11 +247,7 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: skyGlass(),
       child: Row(
         children: [
           Container(
@@ -295,8 +255,8 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
             height: 46,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.blueSoft,
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
               _advisorInitial,
@@ -317,7 +277,7 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
                   '나의 지도교수님',
                   style: TextStyle(
                     color: AppColors.textBody,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -369,9 +329,9 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
       );
     }
 
-    return RichText(
-      text: TextSpan(
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+    return Text.rich(
+      TextSpan(
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         children: [
           TextSpan(
             text: advisorName,

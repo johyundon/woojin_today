@@ -74,7 +74,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('오늘 학교 날씨'), findsOneWidget);
     expect(find.text('14'), findsWidgets); // 숫자와 "°"는 따로 그린다
-    expect(find.text('지금 · 구름 많음'), findsOneWidget);
+    expect(find.text('포천 선단동 · 구름 많음'), findsOneWidget);
     expect(find.text('최고 18° · 최저 7° · 체감 12°'), findsOneWidget);
     expect(find.text('20%'), findsNWidgets(2)); // 확률 칸과 일주일 날씨의 오늘
     expect(find.text('미세먼지'), findsOneWidget);
@@ -313,7 +313,7 @@ void main() {
 
     testWidgets('거의 맑은 날은 대체로 맑음과 해 그림이다', (tester) async {
       await pumpNow(tester, code: 1);
-      expect(find.text('지금 · 대체로 맑음'), findsOneWidget);
+      expect(find.text('포천 선단동 · 대체로 맑음'), findsOneWidget);
       expect(find.byIcon(Icons.wb_sunny_rounded), findsWidgets);
     });
 

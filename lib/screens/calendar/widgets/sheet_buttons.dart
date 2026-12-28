@@ -31,7 +31,7 @@ class SheetButtonRow extends StatelessWidget {
                   foregroundColor: AppColors.textStrong,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
                 child: const Text(
@@ -58,7 +58,7 @@ class SheetButtonRow extends StatelessWidget {
                   disabledForegroundColor: AppColors.textMuted,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
                 child: const Text(

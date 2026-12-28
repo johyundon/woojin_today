@@ -31,7 +31,7 @@ Future<({List<int> days, TimeOfDay? time})?> showReminderSettingsSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (_) =>
         _ReminderSettingsBody(event: event, now: now ?? DateTime.now()),
@@ -219,7 +219,7 @@ class _ReminderSettingsBodyState extends State<_ReminderSettingsBody> {
           Container(
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.fill, width: 1.5),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -453,7 +453,7 @@ class _TimeRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
         decoration: BoxDecoration(
           color: AppColors.fill,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           children: [

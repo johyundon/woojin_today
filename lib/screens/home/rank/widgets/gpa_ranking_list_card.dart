@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:daejin_app/widgets/sky.dart';
 
 import '../../../../theme/app_colors.dart';
 import '../../../../utils/text_scale.dart';
@@ -6,6 +7,9 @@ import '../models/department_rank.dart';
 
 /// 평점 만점. 막대 길이는 평점 / 만점.
 const _maxGpa = 4.5;
+
+/// 다른 학생 막대. 반투명 카드 위에서도 보이게 태그 바탕보다 진하다.
+const _otherBar = Color(0xFFB9D6F9);
 
 /// 석차 목록 한 줄.
 class GpaRankingRow {
@@ -56,11 +60,7 @@ class GpaRankingListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: skyGlass(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -77,7 +77,7 @@ class GpaRankingListCard extends StatelessWidget {
                   '${data.departmentName}(${data.grade}학년) 성적 분포',
                   style: const TextStyle(
                     color: AppColors.textBody,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -110,7 +110,7 @@ class _RankingRow extends StatelessWidget {
               '${row.rank}등',
               style: TextStyle(
                 color: color,
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: row.isMe ? FontWeight.w800 : FontWeight.w600,
               ),
             ),
@@ -123,7 +123,7 @@ class _RankingRow extends StatelessWidget {
                 child: Container(
                   height: 14,
                   decoration: BoxDecoration(
-                    color: row.isMe ? AppColors.blue : AppColors.blueSoft,
+                    color: row.isMe ? AppColors.blue : _otherBar,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -131,7 +131,7 @@ class _RankingRow extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 80,
+            width: 88,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -160,7 +160,7 @@ class _RankingRow extends StatelessWidget {
                   row.gpa.toStringAsFixed(2),
                   style: TextStyle(
                     color: row.isMe ? AppColors.blue : AppColors.textStrong,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: row.isMe ? FontWeight.w800 : FontWeight.w600,
                   ),
                 ),

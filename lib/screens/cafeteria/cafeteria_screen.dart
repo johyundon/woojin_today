@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
+import '../../widgets/sky.dart';
 
 import '../../services/cafeteria_menu_service.dart';
 import '../../services/service_factory.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/sky_colors.dart';
 import '../../widgets/pressable.dart';
 import '../../utils/wide_layout.dart';
-import 'cafeteria_colors.dart';
 import 'models/cafeteria_menu.dart';
 import 'widgets/cafeteria_date_picker_dialog.dart';
 import 'widgets/cafeteria_venue_tabs.dart';
@@ -14,8 +15,8 @@ import 'widgets/cafeteria_week_row.dart';
 import 'widgets/small_menu_card.dart';
 
 /// 학식 화면(디자인 "07 학식"). 위쪽에서 날짜(가로로 넘기는 칩, 오늘이 왼쪽 끝)와
-/// 식당 탭(전체/학생식당/생활관식당/교직원식당)을 고르면, 그 날의 조식·중식·석식이
-/// 구역별로 같은 크기의 카드로 두 칸씩 나온다.
+/// 식당 탭(전체/학생식당/생활관식당/교직원식당)을 고르면, 그 날의 메뉴가
+/// 아침·점심·저녁으로 나뉘어 카드로 두 칸씩 나온다.
 ///
 /// 메뉴는 학교 사이트에서 받아 오며([CafeteriaMenuService]), 날짜가 바뀌면 그 날의
 /// 메뉴를 다시 조회한다. 서버는 학생식당/교직원식당을 구분해 주지 않아 받은 메뉴는
@@ -139,64 +140,26 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   @override
   Widget build(BuildContext context) {
     // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildAppBar(),
-              if (_showLegacyHeader) _buildLegacyHeader(),
-              CafeteriaDateStrip(
-                selectedDate: _selectedDate,
-                today: _dateOnly(_now),
-                onDaySelected: _selectDate,
-              ),
-              const SizedBox(height: 16),
-              CafeteriaVenueTabs(
-                selected: _venue,
-                onChanged: (v) => setState(() => _venue = v),
-              ),
-              const SizedBox(height: 20),
-              Expanded(child: _buildBody()),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// 맨 위 줄 — 뒤로 꺾쇠와 "학식" 제목(디자인 높이 60, 좌우 여백 6).
-  Widget _buildAppBar() {
-    return SizedBox(
-      height: 60,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Row(
+    return SkyScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Pressable.icon(
-              onTap: () => Navigator.of(context).pop(),
-              child: const SizedBox(
-                width: 44,
-                height: 44,
-                child: Icon(
-                  Icons.chevron_left_rounded,
-                  size: 28,
-                  color: CafeteriaColors.title,
-                  semanticLabel: '뒤로',
-                ),
-              ),
+            const SkyPageBar(title: '학식'),
+            if (_showLegacyHeader) _buildLegacyHeader(),
+            CafeteriaDateStrip(
+              selectedDate: _selectedDate,
+              today: _dateOnly(_now),
+              onDaySelected: _selectDate,
             ),
-            const Text(
-              '학식',
-              style: TextStyle(
-                color: CafeteriaColors.title,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
+            const SizedBox(height: 16),
+            CafeteriaVenueTabs(
+              selected: _venue,
+              onChanged: (v) => setState(() => _venue = v),
             ),
+            const SizedBox(height: 20),
+            Expanded(child: _buildBody()),
           ],
         ),
       ),
@@ -230,30 +193,27 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
         child: Text(
           isToday ? '오늘은 학식이 없어요!' : '이 날은 학식이 없어요!',
           style: const TextStyle(
-            color: CafeteriaColors.tabText,
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
+            color: SkyColors.navy,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
           ),
         ),
       );
     }
 
-    // 조식·중식·석식 순서로, 구역 사이에는 가는 선을 긋는다.
+    // 아침·점심·저녁 순서로, 하늘 위에 바로 놓는다.
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        0,
+        16,
+        16 + MediaQuery.paddingOf(context).bottom,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var i = 0; i < meals.length; i++) ...[
-            if (i > 0) ...[
-              const SizedBox(height: 24),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: CafeteriaColors.cardBorder,
-              ),
-              const SizedBox(height: 24),
-            ],
+            if (i > 0) ...[const SizedBox(height: 20)],
             _buildMealSection(meals[i], isLast: i == meals.length - 1),
           ],
           if (incomplete) ...[
@@ -294,7 +254,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
     );
   }
 
-  /// 끼니 한 구역 — 제목(조식/중식/석식)과 메뉴 카드.
+  /// 끼니 한 구역 — 제목(아침/점심/저녁)과 메뉴 카드.
   Widget _buildMealSection(CafeteriaMeal meal, {required bool isLast}) {
     final items = _itemsFor(meal);
     return Padding(
@@ -307,9 +267,10 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
             child: Text(
               _sectionTitles[meal]!,
               style: const TextStyle(
-                color: CafeteriaColors.tabText,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+                color: SkyColors.navy,
+                fontSize: 20,
+                letterSpacing: -0.6,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -321,9 +282,9 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   }
 
   static const _sectionTitles = {
-    CafeteriaMeal.breakfast: '조식',
-    CafeteriaMeal.lunch: '중식',
-    CafeteriaMeal.dinner: '석식',
+    CafeteriaMeal.breakfast: '아침',
+    CafeteriaMeal.lunch: '점심',
+    CafeteriaMeal.dinner: '저녁',
   };
 
   /// 메뉴 카드를 두 장씩 한 줄로 놓는다(남는 칸은 비워 둔다). 넓은 화면(펼친

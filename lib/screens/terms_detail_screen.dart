@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../widgets/pressable.dart';
+import '../widgets/sky.dart';
 
 /// 약관 상세/전체보기 화면 (Figma node 6:5).
 /// "이용약관 동의" 화면의 두 "보기" 링크(이용약관 / 개인정보 처리방침)가
@@ -231,113 +231,53 @@ Firebase Analytics 정보의 보유기간은 Google의 정책과 운영자가 �
 ''';
 
   /// 약관 본문 글자색(v7 디자인 03 값).
-  static const _bodyColor = Color(0xFF3F444B);
+  static const _bodyColor = AppColors.textStrong;
 
   @override
   Widget build(BuildContext context) {
-    // 흰 바탕이라 상태 표시줄 글자(시계·배터리)를 어둡게 그린다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 6, 22, 14),
-                child: Row(
-                  children: [
-                    Pressable.icon(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.fill,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 15,
-                          color: AppColors.textStrong,
-                          semanticLabel: '뒤로',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: const TextStyle(
-                          color: AppColors.textStrong,
-                          fontSize: 17,
-                          height: 1.4,
-                          letterSpacing: -0.34,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
+    return SkyScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SkyPageBar(title: title),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  8,
+                  16,
+                  24 + MediaQuery.paddingOf(context).bottom,
                 ),
-              ),
-              Expanded(
-                child: Stack(
-                  children: [
-                    SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
-                        26,
-                        12,
-                        26,
-                        32 + MediaQuery.paddingOf(context).bottom,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (showPrivacyLink) ...[
-                            const _PrivacyPolicyLink(),
-                            const SizedBox(height: 20),
-                          ],
-                          if (agreedAt != null) ...[
-                            Text(
-                              '동의 일시: $agreedAt',
-                              style: const TextStyle(
-                                color: AppColors.textSub,
-                                fontSize: 13,
-                                height: 1.4,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                          ..._buildBodyWidgets(body),
-                        ],
-                      ),
-                    ),
-                    // 화면 아래쪽 글자가 흰색으로 흐려지며 끝나는 효과(디자인 03).
-                    const Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      height: 90,
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0x00FFFFFF), Colors.white],
-                            ),
+                child: SkyCard(
+                  solid: true,
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (showPrivacyLink) ...[
+                        const _PrivacyPolicyLink(),
+                        const SizedBox(height: 20),
+                      ],
+                      if (agreedAt != null) ...[
+                        Text(
+                          '동의 일시: $agreedAt',
+                          style: const TextStyle(
+                            color: AppColors.textSub,
+                            fontSize: 13,
+                            height: 1.4,
                           ),
                         ),
-                      ),
-                    ),
-                  ],
+                        const SizedBox(height: 16),
+                      ],
+                      ..._buildBodyWidgets(body),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

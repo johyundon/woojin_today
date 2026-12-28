@@ -26,7 +26,7 @@ class PrimaryButton extends StatelessWidget {
         width: double.infinity,
         height: 60,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: enabled ? AppColors.cardShadow : null,
         ),
         child: ElevatedButton(
@@ -38,7 +38,7 @@ class PrimaryButton extends StatelessWidget {
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
           ),
           child: Text(

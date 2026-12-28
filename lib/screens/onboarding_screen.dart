@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
+import '../theme/sky_colors.dart';
+import '../widgets/sky.dart';
 
 import '../services/terms_acceptance_storage.dart';
 import '../theme/app_colors.dart';
@@ -59,73 +61,44 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 흰 바탕이라 상태 표시줄 글자(시계·배터리)를 어둡게 그린다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: Stack(
+    return SkyScaffold(
+      body: SafeArea(
+        child: Column(
           children: [
-            // 화면 가운데쯤 퍼지는 옅은 하늘색 원(디자인 09~11 배경).
-            Positioned(
-              left: -155,
-              top: 60,
-              child: Container(
-                width: 700,
-                height: 700,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [_glow, Color(0x8CDCEAFC), Color(0x00DCEAFC)],
-                    stops: [0, 0.38, 0.68],
-                  ),
-                ),
-              ),
-            ),
-            SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: PageView(
-                      controller: _pageController,
-                      onPageChanged: (i) => setState(() => _page = i),
-                      children: const [
-                        _CampusPage(),
-                        _FeaturesPage(),
-                        _NotificationsPage(),
-                      ],
-                    ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (var i = 0; i < _pageCount; i++) ...[
-                        if (i > 0) const SizedBox(width: 6),
-                        _Dot(active: i == _page),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: _NextButton(
-                      label: _isLastPage ? '시작하기' : '다음',
-                      onPressed: _onNext,
-                    ),
-                  ),
-                  // 디자인의 "일단 구경만 할래" 자리(앱에 해당 기능이 없어 버튼은
-                  // 두지 않고 자리만 남겨 버튼 위치를 디자인과 맞춘다).
-                  const SizedBox(height: 12 + 35 + 6),
+            Expanded(
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: (i) => setState(() => _page = i),
+                children: const [
+                  _CampusPage(),
+                  _FeaturesPage(),
+                  _NotificationsPage(),
                 ],
               ),
             ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < _pageCount; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  _Dot(active: i == _page),
+                ],
+              ],
+            ),
+            const SizedBox(height: 18),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: _NextButton(
+                label: _isLastPage ? '시작하기' : '다음',
+                onPressed: _onNext,
+              ),
+            ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
     );
   }
-
-  static const _glow = Color(0xFFDCEAFC);
 }
 
 /// 파란 "다음/시작하기" 버튼(글자 + 화살표).
@@ -149,7 +122,7 @@ class _NextButton extends StatelessWidget {
             foregroundColor: Colors.white,
             elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
           ),
           child: Row(
@@ -158,7 +131,7 @@ class _NextButton extends StatelessWidget {
               Text(
                 label,
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 17,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -173,9 +146,9 @@ class _NextButton extends StatelessWidget {
 }
 
 // 온보딩 장식 카드 색(디자인 09~11 값).
-const _softCardBg = Color(0xFFF5F8FE);
-const _softCardLine = Color(0xFFE3ECFA);
-const _dotOff = Color(0xFFD1D5DB);
+const _softCardBg = SkyColors.glass;
+const _softCardLine = SkyColors.glassLine;
+const _dotOff = Color(0xFFA9C0DF);
 
 /// 장식 영역의 기준 크기. 디자인(390pt 폭 화면)에서 제목 아래부터 점 표시
 /// 위까지의 영역이며, 화면이 이보다 작으면 통째로 줄여서 넘치지 않게 한다.
@@ -205,33 +178,23 @@ class _OnboardingPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.blueSoft,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  badge,
-                  style: const TextStyle(
-                    color: AppColors.blue,
-                    fontSize: 12,
-                    height: 1.4,
-                    fontWeight: FontWeight.w800,
-                  ),
+              Text(
+                badge,
+                style: const TextStyle(
+                  color: SkyColors.blue,
+                  fontSize: 16,
+                  height: 1.4,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 8),
               Text(
                 title,
                 style: const TextStyle(
                   color: AppColors.textStrong,
-                  fontSize: 31,
-                  height: 1.4,
-                  letterSpacing: -1.395,
+                  fontSize: 34,
+                  height: 1.3,
+                  letterSpacing: -1.4,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -500,7 +463,7 @@ class _FeatureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
-      decoration: _decorCardDecoration(soft: soft, r: 12),
+      decoration: _decorCardDecoration(soft: soft, r: 20),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -509,7 +472,7 @@ class _FeatureCard extends StatelessWidget {
             height: iconBoxSize,
             decoration: BoxDecoration(
               color: iconBackground,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(icon, size: 17, color: iconColor),
           ),
@@ -576,8 +539,8 @@ class _NotificationCard extends StatelessWidget {
       width: 340,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xF7FFFFFF),
-        borderRadius: BorderRadius.circular(16),
+        color: const Color(0xE6FFFFFF),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.cardShadow,
       ),
       child: Row(
@@ -590,7 +553,7 @@ class _NotificationCard extends StatelessWidget {
               height: 46,
               decoration: BoxDecoration(
                 color: iconBackground,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(icon, size: 21, color: iconColor),
             ),
@@ -655,7 +618,7 @@ class _InfoChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: _decorCardDecoration(soft: soft, r: 10),
+      decoration: _decorCardDecoration(soft: soft, r: 18),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

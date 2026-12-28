@@ -41,7 +41,7 @@ class _TimeWheelPickerState extends State<TimeWheelPicker> {
             height: 44,
             decoration: BoxDecoration(
               color: AppColors.blueSoft,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
           ),
           Row(

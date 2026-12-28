@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../utils/direction_particle.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/sky.dart';
 
-/// 흰 시트 위쪽 그림자(검정 6%, 위로 4, 번짐 20, v7 디자인 30).
-const List<BoxShadow> _sheetShadow = [
-  BoxShadow(color: Color(0x0F000000), offset: Offset(0, -4), blurRadius: 20),
-];
-
-/// 확인 시트 손잡이 rgb(221, 224, 228)(v7 디자인 31).
-const _handle = Color(0xFFDDE0E4);
+/// 확인 시트 손잡이 .
+const _handle = AppColors.checkLine;
 
 /// 확인 시트 뒤 어둡게 까는 색 rgba(20, 22, 30, 0.55)(v7 디자인 31).
 const _barrier = Color(0x8C14161E);
@@ -75,236 +71,159 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
     final filtered = _query.isEmpty
         ? widget.departmentNames
         : widget.departmentNames.where((n) => n.contains(_query)).toList();
-
-    // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-                child: Pressable.icon(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: AppColors.cardShadow,
-                    ),
-                    child: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: AppColors.textStrong,
-                      size: 15,
-                      semanticLabel: '뒤로',
+    return SkyScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SkyPageBar(title: '어느 학과로 바꿀까요?'),
+            Expanded(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 10, 22, 12),
+                    child: Row(
+                      children: [
+                        const Text(
+                          '현재 학과',
+                          style: TextStyle(
+                            color: AppColors.textSub,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.blue,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                widget.currentDepartment,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 18, 24, 35),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: Container(
+                      height: 52,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.blueSoft,
-                        borderRadius: BorderRadius.circular(8),
+                        color: SkyColors.glass,
+                        borderRadius: BorderRadius.circular(24),
                       ),
-                      child: const Text(
-                        '학과 변경',
-                        style: TextStyle(
-                          color: AppColors.blue,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: (v) => setState(() => _query = v),
+                        cursorColor: AppColors.blue,
+                        style: const TextStyle(
+                          color: AppColors.textStrong,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        decoration: const InputDecoration(
+                          prefixIcon: Padding(
+                            padding: EdgeInsets.only(left: 16, right: 8),
+                            child: Icon(
+                              Icons.search_rounded,
+                              size: 19,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          prefixIconConstraints: BoxConstraints(),
+                          hintText: '학과 이름 검색',
+                          hintStyle: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(vertical: 14),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      '어느 학과로 바꿀까요?',
-                      style: TextStyle(
-                        color: AppColors.textStrong,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        height: 1.4,
-                        letterSpacing: -1.04,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(36),
-                    ),
-                    boxShadow: _sheetShadow,
                   ),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 22, 22, 12),
-                        child: Row(
-                          children: [
-                            const Text(
-                              '현재 학과',
+                  Expanded(
+                    child: ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final name = filtered[index];
+                        return _DepartmentRow(
+                          name: name,
+                          college: widget.colleges[name],
+                          selected: name == _selected,
+                          onTap: () => setState(() => _selected = name),
+                        );
+                      },
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      24,
+                      4,
+                      24,
+                      16 + MediaQuery.of(context).padding.bottom,
+                    ),
+                    child: Pressable.effect(
+                      enabled: _canChange,
+                      pressedScale: 0.96,
+                      child: Container(
+                        height: 60,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: _canChange ? AppColors.cardShadow : null,
+                        ),
+                        child: SizedBox.expand(
+                          child: ElevatedButton(
+                            onPressed: _canChange ? _confirm : null,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.blue,
+                              disabledBackgroundColor: AppColors.fillDisabled,
+                              foregroundColor: Colors.white,
+                              disabledForegroundColor: AppColors.textMuted,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: const Text(
+                              '변경하기',
                               style: TextStyle(
-                                color: AppColors.textSub,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Align(
-                                alignment: Alignment.centerRight,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.blue,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    widget.currentDepartment,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
-                        child: Container(
-                          height: 52,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: AppColors.fill,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: TextField(
-                            controller: _searchController,
-                            onChanged: (v) => setState(() => _query = v),
-                            cursorColor: AppColors.blue,
-                            style: const TextStyle(
-                              color: AppColors.textStrong,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            decoration: const InputDecoration(
-                              prefixIcon: Padding(
-                                padding: EdgeInsets.only(left: 16, right: 8),
-                                child: Icon(
-                                  Icons.search_rounded,
-                                  size: 19,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                              prefixIconConstraints: BoxConstraints(),
-                              hintText: '학과 이름 검색',
-                              hintStyle: TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              border: InputBorder.none,
-                              isDense: true,
-                              contentPadding: EdgeInsets.symmetric(
-                                vertical: 14,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
                         ),
                       ),
-                      Expanded(
-                        child: ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-                          itemCount: filtered.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 8),
-                          itemBuilder: (context, index) {
-                            final name = filtered[index];
-                            return _DepartmentRow(
-                              name: name,
-                              college: widget.colleges[name],
-                              selected: name == _selected,
-                              onTap: () => setState(() => _selected = name),
-                            );
-                          },
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          24,
-                          4,
-                          24,
-                          16 + MediaQuery.of(context).padding.bottom,
-                        ),
-                        child: Pressable.effect(
-                          enabled: _canChange,
-                          pressedScale: 0.96,
-                          child: Container(
-                            height: 60,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: _canChange
-                                  ? AppColors.cardShadow
-                                  : null,
-                            ),
-                            child: SizedBox.expand(
-                              child: ElevatedButton(
-                                onPressed: _canChange ? _confirm : null,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.blue,
-                                  disabledBackgroundColor:
-                                      AppColors.fillDisabled,
-                                  foregroundColor: Colors.white,
-                                  disabledForegroundColor: AppColors.textMuted,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                ),
-                                child: const Text(
-                                  '변경하기',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -332,8 +251,8 @@ class _DepartmentRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: selected ? AppColors.blueSoft : AppColors.fill,
-          borderRadius: BorderRadius.circular(12),
+          color: selected ? Colors.white : SkyColors.glass,
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: selected ? AppColors.blue : Colors.transparent,
             width: 2,
@@ -378,7 +297,7 @@ class _DepartmentRow extends StatelessWidget {
                       college!,
                       style: const TextStyle(
                         color: AppColors.textSub,
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

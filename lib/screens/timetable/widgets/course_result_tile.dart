@@ -80,7 +80,7 @@ class CourseResultTile extends StatelessWidget {
       decoration: highlighted
           ? BoxDecoration(
               color: AppColors.fill,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(18),
             )
           : const BoxDecoration(
               border: Border(

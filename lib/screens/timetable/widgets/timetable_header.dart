@@ -310,13 +310,13 @@ class TimetableAutoFillButton extends StatelessWidget {
         padding: const EdgeInsets.all(1.5),
         decoration: BoxDecoration(
           gradient: TimetableColors.aiGradient,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(19),
         ),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 13.5),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(6.5),
+            borderRadius: BorderRadius.circular(17.5),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

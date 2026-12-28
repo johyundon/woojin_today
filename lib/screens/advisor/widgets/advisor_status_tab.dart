@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:daejin_app/widgets/sky.dart';
 
 import '../../../services/advisor_consultation_service.dart';
 import '../../../theme/app_colors.dart';
@@ -6,8 +7,8 @@ import '../models/advisor_consultation_models.dart';
 import 'advisor_consultation_history_card.dart';
 import 'advisor_load_states.dart';
 
-const Color _trackBackground = Color(0xFFE8E7F0);
-const Color _divider = Color(0xFFEAECEF);
+const Color _trackBackground = Colors.white;
+const Color _divider = Color(0x3312315E);
 
 // 첫 칸(학기 라벨 열)의 머리글은 v7 시안처럼 비워 둔다.
 const List<String> _semesterStatHeader = ['', '1학년', '2학년', '3학년', '4학년', '합계'];
@@ -82,16 +83,17 @@ class AdvisorStatusTab extends StatelessWidget {
       onRefresh: onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          24 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: AppColors.cardShadow,
-            ),
+            decoration: skyGlass(),
             child: _buildBody(),
           ),
         ],
@@ -146,7 +148,7 @@ class AdvisorStatusTab extends StatelessWidget {
           '지금까지 상담 인정 횟수',
           style: TextStyle(
             color: AppColors.textSub,
-            fontSize: 12,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -159,7 +161,7 @@ class AdvisorStatusTab extends StatelessWidget {
               '$approved',
               style: const TextStyle(
                 color: AppColors.blue,
-                fontSize: 30,
+                fontSize: 44,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -1.2,
                 height: 1.4,
@@ -170,14 +172,14 @@ class AdvisorStatusTab extends StatelessWidget {
               '회',
               style: TextStyle(
                 color: AppColors.textStrong,
-                fontSize: 15,
+                fontSize: 18,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(width: 6),
             Text(
               '/ $required회',
-              style: const TextStyle(color: AppColors.textSub, fontSize: 13),
+              style: const TextStyle(color: AppColors.textSub, fontSize: 15),
             ),
           ],
         ),
@@ -235,7 +237,7 @@ class AdvisorStatusTab extends StatelessWidget {
         textAlign: alignLeft ? TextAlign.left : TextAlign.center,
         style: TextStyle(
           color: color,
-          fontSize: 12,
+          fontSize: 14,
           fontWeight: isTotal ? FontWeight.w700 : FontWeight.w600,
         ),
       ),

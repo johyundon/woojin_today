@@ -1,5 +1,5 @@
 // CafeteriaScreen이 디자인 "07 학식" 레이아웃("학식" 제목 / 가로로 넘기는 날짜 칩 /
-// 전체·식당 탭 / 조식·중식·석식 구역별 메뉴 카드 2열)을 오버플로우 없이 그리고,
+// 전체·식당 탭 / 아침·점심·저녁 구역별 메뉴 카드 2열)을 오버플로우 없이 그리고,
 // 날짜·식당 바꾸기가 동작하는지 확인한다.
 
 import 'package:flutter/material.dart';
@@ -75,7 +75,7 @@ void main() {
     expect(find.text('오늘은 학식이 없어요!'), findsOneWidget);
   });
 
-  testWidgets('"학식" 제목, 날짜 칩, 식당 탭, 조식·중식·석식 카드가 보인다', (tester) async {
+  testWidgets('"학식" 제목, 날짜 칩, 식당 탭, 아침·점심·저녁 카드가 보인다', (tester) async {
     await _pump(tester);
 
     expect(tester.takeException(), isNull);
@@ -90,17 +90,17 @@ void main() {
     }
     expect(find.text('카페'), findsNothing); // 데이터가 없어 숨긴 탭
 
-    // 조식: 코너 이름이 크게, 메뉴 구성은 "·"로 이어서, 가격은 아래에.
-    expect(find.text('조식'), findsOneWidget);
+    // 아침: 코너 이름이 크게, 메뉴 구성은 "·"로 이어서, 가격은 아래에.
+    expect(find.text('아침'), findsOneWidget);
     expect(find.text('천원의밥상'), findsOneWidget);
     expect(find.text('콩나물국 · 쌀밥 · 계란말이 · 어묵볶음 · 배추김치'), findsOneWidget);
     expect(find.text('1,000원'), findsOneWidget);
 
     await _scrollTo(tester, find.text('데일리밥'));
-    expect(find.text('중식'), findsOneWidget);
+    expect(find.text('점심'), findsOneWidget);
     expect(find.text('제육볶음 · 된장찌개 · 잡곡밥 · 콩나물무침 · 깍두기'), findsOneWidget);
 
-    await _scrollTo(tester, find.text('석식'));
+    await _scrollTo(tester, find.text('저녁'));
     await _scrollTo(tester, find.text('치킨가라아게 · 쌀밥 · 미소장국 · 샐러드'));
     expect(find.text('5,300원'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -142,7 +142,7 @@ void main() {
     await tester.tap(find.text('${yesterday.day}'));
     await tester.pumpAndSettle();
     expect(find.text('이 날은 학식이 없어요!'), findsOneWidget);
-    expect(find.text('조식'), findsNothing);
+    expect(find.text('아침'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -178,10 +178,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('6,500원'), findsOneWidget);
     expect(find.text('데일리밥'), findsNothing);
-    // 교직원식당은 점심만 있어 조식·석식 구역은 아예 나오지 않는다.
-    expect(find.text('중식'), findsOneWidget);
-    expect(find.text('조식'), findsNothing);
-    expect(find.text('석식'), findsNothing);
+    // 교직원식당은 점심만 있어 아침·저녁 구역은 아예 나오지 않는다.
+    expect(find.text('점심'), findsOneWidget);
+    expect(find.text('아침'), findsNothing);
+    expect(find.text('저녁'), findsNothing);
 
     // 가짜 데이터에는 생활관식당 메뉴가 없다.
     await tester.ensureVisible(find.text('생활관식당'));
@@ -201,7 +201,7 @@ void main() {
     expect(text.maxLines, isNull);
     expect(text.overflow, isNot(TextOverflow.ellipsis));
 
-    // 중식 첫 줄(데일리밥·일품) 두 카드는 높이가 같다.
+    // 점심 첫 줄(데일리밥·일품) 두 카드는 높이가 같다.
     await _scrollTo(tester, find.text('일품'));
     Finder card(String corner) => find
         .ancestor(of: find.text(corner), matching: find.byType(Container))

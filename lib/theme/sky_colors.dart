@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// "맑은 하늘" 디자인(2026-12-28 사용자가 고른 시안 3)의 색. 홈·시간표·일정·전체
-/// 네 탭 화면이 함께 쓴다. 나머지 화면은 아직 [AppColors]의 v7 색을 쓴다.
+/// "맑은 하늘" 디자인(2026-12-28 사용자가 고른 시안 3)의 색. 하늘 배경과
+/// 그 위의 카드에 쓴다. 단추·입력칸처럼 자잘한 색은 [AppColors]에 있다.
 abstract final class SkyColors {
   /// 제목·본문의 남색 글자.
   static const Color navy = Color(0xFF12315E);

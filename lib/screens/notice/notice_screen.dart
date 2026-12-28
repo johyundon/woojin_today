@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../services/notice_service.dart';
 import '../../services/notice_watcher.dart';
@@ -9,11 +8,12 @@ import '../../services/notification_service.dart';
 import '../../services/service_factory.dart';
 import '../../services/session_cache.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/sky_colors.dart';
 import '../../utils/wide_layout.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/sky.dart';
 import '../../widgets/top_banner.dart';
 import '../calendar/widgets/ringing_bell.dart';
-import '../../widgets/mascot_sticker.dart';
 import 'models/notice_item.dart';
 import 'services/notice_body_cache.dart';
 import 'services/notice_bookmark_storage.dart';
@@ -295,136 +295,125 @@ class _NoticeScreenState extends State<NoticeScreen> {
     final newCount = _notices.where(_isUnread).length;
 
     // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Header(
-                newCount: newCount,
-                notifyEnabled: _notifyEnabled,
-                onNotifyTap: () => _onNotifyToggled(!_notifyEnabled),
-              ),
-              const SizedBox(height: 16),
-              _SearchField(
-                controller: _searchController,
-                onChanged: _onQueryChanged,
-                onClear: () {
-                  _searchController.clear();
-                  _onQueryChanged('');
-                },
-              ),
-              const SizedBox(height: 14),
-              // 칩 그림자가 위아래로 잘리지 않게 자르지 않는다.
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Row(
-                  children: [
+    return SkyScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _Header(
+              newCount: newCount,
+              notifyEnabled: _notifyEnabled,
+              onNotifyTap: () => _onNotifyToggled(!_notifyEnabled),
+            ),
+            const SizedBox(height: 6),
+            _SearchField(
+              controller: _searchController,
+              onChanged: _onQueryChanged,
+              onClear: () {
+                _searchController.clear();
+                _onQueryChanged('');
+              },
+            ),
+            const SizedBox(height: 14),
+
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Row(
+                children: [
+                  _FilterChip(
+                    label: '전체',
+                    selected: _filter == null,
+                    onTap: () => setState(() => _filter = null),
+                  ),
+                  for (final tag in _visibleTags) ...[
+                    const SizedBox(width: 6),
                     _FilterChip(
-                      label: '전체',
-                      selected: _filter == null,
-                      onTap: () => setState(() => _filter = null),
+                      label: tag.label,
+                      selected: _filter == tag,
+                      onTap: () => setState(() => _filter = tag),
                     ),
-                    for (final tag in _visibleTags) ...[
-                      const SizedBox(width: 6),
-                      _FilterChip(
-                        label: tag.label,
-                        selected: _filter == tag,
-                        onTap: () => setState(() => _filter = tag),
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
-              Expanded(
-                child: _loading
-                    ? const Center(
-                        child: CircularProgressIndicator(color: AppColors.blue),
-                      )
-                    : RefreshIndicator(
-                        color: AppColors.blue,
-                        backgroundColor: Colors.white,
-                        onRefresh: () => _loadNotices(forceRefresh: true),
-                        // 스크롤하면 카드가 칩 바로 아래에서 잘린 채 보이지 않도록
-                        // 목록 위쪽을 서서히 흐리게 한다(사용자 결정, 2026-12-03).
-                        child: _TopFade(
-                          child: ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              18,
-                              12,
-                              18,
-                              24 + MediaQuery.paddingOf(context).bottom,
-                            ),
-                            children: [
-                              if (_failedBoards.isNotEmpty ||
-                                  _timetableNeedsLogin)
-                                _LoadErrorCard(
-                                  message: [
-                                    if (_failedBoards.isNotEmpty)
-                                      '${_failedBoards.join(', ')}를 불러오지 못했어요',
-                                    if (_timetableNeedsLogin)
-                                      '종합강의시간표 공지는 다시 로그인하면 볼 수 있어요',
-                                  ].join('\n'),
-                                  onRetry: () {
-                                    setState(() => _loading = true);
-                                    _loadNotices(forceRefresh: true);
-                                  },
-                                ),
-                              if (_query.isNotEmpty)
-                                _SearchStatus(
-                                  query: _query,
-                                  count: notices.length,
-                                  searchingBodies: _bodiesLoading,
-                                ),
-                              // 넓은 화면(펼친 듀오 등)에서는 두 장씩 나란히
-                              // 놓는다(사용자 요청, 2026-11-28).
-                              for (
-                                var i = 0;
-                                i < notices.length;
-                                i += perRow
-                              ) ...[
-                                if (perRow == 1)
-                                  _noticeCard(notices[i], matches)
-                                else
-                                  IntrinsicHeight(
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        for (
-                                          var j = i;
-                                          j < i + perRow;
-                                          j++
-                                        ) ...[
-                                          if (j > i) const SizedBox(width: 12),
-                                          Expanded(
-                                            child: j < notices.length
-                                                ? _noticeCard(
-                                                    notices[j],
-                                                    matches,
-                                                  )
-                                                : const SizedBox.shrink(),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                const SizedBox(height: 12),
-                              ],
-                            ],
+            ),
+            Expanded(
+              child: _loading
+                  ? const Center(
+                      child: CircularProgressIndicator(color: AppColors.blue),
+                    )
+                  : RefreshIndicator(
+                      color: AppColors.blue,
+                      backgroundColor: Colors.white,
+                      onRefresh: () => _loadNotices(forceRefresh: true),
+                      // 스크롤하면 카드가 칩 바로 아래에서 잘린 채 보이지 않도록
+                      // 목록 위쪽을 서서히 흐리게 한다(사용자 결정, 2026-12-03).
+                      child: _TopFade(
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(
+                            18,
+                            12,
+                            18,
+                            24 + MediaQuery.paddingOf(context).bottom,
                           ),
+                          children: [
+                            if (_failedBoards.isNotEmpty ||
+                                _timetableNeedsLogin)
+                              _LoadErrorCard(
+                                message: [
+                                  if (_failedBoards.isNotEmpty)
+                                    '${_failedBoards.join(', ')}를 불러오지 못했어요',
+                                  if (_timetableNeedsLogin)
+                                    '종합강의시간표 공지는 다시 로그인하면 볼 수 있어요',
+                                ].join('\n'),
+                                onRetry: () {
+                                  setState(() => _loading = true);
+                                  _loadNotices(forceRefresh: true);
+                                },
+                              ),
+                            if (_query.isNotEmpty)
+                              _SearchStatus(
+                                query: _query,
+                                count: notices.length,
+                                searchingBodies: _bodiesLoading,
+                              ),
+                            // 넓은 화면(펼친 듀오 등)에서는 두 장씩 나란히
+                            // 놓는다(사용자 요청, 2026-11-28).
+                            for (
+                              var i = 0;
+                              i < notices.length;
+                              i += perRow
+                            ) ...[
+                              if (perRow == 1)
+                                _noticeCard(notices[i], matches)
+                              else
+                                IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      for (var j = i; j < i + perRow; j++) ...[
+                                        if (j > i) const SizedBox(width: 12),
+                                        Expanded(
+                                          child: j < notices.length
+                                              ? _noticeCard(notices[j], matches)
+                                              : const SizedBox.shrink(),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              const SizedBox(height: 12),
+                            ],
+                          ],
                         ),
                       ),
-              ),
-            ],
-          ),
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -467,8 +456,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
   }
 }
 
-/// 헤더: 흰 네모 뒤로가기, "새 글 N개" 배지 + 알림 종 버튼, 큰 제목, 오른쪽 위
-/// 마스코트 스티커.
+/// 맨 위 줄: 뒤로가기, 제목, 안 읽은 새 글 수, 새 글 알림 종.
 class _Header extends StatelessWidget {
   const _Header({
     required this.newCount,
@@ -482,114 +470,41 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        const Positioned(
-          right: 14,
-          top: -5,
-          child: IgnorePointer(child: MascotSticker(width: 86, angle: 0.14)),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Pressable.icon(
-                onTap: () => Navigator.of(context).pop(),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: AppColors.cardShadow,
-                  ),
-                  child: const Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.textStrong,
-                    size: 15,
-                    semanticLabel: '뒤로',
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.blueSoft,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.campaign_rounded,
-                          size: 14,
-                          color: AppColors.blue,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '새 글 $newCount개',
-                          style: const TextStyle(
-                            color: AppColors.blue,
-                            fontSize: 12,
-                            height: 1.4,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  // 시안에는 없지만 기존 "새 글 알림 받기" 기능을 남긴 작은 종
-                  // 버튼. 켜는 순간 종이 흔들리며 울린다.
-                  Pressable.icon(
-                    onTap: onNotifyTap,
-                    child: Container(
-                      width: 31,
-                      height: 31,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: AppColors.cardShadow,
-                      ),
-                      child: Center(
-                        child: RingingBell(
-                          active: notifyEnabled,
-                          size: 16,
-                          activeColor: AppColors.blue,
-                          inactiveColor: AppColors.textMuted,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const Padding(
-                // 오른쪽 마스코트와 겹치지 않게 비워 둔다.
-                padding: EdgeInsets.only(right: 80),
-                child: Text(
-                  '놓치면 안 되는 공지',
-                  style: TextStyle(
-                    color: AppColors.textStrong,
-                    fontSize: 26,
-                    height: 1.4,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.91,
-                  ),
-                ),
-              ),
-            ],
+    return SkyPageBar(
+      title: '공지사항',
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '새 글 $newCount개',
+            style: const TextStyle(
+              color: SkyColors.navy,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          // 켜는 순간 종이 흔들리며 울린다.
+          Pressable.icon(
+            onTap: onNotifyTap,
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: SkyColors.glass,
+                shape: BoxShape.circle,
+              ),
+              child: RingingBell(
+                active: notifyEnabled,
+                size: 22,
+                activeColor: SkyColors.blue,
+                inactiveColor: SkyColors.navy,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -606,11 +521,7 @@ class _LoadErrorCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: skyGlass(),
       child: Row(
         children: [
           Expanded(
@@ -658,19 +569,18 @@ class _FilterChip extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
-        height: 36,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.blueSoft : Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: selected ? null : AppColors.cardShadow,
+          color: selected ? SkyColors.navy : SkyColors.glass,
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? AppColors.blue : AppColors.textStrong,
-            fontSize: 13,
+            color: selected ? Colors.white : SkyColors.navy,
+            fontSize: 14,
             height: 1.4,
             fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
           ),
@@ -701,8 +611,7 @@ class _SearchField extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: AppColors.cardShadow,
+          borderRadius: BorderRadius.circular(24),
         ),
         child: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,

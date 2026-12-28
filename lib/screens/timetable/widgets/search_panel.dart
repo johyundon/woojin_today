@@ -81,7 +81,7 @@ class SearchFilterBar extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
                   color: AppColors.fill,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: Row(
                   children: [
@@ -127,7 +127,7 @@ class SearchFilterBar extends StatelessWidget {
                 decoration: BoxDecoration(
                   // 디자인은 늘 파랑. 필터가 펼쳐져 있으면 조금 진한 파랑으로 구분한다.
                   color: filterPanelOpen ? AppColors.blueDeep : AppColors.blue,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: const Icon(
                   Icons.tune_rounded,
@@ -490,7 +490,7 @@ class _AreaFilterChip extends StatelessWidget {
     final isActive = selectedAreas.isNotEmpty;
     return PopupMenuButton<void>(
       color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       itemBuilder: (context) {
         // 메뉴가 열려 있는 동안엔 바깥(StatelessWidget)이 다시 그려져도 이미
         // 띄운 팝업엔 반영이 안 된다 — 팝업이 열릴 때 한 번만 복사해서, 그
@@ -600,7 +600,7 @@ class _FilterDropdownChip<T> extends StatelessWidget {
     final isActive = selectedLabel != null;
     return PopupMenuButton<T>(
       color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       // "전체"는 값이 null이라, 메뉴가 돌려주는 값으로 받으면 "그냥 닫음"과
       // 구분이 안 돼 눌러도 아무 일이 없었다(사용자 지적, 2026-11-16). 그래서
       // 항목을 누를 때 바로 알린다.

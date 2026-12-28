@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../services/credential_storage.dart';
 import '../../../services/service_factory.dart';
 import '../../../services/session_cache.dart';
 import '../../../services/twin_rank_service.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/sky_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/sky.dart';
 import '../../../widgets/top_banner.dart';
 import '../../../widgets/twin_credentials_form.dart';
 import '../../../services/department_codes.dart' show fixDepartmentName;
@@ -278,77 +279,49 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          child: RefreshIndicator(
-            color: AppColors.blue,
-            backgroundColor: Colors.white,
-            onRefresh: () => _load(forceRefresh: true),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Pressable.icon(
-                        onTap: () => Navigator.of(context).pop(),
-                        child: Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: AppColors.cardShadow,
-                          ),
-                          child: const Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            color: AppColors.textStrong,
-                            size: 15,
-                            semanticLabel: '뒤로',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      if (_credentials != null) ...[
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
+    return SkyScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const SkyPageBar(title: '학과 등수'),
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.blue,
+                backgroundColor: Colors.white,
+                onRefresh: () => _load(forceRefresh: true),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    4,
+                    16,
+                    24 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  children: [
+                    if (_credentials != null) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 14),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
                           children: [
                             _Chip(
-                              icon: Icons.leaderboard_rounded,
                               label: _department ?? '학과 선택',
                               onTap: _changeDepartment,
                             ),
                             _Chip(label: '$_grade학년', onTap: _changeGrade),
                           ],
                         ),
-                        const SizedBox(height: 10),
-                      ],
-                      const Text(
-                        '저 몇 등이에요?',
-                        style: TextStyle(
-                          color: AppColors.textStrong,
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          height: 1.4,
-                          letterSpacing: -1.04,
-                        ),
                       ),
                     ],
-                  ),
+
+                    ..._body(),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                ..._body(),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -402,9 +375,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.onTap, this.icon});
-
-  final IconData? icon;
+  const _Chip({required this.label, required this.onTap});
   final String label;
   final VoidCallback onTap;
 
@@ -414,31 +385,27 @@ class _Chip extends StatelessWidget {
       onTap: onTap,
       pressedScale: 0.92,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: AppColors.blueSoft,
-          borderRadius: BorderRadius.circular(8),
+          color: SkyColors.glass,
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[
-              Icon(icon, size: 13, color: AppColors.blue),
-              const SizedBox(width: 3),
-            ],
             Text(
               label,
               style: const TextStyle(
-                color: AppColors.blue,
-                fontSize: 12,
+                color: SkyColors.navy,
+                fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(width: 2),
             const Icon(
               Icons.keyboard_arrow_down_rounded,
-              size: 15,
-              color: AppColors.blue,
+              size: 18,
+              color: SkyColors.navy,
             ),
           ],
         ),
@@ -462,11 +429,7 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: skyGlass(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/sky.dart';
 
-/// 검색 결과 묶음 위의 머리말(모아보기의 파란 작은 라벨과 같은 모양).
+/// 검색 결과 묶음 위의 머리말.
 class SearchSectionHeading extends StatelessWidget {
   const SearchSectionHeading({super.key, required this.label, this.count});
 
@@ -21,8 +22,8 @@ class SearchSectionHeading extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              color: AppColors.blueText,
-              fontSize: 13,
+              color: AppColors.textStrong,
+              fontSize: 15,
               height: 1.4,
               fontWeight: FontWeight.w700,
             ),
@@ -32,8 +33,8 @@ class SearchSectionHeading extends StatelessWidget {
             Text(
               '$count',
               style: const TextStyle(
-                color: AppColors.textSub,
-                fontSize: 13,
+                color: AppColors.blue,
+                fontSize: 15,
                 height: 1.4,
                 fontWeight: FontWeight.w700,
               ),
@@ -45,7 +46,7 @@ class SearchSectionHeading extends StatelessWidget {
   }
 }
 
-/// 결과 줄들을 담는 흰 카드(모아보기 "학교생활" 카드와 같은 모양).
+/// 결과 줄들을 담는 카드.
 class SearchResultCard extends StatelessWidget {
   const SearchResultCard({super.key, required this.children});
 
@@ -54,20 +55,15 @@ class SearchResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 18),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: skyGlass(),
       child: Column(children: children),
     );
   }
 }
 
 /// 검색 결과 한 줄: 아이콘 상자 + 제목·부제 + 오른쪽 화살표.
-/// 모아보기 "학교생활" 목록 줄과 같은 크기·글자다.
 class SearchResultRow extends StatelessWidget {
   const SearchResultRow({
     super.key,
@@ -88,7 +84,7 @@ class SearchResultRow extends StatelessWidget {
   /// 제목 최대 줄 수(공지 제목처럼 긴 글은 2줄).
   final int titleMaxLines;
 
-  static const _divider = Color(0xFFE8EAEE);
+  static const _divider = Color(0x2612315E);
 
   @override
   Widget build(BuildContext context) {
@@ -108,8 +104,8 @@ class SearchResultRow extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.blueSoft,
-                borderRadius: BorderRadius.circular(10),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Icon(icon, color: AppColors.blueText, size: 24),
             ),

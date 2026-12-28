@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import 'pressable.dart';
+import 'sky.dart';
 
 /// 오류 안내 글자색(v7 디자인 07의 빨강).
 const _errorRed = Color(0xFFCC272E);
@@ -40,11 +41,7 @@ class TwinCredentialsForm extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: skyGlass(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -114,7 +111,7 @@ class TwinCredentialsForm extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: [_gradientStart, AppColors.blue],
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
                 boxShadow: AppColors.cardShadow,
               ),
               child: ElevatedButton(
@@ -125,7 +122,7 @@ class TwinCredentialsForm extends StatelessWidget {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
                 child: Text(
@@ -199,7 +196,7 @@ class _CredentialFieldState extends State<_CredentialField> {
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
           color: AppColors.canvas,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           border: _focused
               ? Border.all(color: AppColors.blue, width: 2)
               : Border.all(color: AppColors.fillDisabled),
