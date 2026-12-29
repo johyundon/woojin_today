@@ -8,11 +8,11 @@ class CampusMapColors {
   CampusMapColors._();
 
   /// 지도가 그려지기 전 바탕(시안의 지도 바탕색).
-  static const Color background = Color(0xFFDDEBFB);
+  static const Color background = Color(0xFFEDEFF2);
   static const Color surface = Colors.white;
   static const Color textPrimary = AppColors.textStrong;
   static const Color textSecondary = AppColors.textSub;
-  static const Color accent = AppColors.blue;
+  static const Color accent = AppColors.green;
 
   /// 건물 상세 카드의 건물 이름 글자.
   static const Color buildingName = AppColors.textStrong;
@@ -22,11 +22,11 @@ class CampusMapColors {
 
   /// 위쪽 흰 검색 영역의 그림자(아래로 은은하게).
   static const List<BoxShadow> headerShadow = [
-    BoxShadow(color: Color(0x1F12315E), offset: Offset(0, 4), blurRadius: 20),
+    BoxShadow(color: Color(0x0F14171A), offset: Offset(0, 4), blurRadius: 20),
   ];
 
   /// 아래쪽 건물 상세 카드의 그림자(위로 은은하게).
   static const List<BoxShadow> sheetShadow = [
-    BoxShadow(color: Color(0x1F12315E), offset: Offset(0, -4), blurRadius: 24),
+    BoxShadow(color: Color(0x0F14171A), offset: Offset(0, -4), blurRadius: 24),
   ];
 }

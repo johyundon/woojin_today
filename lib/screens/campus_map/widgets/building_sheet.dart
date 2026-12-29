@@ -25,7 +25,7 @@ class BuildingSheet extends StatelessWidget {
   final int? walkMinutes;
   final double? distanceMeters;
 
-  /// 오른쪽 위 파란 배지(예: "오늘 수업 2개"). null이면 숨긴다.
+  /// 오른쪽 위 초록 배지(예: "오늘 수업 2개"). null이면 숨긴다.
   final String? badge;
 
   /// 구분선 아래 안내 문구. null이면 구분선째 숨긴다.
@@ -45,7 +45,7 @@ class BuildingSheet extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
       decoration: BoxDecoration(
         color: CampusMapColors.surface,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: CampusMapColors.sheetShadow,
       ),
       child: Column(
@@ -73,7 +73,7 @@ class BuildingSheet extends StatelessWidget {
                     color: CampusMapColors.buildingName,
                     fontSize: 24,
                     height: 1.3,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.9,
                   ),
                 ),
@@ -85,15 +85,15 @@ class BuildingSheet extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.blueSoft,
+                    color: AppColors.greenSoft,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     badge,
                     style: const TextStyle(
-                      color: AppColors.blueText,
+                      color: AppColors.greenText,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -150,7 +150,7 @@ class BuildingSheet extends StatelessWidget {
                 flex: 3,
                 child: _SheetButton(
                   label: '길 찾기',
-                  background: AppColors.blue,
+                  background: AppColors.green,
                   foreground: Colors.white,
                   trailingIcon: Icons.arrow_forward_rounded,
                   onTap: onDirections,
@@ -189,7 +189,7 @@ class _SheetButton extends StatelessWidget {
         height: 52,
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -199,7 +199,7 @@ class _SheetButton extends StatelessWidget {
               style: TextStyle(
                 color: foreground,
                 fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             if (trailingIcon != null) ...[

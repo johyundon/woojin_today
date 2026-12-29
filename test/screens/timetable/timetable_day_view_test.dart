@@ -1,4 +1,4 @@
-// "맑은 하늘" 시간표: 과목마다 다른 색, 지금 시각의 빨간 줄, "오늘" 보기.
+// 새 시간표: 과목마다 다른 색, 지금 시각의 빨간 줄, "오늘" 보기.
 
 import 'package:daejin_app/screens/timetable/models/planned_course.dart';
 import 'package:daejin_app/screens/timetable/timetable_colors.dart';

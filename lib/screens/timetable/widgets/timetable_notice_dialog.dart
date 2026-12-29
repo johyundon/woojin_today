@@ -20,7 +20,7 @@ Future<void> showTimetableNoticeDialog(
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
         child: Column(
@@ -30,10 +30,10 @@ Future<void> showTimetableNoticeDialog(
               width: 56,
               height: 56,
               decoration: const BoxDecoration(
-                color: AppColors.blueSoft,
+                color: AppColors.greenSoft,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.blue),
+              child: Icon(icon, color: AppColors.green),
             ),
             const SizedBox(height: 14),
             Text(
@@ -42,7 +42,7 @@ Future<void> showTimetableNoticeDialog(
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.51,
               ),
             ),
@@ -65,10 +65,10 @@ Future<void> showTimetableNoticeDialog(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
+                    backgroundColor: AppColors.green,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: const Text(
@@ -76,7 +76,7 @@ Future<void> showTimetableNoticeDialog(
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

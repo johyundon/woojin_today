@@ -7,7 +7,7 @@ import '../../services/service_factory.dart';
 import '../../services/session_cache.dart';
 import '../../services/student_info_service.dart';
 import '../../theme/app_colors.dart';
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/top_banner.dart';
 import 'widgets/advisor_apply_tab.dart';
 import 'widgets/advisor_load_states.dart';
@@ -196,13 +196,13 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SkyPageBar(title: '지도교수 상담'),
+            const AppPageBar(title: '지도교수 상담'),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: _buildAdvisorCard(),
@@ -247,7 +247,7 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Row(
         children: [
           Container(
@@ -255,15 +255,15 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
             height: 46,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              color: AppColors.greenSoft,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               _advisorInitial,
               style: const TextStyle(
-                color: AppColors.blue,
+                color: AppColors.green,
                 fontSize: 16,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -305,7 +305,7 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
             height: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: AppColors.blue,
+              color: AppColors.green,
             ),
           ),
           SizedBox(width: 8),
@@ -324,18 +324,18 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
         style: TextStyle(
           color: AppColors.textStrong,
           fontSize: 16,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       );
     }
 
     return Text.rich(
       TextSpan(
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         children: [
           TextSpan(
             text: advisorName,
-            style: const TextStyle(color: AppColors.blue),
+            style: const TextStyle(color: AppColors.green),
           ),
           const TextSpan(
             text: ' 교수님',

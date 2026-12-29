@@ -5,9 +5,9 @@ import '../../../services/service_factory.dart';
 import '../../../services/session_cache.dart';
 import '../../../services/twin_rank_service.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/top_banner.dart';
 import '../../../widgets/twin_credentials_form.dart';
 import '../../../services/department_codes.dart' show fixDepartmentName;
@@ -243,7 +243,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (sheetContext) => SafeArea(
         child: Column(
@@ -256,11 +256,11 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
                   '$g학년',
                   style: TextStyle(
                     color: AppColors.textStrong,
-                    fontWeight: g == _grade ? FontWeight.w800 : FontWeight.w500,
+                    fontWeight: g == _grade ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
                 trailing: g == _grade
-                    ? const Icon(Icons.check_rounded, color: AppColors.blue)
+                    ? const Icon(Icons.check_rounded, color: AppColors.green)
                     : null,
                 onTap: () => Navigator.of(sheetContext).pop(g),
               ),
@@ -279,15 +279,15 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            const SkyPageBar(title: '학과 등수'),
+            const AppPageBar(title: '학과 등수'),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.blue,
+                color: AppColors.green,
                 backgroundColor: Colors.white,
                 onRefresh: () => _load(forceRefresh: true),
                 child: ListView(
@@ -331,7 +331,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
     if (_loading) {
       return const [
         SizedBox(height: 80),
-        Center(child: CircularProgressIndicator(color: AppColors.blue)),
+        Center(child: CircularProgressIndicator(color: AppColors.green)),
       ];
     }
     if (_needCredentials) {
@@ -387,8 +387,8 @@ class _Chip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: SkyColors.glass,
-          borderRadius: BorderRadius.circular(20),
+          color: UiColors.card,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -396,16 +396,16 @@ class _Chip extends StatelessWidget {
             Text(
               label,
               style: const TextStyle(
-                color: SkyColors.navy,
+                color: UiColors.ink,
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(width: 2),
             const Icon(
               Icons.keyboard_arrow_down_rounded,
               size: 18,
-              color: SkyColors.navy,
+              color: UiColors.ink,
             ),
           ],
         ),
@@ -429,7 +429,7 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -438,7 +438,7 @@ class _Message extends StatelessWidget {
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               height: 1.4,
             ),
           ),
@@ -448,7 +448,7 @@ class _Message extends StatelessWidget {
             child: FilledButton(
               onPressed: onPressed,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.blue,
+                backgroundColor: AppColors.green,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
@@ -457,7 +457,7 @@ class _Message extends StatelessWidget {
               ),
               child: Text(
                 buttonLabel,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ),

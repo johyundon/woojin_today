@@ -214,7 +214,7 @@ void main() {
           home: Scaffold(
             body: Center(
               child: SizedBox(
-                width: 158,
+                width: 330,
                 child: UpcomingEventCard(
                   now: _now,
                   onTap: () {},
@@ -229,7 +229,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(long), findsOneWidget);
       expect(find.text('오늘'), findsOneWidget);
-      expect(find.text('일정 1개 더 있어요'), findsOneWidget);
+      expect(find.textContaining('일정 1개 더 있어요'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:daejin_app/widgets/sky.dart';
+import 'package:daejin_app/widgets/app_card.dart';
 
 import '../../../theme/app_colors.dart';
 import '../models/mileage_models.dart';
 
 /// 적립 내역 줄 사이 선.
-const _rowLine = Color(0x3312315E);
+const _rowLine = Color(0x0F14171A);
 
 /// 흰 카드 안에 적립 내역(비교과 이수)을 줄줄이 보여준다("취업박람회 현장지도 +9").
 class MileageHistoryCard extends StatelessWidget {
@@ -17,7 +17,7 @@ class MileageHistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: activities.isEmpty
           ? const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
@@ -56,9 +56,9 @@ class _ActivityRow extends StatelessWidget {
             height: 38,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(activity.icon, size: 18, color: AppColors.blue),
+            child: Icon(activity.icon, size: 18, color: AppColors.green),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -70,7 +70,7 @@ class _ActivityRow extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -94,9 +94,9 @@ class _ActivityRow extends StatelessWidget {
             child: Text(
               '+${activity.points}',
               style: const TextStyle(
-                color: AppColors.blueText,
+                color: AppColors.greenText,
                 fontSize: 13,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),

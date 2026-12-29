@@ -54,7 +54,7 @@ class PeerRow extends StatelessWidget {
               style: TextStyle(
                 color: avatarForeground(color),
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -67,7 +67,7 @@ class PeerRow extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -86,9 +86,9 @@ class PeerRow extends StatelessWidget {
                 child: Text(
                   _buttonLabel,
                   style: const TextStyle(
-                    color: AppColors.blue,
+                    color: AppColors.green,
                     fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

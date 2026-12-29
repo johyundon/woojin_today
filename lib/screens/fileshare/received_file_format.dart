@@ -16,13 +16,13 @@ String fileExtension(String fileName) {
 }
 
 Color badgeColorForExtension(String extension) => switch (extension) {
-  'PDF' || 'DOC' || 'DOCX' => AppColors.blueSoft,
+  'PDF' || 'DOC' || 'DOCX' => AppColors.greenSoft,
   _ => AppColors.fill,
 };
 
-/// v7 시안: PDF 아이콘은 진한 글자색, 문서(DOC) 아이콘은 파랑.
+/// v7 시안: PDF 아이콘은 진한 글자색, 문서(DOC) 아이콘은 초록.
 Color iconColorForExtension(String extension) => switch (extension) {
-  'DOC' || 'DOCX' => AppColors.blue,
+  'DOC' || 'DOCX' => AppColors.green,
   _ => AppColors.textStrong,
 };
 

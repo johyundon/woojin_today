@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../services/academic_schedule_service.dart';
 import '../../../services/service_factory.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../../notice/notice_detail_screen.dart';
 import '../services/home_banner_items.dart';
@@ -130,9 +130,8 @@ class _HomeNoticeBannerState extends State<HomeNoticeBanner> {
       child: Container(
         height: 68,
         decoration: BoxDecoration(
-          color: SkyColors.glass,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: SkyColors.glassLine),
+          color: UiColors.card,
+          borderRadius: BorderRadius.circular(16),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -150,7 +149,7 @@ class _HomeNoticeBannerState extends State<HomeNoticeBanner> {
             if (_items.length > 1)
               Positioned(
                 right: 18,
-                bottom: 13,
+                bottom: 14,
                 child: IgnorePointer(
                   child: Row(
                     children: [
@@ -162,8 +161,8 @@ class _HomeNoticeBannerState extends State<HomeNoticeBanner> {
                           height: 5,
                           decoration: BoxDecoration(
                             color: i == _page
-                                ? SkyColors.blue
-                                : const Color(0xFFA9C3E6),
+                                ? UiColors.green
+                                : const Color(0xFFCBD0D8),
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
@@ -200,17 +199,13 @@ class _BannerCard extends StatelessWidget {
     return Container(
       // 빈 곳도 눌리게 투명 바탕을 깐다.
       color: Colors.transparent,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: SkyColors.blue, size: 22),
+          Icon(
+            icon,
+            color: notice != null ? UiColors.red : const Color(0xFF3B5BDB),
+            size: 24,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -226,9 +221,9 @@ class _BannerCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: SkyColors.sub,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          color: UiColors.sub,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -254,9 +249,9 @@ class _BannerCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: SkyColors.navy,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                      color: UiColors.ink,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

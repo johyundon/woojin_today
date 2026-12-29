@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../theme/sky_colors.dart';
-import '../widgets/sky.dart';
+import '../theme/ui_colors.dart';
+import '../widgets/app_card.dart';
 
 import '../widgets/mascot_sticker.dart';
 import 'home_screen.dart';
@@ -63,9 +63,9 @@ class _StudentIdLoginCompleteScreenState
   @override
   Widget build(BuildContext context) {
     // 디자인에 따로 없는 화면이라 스플래시 화면과 같은 구성으로
-    // 맞춘다: 하늘 배경 + 마스코트 + 큰 제목.
+    // 맞춘다: 회색 배경 + 마스코트 + 큰 제목.
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return SkyScaffold(
+    return AppScaffold(
       body: Stack(
         children: [
           Center(
@@ -84,21 +84,21 @@ class _StudentIdLoginCompleteScreenState
                   const Text(
                     '반가워요',
                     style: TextStyle(
-                      color: SkyColors.sub,
+                      color: UiColors.sub,
                       fontSize: 17,
                       height: 1.4,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 2),
                   const Text(
                     '로그인됐어요',
                     style: TextStyle(
-                      color: SkyColors.navy,
+                      color: UiColors.ink,
                       fontSize: 36,
                       height: 1.4,
                       letterSpacing: -1.62,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -113,11 +113,11 @@ class _StudentIdLoginCompleteScreenState
               'DAEJIN UNIVERSITY',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: SkyColors.sub,
+                color: UiColors.sub,
                 fontSize: 13,
                 height: 1.4,
                 letterSpacing: 2.16,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

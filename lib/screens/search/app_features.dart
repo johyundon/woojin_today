@@ -31,6 +31,7 @@ class AppFeature {
     required this.label,
     required this.description,
     required this.icon,
+    required this.color,
     required this.open,
     this.keywords = const [],
   });
@@ -38,6 +39,9 @@ class AppFeature {
   final String label;
   final String description;
   final IconData icon;
+
+  /// 홈·전체·검색에서 아이콘에 칠하는 색.
+  final Color color;
 
   /// 이름·설명에 없는 말로도 찾을 수 있게 하는 검색어(예: 학식 → 밥, 점심).
   final List<String> keywords;
@@ -76,6 +80,7 @@ abstract final class AppFeatures {
     label: '시간표',
     description: '다음 수업을 확인해요',
     icon: Icons.calendar_month_rounded,
+    color: const Color(0xFF0A7A52),
     keywords: const ['수업', '강의', '과목', '강의실', '수강'],
     open: (context, links) => links.onTabTap?.call(0),
   );
@@ -84,6 +89,7 @@ abstract final class AppFeatures {
     label: '학식',
     description: '오늘 메뉴를 봐요',
     icon: Icons.restaurant_rounded,
+    color: const Color(0xFFF08C00),
     keywords: const ['식당', '메뉴', '밥', '점심', '저녁', '아침', '학생식당'],
     open: (context, links) => _push(context, const CafeteriaScreen()),
   );
@@ -92,6 +98,7 @@ abstract final class AppFeatures {
     label: '일정',
     description: '학사일정을 확인해요',
     icon: Icons.event_rounded,
+    color: const Color(0xFF3B5BDB),
     keywords: const ['캘린더', '달력', '시험', '방학', '개강'],
     open: (context, links) =>
         _push(context, CalendarScreen(onTabTap: links.onTabTap)),
@@ -101,6 +108,7 @@ abstract final class AppFeatures {
     label: '공지사항',
     description: '학교 소식을 확인해요',
     icon: Icons.campaign_rounded,
+    color: const Color(0xFFE03131),
     keywords: const ['공지', '소식', '안내', '게시판'],
     open: (context, links) => _push(context, const NoticeScreen()),
   );
@@ -109,6 +117,7 @@ abstract final class AppFeatures {
     label: '학과 등수',
     description: '내 학과 등수를 봐요',
     icon: Icons.leaderboard_rounded,
+    color: const Color(0xFF7048E8),
     keywords: const ['등수', '석차', '순위', '성적', '평점', '학점'],
     open: (context, links) => _push(
       context,
@@ -120,6 +129,7 @@ abstract final class AppFeatures {
     label: '졸업학점',
     description: '남은 학점을 확인해요',
     icon: Icons.school_rounded,
+    color: const Color(0xFF3B5BDB),
     keywords: const ['졸업', '학점', '이수'],
     open: (context, links) =>
         _push(context, GraduationCreditScreen(userId2: links.userId2)),
@@ -129,6 +139,7 @@ abstract final class AppFeatures {
     label: '마일리지',
     description: '내 마일리지를 확인해요',
     icon: Icons.stars_rounded,
+    color: const Color(0xFFE8A500),
     keywords: const ['장학', '장학금', '포인트', '점수'],
     open: (context, links) => _push(context, const MileageScreen()),
   );
@@ -139,6 +150,7 @@ abstract final class AppFeatures {
     label: '연강',
     description: '다음 수업까지 길을 봐요',
     icon: Icons.timelapse_rounded,
+    color: const Color(0xFF0A7A52),
     keywords: const ['이동', '이동시간', '쉬는시간'],
     open: (context, links) => _push(context, const CampusMapScreen()),
   );
@@ -147,6 +159,7 @@ abstract final class AppFeatures {
     label: '날씨',
     description: '오늘 학교 날씨를 봐요',
     icon: Icons.wb_sunny_rounded,
+    color: const Color(0xFF1098AD),
     keywords: const ['기온', '비', '미세먼지', '우산'],
     open: (context, links) => _push(context, const WeatherPage()),
   );
@@ -155,6 +168,7 @@ abstract final class AppFeatures {
     label: '캠퍼스 지도',
     description: '강의실 위치를 찾아요',
     icon: Icons.map_rounded,
+    color: const Color(0xFF0A7A52),
     keywords: const [
       '지도', '길찾기', '건물', '위치',
       // 예전 "연강" 메뉴의 검색어(같은 화면이라 하나로 합침).
@@ -167,6 +181,7 @@ abstract final class AppFeatures {
     label: '파일공유',
     description: '파일을 주고받아요',
     icon: Icons.folder_shared_rounded,
+    color: const Color(0xFF1C7ED6),
     keywords: const ['파일', '공유', '자료'],
     open: (context, links) => fileShareReady
         ? _push(context, FileShareScreen(userId2: links.userId2))
@@ -192,6 +207,7 @@ abstract final class AppFeatures {
     label: '지도교수 상담',
     description: '교수님과 상담해요',
     icon: Icons.forum_rounded,
+    color: const Color(0xFF1C7ED6),
     keywords: const ['상담', '상담 예약', '교수', '면담'],
     open: (context, links) =>
         _push(context, AdvisorConsultationScreen(userId2: links.userId2)),

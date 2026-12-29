@@ -4,7 +4,7 @@ import 'models/saved_timetable.dart';
 import 'services/saved_timetable_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/pressable.dart';
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 
 /// "저장한 시간표" 목록 화면(상태 9). 전부 로컬(SharedPreferences) 저장분이다.
 ///
@@ -58,7 +58,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
   /// 시간표 화면을 열 때 이 시간표가 먼저 보이게 하는 체크 줄.
   Widget _buildPreferredToggle(SavedTimetable item) {
     final preferred = _preferredId == item.id;
-    final color = preferred ? AppColors.blue : AppColors.textSub;
+    final color = preferred ? AppColors.green : AppColors.textSub;
     return Semantics(
       button: true,
       checked: preferred,
@@ -83,7 +83,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
                   style: TextStyle(
                     color: color,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     height: 1.4,
                   ),
                 ),
@@ -102,18 +102,18 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SkyPageBar(title: '저장한 시간표', icon: Icons.close_rounded),
+            const AppPageBar(title: '저장한 시간표', icon: Icons.close_rounded),
             const SizedBox(height: 10),
             Expanded(
               child: _loading
                   ? const Center(
-                      child: CircularProgressIndicator(color: AppColors.blue),
+                      child: CircularProgressIndicator(color: AppColors.green),
                     )
                   : _items.isEmpty
                   ? const Center(
@@ -160,7 +160,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(18),
-          decoration: skyGlass(),
+          decoration: appCardBox(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -175,7 +175,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
                           style: const TextStyle(
                             color: AppColors.textStrong,
                             fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             height: 1.4,
                           ),
                         ),
@@ -199,15 +199,15 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.blue,
-                        borderRadius: BorderRadius.circular(20),
+                        color: AppColors.green,
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Text(
                         '시간표로 보기',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           height: 1.4,
                         ),
                       ),

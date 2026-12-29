@@ -56,7 +56,7 @@ Future<bool> showAppConfirmModal(
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 30),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
         child: Column(
@@ -75,7 +75,7 @@ Future<bool> showAppConfirmModal(
                 style: TextStyle(
                   color: _RemoveDialogColors.alertRed,
                   fontSize: 24,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   height: 1,
                 ),
               ),
@@ -87,7 +87,7 @@ Future<bool> showAppConfirmModal(
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.4,
               ),
             ),
@@ -166,14 +166,14 @@ class _RemoveDialogButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: foreground,
             fontSize: 15,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),

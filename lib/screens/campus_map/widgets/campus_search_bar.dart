@@ -31,7 +31,7 @@ class CampusSearchBar extends StatelessWidget {
       padding: const EdgeInsets.only(left: 18, right: 6),
       decoration: BoxDecoration(
         color: AppColors.fill,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -132,7 +132,7 @@ class _BuildingField extends StatelessWidget {
                     : CampusMapColors.textPrimary,
                 fontSize: 15,
                 height: 1.4,
-                fontWeight: isPlaceholder ? FontWeight.w400 : FontWeight.w700,
+                fontWeight: isPlaceholder ? FontWeight.w400 : FontWeight.w600,
               ),
             ),
           ],

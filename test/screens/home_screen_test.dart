@@ -90,10 +90,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('수업 끝날 때까지'), findsOneWidget);
-      expect(find.text('50분'), findsOneWidget);
+      expect(find.text('지금 수업'), findsOneWidget);
+      expect(find.text('50분 남음'), findsOneWidget);
       expect(find.text('자료구조'), findsOneWidget);
-      expect(find.text('오늘 하루도\n파이팅이에요!'), findsNothing);
+      expect(find.text('시간표를 불러오지 못했어요'), findsNothing);
     });
 
     testWidgets('다음 수업 강의실 건물을 못 찾으면 걷는 시간을 보여주지 않는다', (tester) async {
@@ -168,23 +168,23 @@ void main() {
       expect(find.textContaining(RegExp(r'^걸어서 \d+분$')), findsOneWidget);
     });
 
-    testWidgets('작은 카드는 셔틀버스 대신 "다가오는 일정"이다', (tester) async {
+    testWidgets('일정이 없으면 추가해 보라고 안내하고, 셔틀버스는 없다', (tester) async {
       await tester.pumpWidget(MaterialApp(home: HomeScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.text('다가오는 일정'), findsOneWidget);
+      expect(find.text('예정된 일정이 없어요'), findsOneWidget);
       expect(find.text('셔틀버스'), findsNothing);
-      expect(find.text('학과 등수'), findsNothing);
     });
 
-    testWidgets('세션이 없으면(jsessionId/wmonid/userId2 중 하나라도 null) 원래 문구 그대로다', (
-      tester,
-    ) async {
-      await tester.pumpWidget(MaterialApp(home: HomeScreen()));
-      await tester.pumpAndSettle();
+    testWidgets(
+      '세션이 없으면(jsessionId/wmonid/userId2 중 하나라도 null) 시간표를 못 받았다고 알려 준다',
+      (tester) async {
+        await tester.pumpWidget(MaterialApp(home: HomeScreen()));
+        await tester.pumpAndSettle();
 
-      expect(find.text('오늘 하루도\n파이팅이에요!'), findsOneWidget);
-    });
+        expect(find.text('시간표를 불러오지 못했어요'), findsOneWidget);
+      },
+    );
 
     testWidgets('세션은 있지만 오늘 수업이 모두 끝났으면 그 안내 문구를 보여준다', (tester) async {
       final timetableClient = MockClient(
@@ -205,12 +205,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘도\n수고했어요!'), findsOneWidget);
+      expect(find.text('오늘 수업 다 끝났어요!'), findsOneWidget);
     });
 
-    testWidgets('시간표를 받았는데 오늘 수업이 없으면 공강 인사말과 "수업 없음" 카드를 보여준다', (
-      tester,
-    ) async {
+    testWidgets('시간표를 받았는데 오늘 수업이 없으면 수업이 없다고 알려 준다', (tester) async {
       final timetableClient = MockClient(
         (request) async => http.Response.bytes(timetableFixtureBytes(), 200),
       );
@@ -231,12 +229,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘은\n공강이에요!'), findsOneWidget);
-      expect(find.text('수업 없음'), findsOneWidget);
+      expect(find.text('오늘은 수업이 없어요'), findsOneWidget);
       expect(find.text('오늘 하루 푹 쉬어요.'), findsOneWidget);
     });
 
-    testWidgets('서비스 호출 중 예외가 발생해도 앱이 죽지 않고 원래 문구로 폴백한다', (tester) async {
+    testWidgets('서비스 호출 중 예외가 발생해도 앱이 죽지 않고 못 받았다고 알려 준다', (tester) async {
       final timetableClient = MockClient(
         (request) async => http.Response('Internal Server Error', 500),
       );
@@ -255,7 +252,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘 하루도\n파이팅이에요!'), findsOneWidget);
+      expect(find.text('시간표를 불러오지 못했어요'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -280,17 +277,17 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('20분'), findsOneWidget);
+      expect(find.text('20분 뒤'), findsOneWidget);
 
       // 시각이 흐르고 다음 "분"이 되면 앱을 다시 열지 않아도 화면이 바뀐다.
       now = DateTime(2026, 10, 6, 9, 50);
       await tester.pump(const Duration(seconds: 61));
-      expect(find.text('10분'), findsOneWidget);
-      expect(find.text('20분'), findsNothing);
+      expect(find.text('10분 뒤'), findsOneWidget);
+      expect(find.text('20분 뒤'), findsNothing);
 
       now = DateTime(2026, 10, 6, 10, 1);
       await tester.pump(const Duration(seconds: 61));
-      expect(find.text('수업 중'), findsOneWidget);
+      expect(find.text('지금 수업'), findsOneWidget);
     });
   });
 
@@ -437,8 +434,7 @@ void main() {
     );
     final bell = find.byWidgetPredicate(
       (w) =>
-          w is HomeV7IconButton &&
-          w.asset == HomeV7IconButton.notificationsAsset,
+          w is HomeV7IconButton && w.icon == HomeV7IconButton.notificationsIcon,
     );
     bool bellDot() => tester.widget<HomeV7IconButton>(bell).dot;
 
@@ -481,8 +477,7 @@ void main() {
     );
     final bell = find.byWidgetPredicate(
       (w) =>
-          w is HomeV7IconButton &&
-          w.asset == HomeV7IconButton.notificationsAsset,
+          w is HomeV7IconButton && w.icon == HomeV7IconButton.notificationsIcon,
     );
     bool bellDot() => tester.widget<HomeV7IconButton>(bell).dot;
 

@@ -6,7 +6,7 @@ import '../../../utils/text_scale.dart';
 /// iOS풍 시/분 휠 피커(v7).
 ///
 /// 가운데 값만 굵고 크게, 위아래 값은 흐린 회색으로 보이게 [ListWheelScrollView]의
-/// 텍스트 스타일을 가운데 기준 거리로 바꾼다. 선택된 줄 뒤에는 연한 파란 알약
+/// 텍스트 스타일을 가운데 기준 거리로 바꾼다. 선택된 줄 뒤에는 옅은 초록 알약
 /// 띠를 깔아 어디가 선택값인지 한눈에 보이게 한다.
 class TimeWheelPicker extends StatefulWidget {
   const TimeWheelPicker({
@@ -40,8 +40,8 @@ class _TimeWheelPickerState extends State<TimeWheelPicker> {
           Container(
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.blueSoft,
-              borderRadius: BorderRadius.circular(20),
+              color: AppColors.greenSoft,
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
           Row(
@@ -124,11 +124,11 @@ class _WheelColumnState extends State<_WheelColumn> {
             child: Text(
               widget.labelBuilder(index),
               style: TextStyle(
-                color: isSelected ? AppColors.blue : AppColors.textMuted,
+                color: isSelected ? AppColors.green : AppColors.textMuted,
                 fontSize: isSelected ? 22 : 16,
                 // 커진 글자가 한 칸(36)을 넘지 않게 줄 높이만 줄인다.
                 height: textGrowth(context) > 1 ? 1.2 : null,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
           );

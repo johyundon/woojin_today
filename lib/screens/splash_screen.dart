@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../theme/sky_colors.dart';
-import '../widgets/sky.dart';
+import '../theme/ui_colors.dart';
+import '../widgets/app_card.dart';
 
 import '../services/credential_storage.dart';
 import '../services/portal_login_service.dart';
@@ -16,7 +16,7 @@ import 'onboarding_screen.dart';
 import 'post_login_route.dart';
 
 /// 스플래시 화면 ("우진이의 하루").
-/// 하늘 배경 + 마스코트를 최소 1초 보여주는 동안, 저장된 로그인 자격증명이
+/// 회색 배경 + 마스코트를 최소 1초 보여주는 동안, 저장된 로그인 자격증명이
 /// 있으면 조용히 재로그인을 시도한다. 성공하면 로그인 화면을 거치지
 /// 않고 로그인 후 화면(post_login_route.dart)으로, 재로그인에 실패하면 로그인 화면으로
 /// 이동한다. 저장된 값이 없으면 로그인 화면으로 가되, 이 기기에서 온보딩을 아직
@@ -172,7 +172,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return SkyScaffold(
+    return AppScaffold(
       body: Stack(
         children: [
           Center(
@@ -191,21 +191,21 @@ class _SplashScreenState extends State<SplashScreen> {
                   const Text(
                     '대진대 새내기 가이드',
                     style: TextStyle(
-                      color: SkyColors.sub,
+                      color: UiColors.sub,
                       fontSize: 17,
                       height: 1.4,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 2),
                   const Text(
                     '우진이의 하루',
                     style: TextStyle(
-                      color: SkyColors.navy,
+                      color: UiColors.ink,
                       fontSize: 44,
                       height: 1.4,
                       letterSpacing: -1.98,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -223,7 +223,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  color: SkyColors.sub,
+                  color: UiColors.sub,
                 ),
               ),
             ),
@@ -236,11 +236,11 @@ class _SplashScreenState extends State<SplashScreen> {
               'DAEJIN UNIVERSITY',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: SkyColors.sub,
+                color: UiColors.sub,
                 fontSize: 13,
                 height: 1.4,
                 letterSpacing: 2.16,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/sky_colors.dart';
-import '../../../widgets/sky.dart';
+import '../../../theme/ui_colors.dart';
+import '../../../widgets/app_card.dart';
 import '../cafeteria_colors.dart';
 import '../models/cafeteria_menu.dart';
 
@@ -21,7 +21,7 @@ class SmallMenuCard extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: minHeight),
       padding: const EdgeInsets.all(16),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       // 위(태그·코너·메뉴 구성)와 아래(가격)를 양 끝에 붙여, 옆 카드가 더 길어
       // 높이가 늘어나도 가격은 맨 아래에 온다.
       child: Column(
@@ -53,10 +53,10 @@ class SmallMenuCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: SkyColors.navy,
+                  color: UiColors.ink,
                   fontSize: 17,
                   letterSpacing: -0.4,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   height: 1.2,
                 ),
               ),
@@ -65,7 +65,7 @@ class SmallMenuCard extends StatelessWidget {
               Text(
                 item.dishesText,
                 style: const TextStyle(
-                  color: SkyColors.sub,
+                  color: UiColors.sub,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   height: 1.5,
@@ -77,9 +77,9 @@ class SmallMenuCard extends StatelessWidget {
           Text(
             item.priceText,
             style: const TextStyle(
-              color: SkyColors.navy,
+              color: UiColors.ink,
               fontSize: 16,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               height: 1.2,
             ),
           ),

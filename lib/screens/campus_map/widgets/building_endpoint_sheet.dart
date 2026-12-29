@@ -101,13 +101,13 @@ class _BuildingEndpointSheetState extends State<BuildingEndpointSheet> {
       buttons: [
         _SheetButton(
           label: '출발지',
-          background: AppColors.blueSoft,
-          foreground: AppColors.blue,
+          background: AppColors.greenSoft,
+          foreground: AppColors.green,
           onTap: widget.onSetOrigin,
         ),
         _SheetButton(
           label: '도착지',
-          background: AppColors.blue,
+          background: AppColors.green,
           foreground: Colors.white,
           onTap: widget.onSetDestination,
         ),
@@ -170,7 +170,7 @@ class RouteSummarySheet extends StatelessWidget {
         if (showButton)
           _SheetButton(
             label: '경로 보기',
-            background: show == null ? AppColors.fillDisabled : AppColors.blue,
+            background: show == null ? AppColors.fillDisabled : AppColors.green,
             foreground: show == null ? AppColors.textMuted : Colors.white,
             onTap: show,
           ),
@@ -248,7 +248,7 @@ class _CampusBottomSheet extends StatelessWidget {
                   style: const TextStyle(
                     color: CampusMapColors.buildingName,
                     fontSize: 22,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.4,
                   ),
                 ),
@@ -308,7 +308,7 @@ class _CampusBottomSheet extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
       decoration: const BoxDecoration(
         color: CampusMapColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         boxShadow: CampusMapColors.sheetShadow,
       ),
       child: Column(
@@ -377,7 +377,7 @@ class _SheetButton extends StatelessWidget {
 
 /// 건물 시트의 강의실 목록 — 층마다 "N층" 제목 아래 "번호 · 이름" 줄.
 /// 시트 높이가 정한 칸 안에서 스크롤한다. [highlightedCodes]에 든 강의실은
-/// 층 목록에서 빼서 맨 위 "찾는 강의실" 칸에 파란 바탕으로 따로 보여 준다
+/// 층 목록에서 빼서 맨 위 "찾는 강의실" 칸에 초록 바탕으로 따로 보여 준다
 /// (사용자 결정, 2026-12-10).
 class _RoomList extends StatelessWidget {
   const _RoomList({required this.rooms, this.highlightedCodes = const {}});
@@ -421,7 +421,7 @@ class _RoomList extends StatelessWidget {
       key: const ValueKey('building-room-list'),
       decoration: BoxDecoration(
         color: AppColors.fill,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: ListView(
         // 줄마다 좌우 8을 두어(찾는 강의실 바탕이 들어갈 자리) 글자 위치는
@@ -429,7 +429,7 @@ class _RoomList extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(6, 4, 6, 10),
         children: [
           if (found.isNotEmpty) ...[
-            _sectionTitle('찾는 강의실', color: AppColors.blue),
+            _sectionTitle('찾는 강의실', color: AppColors.green),
             for (final room in found)
               _HighlightedRoomRow(
                 key: ValueKey('highlighted-room-${room.code}'),
@@ -451,7 +451,7 @@ class _RoomList extends StatelessWidget {
   }
 }
 
-/// 찾는 강의실 줄 — 파란 바탕, 파란 굵은 글씨, 오른쪽에 몇 층인지.
+/// 찾는 강의실 줄 — 초록 바탕, 초록 굵은 글씨, 오른쪽에 몇 층인지.
 class _HighlightedRoomRow extends StatelessWidget {
   const _HighlightedRoomRow({
     super.key,
@@ -468,9 +468,9 @@ class _HighlightedRoomRow extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 2),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
       decoration: BoxDecoration(
-        color: AppColors.blueSoft,
+        color: AppColors.greenSoft,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.blueSoftLine),
+        border: Border.all(color: AppColors.greenSoftLine),
       ),
       child: Row(
         children: [
@@ -479,7 +479,7 @@ class _HighlightedRoomRow extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
             decoration: BoxDecoration(
-              color: AppColors.blue,
+              color: AppColors.green,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -487,7 +487,7 @@ class _HighlightedRoomRow extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 11,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -514,9 +514,9 @@ class _RoomRowText extends StatelessWidget {
           child: Text(
             room.code,
             style: TextStyle(
-              color: highlighted ? AppColors.blue : AppColors.textStrong,
+              color: highlighted ? AppColors.green : AppColors.textStrong,
               fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.2,
             ),
           ),
@@ -525,9 +525,9 @@ class _RoomRowText extends StatelessWidget {
           child: Text(
             room.name,
             style: TextStyle(
-              color: highlighted ? AppColors.blueText : AppColors.textBody,
+              color: highlighted ? AppColors.greenText : AppColors.textBody,
               fontSize: 15,
-              fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+              fontWeight: highlighted ? FontWeight.w600 : FontWeight.w500,
               letterSpacing: -0.2,
             ),
           ),

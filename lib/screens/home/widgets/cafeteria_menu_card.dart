@@ -1,16 +1,14 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../../../services/cafeteria_menu_service.dart';
 import '../../../services/service_factory.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/pressable.dart';
 import '../../cafeteria/models/cafeteria_menu.dart';
-import 'home_mini_card.dart';
 
 /// "오늘 점심" 카드. 지금 시각의 끼니([mealAt]: 아침·점심·저녁)
-/// 메뉴를 곁들이(음료·김치 등)를 빼고 한 장에 하나씩([menuPages]) 보여 주고,
-/// 장이 둘 이상이면 [autoSlide]마다 다음 장으로 넘겨 계속 돈다. 저녁이 끝나면
+/// 메뉴를 식당마다 한 줄씩([menuRows]) [maxRows]줄까지 보여 준다. 저녁이 끝나면
 /// ([dinnerEndHour]) 내일 첫 끼니를 보여 준다. 메뉴가 없으면 없다고 알리고, 아직
 /// 불러오는 중이거나 불러오지 못했으면 안내 문구를 보여준다.
 class CafeteriaMenuCard extends StatefulWidget {
@@ -29,8 +27,8 @@ class CafeteriaMenuCard extends StatefulWidget {
   /// 학식을 조회하는 서비스. 테스트에서 가짜로 바꿔 끼우려고 주입할 수 있다.
   final CafeteriaMenuServiceBase? service;
 
-  /// 다음 메뉴 묶음으로 넘어가는 간격.
-  static const autoSlide = Duration(seconds: 3);
+  /// 보여 줄 줄 수. 나머지는 학식 화면에서 본다.
+  static const maxRows = 3;
 
   /// 저녁이 끝나는 시각. 이때부터 오늘 대신 내일 메뉴를 보여 준다.
   static const dinnerEndHour = 18;
@@ -42,9 +40,8 @@ class CafeteriaMenuCard extends StatefulWidget {
   State<CafeteriaMenuCard> createState() => _CafeteriaMenuCardState();
 }
 
-/// 카드 한 장에 보여 줄 것: 식당과 그 식당 대표 메뉴 하나.
-/// 작은 카드에 두 줄로 두 메뉴를 넣으면 긴 이름이 잘려서(…) 한 장에 하나만 둔다.
-typedef LunchPage = ({CafeteriaMenuItem item, List<String> dishes});
+/// 카드 한 줄에 보여 줄 것: 식당과 그 식당의 대표 메뉴 이름.
+typedef MenuRow = ({CafeteriaMenuItem item, String title});
 
 /// 실제 학식 응답에 늘 끼어 있는 음료·김치·장아찌·밥 같은 곁들이.
 /// 홈 카드에서는 빼고 학식 화면에서는 그대로 보여 준다.
@@ -84,14 +81,12 @@ bool _isNotice(CafeteriaMenuItem item) =>
     item.dishes.isNotEmpty &&
     item.dishes.every((d) => d.startsWith('*') && d.endsWith('*'));
 
-/// 식당마다 곁들이를 뺀 메뉴를 한 장에 하나씩 둔다. 다 곁들이면 원래 메뉴를 쓰고,
-/// 메뉴가 없는 식당은 이름만 한 장.
-List<LunchPage> menuPages(List<CafeteriaMenuItem> items) => [
+/// 식당마다 곁들이를 뺀 대표 메뉴를 두 개까지 한 줄에 적는다. 다 곁들이면 원래
+/// 메뉴를 쓰고, 메뉴가 없는 식당은 뺀다.
+List<MenuRow> menuRows(List<CafeteriaMenuItem> items) => [
   for (final item in items)
-    if (item.dishes.isEmpty)
-      (item: item, dishes: const <String>[])
-    else
-      for (final dish in _mainDishes(item.dishes)) (item: item, dishes: [dish]),
+    if (item.dishes.isNotEmpty)
+      (item: item, title: _mainDishes(item.dishes).take(2).join(', ')),
 ];
 
 List<String> _mainDishes(List<String> dishes) {
@@ -104,8 +99,6 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
 
   /// 내일 메뉴. 저녁이 끝난 뒤에만 받는다. 못 받았으면 null.
   DailyCafeteriaMenu? _tomorrowMenu;
-  int _index = 0;
-  Timer? _timer;
 
   /// 메뉴를 다 받지 못한 시각. [CafeteriaMenuCard.retryAfter]가 지나면 다시 받는다.
   DateTime? _failedAt;
@@ -142,32 +135,27 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
   /// 지금 끼니. 홈이 다시 그려질 때 [CafeteriaMenuCard.now]가 바뀌면 따라간다.
   CafeteriaMeal get _meal => mealAt(widget.now);
 
-  List<LunchPage> get _pages {
+  List<MenuRow> get _rows {
     final tomorrowMeal = _tomorrowMeal;
     if (tomorrowMeal != null) {
-      return menuPages(_itemsOf(_tomorrowMenu, tomorrowMeal));
+      return menuRows(_itemsOf(_tomorrowMenu, tomorrowMeal));
     }
     return _isDinnerOver(widget.now)
         ? const []
-        : menuPages(_itemsOf(_menu, _meal));
+        : menuRows(_itemsOf(_menu, _meal));
   }
 
-  /// 보여 줄 메뉴가 없을 때의 큰 글씨와 작은 글씨(null이면 작은 글씨 없음).
+  /// 보여 줄 메뉴가 없을 때의 큰 글씨와 작은 글씨(없으면 null).
   (String, String?) get _emptyText {
     const unknown = '학식을 조회할 수 있어요';
     final menu = _menu;
-    if (menu == null) return ('오늘의 메뉴는\n뭘까요?', unknown);
-    if (_hasNoMeal(menu)) return ('오늘은 학식이\n없어요', null);
+    if (menu == null) return ('오늘의 메뉴는 뭘까요?', unknown);
+    if (_hasNoMeal(menu)) return ('오늘은 학식이 없어요', null);
     if (_isDinnerOver(widget.now)) {
-      return ('오늘 학식은\n끝났어요', _hasNoMeal(_tomorrowMenu) ? null : unknown);
+      return ('오늘 학식은 끝났어요', _hasNoMeal(_tomorrowMenu) ? null : unknown);
     }
-    if (menu.incomplete) return ('오늘의 메뉴는\n뭘까요?', unknown);
-    return ('${_meal.label} 메뉴가\n없어요', '다른 끼니 보러 가기');
-  }
-
-  LunchPage? get _page {
-    final pages = _pages;
-    return pages.isEmpty ? null : pages[_index % pages.length];
+    if (menu.incomplete) return ('오늘의 메뉴는 뭘까요?', unknown);
+    return ('${_meal.label} 메뉴가 없어요', '다른 끼니 보러 가기');
   }
 
   @override
@@ -199,12 +187,6 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
     }
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
   Future<void> _load() async {
     final service = widget.service ?? ServiceFactory.cafeteriaMenu();
     final now = widget.now;
@@ -221,12 +203,6 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
       setState(() {
         _menu = menu;
         _tomorrowMenu = tomorrowMenu;
-        _index = 0;
-      });
-      _timer?.cancel();
-      _timer = Timer.periodic(CafeteriaMenuCard.autoSlide, (_) {
-        // 묶음이 하나뿐이면 다시 그릴 필요가 없다.
-        if (mounted && _pages.length > 1) setState(() => _index++);
       });
     } on CafeteriaMenuException catch (e) {
       // 홈 카드는 조용히 안내 문구로 남기고, 원인만 로그로 남긴다.
@@ -249,86 +225,81 @@ class _CafeteriaMenuCardState extends State<CafeteriaMenuCard> {
 
   @override
   Widget build(BuildContext context) {
-    final page = _page;
-    final item = page?.item;
+    final rows = _rows.take(CafeteriaMenuCard.maxRows).toList();
     final tomorrowMeal = _tomorrowMeal;
-    final (emptyTitle, emptyFooter) = _emptyText;
-    final title = page == null ? emptyTitle : page.dishes.join('\n');
+    final (emptyTitle, emptyDetail) = _emptyText;
     final label = tomorrowMeal != null
         ? '내일 ${tomorrowMeal.label}'
         : _isDinnerOver(widget.now)
         ? '오늘 학식'
         : '오늘 ${_meal.label}';
-    final titleText = Text(
-      title,
-      maxLines: page == null ? null : 2,
-      overflow: page == null ? null : TextOverflow.ellipsis,
-      style: const TextStyle(
-        color: SkyColors.navy,
-        fontSize: 18,
-        height: 1.35,
-        letterSpacing: -0.54,
-        fontWeight: FontWeight.w800,
-      ),
-    );
-    // 메뉴 묶음이 바뀔 때 카드 내용을 서서히 바꿔 보여 준다.
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 350),
-      child: HomeMiniCard(
-        key: ValueKey('$label-${_pages.isEmpty ? 0 : _index % _pages.length}'),
-        onTap: () =>
-            widget.onTap(tomorrowMeal != null ? _tomorrow : widget.now),
-        footer: Column(
+    return Pressable(
+      onTap: () => widget.onTap(tomorrowMeal != null ? _tomorrow : widget.now),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 줄을 나눠 적은 안내 문구는 글자를 키워도 줄이 더 접히지 않게, 폭을
-            // 넘으면 줄여서 보여 준다.
-            page == null
-                ? FittedBox(fit: BoxFit.scaleDown, child: titleText)
-                : titleText,
-            const SizedBox(height: 2),
-            if (item == null)
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(emptyFooter ?? '', style: HomeMiniCard.subStyle),
-              )
-            else
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      item.restaurant,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: HomeMiniCard.subStyle,
-                    ),
-                  ),
-                  if (item.price != null) ...[
-                    const SizedBox(width: 4),
-                    Text(item.priceText, style: HomeMiniCard.subStyle),
-                  ],
-                ],
-              ),
+            Row(
+              children: [
+                Expanded(child: Text(label, style: cardTitleStyle)),
+                const Text('메뉴 전체', style: rowSubStyle),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: UiColors.sub,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (rows.isEmpty) ...[
+              Text(emptyTitle, style: rowTitleStyle),
+              if (emptyDetail != null) Text(emptyDetail, style: rowSubStyle),
+            ] else
+              for (final (i, row) in rows.indexed) ...[
+                if (i > 0) const SizedBox(height: 12),
+                _MenuRow(row: row),
+              ],
           ],
         ),
-        children: [
-          Text(label, style: HomeMiniCard.labelStyle),
-          const SizedBox(height: 10),
-          Container(
-            width: 48,
-            height: 48,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.restaurant_rounded,
-              size: 24,
-              color: SkyColors.blue,
-            ),
-          ),
-        ],
       ),
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.row});
+
+  final MenuRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                row.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: rowTitleStyle,
+              ),
+              Text(
+                row.item.restaurant,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: rowSubStyle,
+              ),
+            ],
+          ),
+        ),
+        if (row.item.price != null) ...[
+          const SizedBox(width: 12),
+          Text(row.item.priceText, style: rowTitleStyle),
+        ],
+      ],
     );
   }
 }

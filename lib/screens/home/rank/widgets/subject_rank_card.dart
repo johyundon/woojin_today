@@ -37,7 +37,7 @@ class _SubjectRankCardState extends State<SubjectRankCard> {
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +49,7 @@ class _SubjectRankCardState extends State<SubjectRankCard> {
                 style: TextStyle(
                   color: AppColors.ink,
                   fontSize: 15,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const Spacer(),
@@ -64,7 +64,7 @@ class _SubjectRankCardState extends State<SubjectRankCard> {
                       style: const TextStyle(
                         color: AppColors.ink,
                         fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -86,7 +86,7 @@ class _SubjectRow extends StatelessWidget {
 
   Color get _badgeColor {
     if (subject.grade.startsWith('A')) {
-      return subject.grade == 'A+' ? AppColors.lime : const Color(0xFFDCE6FB);
+      return subject.grade == 'A+' ? AppColors.lime : const Color(0xFFE6F4EE);
     }
     return AppColors.blushPink;
   }
@@ -109,7 +109,7 @@ class _SubjectRow extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.ink,
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -126,7 +126,7 @@ class _SubjectRow extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.ink,
                 fontSize: 11,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -137,7 +137,7 @@ class _SubjectRow extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: fill,
                 minHeight: 8,
-                backgroundColor: const Color(0xFFE1E8FA),
+                backgroundColor: const Color(0xFFECEEF1),
                 color: AppColors.cobalt,
               ),
             ),
@@ -151,7 +151,7 @@ class _SubjectRow extends StatelessWidget {
                 style: const TextStyle(
                   color: AppColors.ink,
                   fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
                 children: [
                   TextSpan(

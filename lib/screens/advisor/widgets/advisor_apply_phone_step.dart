@@ -120,7 +120,7 @@ class _PhoneBox extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.blue, width: 2),
+          borderSide: const BorderSide(color: AppColors.green, width: 2),
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

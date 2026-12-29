@@ -59,7 +59,7 @@ class ReceivedFileRow extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.28,
                   ),
                 ),
@@ -83,7 +83,7 @@ class ReceivedFileRow extends StatelessWidget {
             style: const TextStyle(
               color: AppColors.textSub,
               fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(width: 8),
@@ -99,7 +99,7 @@ class ReceivedFileRow extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.download_rounded,
-                color: AppColors.blue,
+                color: AppColors.green,
                 size: 18,
               ),
             ),

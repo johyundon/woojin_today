@@ -5,9 +5,9 @@ import '../../services/mileage_service.dart';
 import '../../services/service_factory.dart';
 import '../../services/twin_client.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/sky_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../widgets/pressable.dart';
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/top_banner.dart';
 import '../../widgets/twin_credentials_form.dart';
 import 'models/mileage_models.dart';
@@ -164,12 +164,12 @@ class _MileageScreenState extends State<MileageScreen> {
     if (studentId == null) return;
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SkyScaffold(
+        builder: (_) => AppScaffold(
           body: SafeArea(
             bottom: false,
             child: Column(
               children: [
-                const SkyPageBar(title: '장학 대상자 확인'),
+                const AppPageBar(title: '장학 대상자 확인'),
                 Expanded(
                   child: MileageScholarshipTab(
                     service: _service,
@@ -186,15 +186,15 @@ class _MileageScreenState extends State<MileageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            const SkyPageBar(title: '마일리지'),
+            const AppPageBar(title: '마일리지'),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.blue,
+                color: AppColors.green,
                 backgroundColor: Colors.white,
                 onRefresh: () => _load(forceRefresh: true),
                 child: ListView(
@@ -219,7 +219,7 @@ class _MileageScreenState extends State<MileageScreen> {
     if (_loading) {
       return const [
         SizedBox(height: 80),
-        Center(child: CircularProgressIndicator(color: AppColors.blue)),
+        Center(child: CircularProgressIndicator(color: AppColors.green)),
       ];
     }
     if (_needCredentials) {
@@ -264,14 +264,14 @@ class _MileageScreenState extends State<MileageScreen> {
               if (history.isNotEmpty)
                 TextSpan(
                   text: '  ${history.length}건',
-                  style: const TextStyle(color: AppColors.blue),
+                  style: const TextStyle(color: AppColors.green),
                 ),
             ],
           ),
           style: const TextStyle(
             color: AppColors.textStrong,
             fontSize: 18,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
@@ -326,7 +326,7 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -335,7 +335,7 @@ class _Message extends StatelessWidget {
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               height: 1.4,
             ),
           ),
@@ -345,7 +345,7 @@ class _Message extends StatelessWidget {
             child: FilledButton(
               onPressed: onRetry,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.blue,
+                backgroundColor: AppColors.green,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
@@ -354,7 +354,7 @@ class _Message extends StatelessWidget {
               ),
               child: const Text(
                 '다시 시도',
-                style: TextStyle(fontWeight: FontWeight.w800),
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -375,7 +375,7 @@ class _ScholarshipCard extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       pressedScale: 0.97,
-      child: const SkyCard(
+      child: const AppCard(
         padding: EdgeInsets.fromLTRB(20, 18, 14, 18),
         child: Row(
           children: [
@@ -383,14 +383,14 @@ class _ScholarshipCard extends StatelessWidget {
               child: Text(
                 '장학 대상자 확인',
                 style: TextStyle(
-                  color: SkyColors.navy,
+                  color: UiColors.ink,
                   fontSize: 17,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.4,
                 ),
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: SkyColors.navy),
+            Icon(Icons.chevron_right_rounded, color: UiColors.ink),
           ],
         ),
       ),

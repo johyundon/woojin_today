@@ -2,7 +2,7 @@
 // 빨간 점이 보인다.
 
 import 'package:daejin_app/screens/home/widgets/home_top_icon_button.dart';
-import 'package:daejin_app/theme/sky_colors.dart';
+import 'package:daejin_app/theme/ui_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +10,7 @@ final _dot = find.byWidgetPredicate(
   (w) =>
       w is Container &&
       w.decoration is BoxDecoration &&
-      (w.decoration! as BoxDecoration).color == SkyColors.red,
+      (w.decoration! as BoxDecoration).color == UiColors.red,
 );
 
 void main() {
@@ -21,7 +21,7 @@ void main() {
         home: Scaffold(
           body: Center(
             child: HomeV7IconButton(
-              asset: HomeV7IconButton.notificationsAsset,
+              icon: HomeV7IconButton.notificationsIcon,
               dot: true,
               onTap: () => taps++,
             ),
@@ -41,10 +41,7 @@ void main() {
   testWidgets('알림이 없으면 빨간 점이 없다', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: HomeV7IconButton(
-          asset: HomeV7IconButton.searchAsset,
-          onTap: () {},
-        ),
+        home: HomeV7IconButton(icon: HomeV7IconButton.searchIcon, onTap: () {}),
       ),
     );
     expect(_dot, findsNothing);

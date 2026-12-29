@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../theme/app_colors.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 
-/// 시간표 상단 두 줄("맑은 하늘"). 첫 줄은 큰 제목, "한 주/오늘" 전환, 연필(과목
+/// 시간표 상단 두 줄. 첫 줄은 큰 제목, "한 주/오늘" 전환, 연필(과목
 /// 추가), 햄버거 메뉴이고, 둘째 줄은 학기 칩과 오늘 수업이 언제 끝나는지다.
 class TimetableTopBar extends StatelessWidget {
   const TimetableTopBar({
@@ -47,12 +47,12 @@ class TimetableTopBar extends StatelessWidget {
     final onTodayOnly = onTodayOnlyChanged;
     final message = this.message;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 12, 4),
+      padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
       child: Column(
         children: [
           Row(
             children: [
-              const Text('시간표', style: skyTitleStyle),
+              const Text('시간표', style: tabTitleStyle),
               const SizedBox(width: 12),
               Expanded(
                 child: onTodayOnly == null
@@ -85,7 +85,7 @@ class TimetableTopBar extends StatelessWidget {
                         width: 22,
                         height: 22,
                         colorFilter: const ColorFilter.mode(
-                          SkyColors.navy,
+                          UiColors.ink,
                           BlendMode.srcIn,
                         ),
                       ),
@@ -102,7 +102,7 @@ class TimetableTopBar extends StatelessWidget {
                   child: Icon(
                     Icons.menu_rounded,
                     size: 24,
-                    color: SkyColors.navy,
+                    color: UiColors.ink,
                   ),
                 ),
               ),
@@ -117,8 +117,8 @@ class TimetableTopBar extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(12, 7, 8, 7),
                   decoration: BoxDecoration(
-                    color: const Color(0x99FFFFFF),
-                    borderRadius: BorderRadius.circular(14),
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -126,17 +126,17 @@ class TimetableTopBar extends StatelessWidget {
                       Text(
                         semesterLabel,
                         style: const TextStyle(
-                          color: SkyColors.navy,
+                          color: UiColors.ink,
                           fontSize: 13,
                           height: 1.35,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(width: 2),
                       const Icon(
                         Icons.expand_more_rounded,
                         size: 17,
-                        color: SkyColors.navy,
+                        color: UiColors.ink,
                       ),
                     ],
                   ),
@@ -150,10 +150,10 @@ class TimetableTopBar extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: SkyColors.navy,
-                      fontSize: 15,
-                      letterSpacing: -0.4,
-                      fontWeight: FontWeight.w600,
+                      color: UiColors.sub,
+                      fontSize: 14,
+                      letterSpacing: -0.2,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
@@ -178,8 +178,8 @@ class _WeekTodaySwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0x80FFFFFF),
-        borderRadius: BorderRadius.circular(18),
+        color: const Color(0xFFE6E8EC),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -192,22 +192,22 @@ class _WeekTodaySwitch extends StatelessWidget {
                 onTap: () => onChanged(value),
                 child: Container(
                   constraints: const BoxConstraints(minWidth: 54),
-                  height: 38,
+                  height: 32,
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     color: value == todayOnly
                         ? Colors.white
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(9),
                   ),
                   child: Text(
                     label,
                     style: TextStyle(
-                      color: SkyColors.navy,
-                      fontSize: 14,
+                      color: value == todayOnly ? UiColors.ink : UiColors.sub,
+                      fontSize: 13.5,
                       fontWeight: value == todayOnly
-                          ? FontWeight.w700
+                          ? FontWeight.w600
                           : FontWeight.w500,
                     ),
                   ),
@@ -251,7 +251,7 @@ Future<TimetableMoreAction?> showTimetableMoreSheet(
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -264,7 +264,7 @@ Future<TimetableMoreAction?> showTimetableMoreSheet(
     context: context,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
     builder: (sheetContext) => SafeArea(
       child: Padding(

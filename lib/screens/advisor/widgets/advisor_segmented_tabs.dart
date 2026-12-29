@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
 
-/// "상담 현황" / "상담 신청" 세그먼트 탭탭. 반투명 상자 안에서 선택된
+/// "상담 현황" / "상담 신청" 세그먼트 탭. 회색 상자 안에서 선택된
 /// 쪽만 흰 바탕으로 떠오른다.
 class AdvisorSegmentedTabs extends StatelessWidget {
   const AdvisorSegmentedTabs({
@@ -22,8 +22,8 @@ class AdvisorSegmentedTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: SkyColors.glass,
-        borderRadius: BorderRadius.circular(26),
+        color: const Color(0xFFE6E8EC),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
@@ -32,23 +32,21 @@ class AdvisorSegmentedTabs extends StatelessWidget {
               child: Pressable(
                 onTap: () => onChanged(i),
                 child: Container(
-                  height: 44,
+                  height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: i == selectedIndex
                         ? Colors.white
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(9),
                   ),
                   child: Text(
                     _labels[i],
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: i == selectedIndex
-                          ? SkyColors.navy
-                          : SkyColors.sub,
+                      color: i == selectedIndex ? UiColors.ink : UiColors.sub,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

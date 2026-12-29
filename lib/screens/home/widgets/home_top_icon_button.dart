@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../theme/app_colors.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
 
 /// 홈 화면 상단의 원형 아이콘 버튼(검색/알림). [dot]이 true면 오른쪽 위에 작은
@@ -55,22 +54,22 @@ class HomeTopIconButton extends StatelessWidget {
   }
 }
 
-/// 홈·전체 화면 위쪽의 동그란 반투명 아이콘 버튼(검색/알림, 44×44). [dot]이 true면
+/// 홈·전체 화면 위쪽의 아이콘 버튼(검색/알림, 44×44). [dot]이 true면
 /// 오른쪽 위에 빨간 점을 겹친다. [HomeTopIconButton]은 셔틀 화면 뒤로가기로도
 /// 쓰여서 따로 둔다.
 class HomeV7IconButton extends StatelessWidget {
   const HomeV7IconButton({
     super.key,
-    required this.asset,
+    required this.icon,
     required this.onTap,
     this.dot = false,
     this.semanticLabel,
   });
 
-  static const searchAsset = 'assets/icons/search.svg';
-  static const notificationsAsset = 'assets/icons/notifications.svg';
+  static const searchIcon = Icons.search_rounded;
+  static const notificationsIcon = Icons.notifications_none_rounded;
 
-  final String asset;
+  final IconData icon;
   final VoidCallback onTap;
   final bool dot;
   final String? semanticLabel;
@@ -85,22 +84,11 @@ class HomeV7IconButton extends StatelessWidget {
         child: Container(
           width: 44,
           height: 44,
-          decoration: const BoxDecoration(
-            color: Color(0x99FFFFFF),
-            shape: BoxShape.circle,
-          ),
+          color: Colors.transparent,
           child: Stack(
             alignment: Alignment.center,
             children: [
-              SvgPicture.asset(
-                asset,
-                width: 22,
-                height: 22,
-                colorFilter: const ColorFilter.mode(
-                  SkyColors.navy,
-                  BlendMode.srcIn,
-                ),
-              ),
+              Icon(icon, size: 27, color: UiColors.ink),
               if (dot)
                 Positioned(
                   top: 9,
@@ -109,9 +97,9 @@ class HomeV7IconButton extends StatelessWidget {
                     width: 11,
                     height: 11,
                     decoration: BoxDecoration(
-                      color: SkyColors.red,
+                      color: UiColors.red,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(color: UiColors.background, width: 2),
                     ),
                   ),
                 ),

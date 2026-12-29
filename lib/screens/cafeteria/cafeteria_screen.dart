@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 
 import '../../services/cafeteria_menu_service.dart';
 import '../../services/service_factory.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/sky_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../widgets/pressable.dart';
 import '../../utils/wide_layout.dart';
 import 'models/cafeteria_menu.dart';
@@ -140,13 +140,13 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   @override
   Widget build(BuildContext context) {
     // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SkyPageBar(title: '학식'),
+            const AppPageBar(title: '학식'),
             if (_showLegacyHeader) _buildLegacyHeader(),
             CafeteriaDateStrip(
               selectedDate: _selectedDate,
@@ -169,7 +169,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   Widget _buildBody() {
     if (_loading) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.blue),
+        child: CircularProgressIndicator(color: AppColors.green),
       );
     }
     if (_loadFailed) {
@@ -193,15 +193,15 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
         child: Text(
           isToday ? '오늘은 학식이 없어요!' : '이 날은 학식이 없어요!',
           style: const TextStyle(
-            color: SkyColors.navy,
+            color: UiColors.ink,
             fontSize: 18,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       );
     }
 
-    // 아침·점심·저녁 순서로, 하늘 위에 바로 놓는다.
+    // 아침·점심·저녁 순서로, 바탕 위에 바로 놓는다.
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -244,8 +244,8 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
             child: const Text(
               '다시 시도',
               style: TextStyle(
-                color: AppColors.blue,
-                fontWeight: FontWeight.w800,
+                color: AppColors.green,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -267,10 +267,10 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
             child: Text(
               _sectionTitles[meal]!,
               style: const TextStyle(
-                color: SkyColors.navy,
+                color: UiColors.ink,
                 fontSize: 20,
                 letterSpacing: -0.6,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -340,7 +340,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.blueSoft,
+                color: AppColors.greenSoft,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -348,9 +348,9 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: AppColors.blue,
+                  color: AppColors.green,
                   fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   height: 1.4,
                 ),
               ),
@@ -362,7 +362,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
             style: TextStyle(
               color: AppColors.textStrong,
               fontSize: 26,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               height: 1.4,
               letterSpacing: -1.04,
             ),

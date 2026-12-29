@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../theme/app_colors.dart';
-import '../../../../theme/sky_colors.dart';
+import '../../../../theme/ui_colors.dart';
 import '../models/department_rank.dart';
 import 'rank_hero_card.dart';
 
@@ -9,16 +9,16 @@ import 'rank_hero_card.dart';
 const _scholarshipTopPercent = 20;
 
 /// "내 평점" 카드 바탕과 제목색.
-const _gpaCardBackground = SkyColors.glass;
-const _gpaCardLabel = SkyColors.sub;
+const _gpaCardBackground = UiColors.card;
+const _gpaCardLabel = UiColors.sub;
 
 /// "장학" 카드 바탕 oklch(0.96 0.05 75)과 제목색 rgb(194, 65, 12).
 const _scholarshipCardBackground = Color(0xFFFFEECD);
 const _scholarshipCardLabel = Color(0xFFC2410C);
 
 /// 카드 안 큰 값과 보조 글자.
-const _cardValue = SkyColors.navy;
-const _cardSub = SkyColors.sub;
+const _cardValue = UiColors.ink;
+const _cardSub = UiColors.sub;
 
 /// 나란히 놓이는 "내 평점" / "장학"(연노랑) 카드 두 장.
 ///
@@ -61,7 +61,7 @@ class RankSummaryCards extends StatelessWidget {
                         style: const TextStyle(
                           color: _cardValue,
                           fontSize: 26,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           height: 1.4,
                           letterSpacing: -1.17,
                         ),
@@ -72,7 +72,7 @@ class RankSummaryCards extends StatelessWidget {
                         style: TextStyle(
                           color: _cardSub,
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -88,7 +88,7 @@ class RankSummaryCards extends StatelessWidget {
                       style: const TextStyle(
                         color: AppColors.textBody,
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -113,7 +113,7 @@ class RankSummaryCards extends StatelessWidget {
                       style: const TextStyle(
                         color: _cardValue,
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         height: 1.4,
                         letterSpacing: -0.45,
                       ),
@@ -124,7 +124,7 @@ class RankSummaryCards extends StatelessWidget {
                       style: TextStyle(
                         color: _cardSub,
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -159,8 +159,7 @@ class _SummaryCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: SkyColors.glassLine),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +173,7 @@ class _SummaryCard extends StatelessWidget {
                 style: TextStyle(
                   color: labelColor,
                   fontSize: 14,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

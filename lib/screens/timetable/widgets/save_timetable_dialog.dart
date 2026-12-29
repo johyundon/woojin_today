@@ -47,7 +47,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
@@ -60,7 +60,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
               style: TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.54,
                 height: 1.4,
               ),
@@ -82,7 +82,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
               style: TextStyle(
                 color: AppColors.textBody,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 height: 1.4,
               ),
             ),
@@ -90,7 +90,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
             TextField(
               controller: _controller,
               autofocus: true,
-              cursorColor: AppColors.blue,
+              cursorColor: AppColors.green,
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
@@ -110,12 +110,15 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
                   vertical: 18,
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: AppColors.blue, width: 2),
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: AppColors.green,
+                    width: 2,
+                  ),
                 ),
               ),
               onSubmitted: (_) => _confirm(),
@@ -141,7 +144,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
                     textStyle: const TextStyle(
                       color: AppColors.textStrong,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                     onTap: () => Navigator.of(context).pop(),
                   ),
@@ -150,11 +153,11 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
                 Expanded(
                   child: _button(
                     label: '확인',
-                    background: AppColors.blue,
+                    background: AppColors.green,
                     textStyle: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                     onTap: _confirm,
                   ),
@@ -181,7 +184,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(label, style: textStyle),
       ),

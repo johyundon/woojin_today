@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../theme/sky_colors.dart';
-import '../../../utils/text_scale.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 import '../models/calendar_event.dart';
 import 'ringing_bell.dart';
 
-/// 일정 한 줄: 왼쪽에 남은 날("D-2"), 가운데에 제목과 날짜(장소가 있으면 장소),
-/// 오른쪽에 알림 종. 카드를 누르면 상세 팝업이 열리고, 종을 누르면 알림 설정 창이
-/// 열린다(일정 화면이 처리).
+/// 일정 한 줄: 제목과 날짜(장소가 있으면 장소), 남은 날("D-2"), 알림 종. 줄을
+/// 누르면 상세 팝업이 열리고, 종을 누르면 알림 설정 창이 열린다(일정 화면이 처리).
+/// 바탕 카드는 쓰는 쪽에서 깐다.
 class EventRow extends StatelessWidget {
   const EventRow({
     required this.event,
@@ -30,7 +29,7 @@ class EventRow extends StatelessWidget {
   /// 카드를 눌렀을 때(상세 팝업 열기).
   final VoidCallback onTap;
 
-  /// 가장 가까운 일정이면 true. 흰 카드에 남은 날을 빨갛게 적는다.
+  /// 가장 가까운 일정이면 true. 남은 날을 빨갛게 적는다.
   final bool highlight;
 
   /// "지금"(테스트에서 고정할 수 있게). null이면 실제 현재 시각.
@@ -72,30 +71,12 @@ class EventRow extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       pressedOpacity: 0.75,
-      child: SkyCard(
-        solid: highlight,
-        radius: 24,
-        padding: const EdgeInsets.fromLTRB(18, 14, 8, 14),
+      child: Container(
+        // 빈 곳도 눌리게 투명 바탕을 깐다.
+        color: Colors.transparent,
+        padding: const EdgeInsets.fromLTRB(18, 12, 6, 12),
         child: Row(
           children: [
-            SizedBox(
-              width: 60 * textGrowth(context),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  _dday,
-                  style: TextStyle(
-                    color: highlight ? SkyColors.red : SkyColors.navy,
-                    fontSize: 24,
-                    height: 1.2,
-                    letterSpacing: -1,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,21 +85,15 @@ class EventRow extends StatelessWidget {
                     event.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: SkyColors.navy,
-                      fontSize: 17,
-                      height: 1.3,
-                      letterSpacing: -0.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: rowTitleStyle,
                   ),
                   const SizedBox(height: 2),
                   Row(
                     children: [
                       // 달력에서 고른 일정 색.
                       Container(
-                        width: 8,
-                        height: 8,
+                        width: 7,
+                        height: 7,
                         margin: const EdgeInsets.only(right: 6),
                         decoration: BoxDecoration(
                           color: event.color,
@@ -130,13 +105,7 @@ class EventRow extends StatelessWidget {
                           _subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: SkyColors.sub,
-                            fontSize: 14,
-                            height: 1.4,
-                            letterSpacing: -0.3,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: rowSubStyle,
                         ),
                       ),
                     ],
@@ -151,6 +120,8 @@ class EventRow extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: 10),
+            DdayTag(label: _dday, due: highlight),
             Pressable(
               onTap: () => onReminderToggled(!event.hasReminder),
               pressedScale: 0.88,
@@ -165,9 +136,9 @@ class EventRow extends StatelessWidget {
                 alignment: Alignment.center,
                 child: RingingBell(
                   active: event.hasReminder,
-                  size: 24,
-                  activeColor: SkyColors.blue,
-                  inactiveColor: SkyColors.navy,
+                  size: 22,
+                  activeColor: UiColors.green,
+                  inactiveColor: UiColors.navOff,
                 ),
               ),
             ),
@@ -201,7 +172,7 @@ class _NextReminderChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFFE3EFFF),
+        color: const Color(0xFFE6F4EE),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
@@ -210,15 +181,15 @@ class _NextReminderChip extends StatelessWidget {
           const Icon(
             Icons.notifications_rounded,
             size: 11,
-            color: SkyColors.blue,
+            color: UiColors.green,
           ),
           const SizedBox(width: 3),
           Text(
             _text,
             style: const TextStyle(
-              color: SkyColors.blue,
+              color: UiColors.green,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

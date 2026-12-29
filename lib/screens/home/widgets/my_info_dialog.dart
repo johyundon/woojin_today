@@ -39,7 +39,7 @@ class MyInfoDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: colors.cardSurface,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -49,15 +49,15 @@ class MyInfoDialog extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.blueSoft,
+                color: AppColors.greenSoft,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Text(
                 '내 정보',
                 style: TextStyle(
-                  color: AppColors.blueText,
+                  color: AppColors.greenText,
                   fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -70,8 +70,8 @@ class MyInfoDialog extends StatelessWidget {
                 onTap: () => Navigator.of(context).pop(),
                 pressedScale: 0.96,
                 child: Material(
-                  color: AppColors.blue,
-                  borderRadius: BorderRadius.circular(16),
+                  color: AppColors.green,
+                  borderRadius: BorderRadius.circular(12),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 15),
                     child: Text(
@@ -80,7 +80,7 @@ class MyInfoDialog extends StatelessWidget {
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -105,7 +105,7 @@ class MyInfoDialog extends StatelessWidget {
               height: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: AppColors.blue,
+                color: AppColors.green,
               ),
             ),
           ),
@@ -129,7 +129,7 @@ class MyInfoDialog extends StatelessWidget {
             height: 56,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: AppColors.blue,
+              color: AppColors.green,
               shape: BoxShape.circle,
             ),
             child: hasName
@@ -138,7 +138,7 @@ class MyInfoDialog extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 24,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   )
                 : const Icon(Icons.person, color: Colors.white, size: 28),
@@ -152,7 +152,7 @@ class MyInfoDialog extends StatelessWidget {
               style: TextStyle(
                 color: colors.textPrimary,
                 fontSize: 24,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -198,7 +198,7 @@ class MyInfoDialog extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.fill,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
@@ -218,7 +218,7 @@ class MyInfoDialog extends StatelessWidget {
                 style: TextStyle(
                   color: colors.textPrimary,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   height: 1.4,
                 ),
               ),
@@ -244,7 +244,7 @@ class MyInfoDialog extends StatelessWidget {
   }
 }
 
-/// 오류 안내 아래의 복구 버튼(연한 파랑). 텍스트 버튼 대신 눈에 띄게 보여준다.
+/// 오류 안내 아래의 복구 버튼(옅은 초록). 텍스트 버튼 대신 눈에 띄게 보여준다.
 class _ActionButton extends StatelessWidget {
   const _ActionButton({required this.label, required this.onTap});
 
@@ -259,17 +259,17 @@ class _ActionButton extends StatelessWidget {
         onTap: onTap,
         pressedScale: 0.96,
         child: Material(
-          color: AppColors.blueSoft,
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.greenSoft,
+          borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Text(
               label,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: AppColors.blueText,
+                color: AppColors.greenText,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),

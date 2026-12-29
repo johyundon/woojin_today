@@ -26,7 +26,7 @@ Future<EventDetailAction?> showEventDetailSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) =>
         _EventDetailBody(event: event, onReminderTap: onReminderTap),
@@ -98,15 +98,15 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: AppColors.blueSoft,
+                color: AppColors.greenSoft,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 event.label,
                 style: const TextStyle(
-                  color: AppColors.blueText,
+                  color: AppColors.greenText,
                   fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -116,7 +116,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 21,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.63,
               ),
             ),
@@ -159,7 +159,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                     style: TextStyle(
                       color: AppColors.textStrong,
                       fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -175,7 +175,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.fill,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Row(
                   children: [
@@ -210,7 +210,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                       background: CalendarColors.deleteSoft,
                       foreground: CalendarColors.deleteRed,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       onPressed: () =>
                           Navigator.of(context).pop(EventDetailAction.delete),
                     ),
@@ -220,10 +220,10 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                     child: _SheetButton(
                       icon: Icons.edit_rounded,
                       label: '수정하기',
-                      background: AppColors.blue,
+                      background: AppColors.green,
                       foreground: Colors.white,
                       fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       onPressed: () =>
                           Navigator.of(context).pop(EventDetailAction.edit),
                     ),
@@ -235,10 +235,10 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                 width: double.infinity,
                 child: _SheetButton(
                   label: '닫기',
-                  background: AppColors.blue,
+                  background: AppColors.green,
                   foreground: Colors.white,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
@@ -282,7 +282,7 @@ class _SheetButton extends StatelessWidget {
     final style = ElevatedButton.styleFrom(
       backgroundColor: background,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     );
     return SizedBox(
       height: 52,
@@ -323,10 +323,10 @@ class _InfoRow extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: AppColors.blueSoft,
+              color: AppColors.greenSoft,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, size: 17, color: AppColors.blueText),
+            child: Icon(icon, size: 17, color: AppColors.greenText),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -347,7 +347,7 @@ class _InfoRow extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

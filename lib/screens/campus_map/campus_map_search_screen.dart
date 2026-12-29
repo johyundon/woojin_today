@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/sky.dart';
-import '../../theme/sky_colors.dart';
+import '../../widgets/app_card.dart';
+import '../../theme/ui_colors.dart';
 
 import '../../services/class_schedule_parser.dart';
 import '../../theme/app_colors.dart';
@@ -164,7 +164,7 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -176,7 +176,7 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                 child: Row(
                   children: [
-                    SkyRoundButton(
+                    AppBarButton(
                       label: '뒤로',
                       onTap: () => Navigator.of(context).pop(),
                     ),
@@ -209,9 +209,9 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
         height: 44,
         padding: const EdgeInsets.only(left: 8, right: 4),
         decoration: BoxDecoration(
-          color: editing ? CampusMapColors.surface : SkyColors.glass,
-          borderRadius: BorderRadius.circular(20),
-          border: editing ? Border.all(color: AppColors.blue, width: 2) : null,
+          color: editing ? CampusMapColors.surface : UiColors.card,
+          borderRadius: BorderRadius.circular(14),
+          border: editing ? Border.all(color: AppColors.green, width: 2) : null,
         ),
         child: Row(
           children: [
@@ -330,8 +330,8 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
       padding: const EdgeInsets.only(left: 16, right: 4),
       decoration: BoxDecoration(
         color: CampusMapColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.blue, width: 2),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.green, width: 2),
       ),
       child: Row(
         children: [
@@ -537,7 +537,7 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// 파란 "오늘 수업 길찾기" 카드.
+/// 초록 "오늘 수업 길찾기" 카드.
 class _NextHopCard extends StatelessWidget {
   const _NextHopCard({
     required this.title,
@@ -557,9 +557,9 @@ class _NextHopCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
         decoration: BoxDecoration(
-          color: AppColors.blueSoft,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.blueSoftLine),
+          color: AppColors.greenSoft,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.greenSoftLine),
         ),
         child: Row(
           children: [
@@ -570,9 +570,9 @@ class _NextHopCard extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      color: AppColors.blueText,
+                      color: AppColors.greenText,
                       fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -590,7 +590,7 @@ class _NextHopCard extends StatelessWidget {
             ),
             const Icon(
               Icons.arrow_forward_rounded,
-              color: AppColors.blue,
+              color: AppColors.green,
               size: 26,
             ),
           ],
@@ -636,7 +636,7 @@ class _PlaceRow extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.textStrong,
                       fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                     ),
                   ),

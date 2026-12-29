@@ -36,7 +36,7 @@ class RouteSheet extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
       decoration: BoxDecoration(
         color: CampusMapColors.surface,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: CampusMapColors.sheetShadow,
       ),
       child: Column(
@@ -64,7 +64,7 @@ class RouteSheet extends StatelessWidget {
                     color: CampusMapColors.buildingName,
                     fontSize: 24,
                     height: 1.3,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.9,
                   ),
                 ),
@@ -76,15 +76,15 @@ class RouteSheet extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.blueSoft,
+                    color: AppColors.greenSoft,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '여유 시간 $spare분',
                     style: const TextStyle(
-                      color: AppColors.blueText,
+                      color: AppColors.greenText,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -119,8 +119,8 @@ class RouteSheet extends StatelessWidget {
             child: Container(
               height: 54,
               decoration: BoxDecoration(
-                color: AppColors.blue,
-                borderRadius: BorderRadius.circular(18),
+                color: AppColors.green,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -130,7 +130,7 @@ class RouteSheet extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 17,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   SizedBox(width: 6),

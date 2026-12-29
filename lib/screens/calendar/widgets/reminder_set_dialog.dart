@@ -35,7 +35,7 @@ Future<void> showReminderSetDialog(
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
         child: Column(
@@ -45,7 +45,7 @@ Future<void> showReminderSetDialog(
               width: 56,
               height: 56,
               decoration: const BoxDecoration(
-                color: AppColors.blueSoft,
+                color: AppColors.greenSoft,
                 shape: BoxShape.circle,
               ),
               // 팝업이 뜨면서 종이 한 번 울린다.
@@ -54,8 +54,8 @@ Future<void> showReminderSetDialog(
                   active: true,
                   playOnStart: true,
                   size: 26,
-                  activeColor: AppColors.blue,
-                  inactiveColor: AppColors.blue,
+                  activeColor: AppColors.green,
+                  inactiveColor: AppColors.green,
                 ),
               ),
             ),
@@ -65,7 +65,7 @@ Future<void> showReminderSetDialog(
               style: TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.51,
               ),
             ),
@@ -88,10 +88,10 @@ Future<void> showReminderSetDialog(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
+                    backgroundColor: AppColors.green,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: const Text(
@@ -99,7 +99,7 @@ Future<void> showReminderSetDialog(
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

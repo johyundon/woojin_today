@@ -25,7 +25,7 @@ class PrivacyNotice extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 1),
-            child: Icon(Icons.lock_rounded, size: 14, color: AppColors.blue),
+            child: Icon(Icons.lock_rounded, size: 14, color: AppColors.green),
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -45,12 +45,12 @@ class PrivacyNotice extends StatelessWidget {
                         // 글 속 위젯은 바깥 글이 이미 키워 주므로 여기서 또 키우지 않는다.
                         textScaler: TextScaler.noScaling,
                         style: TextStyle(
-                          color: AppColors.blueText,
+                          color: AppColors.greenText,
                           fontSize: 12,
                           height: 1.4,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           decoration: TextDecoration.underline,
-                          decorationColor: AppColors.blueText,
+                          decorationColor: AppColors.greenText,
                         ),
                       ),
                     ),
@@ -77,7 +77,7 @@ Future<void> showPrivacyDetailsSheet(BuildContext context) {
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
     builder: (_) => const PrivacyDetailsSheet(),
   );
@@ -120,7 +120,7 @@ class PrivacyDetailsSheet extends StatelessWidget {
                         color: AppColors.textStrong,
                         fontSize: 18,
                         height: 1.4,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     SizedBox(height: 4),
@@ -186,7 +186,7 @@ class PrivacyDetailsSheet extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.blue,
+                      backgroundColor: AppColors.green,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: const StadiumBorder(),
@@ -195,7 +195,7 @@ class PrivacyDetailsSheet extends StatelessWidget {
                       '확인',
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -231,10 +231,10 @@ class _Section extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: const BoxDecoration(
-              color: AppColors.blueSoft,
+              color: AppColors.greenSoft,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 18, color: AppColors.blue),
+            child: Icon(icon, size: 18, color: AppColors.green),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -247,7 +247,7 @@ class _Section extends StatelessWidget {
                     color: AppColors.textStrong,
                     fontSize: 14,
                     height: 1.4,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),

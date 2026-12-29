@@ -8,7 +8,7 @@ import 'sheet_buttons.dart';
 import 'sheet_header.dart';
 
 /// 날짜를 고르는 바텀시트. 캘린더 화면과 같은 월간 격자(일요일 시작, 한국어 요일,
-/// 파란 선택 칸)를 쓰고, 위쪽 화살표로 달을 넘긴다. 저장하면 고른 날짜를, 취소하면
+/// 초록 선택 칸)를 쓰고, 위쪽 화살표로 달을 넘긴다. 저장하면 고른 날짜를, 취소하면
 /// null을 반환한다. 일정 수정 화면의 시작/끝 날짜 칸에서 쓴다.
 ///
 /// [firstDate]·[lastDate]를 주면 그 밖의 날은 흐리게 막고, 그 밖의 달로는 넘어가지
@@ -30,7 +30,7 @@ Future<DateTime?> showDatePickSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) => _DatePickSheet(
       title: title,
@@ -118,7 +118,7 @@ class _DatePickSheetState extends State<_DatePickSheet> {
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 16),
@@ -135,7 +135,7 @@ class _DatePickSheetState extends State<_DatePickSheet> {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -189,7 +189,7 @@ Future<List<DateTime>?> showMultiDatePickSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) => _MultiDatePickSheet(
       title: title,
@@ -316,7 +316,7 @@ class _MultiDatePickSheetState extends State<_MultiDatePickSheet> {
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),
@@ -348,7 +348,7 @@ class _MultiDatePickSheetState extends State<_MultiDatePickSheet> {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -401,7 +401,7 @@ Future<DateTimeRange?> showDateRangePickSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) => _DateRangePickSheet(
       initialStart: initialStart,
@@ -477,16 +477,16 @@ class _DateRangePickSheetState extends State<_DateRangePickSheet> {
             style: TextStyle(
               color: AppColors.textStrong,
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             summary,
             style: TextStyle(
-              color: end == null ? AppColors.blue : AppColors.textSub,
+              color: end == null ? AppColors.green : AppColors.textSub,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 16),
@@ -503,7 +503,7 @@ class _DateRangePickSheetState extends State<_DateRangePickSheet> {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -556,7 +556,7 @@ class _MonthArrow extends StatelessWidget {
           height: 40,
           decoration: BoxDecoration(
             color: AppColors.fill,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: AppColors.textStrong, size: 22),
         ),

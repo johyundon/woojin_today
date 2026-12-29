@@ -5,7 +5,7 @@ import '../../services/service_factory.dart';
 import '../../services/session_cache.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/pressable.dart';
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 import '../campus_map/campus_map_screen.dart';
 import '../campus_map/models/campus_building.dart';
 import '../campus_map/models/room_building.dart';
@@ -163,7 +163,7 @@ class _SearchScreenState extends State<SearchScreen> {
         notices.isEmpty &&
         places.isEmpty &&
         !_noticesLoading;
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -172,7 +172,7 @@ class _SearchScreenState extends State<SearchScreen> {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
               child: Row(
                 children: [
-                  SkyRoundButton(
+                  AppBarButton(
                     label: '뒤로',
                     onTap: () => Navigator.of(context).pop(),
                   ),
@@ -206,6 +206,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           for (final (i, f) in features.indexed)
                             SearchResultRow(
                               icon: f.icon,
+                              iconColor: f.color,
                               title: f.label,
                               subtitle: f.description,
                               showDivider: i < features.length - 1,
@@ -273,7 +274,7 @@ class _SearchScreenState extends State<SearchScreen> {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: AppColors.cardShadow,
       ),
       child: TextField(
@@ -281,7 +282,7 @@ class _SearchScreenState extends State<SearchScreen> {
         autofocus: true,
         textInputAction: TextInputAction.search,
         onChanged: (v) => setState(() => _query = v),
-        cursorColor: AppColors.blue,
+        cursorColor: AppColors.green,
         style: const TextStyle(
           color: AppColors.textStrong,
           fontSize: 16,
@@ -351,7 +352,7 @@ class _EmptyResult extends StatelessWidget {
             ),
             child: const Icon(
               Icons.search_off_rounded,
-              color: AppColors.blue,
+              color: AppColors.green,
               size: 26,
             ),
           ),
@@ -363,7 +364,7 @@ class _EmptyResult extends StatelessWidget {
               color: AppColors.textStrong,
               fontSize: 16,
               height: 1.4,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),
@@ -399,7 +400,7 @@ class _NoticeStatus extends StatelessWidget {
               height: 14,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.blue,
+                color: AppColors.green,
               ),
             )
           else

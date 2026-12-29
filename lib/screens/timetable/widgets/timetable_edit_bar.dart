@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
 import 'timetable_header.dart';
 
@@ -46,7 +46,7 @@ class TimetableEditBar extends StatelessWidget {
             style: TextStyle(
               color: AppColors.textStrong,
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
             ),
           ),
@@ -69,9 +69,9 @@ class TimetableEditBar extends StatelessWidget {
               child: Text(
                 '저장',
                 style: TextStyle(
-                  color: AppColors.blue,
+                  color: AppColors.green,
                   fontSize: 15,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -82,7 +82,7 @@ class TimetableEditBar extends StatelessWidget {
   }
 }
 
-/// 편집 화면 상단 아래 버튼 줄: "내 시간표 불러오기"(반투명 흰색) + "자동 생성"
+/// 편집 화면 상단 아래 버튼 줄: "내 시간표 불러오기"(흰색) + "자동 생성"
 /// (그라데이션 테두리).
 class TimetableEditActions extends StatelessWidget {
   const TimetableEditActions({
@@ -112,7 +112,7 @@ class TimetableEditActions extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: SkyColors.glass,
+                color: UiColors.card,
                 borderRadius: BorderRadius.circular(19),
               ),
               child: loading
@@ -121,15 +121,15 @@ class TimetableEditActions extends StatelessWidget {
                       height: 14,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.blue,
+                        color: AppColors.green,
                       ),
                     )
                   : const Text(
                       '내 시간표 불러오기',
                       style: TextStyle(
-                        color: AppColors.blue,
+                        color: AppColors.green,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
             ),

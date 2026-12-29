@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../services/academic_schedule_service.dart';
 import '../../../services/service_factory.dart';
-import '../../../theme/sky_colors.dart';
 import '../../../utils/weekday_labels.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/pressable.dart';
 import '../../calendar/models/calendar_event.dart';
 import '../../calendar/services/calendar_event_storage.dart';
-import 'home_mini_card.dart';
 
 /// 홈 카드에 보여줄 일정 하나.
 class UpcomingEvent {
@@ -103,7 +103,7 @@ UpcomingEvent? pickUpcomingEvent({
   );
 }
 
-/// 카드의 큰 글씨: "D-3", "오늘", 이미 시작한 여러 날 일정은 "진행 중".
+/// 카드 오른쪽 표시: "D-3", "오늘", 이미 시작한 여러 날 일정은 "진행 중".
 String upcomingEventDday(UpcomingEvent e, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   if (e.start.isAfter(today)) {
@@ -132,7 +132,7 @@ String upcomingEventDate(UpcomingEvent e, DateTime now) {
   return '${e.start.month}월 ${e.start.day}일 $weekday요일';
 }
 
-/// 다가오는 일정 카드. D-day를 크게 보여 준다. 내 일정 → 학사일정 순으로
+/// 다가오는 일정 한 줄짜리 카드. 내 일정 → 학사일정 순으로
 /// 가장 가까운 일정을 보여주고, 없으면 일정을 추가해 보라고 안내한다.
 ///
 /// 학사일정은 이번 달·다음 달을 읽는다. 학사일정 서비스는 받은 목록을 하루 동안
@@ -239,73 +239,50 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
   @override
   Widget build(BuildContext context) {
     final event = _event;
-    if (event == null) {
-      return HomeMiniCard(
-        onTap: widget.onTap,
-        footer: const Text(
-          '눌러서 추가해 보세요',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: HomeMiniCard.subStyle,
-        ),
-        children: const [
-          Text('다가오는 일정', style: HomeMiniCard.labelStyle),
-          SizedBox(height: 12),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              '예정된 일정이\n없어요',
-              style: TextStyle(
-                color: SkyColors.navy,
-                fontSize: 20,
-                height: 1.35,
-                letterSpacing: -0.6,
-                fontWeight: FontWeight.w800,
+    final now = widget.now;
+    final more = event?.more ?? 0;
+    return Pressable(
+      onTap: widget.onTap,
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    event?.title ?? '예정된 일정이 없어요',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: rowTitleStyle,
+                  ),
+                  Text(
+                    event == null
+                        ? '눌러서 추가해 보세요'
+                        : [
+                            upcomingEventDate(event, now),
+                            if (more > 0) '일정 $more개 더 있어요',
+                          ].join(', '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: rowSubStyle,
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
-      );
-    }
-    return HomeMiniCard(
-      onTap: widget.onTap,
-      children: [
-        Text(
-          event.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: HomeMiniCard.labelStyle,
+            if (event != null) ...[
+              const SizedBox(width: 10),
+              DdayTag(
+                label: upcomingEventDday(event, now),
+                due:
+                    event.start.difference(now).inDays < 3 &&
+                    !event.start.isBefore(DateUtils.dateOnly(now)),
+              ),
+            ],
+          ],
         ),
-        const SizedBox(height: 6),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            upcomingEventDday(event, widget.now),
-            maxLines: 1,
-            style: const TextStyle(
-              color: SkyColors.navy,
-              fontSize: 40,
-              height: 1.2,
-              letterSpacing: -2,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          upcomingEventDate(event, widget.now),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: HomeMiniCard.subStyle,
-        ),
-        if (event.more > 0)
-          Text(
-            '일정 ${event.more}개 더 있어요',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: HomeMiniCard.subStyle,
-          ),
-      ],
+      ),
     );
   }
 }

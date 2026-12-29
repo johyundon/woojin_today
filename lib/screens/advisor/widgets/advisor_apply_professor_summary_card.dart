@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 import '../models/advisor_consultation_models.dart';
 
 /// 상담교수 요약 카드(모든 단계에서 항상 보임). 눌러서 "변경"하면
@@ -31,7 +31,7 @@ class AdvisorProfessorSummaryCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -61,15 +61,15 @@ class AdvisorProfessorSummaryCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.blueSoft,
+                color: AppColors.greenSoft,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 searching ? '닫기' : '변경',
                 style: const TextStyle(
-                  color: AppColors.blueText,
+                  color: AppColors.greenText,
                   fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -99,7 +99,7 @@ class _SelectedProfessorLabel extends StatelessWidget {
             height: 14,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: AppColors.blue,
+              color: AppColors.green,
             ),
           ),
           SizedBox(width: 8),
@@ -126,7 +126,7 @@ class _SelectedProfessorLabel extends StatelessWidget {
       style: const TextStyle(
         color: AppColors.textStrong,
         fontSize: 15,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
       ),
     );
     if (professor.isAdvisor) return name;

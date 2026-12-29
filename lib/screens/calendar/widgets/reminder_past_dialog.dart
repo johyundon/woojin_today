@@ -25,7 +25,7 @@ Future<void> showReminderPastDialog(
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
         child: Column(
@@ -35,10 +35,13 @@ Future<void> showReminderPastDialog(
               width: 56,
               height: 56,
               decoration: const BoxDecoration(
-                color: AppColors.blueSoft,
+                color: AppColors.greenSoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.alarm_off_rounded, color: AppColors.blue),
+              child: const Icon(
+                Icons.alarm_off_rounded,
+                color: AppColors.green,
+              ),
             ),
             const SizedBox(height: 14),
             const Text(
@@ -46,7 +49,7 @@ Future<void> showReminderPastDialog(
               style: TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.51,
               ),
             ),
@@ -69,10 +72,10 @@ Future<void> showReminderPastDialog(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
+                    backgroundColor: AppColors.green,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: const Text(
@@ -80,7 +83,7 @@ Future<void> showReminderPastDialog(
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

@@ -17,7 +17,7 @@ class TimetableColors {
   static const Color border = AppColors.line;
   static const Color textPrimary = AppColors.textStrong;
   static const Color textSecondary = AppColors.textSub;
-  static const Color accent = AppColors.blue;
+  static const Color accent = AppColors.green;
   static const Color danger = Color(0xFFFF4D4F);
 
   /// 그리드 가로줄 rgb(232, 234, 238).
@@ -40,11 +40,11 @@ class TimetableColors {
     BoxShadow(color: Color(0x0F000000), offset: Offset(0, -4), blurRadius: 20),
   ];
 
-  /// "자동 생성" 버튼 테두리·아이콘 그라데이션(파랑 → 보라 → 분홍).
+  /// "자동 생성" 버튼 테두리·아이콘 그라데이션(초록 → 청록 → 파랑).
   static const LinearGradient aiGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF0A78E6), Color(0xFF7C5CF0), Color(0xFFD25FE0)],
+    colors: [Color(0xFF0A7A52), Color(0xFF1098AD), Color(0xFF3B5BDB)],
     stops: [0, 0.55, 1],
   );
 
@@ -52,34 +52,29 @@ class TimetableColors {
   static const Color headerButtonText = Color(0xFF3F4558);
 }
 
-/// 강의 블록 색상 팔레트("맑은 하늘"). 하늘색 판 위에서 서로 헷갈리지 않게
-/// 색상을 넓게 벌려 골랐다. 글자색은 [_blockTextColors]에 있다.
+/// 강의 블록 색상 팔레트. 흰 카드 위에서 서로 헷갈리지 않게 색을 넓게 벌려
+/// 골랐다. 글자색은 [_blockTextColors]에 있다.
 const List<Color> timetableBlockPalette = [
-  Color(0xFF0E5FC2), // 파랑
-  Color(0xFFFFD5C2), // 살구
-  Color(0xFFCDEBDD), // 민트
-  Color(0xFFDDD5FF), // 연보라
-  Color(0xFFFFE7A6), // 노랑
-  Color(0xFFFFFFFF), // 흰색
-  Color(0xFFFFC9DA), // 분홍
-  Color(0xFFB5E6EC), // 청록
+  Color(0xFFE3F1EB), // 옅은 초록
+  Color(0xFFFFF0D9), // 살구
+  Color(0xFFE4EAFB), // 옅은 파랑
+  Color(0xFFFBE6E6), // 옅은 빨강
+  Color(0xFFEFEAFB), // 연보라
+  Color(0xFF0A7A52), // 진한 초록
+  Color(0xFFE0F1F5), // 청록
+  Color(0xFFFDE6F0), // 분홍
 ];
 
 final Map<Color, Color> _blockTextColors = {
-  Color(0xFF0E5FC2): Colors.white,
-  Color(0xFFFFD5C2): Color(0xFF6E2A0C),
-  Color(0xFFCDEBDD): Color(0xFF0F4A33),
-  Color(0xFFDDD5FF): Color(0xFF38268A),
-  Color(0xFFFFE7A6): Color(0xFF5A4000),
-  Color(0xFFFFFFFF): Color(0xFF12315E),
-  Color(0xFFFFC9DA): Color(0xFF7A1B40),
-  Color(0xFFB5E6EC): Color(0xFF0B4650),
+  Color(0xFFE3F1EB): Color(0xFF0B4F37),
+  Color(0xFFFFF0D9): Color(0xFF6B4100),
+  Color(0xFFE4EAFB): Color(0xFF24408E),
+  Color(0xFFFBE6E6): Color(0xFF8A2424),
+  Color(0xFFEFEAFB): Color(0xFF4B3594),
+  Color(0xFF0A7A52): Colors.white,
+  Color(0xFFE0F1F5): Color(0xFF0D4F5E),
+  Color(0xFFFDE6F0): Color(0xFF8A1F52),
 };
-
-/// 과목 블록 그림자. 흰 블록이 흰 바탕에서도 보이게 한다.
-const List<BoxShadow> courseBlockShadow = [
-  BoxShadow(color: Color(0x262B5C9A), offset: Offset(0, 2), blurRadius: 6),
-];
 
 /// 한 시간표 안의 과목마다 색을 정한다. 같은 과목은 되도록 늘 같은 색이 되게 키
 /// 해시로 고르되, 이미 다른 과목이 쓴 색이면 남은 색 중 다음 것을 준다(과목이
@@ -123,18 +118,18 @@ class AiRecommendColors {
   AiRecommendColors._();
 
   /// 진행바의 아직 안 간 칸 rgb(209, 213, 219).
-  static const Color progressTrack = Color(0x80FFFFFF);
+  static const Color progressTrack = Color(0xFFD9DDE2);
 
-  /// 슬라이더 손잡이 그림자(파랑 28% 아래로 3 번짐 8 + 검정 16% 아래로 1 번짐 3).
+  /// 슬라이더 손잡이 그림자(검정 12% 아래로 3 번짐 8 + 16% 아래로 1 번짐 3).
   static const List<BoxShadow> thumbShadow = [
-    BoxShadow(color: Color(0x470A78E6), offset: Offset(0, 3), blurRadius: 8),
+    BoxShadow(color: Color(0x1F000000), offset: Offset(0, 3), blurRadius: 8),
     BoxShadow(color: Color(0x29000000), offset: Offset(0, 1), blurRadius: 3),
   ];
 
-  /// "이 시간표 할래요" 버튼 그라데이션 rgb(43, 140, 240) → rgb(10, 120, 230).
+  /// "이 시간표 할래요" 버튼 색(한 가지 초록).
   static const LinearGradient confirmGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF2B8CF0), Color(0xFF0A78E6)],
+    colors: [AppColors.green, AppColors.green],
   );
 }

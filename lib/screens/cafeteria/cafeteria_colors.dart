@@ -8,12 +8,12 @@ import 'models/cafeteria_menu.dart';
 class CafeteriaColors {
   CafeteriaColors._();
 
-  /// 메뉴 카드 식당 태그의 (바탕, 글자) 색. 식당마다 다르게 — 학생식당 파랑,
+  /// 메뉴 카드 식당 태그의 (바탕, 글자) 색. 식당마다 다르게 — 학생식당 초록,
   /// 생활관식당 주황, 교직원식당 초록(디자인 "Tag").
   static (Color, Color) tagColors(CafeteriaVenue venue) => switch (venue) {
     CafeteriaVenue.dorm => (const Color(0xFFFFE9D6), const Color(0xFF9A4300)),
     CafeteriaVenue.staff => (const Color(0xFFD6F3E6), const Color(0xFF066049)),
     CafeteriaVenue.student ||
-    CafeteriaVenue.cafe => (AppColors.blueSoft, AppColors.blueText),
+    CafeteriaVenue.cafe => (AppColors.greenSoft, AppColors.greenText),
   };
 }

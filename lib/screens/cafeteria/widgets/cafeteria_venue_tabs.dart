@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../models/cafeteria_menu.dart';
 
 /// 전체/학생식당/생활관식당/교직원식당 탭. [selected]가 null이면 "전체"다. 선택한 탭은
-/// 남색 바탕에 흰 글자, 나머지는 반투명 흰색.
+/// 진한 색 바탕에 흰 글자, 나머지는 흰색.
 class CafeteriaVenueTabs extends StatelessWidget {
   const CafeteriaVenueTabs({
     required this.selected,
@@ -44,15 +44,15 @@ class CafeteriaVenueTabs extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? SkyColors.navy : SkyColors.glass,
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected ? UiColors.ink : UiColors.card,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : SkyColors.navy,
+            color: isSelected ? Colors.white : UiColors.ink,
             fontSize: 14,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w600,
             height: 1.2,
           ),
         ),

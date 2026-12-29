@@ -57,7 +57,7 @@ class WeatherIndicator extends StatelessWidget {
             style: TextStyle(
               color: colors.textPrimary,
               fontSize: 14,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

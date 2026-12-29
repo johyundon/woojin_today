@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../services/notice_service.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 import '../../mileage/widgets/mileage_target_confirm_dialog.dart';
 import '../models/notice_item.dart';
 import '../notice_detail_screen.dart';
@@ -46,8 +46,8 @@ class NoticeListCard extends StatelessWidget {
   final String? matchSnippet;
 
   /// 새 글 점과 꺼진 북마크 아이콘.
-  static const _unreadDot = SkyColors.red;
-  static const _bookmarkOff = SkyColors.navOff;
+  static const _unreadDot = UiColors.red;
+  static const _bookmarkOff = UiColors.navOff;
 
   /// "2026.10.08" → "10.08".
   String get _shortDate {
@@ -79,7 +79,7 @@ class NoticeListCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         // 안 읽은 새 글만 흰 카드로 도드라지게 한다.
-        decoration: skyGlass(solid: unread),
+        decoration: appCardBox(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -118,7 +118,7 @@ class NoticeListCard extends StatelessWidget {
                                 : Icons.bookmark_border_rounded,
                             key: ValueKey(bookmarked),
                             size: 22,
-                            color: bookmarked ? AppColors.blue : _bookmarkOff,
+                            color: bookmarked ? AppColors.green : _bookmarkOff,
                           ),
                         ),
                       ),
@@ -134,7 +134,7 @@ class NoticeListCard extends StatelessWidget {
                 color: AppColors.textStrong,
                 fontSize: 17,
                 height: 1.4,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.3,
               ),
             ),
@@ -156,7 +156,7 @@ class NoticeListCard extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.blueSoft,
+                  color: AppColors.greenSoft,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text.rich(
@@ -165,8 +165,8 @@ class NoticeListCard extends StatelessWidget {
                       const TextSpan(
                         text: '본문  ',
                         style: TextStyle(
-                          color: AppColors.blue,
-                          fontWeight: FontWeight.w800,
+                          color: AppColors.green,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       TextSpan(text: matchSnippet),

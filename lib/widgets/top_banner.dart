@@ -116,7 +116,7 @@ class _TopBannerState extends State<_TopBanner>
                 padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.line),
                   boxShadow: const [
                     BoxShadow(
@@ -133,7 +133,7 @@ class _TopBannerState extends State<_TopBanner>
                         width: 40,
                         height: 40,
                         decoration: const BoxDecoration(
-                          color: AppColors.blue,
+                          color: AppColors.green,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(icon, color: Colors.white, size: 20),
@@ -151,7 +151,7 @@ class _TopBannerState extends State<_TopBanner>
                             style: const TextStyle(
                               color: AppColors.textStrong,
                               fontSize: 14,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 2),

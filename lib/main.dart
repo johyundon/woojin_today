@@ -57,7 +57,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: '우진이의 하루',
       debugShowCheckedModeBanner: false,
-      // v7: 밝은 바탕에 파랑 포인트. 화면마다 색을 직접 정해 두었고, 테마는
+      // v7: 밝은 바탕에 초록 포인트. 화면마다 색을 직접 정해 두었고, 테마는
       // 따로 정하지 않은 글자·입력칸·팝업·글자 선택 손잡이의 기본값을 맞춘다.
       theme: ThemeData(
         useMaterial3: true,
@@ -65,15 +65,15 @@ class MyApp extends StatelessWidget {
         fontFamily: 'Pretendard',
         scaffoldBackgroundColor: AppColors.canvas,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.blue,
+          seedColor: AppColors.green,
           brightness: Brightness.light,
-          primary: AppColors.blue,
+          primary: AppColors.green,
           surface: Colors.white,
           onSurface: AppColors.textStrong,
         ),
         textSelectionTheme: const TextSelectionThemeData(
-          cursorColor: AppColors.blue,
-          selectionHandleColor: AppColors.blue,
+          cursorColor: AppColors.green,
+          selectionHandleColor: AppColors.green,
         ),
         dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
         bottomSheetTheme: const BottomSheetThemeData(

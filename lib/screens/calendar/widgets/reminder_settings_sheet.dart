@@ -31,7 +31,7 @@ Future<({List<int> days, TimeOfDay? time})?> showReminderSettingsSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) =>
         _ReminderSettingsBody(event: event, now: now ?? DateTime.now()),
@@ -187,7 +187,7 @@ class _ReminderSettingsBodyState extends State<_ReminderSettingsBody> {
             style: TextStyle(
               color: AppColors.textStrong,
               fontSize: 19,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),
@@ -219,7 +219,7 @@ class _ReminderSettingsBodyState extends State<_ReminderSettingsBody> {
           Container(
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.fill, width: 1.5),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(14),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -308,7 +308,7 @@ class _DayRow extends StatelessWidget {
         onTap: onTap,
         pressedScale: 0.98,
         child: Container(
-          color: selected ? AppColors.blueSoft : Colors.white,
+          color: selected ? AppColors.greenSoft : Colors.white,
           padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
           child: Row(
             children: [
@@ -317,9 +317,11 @@ class _DayRow extends StatelessWidget {
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: selected ? AppColors.blueText : AppColors.textStrong,
+                    color: selected
+                        ? AppColors.greenText
+                        : AppColors.textStrong,
                     fontSize: 15,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -361,7 +363,7 @@ class _DayRow extends StatelessWidget {
   }
 }
 
-/// 오른쪽 체크 동그라미(켜짐: 파란 원 + 체크, 꺼짐: 회색 테두리).
+/// 오른쪽 체크 동그라미(켜짐: 초록 원 + 체크, 꺼짐: 회색 테두리).
 class _CheckDot extends StatelessWidget {
   const _CheckDot({required this.selected});
 
@@ -375,9 +377,9 @@ class _CheckDot extends StatelessWidget {
       height: 24,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: selected ? AppColors.blue : Colors.white,
+        color: selected ? AppColors.green : Colors.white,
         border: Border.all(
-          color: selected ? AppColors.blue : AppColors.textMuted,
+          color: selected ? AppColors.green : AppColors.textMuted,
           width: 1.5,
         ),
       ),
@@ -404,14 +406,14 @@ class _AddDateRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: const Row(
           children: [
-            Icon(Icons.add_rounded, size: 20, color: AppColors.blueText),
+            Icon(Icons.add_rounded, size: 20, color: AppColors.greenText),
             SizedBox(width: 6),
             Text(
               '날짜 추가',
               style: TextStyle(
-                color: AppColors.blueText,
+                color: AppColors.greenText,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             Spacer(),
@@ -453,14 +455,14 @@ class _TimeRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
         decoration: BoxDecoration(
           color: AppColors.fill,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           children: [
             const Icon(
               Icons.schedule_rounded,
               size: 20,
-              color: AppColors.blueText,
+              color: AppColors.greenText,
             ),
             const SizedBox(width: 8),
             const Text(
@@ -468,16 +470,16 @@ class _TimeRow extends StatelessWidget {
               style: TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const Spacer(),
             Text(
               text,
               style: const TextStyle(
-                color: AppColors.blueText,
+                color: AppColors.greenText,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(width: 2),

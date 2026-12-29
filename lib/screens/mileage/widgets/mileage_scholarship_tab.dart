@@ -59,7 +59,7 @@ class _MileageScholarshipTabState extends State<MileageScholarshipTab> {
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      color: AppColors.blue,
+      color: AppColors.green,
       backgroundColor: Colors.white,
       onRefresh: _refresh,
       child: FutureBuilder<List<NoticeItem>>(
@@ -70,7 +70,7 @@ class _MileageScholarshipTabState extends State<MileageScholarshipTab> {
             child = const Padding(
               padding: EdgeInsets.only(top: 80),
               child: Center(
-                child: CircularProgressIndicator(color: AppColors.blue),
+                child: CircularProgressIndicator(color: AppColors.green),
               ),
             );
           } else if (snapshot.hasError) {

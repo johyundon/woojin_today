@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 
 /// 진행 막대의 아직 안 간 칸, 입력칸 테두리(포커스 없을 때).
 const Color advisorFieldBorder = AppColors.checkLine;
@@ -11,7 +11,7 @@ const Color advisorFieldBorder = AppColors.checkLine;
 const Color advisorFieldBackground = Colors.white;
 
 /// "상담 신청" 탭의 단계 카드들이 공통으로 쓰는 뼈대 위젯 모음(흰 카드,
-/// 진행 점, 단계 헤더, 파란 주 버튼, 이전/다음 버튼이 달린 입력형 단계).
+/// 진행 점, 단계 헤더, 초록 주 버튼, 이전/다음 버튼이 달린 입력형 단계).
 class AdvisorApplyCard extends StatelessWidget {
   const AdvisorApplyCard({super.key, required this.children});
 
@@ -22,7 +22,7 @@ class AdvisorApplyCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-      decoration: skyGlass(solid: true),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: children,
@@ -45,9 +45,9 @@ class AdvisorApplyPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // v7 시안: 켜졌을 때는 파랑(모서리 16·그림자), 꺼졌을 때는 옅은 회색
+    // v7 시안: 켜졌을 때는 초록(모서리 16·그림자), 꺼졌을 때는 옅은 회색
     // (모서리 12·그림자 없음·글자 15/800).
-    final radius = BorderRadius.circular(20);
+    final radius = BorderRadius.circular(14);
     return Container(
       width: double.infinity,
       height: 56,
@@ -61,7 +61,7 @@ class AdvisorApplyPrimaryButton extends StatelessWidget {
         child: ElevatedButton(
           onPressed: enabled ? onTap : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.blue,
+            backgroundColor: AppColors.green,
             foregroundColor: Colors.white,
             disabledBackgroundColor: AppColors.fillDisabled,
             disabledForegroundColor: AppColors.textMuted,
@@ -72,7 +72,7 @@ class AdvisorApplyPrimaryButton extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: enabled ? 16 : 15,
-              fontWeight: enabled ? FontWeight.w700 : FontWeight.w800,
+              fontWeight: enabled ? FontWeight.w600 : FontWeight.w700,
             ),
           ),
         ),
@@ -101,7 +101,7 @@ class AdvisorApplyProgressDots extends StatelessWidget {
               height: 4,
               margin: EdgeInsets.only(right: i == totalSteps - 1 ? 0 : 4),
               decoration: BoxDecoration(
-                color: i <= step ? AppColors.blue : advisorFieldBorder,
+                color: i <= step ? AppColors.green : advisorFieldBorder,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -135,7 +135,7 @@ class AdvisorApplyStepHeader extends StatelessWidget {
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
             ),
           ),
@@ -145,7 +145,7 @@ class AdvisorApplyStepHeader extends StatelessWidget {
           style: const TextStyle(
             color: AppColors.textSub,
             fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -154,7 +154,7 @@ class AdvisorApplyStepHeader extends StatelessWidget {
 }
 
 /// 2단계 이상의 "입력형" 단계가 공유하는 뼈대: 제목 + 입력 영역, 그
-/// 아래 "이전"(옅은 회색) + 다음/제출(파랑, 조건 안 맞으면 비활성) 버튼.
+/// 아래 "이전"(옅은 회색) + 다음/제출(초록, 조건 안 맞으면 비활성) 버튼.
 class AdvisorApplyFormStep extends StatelessWidget {
   const AdvisorApplyFormStep({
     super.key,
@@ -201,14 +201,14 @@ class AdvisorApplyFormStep extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.fill,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Text(
                   '이전',
                   style: TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

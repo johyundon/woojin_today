@@ -7,9 +7,9 @@ import '../../services/session_cache.dart';
 import '../../services/student_info_service.dart';
 import '../../services/syllabus_service.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/sky_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../widgets/pressable.dart';
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 import 'timetable_colors.dart';
 
 /// "강의계획서" 화면(상태 7).
@@ -158,7 +158,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         Padding(
           padding: EdgeInsets.symmetric(vertical: 40),
           child: Center(
-            child: CircularProgressIndicator(color: AppColors.blue),
+            child: CircularProgressIndicator(color: AppColors.green),
           ),
         ),
       ];
@@ -250,13 +250,13 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   @override
   Widget build(BuildContext context) {
     final course = widget.course;
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SkyPageBar(title: '강의계획서'),
+            const AppPageBar(title: '강의계획서'),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 17),
               child: Column(
@@ -267,7 +267,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                     style: const TextStyle(
                       color: AppColors.textStrong,
                       fontSize: 24,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -0.96,
                       height: 1.4,
                     ),
@@ -280,7 +280,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                     style: const TextStyle(
                       color: AppColors.textBody,
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       height: 1.4,
                     ),
                   ),
@@ -296,8 +296,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                   20 + MediaQuery.of(context).padding.bottom,
                 ),
                 children: [
-                  SkyCard(
-                    solid: true,
+                  AppCard(
                     padding: const EdgeInsets.all(20),
                     child: Column(children: _metaRows(course)),
                   ),
@@ -421,7 +420,7 @@ class _MetaCell extends StatelessWidget {
           style: const TextStyle(
             color: AppColors.textStrong,
             fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             height: 1.4,
           ),
         ),
@@ -454,8 +453,8 @@ class _AccordionSection extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(
-          color: expanded ? Colors.white : SkyColors.glass,
-          borderRadius: BorderRadius.circular(20),
+          color: expanded ? Colors.white : UiColors.card,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -467,15 +466,15 @@ class _AccordionSection extends StatelessWidget {
                   height: 26,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: expanded ? AppColors.blue : Colors.white,
+                    color: expanded ? AppColors.green : Colors.white,
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: Text(
                     '$number',
                     style: TextStyle(
-                      color: expanded ? Colors.white : AppColors.blue,
+                      color: expanded ? Colors.white : AppColors.green,
                       fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       height: 1.4,
                     ),
                   ),
@@ -487,7 +486,7 @@ class _AccordionSection extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.textStrong,
                       fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -0.28,
                       height: 1.4,
                     ),

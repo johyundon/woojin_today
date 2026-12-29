@@ -17,7 +17,7 @@ Future<String?> showSecondMajorPickerSheet(
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
     builder: (_) => _SecondMajorPickerSheet(current: current),
   );
@@ -79,7 +79,7 @@ class _SecondMajorPickerSheetState extends State<_SecondMajorPickerSheet> {
                 style: TextStyle(
                   color: AppColors.textStrong,
                   fontSize: 19,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -99,7 +99,7 @@ class _SecondMajorPickerSheetState extends State<_SecondMajorPickerSheet> {
                   color: AppColors.textStrong,
                   fontSize: 15,
                 ),
-                cursorColor: AppColors.blue,
+                cursorColor: AppColors.green,
                 decoration: InputDecoration(
                   hintText: '학과 이름 검색',
                   hintStyle: const TextStyle(color: AppColors.textMuted),
@@ -111,7 +111,7 @@ class _SecondMajorPickerSheetState extends State<_SecondMajorPickerSheet> {
                   fillColor: AppColors.fill,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -168,10 +168,10 @@ class _Row extends StatelessWidget {
           height: 52,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: selected ? AppColors.blueSoft : AppColors.fill,
-            borderRadius: BorderRadius.circular(14),
+            color: selected ? AppColors.greenSoft : AppColors.fill,
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected ? AppColors.blue : Colors.transparent,
+              color: selected ? AppColors.green : Colors.transparent,
               width: 1.5,
             ),
           ),
@@ -182,19 +182,19 @@ class _Row extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: selected
-                        ? AppColors.blueText
+                        ? AppColors.greenText
                         : muted
                         ? AppColors.textSub
                         : AppColors.textStrong,
                     fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               if (selected)
                 const Icon(
                   Icons.check_rounded,
-                  color: AppColors.blue,
+                  color: AppColors.green,
                   size: 20,
                 ),
             ],

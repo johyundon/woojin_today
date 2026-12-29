@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/sky_colors.dart';
-import '../widgets/sky.dart';
+import '../theme/ui_colors.dart';
+import '../widgets/app_card.dart';
 
 import '../services/terms_acceptance_storage.dart';
 import '../theme/app_colors.dart';
@@ -61,7 +61,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -101,7 +101,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-/// 파란 "다음/시작하기" 버튼(글자 + 화살표).
+/// 초록 "다음/시작하기" 버튼(글자 + 화살표).
 class _NextButton extends StatelessWidget {
   const _NextButton({required this.label, required this.onPressed});
 
@@ -114,15 +114,15 @@ class _NextButton extends StatelessWidget {
       pressedScale: 0.96,
       child: SizedBox(
         width: double.infinity,
-        height: 60,
+        height: 52,
         child: ElevatedButton(
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.blue,
+            backgroundColor: AppColors.green,
             foregroundColor: Colors.white,
             elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
           child: Row(
@@ -132,7 +132,7 @@ class _NextButton extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   fontSize: 17,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(width: 6),
@@ -146,15 +146,15 @@ class _NextButton extends StatelessWidget {
 }
 
 // 온보딩 장식 카드 색(디자인 09~11 값).
-const _softCardBg = SkyColors.glass;
-const _softCardLine = SkyColors.glassLine;
-const _dotOff = Color(0xFFA9C0DF);
+const _softCardBg = UiColors.card;
+const _softCardLine = UiColors.line;
+const _dotOff = Color(0xFFC4C9D1);
 
 /// 장식 영역의 기준 크기. 디자인(390pt 폭 화면)에서 제목 아래부터 점 표시
 /// 위까지의 영역이며, 화면이 이보다 작으면 통째로 줄여서 넘치지 않게 한다.
 const _decorSize = Size(390, 408);
 
-/// 온보딩 한 장의 공통 틀: 파란 글자 이름표 + 큰 제목 + 아래 장식 영역.
+/// 온보딩 한 장의 공통 틀: 초록 글자 이름표 + 큰 제목 + 아래 장식 영역.
 class _OnboardingPage extends StatelessWidget {
   const _OnboardingPage({
     required this.badge,
@@ -181,10 +181,10 @@ class _OnboardingPage extends StatelessWidget {
               Text(
                 badge,
                 style: const TextStyle(
-                  color: SkyColors.blue,
+                  color: UiColors.green,
                   fontSize: 16,
                   height: 1.4,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 8),
@@ -195,7 +195,7 @@ class _OnboardingPage extends StatelessWidget {
                   fontSize: 34,
                   height: 1.3,
                   letterSpacing: -1.4,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -261,7 +261,7 @@ class _CampusPage extends StatelessWidget {
           angle: -0.1396, // -8˚
           child: _InfoChip(
             icon: Icons.location_on_rounded,
-            iconColor: AppColors.blue,
+            iconColor: AppColors.green,
             textColor: AppColors.textStrong,
             soft: false,
             label: '강의실 어디예요',
@@ -285,8 +285,8 @@ class _CampusPage extends StatelessWidget {
           angle: -0.0698, // -4˚
           child: _InfoChip(
             icon: Icons.restaurant_rounded,
-            iconColor: AppColors.blue,
-            textColor: AppColors.blue,
+            iconColor: AppColors.green,
+            textColor: AppColors.green,
             soft: true,
             label: '오늘 학식 뭐예요',
           ),
@@ -323,7 +323,7 @@ class _FeaturesPage extends StatelessWidget {
           child: _FeatureCard(
             icon: Icons.calendar_month_rounded,
             iconBoxSize: 40,
-            iconBackground: AppColors.blue,
+            iconBackground: AppColors.green,
             iconColor: Colors.white,
             soft: false,
             textColor: AppColors.textStrong,
@@ -354,10 +354,10 @@ class _FeaturesPage extends StatelessWidget {
           child: _FeatureCard(
             icon: Icons.stars_rounded,
             iconBoxSize: 38,
-            iconBackground: AppColors.blue,
+            iconBackground: AppColors.green,
             iconColor: Colors.white,
             soft: true,
-            textColor: AppColors.blue,
+            textColor: AppColors.green,
             caption: '마일리지',
             value: '1,240 P',
           ),
@@ -388,8 +388,8 @@ class _NotificationsPage extends StatelessWidget {
           angle: -0.0349, // -2˚
           child: _NotificationCard(
             icon: Icons.campaign_rounded,
-            iconBackground: AppColors.blueSoft,
-            iconColor: AppColors.blue,
+            iconBackground: AppColors.greenSoft,
+            iconColor: AppColors.green,
             time: '지금',
             title: '새 공지가 올라왔어요',
             subtitle: '2학기 수강신청 안내',
@@ -401,7 +401,7 @@ class _NotificationsPage extends StatelessWidget {
           angle: 0.0262, // +1.5˚
           child: _NotificationCard(
             icon: Icons.event_rounded,
-            iconBackground: AppColors.blueSoft,
+            iconBackground: AppColors.greenSoft,
             iconColor: AppColors.textStrong,
             time: '10분 전',
             title: '중간고사',
@@ -414,7 +414,7 @@ class _NotificationsPage extends StatelessWidget {
           angle: -0.0175, // -1˚
           child: _NotificationCard(
             icon: Icons.schedule_rounded,
-            iconBackground: AppColors.blue,
+            iconBackground: AppColors.green,
             iconColor: Colors.white,
             time: '1시간 전',
             title: '자료구조 수업 10분 전',
@@ -453,7 +453,7 @@ class _FeatureCard extends StatelessWidget {
   final Color iconBackground;
   final Color iconColor;
 
-  /// true면 옅은 하늘색 바탕 + 테두리, false면 흰 바탕.
+  /// true면 옅은 회색 바탕 + 테두리, false면 흰 바탕.
   final bool soft;
   final Color textColor;
   final String caption;
@@ -472,7 +472,7 @@ class _FeatureCard extends StatelessWidget {
             height: iconBoxSize,
             decoration: BoxDecoration(
               color: iconBackground,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, size: 17, color: iconColor),
           ),
@@ -487,7 +487,7 @@ class _FeatureCard extends StatelessWidget {
                   color: textColor.withValues(alpha: 0.6),
                   fontSize: 12,
                   height: 1.4,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
@@ -497,7 +497,7 @@ class _FeatureCard extends StatelessWidget {
                   fontSize: 14.5,
                   height: 1.4,
                   letterSpacing: -0.29,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -530,7 +530,7 @@ class _NotificationCard extends StatelessWidget {
     color: AppColors.textSub,
     fontSize: 12,
     height: 1.4,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
   );
 
   @override
@@ -539,8 +539,8 @@ class _NotificationCard extends StatelessWidget {
       width: 340,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xE6FFFFFF),
-        borderRadius: BorderRadius.circular(20),
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: AppColors.cardShadow,
       ),
       child: Row(
@@ -553,7 +553,7 @@ class _NotificationCard extends StatelessWidget {
               height: 46,
               decoration: BoxDecoration(
                 color: iconBackground,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, size: 21, color: iconColor),
             ),
@@ -576,7 +576,7 @@ class _NotificationCard extends StatelessWidget {
                     fontSize: 13.5,
                     height: 1.4,
                     letterSpacing: -0.27,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
@@ -610,7 +610,7 @@ class _InfoChip extends StatelessWidget {
   final Color iconColor;
   final Color textColor;
 
-  /// true면 옅은 하늘색 바탕 + 테두리, false면 흰 바탕.
+  /// true면 옅은 회색 바탕 + 테두리, false면 흰 바탕.
   final bool soft;
   final String label;
 
@@ -630,7 +630,7 @@ class _InfoChip extends StatelessWidget {
               color: textColor,
               fontSize: 13.5,
               height: 1.4,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -651,7 +651,7 @@ class _Dot extends StatelessWidget {
       width: active ? 22 : 6,
       height: 6,
       decoration: BoxDecoration(
-        color: active ? AppColors.blue : _dotOff,
+        color: active ? AppColors.green : _dotOff,
         borderRadius: BorderRadius.circular(3),
       ),
     );

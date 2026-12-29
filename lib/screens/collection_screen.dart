@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/student_info_service.dart';
-import '../theme/sky_colors.dart';
+import '../theme/ui_colors.dart';
 import '../utils/wide_layout.dart';
 import '../widgets/mascot_sticker.dart';
 import '../widgets/pressable.dart';
-import '../widgets/sky.dart';
+import '../widgets/app_card.dart';
 import 'home/widgets/home_bottom_nav.dart';
+import 'home/widgets/home_shortcuts.dart';
 import 'home/widgets/home_top_icon_button.dart';
 import 'search/app_features.dart';
 
@@ -84,40 +85,26 @@ class CollectionScreen extends StatelessWidget {
     ({String title, List<AppFeature> features}) group,
   ) {
     final links = FeatureLinks(userId2: userId2, onTabTap: onTabTap);
-    return SkyCard(
-      padding: const EdgeInsets.fromLTRB(12, 18, 12, 18),
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: Text(
-              group.title,
-              style: const TextStyle(
-                color: SkyColors.navy,
-                fontSize: 17,
-                height: 1.4,
-                letterSpacing: -0.4,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+            padding: const EdgeInsets.only(left: 10),
+            child: Text(group.title, style: cardTitleStyle),
           ),
-          const SizedBox(height: 14),
-          LayoutBuilder(
-            // 한 줄에 네 개. 다섯 번째부터는 다음 줄로 넘어간다.
-            builder: (context, constraints) => Wrap(
-              runSpacing: 14,
-              children: [
-                for (final feature in group.features)
-                  SizedBox(
-                    width: constraints.maxWidth / 4,
-                    child: _FeatureCell(
-                      feature: feature,
-                      onTap: () => feature.openAndRecord(context, links),
-                    ),
-                  ),
-              ],
-            ),
+          const SizedBox(height: 4),
+          FeatureGrid(
+            children: [
+              for (final feature in group.features)
+                FeatureCell(
+                  icon: feature.icon,
+                  color: feature.color,
+                  label: feature.label,
+                  onTap: () => feature.openAndRecord(context, links),
+                ),
+            ],
           ),
         ],
       ),
@@ -131,65 +118,62 @@ class CollectionScreen extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: SkyColors.sky.colors.last,
-        extendBody: true,
+        backgroundColor: UiColors.background,
         bottomNavigationBar: HomeBottomNav(
           selectedIndex: 1,
           onTap: (i) => _onTabTap(context, i),
         ),
-        body: SkyBackground(
-          child: SafeArea(
-            bottom: false,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 130),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8, right: 4),
-                    child: Row(
-                      children: [
-                        const Expanded(child: Text('전체', style: skyTitleStyle)),
-                        HomeV7IconButton(
-                          asset: HomeV7IconButton.searchAsset,
-                          semanticLabel: '검색',
-                          onTap: () => onSearch?.call(),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _MyInfoCard(
-                    key: const ValueKey('my-info-card'),
-                    student: student,
-                    onTap: () => onMyInfo?.call(),
-                  ),
-                  const SizedBox(height: 12),
-                  // 넓은 화면(펼친 듀오 등)에서는 두 묶음을 나란히 둔다.
-                  if (isWideLayout(context))
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (final (i, card) in cards.indexed) ...[
-                          if (i > 0) const SizedBox(width: 12),
-                          Expanded(child: card),
-                        ],
-                      ],
-                    )
-                  else
-                    for (final (i, card) in cards.indexed) ...[
-                      if (i > 0) const SizedBox(height: 12),
-                      card,
-                    ],
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+        body: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 8, right: 4),
+                  child: Row(
                     children: [
-                      _TextLink(label: '이용약관', onTap: () => onTerms?.call()),
-                      _TextLink(label: '로그아웃', onTap: () => onLogout?.call()),
+                      const Expanded(child: Text('전체', style: tabTitleStyle)),
+                      HomeV7IconButton(
+                        icon: HomeV7IconButton.searchIcon,
+                        semanticLabel: '검색',
+                        onTap: () => onSearch?.call(),
+                      ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 6),
+                _MyInfoCard(
+                  key: const ValueKey('my-info-card'),
+                  student: student,
+                  onTap: () => onMyInfo?.call(),
+                ),
+                const SizedBox(height: 8),
+                // 넓은 화면(펼친 듀오 등)에서는 두 묶음을 나란히 둔다.
+                if (isWideLayout(context))
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final (i, card) in cards.indexed) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        Expanded(child: card),
+                      ],
+                    ],
+                  )
+                else
+                  for (final (i, card) in cards.indexed) ...[
+                    if (i > 0) const SizedBox(height: 8),
+                    card,
+                  ],
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _TextLink(label: '이용약관', onTap: () => onTerms?.call()),
+                    _TextLink(label: '로그아웃', onTap: () => onLogout?.call()),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
@@ -210,25 +194,24 @@ class _MyInfoCard extends StatelessWidget {
     final student = this.student;
     return Pressable(
       onTap: onTap,
-      child: SkyCard(
-        solid: true,
+      child: AppCard(
         padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
         child: Row(
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: 48,
+              height: 48,
               clipBehavior: Clip.antiAlias,
               decoration: const BoxDecoration(
-                color: Color(0xFFD6E8FF),
+                color: Color(0xFFE6F4EE),
                 shape: BoxShape.circle,
               ),
               // 얼굴만 보이게 그림의 위쪽 가운데를 확대해 둔다.
               child: const OverflowBox(
-                maxWidth: 112,
-                maxHeight: 140,
+                maxWidth: 96,
+                maxHeight: 120,
                 alignment: Alignment(-0.04, -0.33),
-                child: MascotImage(width: 112),
+                child: MascotImage(width: 96),
               ),
             ),
             const SizedBox(width: 14),
@@ -240,7 +223,7 @@ class _MyInfoCard extends StatelessWidget {
                       builder: (_, info, _) => _text(info),
                     ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: SkyColors.navOff),
+            const Icon(Icons.chevron_right_rounded, color: UiColors.navOff),
           ],
         ),
       ),
@@ -261,11 +244,11 @@ class _MyInfoCard extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            color: SkyColors.navy,
-            fontSize: 20,
+            color: UiColors.ink,
+            fontSize: 17,
             height: 1.35,
-            letterSpacing: -0.6,
-            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+            fontWeight: FontWeight.w700,
           ),
         ),
         Text(
@@ -273,58 +256,13 @@ class _MyInfoCard extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            color: SkyColors.sub,
-            fontSize: 15,
+            color: UiColors.sub,
+            fontSize: 13.5,
             height: 1.4,
             fontWeight: FontWeight.w500,
           ),
         ),
       ],
-    );
-  }
-}
-
-/// 기능 하나: 흰 둥근 네모 아이콘과 이름.
-class _FeatureCell extends StatelessWidget {
-  const _FeatureCell({required this.feature, required this.onTap});
-
-  final AppFeature feature;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Pressable(
-      onTap: onTap,
-      pressedScale: 0.92,
-      child: Column(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(feature.icon, color: SkyColors.blue, size: 27),
-          ),
-          const SizedBox(height: 7),
-          // "지도교수 상담"처럼 긴 이름은 글자를 키워도 "…" 없이 줄여서 보인다.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              feature.label,
-              maxLines: 1,
-              style: const TextStyle(
-                color: SkyColors.navy,
-                fontSize: 14,
-                height: 1.4,
-                letterSpacing: -0.4,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -346,7 +284,7 @@ class _TextLink extends StatelessWidget {
         child: Text(
           label,
           style: const TextStyle(
-            color: SkyColors.sub,
+            color: UiColors.sub,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),

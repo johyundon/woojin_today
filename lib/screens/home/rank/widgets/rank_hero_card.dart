@@ -1,19 +1,19 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:daejin_app/widgets/sky.dart';
+import 'package:daejin_app/widgets/app_card.dart';
 
 import '../../../../theme/app_colors.dart';
-import '../../../../theme/sky_colors.dart';
+import '../../../../theme/ui_colors.dart';
 import '../models/department_rank.dart';
 
 const _binCount = 20;
 
 /// "등" 글자색.
-const _rankUnit = SkyColors.navy;
+const _rankUnit = UiColors.ink;
 
 /// 나보다 점수가 높은 칸의 막대색(v7 디자인 oklch(0.82 0.1 265)).
-const _aboveMeBar = Color(0xFFA4C3FF);
+const _aboveMeBar = Color(0xFFD5DAE0);
 
 /// "학과 N명 중 / 12등 / 상위 14%" + 점수 분포 막대그래프가 든 흰 카드.
 class RankHeroCard extends StatelessWidget {
@@ -29,7 +29,7 @@ class RankHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-      decoration: skyGlass(solid: true),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -46,7 +46,7 @@ class RankHeroCard extends StatelessWidget {
                 style: const TextStyle(
                   color: AppColors.textBody,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -59,9 +59,9 @@ class RankHeroCard extends StatelessWidget {
               Text(
                 '${data.myRank}',
                 style: const TextStyle(
-                  color: AppColors.blue,
+                  color: AppColors.green,
                   fontSize: 72,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   height: 1.4,
                   letterSpacing: -3.66,
                 ),
@@ -72,7 +72,7 @@ class RankHeroCard extends StatelessWidget {
                 style: TextStyle(
                   color: _rankUnit,
                   fontSize: 26,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -81,8 +81,8 @@ class RankHeroCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.blueSoft,
-              borderRadius: BorderRadius.circular(16),
+              color: AppColors.greenSoft,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -90,15 +90,15 @@ class RankHeroCard extends StatelessWidget {
                 const Icon(
                   Icons.trending_up_rounded,
                   size: 13,
-                  color: AppColors.blue,
+                  color: AppColors.green,
                 ),
                 const SizedBox(width: 3),
                 Text(
                   '상위 ${topPercent(data)}%',
                   style: const TextStyle(
-                    color: AppColors.blue,
+                    color: AppColors.green,
                     fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -124,7 +124,7 @@ class RankHeroCard extends StatelessWidget {
 const _axisLabel = TextStyle(
   color: AppColors.textSub,
   fontSize: 14,
-  fontWeight: FontWeight.w700,
+  fontWeight: FontWeight.w600,
 );
 
 /// 종 모양 그래프의 가로축 범위(표준점수 -[_zRange] ~ +[_zRange]).
@@ -160,7 +160,7 @@ int myBellBin(int myRank, int totalCount, int bins) {
 
 /// 학과 점수 분포를 [_binCount]칸 막대로 보여준다. 왼쪽이 낮은 점수,
 /// 오른쪽이 높은 점수다. 시안처럼 양옆이 대칭인 종 모양([bellHeights])으로
-/// 그리고, 내 칸은 내 등수([myBellBin])로 정한다. 내 칸은 파랑, 나보다 높은 칸은 중간 톤으로 칠하고
+/// 그리고, 내 칸은 내 등수([myBellBin])로 정한다. 내 칸은 초록, 나보다 높은 칸은 중간 톤으로 칠하고
 /// 내 칸 위에 "나" 표시를 띄운다.
 class _ScoreHistogram extends StatelessWidget {
   const _ScoreHistogram({required this.data});
@@ -201,7 +201,7 @@ class _ScoreHistogram extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.blue,
+                            color: AppColors.green,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: const Text(
@@ -209,7 +209,7 @@ class _ScoreHistogram extends StatelessWidget {
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               height: 1.2,
                             ),
                           ),
@@ -220,10 +220,10 @@ class _ScoreHistogram extends StatelessWidget {
                     height: 10 + 50 * heights[i],
                     decoration: BoxDecoration(
                       color: i == myBin
-                          ? AppColors.blue
+                          ? AppColors.green
                           : i > myBin
                           ? _aboveMeBar
-                          : AppColors.blueSoft,
+                          : AppColors.greenSoft,
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(4),
                         bottom: Radius.circular(2),

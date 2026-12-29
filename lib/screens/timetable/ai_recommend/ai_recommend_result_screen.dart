@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 
 import '../../../services/class_schedule_parser.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/time_format.dart';
 import '../../../utils/weekday_labels.dart';
@@ -29,19 +29,19 @@ const double _labelOverhang = 8;
 const TextStyle _dayLabelStyle = TextStyle(
   color: AppColors.textSub,
   fontSize: 14,
-  fontWeight: FontWeight.w700,
+  fontWeight: FontWeight.w600,
   height: 1.4,
 );
 const TextStyle _freeDayLabelStyle = TextStyle(
-  color: AppColors.blue,
+  color: AppColors.green,
   fontSize: 14,
-  fontWeight: FontWeight.w700,
+  fontWeight: FontWeight.w600,
   height: 1.4,
 );
 const TextStyle _hourLabelStyle = TextStyle(
   color: AppColors.textSub,
   fontSize: 12,
-  fontWeight: FontWeight.w700,
+  fontWeight: FontWeight.w600,
   height: 1.4,
 );
 
@@ -170,7 +170,7 @@ class _AiRecommendResultScreenState extends State<AiRecommendResultScreen> {
   @override
   Widget build(BuildContext context) {
     final hasCandidates = _candidates.isNotEmpty;
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -203,13 +203,13 @@ class _AiRecommendResultScreenState extends State<AiRecommendResultScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('이 시간표 어때?', style: skyHeadlineStyle),
+                    const Text('이 시간표 어때?', style: headlineStyle),
                     const SizedBox(height: 2),
                     Text(
                       '총 ${_formatCredit(_totalCredit(_candidates[_currentIndex]))}학점 · '
                       '${_candidates[_currentIndex].length}과목',
                       style: const TextStyle(
-                        color: SkyColors.sub,
+                        color: UiColors.sub,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         height: 1.4,
@@ -237,7 +237,7 @@ class _AiRecommendResultScreenState extends State<AiRecommendResultScreen> {
                   decoration: const BoxDecoration(
                     color: Color(0xC7FFFFFF),
                     borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(28),
+                      top: Radius.circular(20),
                     ),
                   ),
                   child: Column(
@@ -245,7 +245,7 @@ class _AiRecommendResultScreenState extends State<AiRecommendResultScreen> {
                       Expanded(
                         child: ClipRRect(
                           borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(28),
+                            top: Radius.circular(20),
                           ),
                           child: PageView.builder(
                             controller: _pageController,
@@ -348,8 +348,8 @@ class _RegenerateButton extends StatelessWidget {
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: SkyColors.glass,
-          borderRadius: BorderRadius.circular(22),
+          color: UiColors.card,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -360,22 +360,22 @@ class _RegenerateButton extends StatelessWidget {
                 height: 15,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.blue,
+                  color: AppColors.green,
                 ),
               )
             else
               const Icon(
                 Icons.refresh_rounded,
-                color: AppColors.blue,
+                color: AppColors.green,
                 size: 15,
               ),
             const SizedBox(width: 4),
             Text(
               label,
               style: const TextStyle(
-                color: AppColors.blue,
+                color: AppColors.green,
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -396,15 +396,15 @@ class _ConditionChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
       decoration: BoxDecoration(
-        color: SkyColors.glass,
-        borderRadius: BorderRadius.circular(18),
+        color: UiColors.card,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         label,
         style: const TextStyle(
           color: AppColors.textStrong,
           fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           height: 1.4,
         ),
       ),
@@ -412,7 +412,7 @@ class _ConditionChip extends StatelessWidget {
   }
 }
 
-/// "이 시간표 할래요" 파란 버튼(60 높이).
+/// "이 시간표 할래요" 초록 버튼.
 class _ConfirmButton extends StatelessWidget {
   const _ConfirmButton({required this.onTap});
 
@@ -424,19 +424,18 @@ class _ConfirmButton extends StatelessWidget {
       pressedScale: 0.96,
       onTap: onTap,
       child: Container(
-        height: 60,
+        height: 52,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: SkyColors.blue,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: AppColors.cardShadow,
+          color: UiColors.green,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: const Text(
           '이 시간표 할래요',
           style: TextStyle(
             color: Colors.white,
             fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -544,7 +543,7 @@ class _CandidateGrid extends StatelessWidget {
                             width: columnWidth,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: AppColors.blue.withValues(alpha: 0.05),
+                                color: AppColors.green.withValues(alpha: 0.05),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
@@ -652,7 +651,6 @@ class _LockedCourseBlock extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(8),
-        boxShadow: courseBlockShadow,
       ),
       child: CourseBlockText(
         name: layout.course.courseName,
@@ -660,7 +658,7 @@ class _LockedCourseBlock extends StatelessWidget {
         nameStyle: TextStyle(
           color: textColor,
           fontSize: 12,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           height: 1.4,
           letterSpacing: -0.36,
         ),

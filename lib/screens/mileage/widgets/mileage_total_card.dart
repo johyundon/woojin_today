@@ -9,10 +9,10 @@ String formatPoints(int value) => value.toString().replaceAllMapped(
   (_) => ',',
 );
 
-/// 파란 카드 위 연한 글자색 .
-const _onBlueSoftText = Color(0xFFDCEAFF);
+/// 초록 카드 위 연한 글자색.
+const _softText = Color(0xFFD9EFE6);
 
-/// 파란 "현재 마일리지" 카드 — 지금 점수, 학기마다 초기화된다는 안내,
+/// 초록 "현재 마일리지" 카드 — 지금 점수, 학기마다 초기화된다는 안내,
 /// 다음 등급까지 남은 포인트와 진행 바.
 ///
 /// 등급 문구·진행 바는 학교 API에 등급 기준이 없어 기본으로 숨긴다
@@ -40,23 +40,22 @@ class MileageTotalCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.blue,
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: AppColors.cardShadow,
+        color: AppColors.green,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Row(
             children: [
-              Icon(Icons.stars_rounded, size: 15, color: _onBlueSoftText),
+              Icon(Icons.stars_rounded, size: 15, color: _softText),
               SizedBox(width: 5),
               Text(
                 '현재 마일리지',
                 style: TextStyle(
-                  color: _onBlueSoftText,
+                  color: _softText,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -76,7 +75,7 @@ class MileageTotalCard extends StatelessWidget {
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 56,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     height: 1.4,
                     letterSpacing: -2.025,
                   ),
@@ -85,9 +84,9 @@ class MileageTotalCard extends StatelessWidget {
                 const Text(
                   'P',
                   style: TextStyle(
-                    color: _onBlueSoftText,
+                    color: _softText,
                     fontSize: 26,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -97,7 +96,7 @@ class MileageTotalCard extends StatelessWidget {
           const Text(
             '학기마다 초기화돼요',
             style: TextStyle(
-              color: _onBlueSoftText,
+              color: _softText,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -107,7 +106,7 @@ class MileageTotalCard extends StatelessWidget {
             Text(
               '${MileageMockData.nextTierName}까지 ${formatPoints(remaining)}P',
               style: const TextStyle(
-                color: _onBlueSoftText,
+                color: _softText,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),

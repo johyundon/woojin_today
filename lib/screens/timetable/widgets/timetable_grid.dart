@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/time_format.dart';
 import '../../../utils/weekday_labels.dart';
@@ -251,7 +251,7 @@ class TimetableGrid extends StatelessWidget {
                     // 13시부터는 1, 2, 3…으로 적는다.
                     '${hour > 12 ? hour - 12 : hour}',
                     style: const TextStyle(
-                      color: SkyColors.sub,
+                      color: UiColors.sub,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       height: 1.4,
@@ -263,7 +263,7 @@ class TimetableGrid extends StatelessWidget {
                     decoration: showHourLines
                         ? const BoxDecoration(
                             border: Border(
-                              top: BorderSide(color: SkyColors.gridLine),
+                              top: BorderSide(color: UiColors.line),
                             ),
                           )
                         : null,
@@ -451,7 +451,6 @@ class _UntimedCourseRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: courseBlockShadow,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -472,7 +471,7 @@ class _UntimedCourseRow extends StatelessWidget {
                   style: TextStyle(
                     color: textColor,
                     fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.36,
                     height: 1.4,
                   ),
@@ -497,7 +496,7 @@ class _UntimedCourseRow extends StatelessWidget {
   }
 }
 
-/// 요일 헤더 글자 하나. 오늘이면 파란 알약 바탕에 흰 글자로 강조한다.
+/// 요일 헤더 글자 하나. 오늘이면 초록 알약 바탕에 흰 글자로 강조한다.
 class _WeekdayLabel extends StatelessWidget {
   const _WeekdayLabel({required this.label, required this.isToday});
 
@@ -513,16 +512,16 @@ class _WeekdayLabel extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
           decoration: isToday
               ? BoxDecoration(
-                  color: SkyColors.blue,
-                  borderRadius: BorderRadius.circular(14),
+                  color: UiColors.green,
+                  borderRadius: BorderRadius.circular(10),
                 )
               : null,
           child: Text(
             label,
             style: TextStyle(
-              color: isToday ? Colors.white : SkyColors.sub,
+              color: isToday ? Colors.white : UiColors.sub,
               fontSize: 14,
-              fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
               height: 1.35,
             ),
           ),
@@ -583,7 +582,7 @@ class _NowLineState extends State<_NowLine> {
           right: 0,
           top: y - 1,
           height: 2,
-          child: const ColoredBox(color: SkyColors.red),
+          child: const ColoredBox(color: UiColors.red),
         ),
         Positioned(
           left: 0,
@@ -593,7 +592,7 @@ class _NowLineState extends State<_NowLine> {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: SkyColors.red,
+              color: UiColors.red,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -602,7 +601,7 @@ class _NowLineState extends State<_NowLine> {
                 color: Colors.white,
                 fontSize: 11,
                 height: 1.2,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

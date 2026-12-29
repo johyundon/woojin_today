@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
 
-/// 네 탭 화면 아래에 떠 있는 흰색 탭 바("맑은 하늘"). 홈 / 시간표 / 일정 / 전체
-/// 순서로 보인다. 탭을 눌렀을 때 어디로 이동할지는 [onTap]이 탭 번호로 받아
+/// 네 탭 화면 아래에 붙은 흰색 탭 바. 홈 / 시간표 / 일정 / 전체 순서로 보인다. 탭을 눌렀을 때 어디로 이동할지는 [onTap]이 탭 번호로 받아
 /// 처리한다. 번호는 보이는 자리와 상관없이 탭마다 고정이다(0 시간표, 1 전체,
 /// 2 홈, 3 일정). 여러 화면이 이 번호로 탭을 구분한다.
 ///
@@ -53,30 +52,14 @@ class HomeBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 바 아랫변은 홈 인디케이터 영역에 8만큼 걸친다. 아래 안전 영역이 없는
-    // 기기는 16을 띄운다.
-    final safeBottom = MediaQuery.paddingOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        safeBottom - 8 > 16 ? safeBottom - 8 : 16,
+    return Container(
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+      decoration: const BoxDecoration(
+        color: UiColors.card,
+        border: Border(top: BorderSide(color: UiColors.line)),
       ),
-      child: Container(
-        height: 68 + extraTextHeight(context, 16),
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(26),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x2B2B5C9A),
-              offset: Offset(0, 8),
-              blurRadius: 24,
-            ),
-          ],
-        ),
+      child: SizedBox(
+        height: 58 + extraTextHeight(context, 15),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _maxButtonsWidth),
@@ -118,7 +101,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? SkyColors.blue : SkyColors.navOff;
+    final color = selected ? UiColors.green : UiColors.navOff;
     return Semantics(
       button: true,
       selected: selected,
@@ -132,8 +115,8 @@ class _NavItem extends StatelessWidget {
             children: [
               SvgPicture.asset(
                 asset,
-                width: 25,
-                height: 25,
+                width: 24,
+                height: 24,
                 colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
               ),
               const SizedBox(height: 3),
@@ -141,9 +124,9 @@ class _NavItem extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: color,
-                  fontSize: 12,
+                  fontSize: 11.5,
                   height: 1.3,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ],

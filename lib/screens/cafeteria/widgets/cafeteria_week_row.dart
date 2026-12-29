@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
@@ -99,8 +99,8 @@ class _DayChip extends StatelessWidget {
         width: CafeteriaDateStrip.chipWidth,
         padding: const EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? SkyColors.blue : SkyColors.glass,
-          borderRadius: BorderRadius.circular(20),
+          color: selected ? UiColors.green : UiColors.card,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -108,7 +108,7 @@ class _DayChip extends StatelessWidget {
             Text(
               weekdayLabelsMonFirst[date.weekday - 1],
               style: TextStyle(
-                color: selected ? Colors.white : SkyColors.sub,
+                color: selected ? Colors.white : UiColors.sub,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 height: 1.2,
@@ -118,9 +118,9 @@ class _DayChip extends StatelessWidget {
             Text(
               '${date.day}',
               style: TextStyle(
-                color: selected ? Colors.white : SkyColors.navy,
+                color: selected ? Colors.white : UiColors.ink,
                 fontSize: 19,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 height: 1.2,
               ),
             ),

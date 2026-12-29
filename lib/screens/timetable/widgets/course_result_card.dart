@@ -45,7 +45,7 @@ class CourseResultCard extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.textStrong,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       height: 1.4,
                     ),
                   ),
@@ -81,7 +81,7 @@ class CourseResultCard extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textSub,
                     fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     height: 1.4,
                   ),
                 ),
@@ -95,15 +95,15 @@ class CourseResultCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.blueSoft,
+                      color: AppColors.greenSoft,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Text(
                       '담기',
                       style: TextStyle(
-                        color: AppColors.blue,
+                        color: AppColors.green,
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         height: 1.4,
                       ),
                     ),

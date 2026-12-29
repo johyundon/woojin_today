@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/direction_particle.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 
 /// 확인 시트 손잡이 .
 const _handle = AppColors.checkLine;
@@ -59,7 +59,7 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
       barrierColor: _barrier,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => _ConfirmSheet(departmentName: target),
     );
@@ -71,13 +71,13 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
     final filtered = _query.isEmpty
         ? widget.departmentNames
         : widget.departmentNames.where((n) => n.contains(_query)).toList();
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SkyPageBar(title: '어느 학과로 바꿀까요?'),
+            const AppPageBar(title: '어느 학과로 바꿀까요?'),
             Expanded(
               child: Column(
                 children: [
@@ -90,7 +90,7 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                           style: TextStyle(
                             color: AppColors.textSub,
                             fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -103,7 +103,7 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.blue,
+                                color: AppColors.green,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -113,7 +113,7 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -128,13 +128,13 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                       height: 52,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: SkyColors.glass,
-                        borderRadius: BorderRadius.circular(24),
+                        color: UiColors.card,
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: TextField(
                         controller: _searchController,
                         onChanged: (v) => setState(() => _query = v),
-                        cursorColor: AppColors.blue,
+                        cursorColor: AppColors.green,
                         style: const TextStyle(
                           color: AppColors.textStrong,
                           fontSize: 14,
@@ -192,27 +192,27 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                       child: Container(
                         height: 60,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(12),
                           boxShadow: _canChange ? AppColors.cardShadow : null,
                         ),
                         child: SizedBox.expand(
                           child: ElevatedButton(
                             onPressed: _canChange ? _confirm : null,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.blue,
+                              backgroundColor: AppColors.green,
                               disabledBackgroundColor: AppColors.fillDisabled,
                               foregroundColor: Colors.white,
                               disabledForegroundColor: AppColors.textMuted,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                             child: const Text(
                               '변경하기',
                               style: TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -251,10 +251,10 @@ class _DepartmentRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: selected ? Colors.white : SkyColors.glass,
-          borderRadius: BorderRadius.circular(20),
+          color: selected ? Colors.white : UiColors.card,
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? AppColors.blue : Colors.transparent,
+            color: selected ? AppColors.green : Colors.transparent,
             width: 2,
           ),
         ),
@@ -267,13 +267,13 @@ class _DepartmentRow extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.blue : Colors.white,
+                  color: selected ? AppColors.green : Colors.white,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.school_rounded,
                   size: 17,
-                  color: selected ? Colors.white : AppColors.blue,
+                  color: selected ? Colors.white : AppColors.green,
                 ),
               ),
               const SizedBox(width: 12),
@@ -287,7 +287,7 @@ class _DepartmentRow extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.textStrong,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -311,7 +311,7 @@ class _DepartmentRow extends StatelessWidget {
               height: 26,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(9),
-                color: selected ? AppColors.blue : Colors.transparent,
+                color: selected ? AppColors.green : Colors.transparent,
                 border: selected
                     ? null
                     : Border.all(color: AppColors.checkLine, width: 2),
@@ -362,13 +362,13 @@ class _ConfirmSheet extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: const BoxDecoration(
-              color: AppColors.blueSoft,
+              color: AppColors.greenSoft,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.swap_horiz_rounded,
               size: 24,
-              color: AppColors.blue,
+              color: AppColors.green,
             ),
           ),
           const SizedBox(height: 16),
@@ -378,7 +378,7 @@ class _ConfirmSheet extends StatelessWidget {
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.54,
             ),
           ),
@@ -406,14 +406,14 @@ class _ConfirmSheet extends StatelessWidget {
                         foregroundColor: AppColors.textStrong,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       child: const Text(
                         '취소',
                         style: TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -425,25 +425,25 @@ class _ConfirmSheet extends StatelessWidget {
                 child: Container(
                   height: 52,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(12),
                     boxShadow: AppColors.cardShadow,
                   ),
                   child: Pressable.effect(
                     child: ElevatedButton(
                       onPressed: () => Navigator.of(context).pop(true),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.blue,
+                        backgroundColor: AppColors.green,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       child: const Text(
                         '변경',
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),

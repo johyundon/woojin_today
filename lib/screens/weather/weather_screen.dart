@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../../services/air_quality_service.dart';
 import '../../services/weather_service.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/sky_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../utils/weekday_labels.dart';
 import '../../widgets/data_credit.dart';
 
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 import '../home/widgets/weather_indicator.dart' show weatherDisplay;
 
 /// 지금부터 몇 시간 뒤의 예보를 시간대 줄에 보여줄지("지금" 다음 5칸).
@@ -18,12 +18,12 @@ const _hourOffsets = [1, 2, 3, 5, 8];
 const _rainyProbability = 50;
 
 /// v7 디자인 49·50 weather에서 옮긴 이 화면 전용 색.
-const _bigIcon = Color(0xD9FFFFFF); // 큰 날씨 그림
-const _darkText = SkyColors.navy;
-const _hourLabel = SkyColors.sub;
+const _darkText = UiColors.ink;
+const _hourLabel = UiColors.sub;
 const _nowLabel = Colors.white;
-const _cloudIcon = Color(0xFF6C86AC); // 흐림 아이콘
-const _partlyIcon = Color(0xFFE3A53A); // 구름 조금 아이콘 rgb(227, 165, 58)
+const _rainIcon = Color(0xFF1C7ED6); // 비·뇌우 아이콘
+const _cloudIcon = Color(0xFF7A818C); // 흐림 아이콘
+const _partlyIcon = Color(0xFF8CA0B3); // 구름 조금 아이콘
 const _sunIcon = Color(0xFFF2A81D); // 맑음 아이콘 rgb(242, 168, 29)
 
 /// 시간대 줄 아이콘과 색. Flutter 기본 아이콘에는 디자인의 partly_cloudy_day·
@@ -36,10 +36,10 @@ const _sunIcon = Color(0xFFF2A81D); // 맑음 아이콘 rgb(242, 168, 29)
     return (icon: Icons.wb_cloudy_rounded, color: _partlyIcon);
   }
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
-    return (icon: Icons.umbrella_rounded, color: AppColors.blue);
+    return (icon: Icons.umbrella_rounded, color: _rainIcon);
   }
   if (code >= 95 && code <= 99) {
-    return (icon: Icons.thunderstorm_rounded, color: AppColors.blue);
+    return (icon: Icons.thunderstorm_rounded, color: _rainIcon);
   }
   return (icon: _iconFor(code), color: _cloudIcon);
 }
@@ -88,12 +88,12 @@ class WeatherScreen extends StatelessWidget {
     final rainProbability = _rainProbability(current);
     final rainName = _rainName(current);
     final airGrade = airQuality?.grade;
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            const SkyPageBar(title: '오늘 학교 날씨'),
+            const AppPageBar(title: '오늘 학교 날씨'),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
@@ -104,7 +104,7 @@ class WeatherScreen extends StatelessWidget {
                 ),
                 children: [
                   _CurrentCard(
-                    icon: _iconFor(weather.currentWeatherCode),
+                    style: _hourIconStyle(weather.currentWeatherCode),
                     conditionLabel: _conditionLabel(weather.currentWeatherCode),
                     temp: weather.currentTemp,
                     tempMax: today.tempMax,
@@ -131,7 +131,7 @@ class WeatherScreen extends StatelessWidget {
                                 : Icons.umbrella_rounded,
                             label: '$rainName 올 확률',
                             value: _percent(rainProbability),
-                            // 비 걱정이 없으면 파랑, 높으면(50% 이상) 회색.
+                            // 비 걱정이 없으면 초록, 높으면(50% 이상) 회색.
                             good:
                                 rainProbability != null &&
                                 rainProbability < _rainyProbability,
@@ -143,7 +143,7 @@ class WeatherScreen extends StatelessWidget {
                             icon: Icons.air_rounded,
                             label: '미세먼지',
                             value: airGrade?.label ?? '-',
-                            // 좋음·보통이면 파랑, 나쁨 이상이거나 값이 없으면 회색.
+                            // 좋음·보통이면 초록, 나쁨 이상이거나 값이 없으면 회색.
                             good:
                                 airGrade == AirGrade.good ||
                                 airGrade == AirGrade.normal,
@@ -318,7 +318,7 @@ Widget _degreeText(int value, TextStyle style) {
 
 class _CurrentCard extends StatelessWidget {
   const _CurrentCard({
-    required this.icon,
+    required this.style,
     required this.conditionLabel,
     required this.temp,
     required this.tempMax,
@@ -326,7 +326,7 @@ class _CurrentCard extends StatelessWidget {
     required this.apparentTemp,
   });
 
-  final IconData icon;
+  final ({IconData icon, Color color}) style;
   final String conditionLabel;
   final double temp;
   final double? tempMax;
@@ -346,11 +346,11 @@ class _CurrentCard extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // 오른쪽의 큰 날씨 그림(글자 뒤에 깔린다).
+          // 오른쪽의 날씨 그림(글자가 길면 그 뒤에 깔린다).
           Positioned(
-            right: -6,
-            top: 0,
-            child: Icon(icon, size: 156, color: _bigIcon),
+            right: 8,
+            top: 18,
+            child: Icon(style.icon, size: 88, color: style.color),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,18 +358,18 @@ class _CurrentCard extends StatelessWidget {
               Text(
                 '포천 선단동 · $conditionLabel',
                 style: const TextStyle(
-                  color: SkyColors.navy,
+                  color: UiColors.ink,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   height: 1.4,
                 ),
               ),
               _degreeText(
                 temp.round(),
                 const TextStyle(
-                  color: SkyColors.navy,
+                  color: UiColors.ink,
                   fontSize: 96,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   height: 1.2,
                   letterSpacing: -5,
                 ),
@@ -377,7 +377,7 @@ class _CurrentCard extends StatelessWidget {
               Text(
                 detail,
                 style: const TextStyle(
-                  color: SkyColors.navy,
+                  color: UiColors.ink,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   height: 1.4,
@@ -398,15 +398,14 @@ class _AdviceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SkyCard(
-      solid: true,
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       child: Text(
         message,
         style: const TextStyle(
-          color: SkyColors.navy,
+          color: UiColors.ink,
           fontSize: 18,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           letterSpacing: -0.5,
           height: 1.4,
         ),
@@ -428,7 +427,7 @@ class _WeeklyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -437,7 +436,7 @@ class _WeeklyCard extends StatelessWidget {
             style: TextStyle(
               color: AppColors.textSub,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               height: 1.4,
             ),
           ),
@@ -465,7 +464,7 @@ class _WeeklyCard extends StatelessWidget {
               0 => '오늘',
               1 => '내일',
               _ => '$weekday요일',
-            }, style: style(_darkText, FontWeight.w800)),
+            }, style: style(_darkText, FontWeight.w700)),
           ),
           Icon(icon?.icon, size: 19, color: icon?.color),
           Expanded(
@@ -476,9 +475,9 @@ class _WeeklyCard extends StatelessWidget {
                 _percent(rain),
                 style: style(
                   rain != null && rain >= _rainyProbability
-                      ? AppColors.blue
+                      ? AppColors.green
                       : AppColors.textSub,
-                  FontWeight.w700,
+                  FontWeight.w600,
                 ),
               ),
             ),
@@ -488,12 +487,12 @@ class _WeeklyCard extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 text: _degrees(day.tempMin),
-                style: style(AppColors.textSub, FontWeight.w700),
+                style: style(AppColors.textSub, FontWeight.w600),
                 children: [
                   const TextSpan(text: '  /  '),
                   TextSpan(
                     text: _degrees(day.tempMax),
-                    style: style(_darkText, FontWeight.w800),
+                    style: style(_darkText, FontWeight.w700),
                   ),
                 ],
               ),
@@ -521,7 +520,7 @@ class _HourlyStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(8),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Row(
         children: [
           Expanded(
@@ -570,7 +569,7 @@ class _HourCell extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        color: highlighted ? AppColors.blue : Colors.transparent,
+        color: highlighted ? AppColors.green : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -580,7 +579,7 @@ class _HourCell extends StatelessWidget {
             style: TextStyle(
               color: highlighted ? _nowLabel : _hourLabel,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               height: 1.4,
             ),
           ),
@@ -592,7 +591,7 @@ class _HourCell extends StatelessWidget {
             TextStyle(
               color: highlighted ? Colors.white : _darkText,
               fontSize: 14,
-              fontWeight: highlighted ? FontWeight.w600 : FontWeight.w800,
+              fontWeight: highlighted ? FontWeight.w600 : FontWeight.w700,
               height: 1.4,
             ),
           ),
@@ -614,14 +613,14 @@ class _InfoCard extends StatelessWidget {
   final String label;
   final String value;
 
-  /// 좋은 상태(비 걱정 없음·공기 좋음)면 값을 파랑, 아니면 회색으로 쓴다.
+  /// 좋은 상태(비 걱정 없음·공기 좋음)면 값을 초록, 아니면 회색으로 쓴다.
   final bool good;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -638,7 +637,7 @@ class _InfoCard extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.textSub,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       height: 1.4,
                     ),
                   ),
@@ -650,9 +649,9 @@ class _InfoCard extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              color: good ? AppColors.blue : AppColors.textBody,
+              color: good ? AppColors.green : AppColors.textBody,
               fontSize: 22,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               height: 1.4,
               letterSpacing: -0.99,
             ),

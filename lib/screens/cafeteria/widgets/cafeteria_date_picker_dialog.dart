@@ -88,7 +88,7 @@ class _CafeteriaDatePickerDialogState
     return Dialog(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -101,7 +101,7 @@ class _CafeteriaDatePickerDialogState
               style: TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 12),
@@ -167,7 +167,7 @@ class _CafeteriaDatePickerDialogState
                       '취소',
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -179,7 +179,7 @@ class _CafeteriaDatePickerDialogState
                         Navigator.of(context)
                             .pop(DateTime(_year, _month, _day)),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.blue,
+                      backgroundColor: AppColors.green,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
@@ -194,7 +194,7 @@ class _CafeteriaDatePickerDialogState
                       '확인',
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -244,7 +244,7 @@ class _WheelColumn extends StatelessWidget {
                     ? const TextStyle(
                         color: AppColors.textStrong,
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       )
                     : const TextStyle(color: AppColors.textMuted, fontSize: 20),
               ),

@@ -118,7 +118,7 @@ class AdvisorMethodAndScheduleStep extends StatelessWidget {
           style: TextStyle(
             color: AppColors.textSub,
             fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 10),
@@ -196,16 +196,16 @@ class _MethodButton extends StatelessWidget {
         height: 52,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.blueSoft : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: selected ? AppColors.blue : _methodBorder),
+          color: selected ? AppColors.greenSoft : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: selected ? AppColors.green : _methodBorder),
         ),
         child: Text(
           method.label,
           style: TextStyle(
-            color: selected ? AppColors.blueText : _methodText,
+            color: selected ? AppColors.greenText : _methodText,
             fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

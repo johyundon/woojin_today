@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'sky_colors.dart';
+import 'ui_colors.dart';
 
 /// Figma 노드(6:3, 6:4, 6:5)가 스크린샷으로 평탄화되어 있어 정확한 hex 값을
 /// 추출할 수 없었다. 스크린샷을 눈으로 보고 근사한 다크 테마 + 오렌지 포인트
@@ -28,42 +28,42 @@ class AppColors {
   static const Color blushPink = Color(0xFFFFACBE);
   static const Color ink = Color(0xFF121212);
 
-  // 화면들이 함께 쓰는 색. 2026-12-28 "맑은 하늘" 디자인에 맞춰 남색 글자와
-  // 하늘에 어울리는 파랑으로 바꿨다(같은 색이 [SkyColors]에도 있다).
-  static const Color blue = SkyColors.blue;
-  static const Color blueDeep = Color(0xFF0A4A9A);
+  // 화면들이 함께 쓰는 색. 2026-12-29 카드형 디자인에 맞춰 회색 바탕, 검정 글자,
+  // 초록 버튼으로 바꿨다(같은 색이 [UiColors]에도 있다).
+  static const Color green = UiColors.green;
+  static const Color greenDeep = Color(0xFF075C3E);
 
-  /// 옅은 파란 바탕(태그, 고른 항목).
-  static const Color blueSoft = Color(0xFFE3EFFF);
-  static const Color blueSoftLine = Color(0xFFC4DBF8);
+  /// 옅은 초록 바탕(태그, 고른 항목).
+  static const Color greenSoft = UiColors.greenSoft;
+  static const Color greenSoftLine = Color(0xFFBFE0D2);
 
-  /// 선택된 탭 같은 파란 글자·아이콘.
-  static const Color blueText = SkyColors.blue;
+  /// 선택된 탭 같은 초록 글자·아이콘.
+  static const Color greenText = UiColors.green;
 
-  /// 하늘을 깔지 않는 화면의 바탕.
-  static const Color canvas = Color(0xFFF5F9FF);
+  /// 화면 바탕.
+  static const Color canvas = UiColors.background;
 
   /// 어두운 카드 바탕, 고른 칩.
-  static const Color inkNavy = SkyColors.navy;
+  static const Color inkDark = UiColors.ink;
 
-  static const Color textStrong = SkyColors.navy;
-  static const Color textBody = SkyColors.sub;
-  static const Color textSub = Color(0xFF445C82);
+  static const Color textStrong = UiColors.ink;
+  static const Color textBody = Color(0xFF3F444B);
+  static const Color textSub = UiColors.sub;
 
-  /// 안내 글자·꺼진 아이콘. 흰 카드와 하늘 위에서 모두 읽히는 진하기.
-  static const Color textMuted = Color(0xFF5F7494);
+  /// 안내 글자·꺼진 아이콘. 흰 카드와 회색 바탕 위에서 모두 읽히는 진하기.
+  static const Color textMuted = Color(0xFF6B727D);
 
   /// 흰 시트·카드 안의 입력칸과 옅은 상자 바탕.
-  static const Color fill = Color(0xFFEDF4FD);
+  static const Color fill = Color(0xFFF3F4F6);
 
   /// 비활성 버튼 바탕.
-  static const Color fillDisabled = Color(0xFFD5E1F0);
+  static const Color fillDisabled = Color(0xFFE1E4E8);
 
-  static const Color line = Color(0xFFD7E3F3);
-  static const Color checkLine = Color(0xFFB4C6DE);
+  static const Color line = UiColors.line;
+  static const Color checkLine = Color(0xFFC4C9D1);
 
-  /// 카드 그림자.
+  /// 지도나 다른 내용 위에 뜨는 것의 옅은 그림자. 바탕 위 카드에는 쓰지 않는다.
   static const List<BoxShadow> cardShadow = [
-    BoxShadow(color: Color(0x142B5C9A), offset: Offset(0, 4), blurRadius: 16),
+    BoxShadow(color: Color(0x0F14171A), offset: Offset(0, 2), blurRadius: 8),
   ];
 }

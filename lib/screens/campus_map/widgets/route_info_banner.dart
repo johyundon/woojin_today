@@ -21,7 +21,7 @@ class RouteInfoBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: CampusMapColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: AppColors.cardShadow,
       ),
       child: Row(
@@ -39,7 +39,7 @@ class RouteInfoBanner extends StatelessWidget {
               color: CampusMapColors.textPrimary,
               fontSize: 13,
               height: 1.4,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

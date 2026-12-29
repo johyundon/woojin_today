@@ -32,7 +32,7 @@ class _MileageTargetConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -45,7 +45,7 @@ class _MileageTargetConfirmDialog extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 20),
@@ -55,7 +55,7 @@ class _MileageTargetConfirmDialog extends StatelessWidget {
               style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 16,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 24),
@@ -75,7 +75,7 @@ class _MileageTargetConfirmDialog extends StatelessWidget {
                         '확인',
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -96,7 +96,7 @@ class _MileageTargetConfirmDialog extends StatelessWidget {
                         '명단보기',
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -155,7 +155,7 @@ class _MileageTargetResultDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -168,7 +168,7 @@ class _MileageTargetResultDialog extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.textSub,
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 20),
@@ -178,7 +178,7 @@ class _MileageTargetResultDialog extends StatelessWidget {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const Column(
                     children: [
-                      CircularProgressIndicator(color: AppColors.blue),
+                      CircularProgressIndicator(color: AppColors.green),
                       SizedBox(height: 12),
                       Text(
                         '명단에서 내 학번을 찾는 중이에요',
@@ -209,7 +209,7 @@ class _MileageTargetResultDialog extends StatelessWidget {
                       style: const TextStyle(
                         color: AppColors.textStrong,
                         fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (ids != null) ...[
@@ -265,7 +265,7 @@ class _MileageTargetResultDialog extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
+                    backgroundColor: AppColors.green,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 13),
@@ -275,7 +275,7 @@ class _MileageTargetResultDialog extends StatelessWidget {
                   ),
                   child: const Text(
                     '확인',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -301,8 +301,8 @@ class _OutlineAction extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.blue,
-          side: const BorderSide(color: AppColors.blueSoftLine),
+          foregroundColor: AppColors.green,
+          side: const BorderSide(color: AppColors.greenSoftLine),
           padding: const EdgeInsets.symmetric(vertical: 13),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -310,7 +310,7 @@ class _OutlineAction extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
     );

@@ -120,7 +120,7 @@ class TimetableHeader extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     height: 1.4,
                   ),
                 ),
@@ -140,7 +140,7 @@ class TimetableHeader extends StatelessWidget {
           style: const TextStyle(
             color: AppColors.textStrong,
             fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             height: 1.4,
           ),
         ),
@@ -152,9 +152,9 @@ class TimetableHeader extends StatelessWidget {
             child: const Text(
               '저장',
               style: TextStyle(
-                color: AppColors.blue,
+                color: AppColors.green,
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 height: 1.4,
               ),
             ),
@@ -181,7 +181,7 @@ class TimetableHeader extends StatelessWidget {
                       vertical: 1,
                     ),
                     decoration: const BoxDecoration(
-                      color: AppColors.blue,
+                      color: AppColors.green,
                       shape: BoxShape.circle,
                     ),
                     constraints: const BoxConstraints(
@@ -194,7 +194,7 @@ class TimetableHeader extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 9,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -215,7 +215,7 @@ class TimetableHeader extends StatelessWidget {
           style: TextStyle(
             color: AppColors.textStrong,
             fontSize: 27,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: -1.08,
             height: 1.4,
           ),
@@ -251,7 +251,7 @@ class TimetableHeader extends StatelessWidget {
                         style: TextStyle(
                           color: TimetableColors.headerButtonText,
                           fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           height: 1.4,
                         ),
                       ),
@@ -271,7 +271,7 @@ class TimetableHeader extends StatelessWidget {
               children: [
                 const Icon(
                   Icons.verified_rounded,
-                  color: AppColors.blue,
+                  color: AppColors.green,
                   size: 15,
                 ),
                 const SizedBox(width: 5),
@@ -280,7 +280,7 @@ class TimetableHeader extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textSub,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     height: 1.4,
                   ),
                 ),
@@ -293,7 +293,7 @@ class TimetableHeader extends StatelessWidget {
   }
 }
 
-/// "자동 생성" 버튼. 파랑→보라→분홍 그라데이션 테두리(1.5) 안에 흰 바탕,
+/// "자동 생성" 버튼. 초록→보라→분홍 그라데이션 테두리(1.5) 안에 흰 바탕,
 /// 반짝이 아이콘도 같은 그라데이션으로 칠한다.
 class TimetableAutoFillButton extends StatelessWidget {
   const TimetableAutoFillButton({super.key, required this.onTap});
@@ -336,7 +336,7 @@ class TimetableAutoFillButton extends StatelessWidget {
                 style: TextStyle(
                   color: TimetableColors.headerButtonText,
                   fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   height: 1.4,
                 ),
               ),

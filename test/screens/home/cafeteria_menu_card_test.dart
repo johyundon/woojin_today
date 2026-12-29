@@ -1,6 +1,5 @@
 // 홈 학식 카드: 지금 시각의 끼니(아침·점심·저녁) 메뉴에서 음료·김치·밥 같은 곁들이를 빼고
-// 한 장에 하나씩 보여 주며 3초마다 다음 장으로 넘기고, 마지막 다음에는 처음으로 돌아온다.
-// 장이 하나뿐이면 넘기지 않는다.
+// 식당마다 한 줄씩 보여 준다. 줄이 많으면 앞의 몇 줄만 보인다.
 
 import 'package:daejin_app/screens/cafeteria/models/cafeteria_menu.dart';
 import 'package:daejin_app/screens/home/widgets/cafeteria_menu_card.dart';
@@ -43,7 +42,7 @@ Future<void> _pump(
   MaterialApp(
     home: Scaffold(
       body: SizedBox(
-        width: 180,
+        width: 340,
         child: CafeteriaMenuCard(
           now: now ?? DateTime(2026, 11, 16, 11),
           onTap: (_) {},
@@ -53,11 +52,6 @@ Future<void> _pump(
     ),
   ),
 );
-
-Future<void> _next(WidgetTester tester) async {
-  await tester.pump(CafeteriaMenuCard.autoSlide);
-  await tester.pumpAndSettle();
-}
 
 void main() {
   const dorm = CafeteriaMenuItem(
@@ -72,17 +66,15 @@ void main() {
     price: 5000,
   );
 
-  test('곁들이를 빼고 식당마다 메뉴를 한 장에 하나씩 둔다', () {
-    final pages = menuPages(const [dorm, student]);
-    expect(
-      [for (final p in pages) p.dishes],
-      [
-        ['시골된장찌개'],
-        ['제육볶음'],
-        ['김치찌개'],
-      ],
+  test('곁들이를 빼고 식당마다 대표 메뉴를 두 개까지 한 줄에 적는다', () {
+    const empty = CafeteriaMenuItem(
+      restaurant: '빈 식당',
+      dishes: [],
+      price: null,
     );
-    expect(pages.last.item.restaurant, '학생식당');
+    final rows = menuRows(const [dorm, empty, student]);
+    expect([for (final r in rows) r.title], ['시골된장찌개, 제육볶음', '김치찌개']);
+    expect(rows.last.item.restaurant, '학생식당');
   });
 
   test('실제 학식에 나온 음료·김치·피클·밥은 곁들이로 본다', () {
@@ -104,37 +96,23 @@ void main() {
       dishes: ['주스', '우유'],
       price: 1000,
     );
-    expect(
-      [
-        for (final p in menuPages(const [drinks])) p.dishes,
-      ],
-      [
-        ['주스'],
-        ['우유'],
-      ],
-    );
+    expect(menuRows(const [drinks]).single.title, '주스, 우유');
   });
 
-  testWidgets('식당이 하나여도 3초마다 다음 메뉴로 넘어가고 끝나면 처음으로 돌아온다', (tester) async {
-    await _pump(tester, const [dorm]);
+  testWidgets('메뉴·식당·가격을 보여 주고, 식당이 많으면 앞의 세 줄만 보인다', (tester) async {
+    await _pump(tester, [
+      dorm,
+      student,
+      for (final name in ['가', '나'])
+        CafeteriaMenuItem(restaurant: name, dishes: ['$name메뉴'], price: 1000),
+    ]);
     await tester.pumpAndSettle();
-    expect(find.text('시골된장찌개'), findsOneWidget);
-
-    await _next(tester);
-    expect(find.text('제육볶음'), findsOneWidget);
-    await _next(tester);
-    expect(find.text('시골된장찌개'), findsOneWidget);
+    expect(find.text('시골된장찌개, 제육볶음'), findsOneWidget);
     expect(find.text('생활관식당'), findsOneWidget);
-
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('장이 하나뿐이면 넘기지 않는다', (tester) async {
-    await _pump(tester, const [student]);
-    await tester.pumpAndSettle();
-    await tester.pump(CafeteriaMenuCard.autoSlide * 2);
-    await tester.pumpAndSettle();
+    expect(find.text('5,500원'), findsOneWidget);
     expect(find.text('김치찌개'), findsOneWidget);
+    expect(find.text('가메뉴'), findsOneWidget);
+    expect(find.text('나메뉴'), findsNothing);
   });
 
   group('메뉴가 없거나 저녁이 끝났을 때', () {
@@ -181,13 +159,13 @@ void main() {
     testWidgets('이 끼니만 없으면 다른 끼니를 보라고 한다', (tester) async {
       await show(tester, DateTime(2026, 12, 23, 17, 59), {23: lunchOnly});
       expect(find.text('오늘 저녁'), findsOneWidget);
-      expect(find.text('저녁 메뉴가\n없어요'), findsOneWidget);
+      expect(find.text('저녁 메뉴가 없어요'), findsOneWidget);
       expect(find.text('다른 끼니 보러 가기'), findsOneWidget);
     });
 
     testWidgets('세 끼 모두 없으면 오늘은 학식이 없다고 한다', (tester) async {
       await show(tester, DateTime(2026, 12, 23, 11), {23: none});
-      expect(find.text('오늘은 학식이\n없어요'), findsOneWidget);
+      expect(find.text('오늘은 학식이 없어요'), findsOneWidget);
       expect(find.text('학식을 조회할 수 있어요'), findsNothing);
     });
 
@@ -213,14 +191,14 @@ void main() {
         24: lunchOnly,
         25: const DailyCafeteriaMenu(lunch: [christmas]),
       });
-      expect(find.text('오늘 학식은\n끝났어요'), findsOneWidget);
+      expect(find.text('오늘 학식은 끝났어요'), findsOneWidget);
       expect(find.text('학식을 조회할 수 있어요'), findsNothing);
       expect(tapped, DateTime(2026, 12, 24, 18));
     });
 
     testWidgets('내일 메뉴를 못 받았으면 내일이 없다고 하지 않는다', (tester) async {
       await show(tester, DateTime(2026, 12, 23, 18), {23: lunchOnly});
-      expect(find.text('오늘 학식은\n끝났어요'), findsOneWidget);
+      expect(find.text('오늘 학식은 끝났어요'), findsOneWidget);
       expect(find.text('학식을 조회할 수 있어요'), findsOneWidget);
     });
 
@@ -258,7 +236,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('오늘의 메뉴는\n뭘까요?'), findsOneWidget);
+      expect(find.text('오늘의 메뉴는 뭘까요?'), findsOneWidget);
     }
   });
 
@@ -293,7 +271,7 @@ void main() {
     Widget card(DateTime now) => MaterialApp(
       home: Scaffold(
         body: SizedBox(
-          width: 180,
+          width: 340,
           child: CafeteriaMenuCard(now: now, onTap: (_) {}, service: service),
         ),
       ),
@@ -332,7 +310,7 @@ void main() {
     expect(find.text('어제돈까스'), findsOneWidget);
     await show(DateTime(2026, 11, 17, 11));
     expect(find.text('어제돈까스'), findsNothing);
-    expect(find.text('오늘의 메뉴는\n뭘까요?'), findsOneWidget);
+    expect(find.text('오늘의 메뉴는 뭘까요?'), findsOneWidget);
 
     service.days[17] = const DailyCafeteriaMenu(lunch: [student]);
     await show(DateTime(2026, 11, 17, 11, 9));

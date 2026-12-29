@@ -6,12 +6,12 @@ import '../../theme/app_colors.dart';
 import '../../utils/text_scale.dart';
 import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 import '../../services/graduation_credit_service.dart';
 import 'models/graduation_credit.dart';
 
 /// 배지 바탕.
-const Color _badgeBackground = AppColors.blueSoft;
+const Color _badgeBackground = AppColors.greenSoft;
 
 /// 도넛과 졸업평점 줄 사이 점선.
 const Color _dashedLine = AppColors.checkLine;
@@ -170,13 +170,13 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
     final summary = _summary;
     final selected = _selected;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return SkyScaffold(
+    return AppScaffold(
       body: Stack(
         children: [
           SafeArea(
             bottom: false,
             child: RefreshIndicator(
-              color: AppColors.blue,
+              color: AppColors.green,
               backgroundColor: Colors.white,
               onRefresh: () => _load(forceRefresh: true),
               child: CustomScrollView(
@@ -310,7 +310,7 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
 }
 
 /// 흰 카드 공통 모양(v7: 둥글기 16, 옅은 그림자).
-BoxDecoration _cardDecoration() => skyGlass();
+BoxDecoration _cardDecoration() => appCardBox();
 
 /// 불러오는 중 / 실패(다시 시도) / 표시할 값 없음을 보여주는 흰 카드.
 class _StatusCard extends StatelessWidget {
@@ -333,7 +333,7 @@ class _StatusCard extends StatelessWidget {
       child: loading || message == null
           ? const Column(
               children: [
-                CircularProgressIndicator(color: AppColors.blue),
+                CircularProgressIndicator(color: AppColors.green),
                 SizedBox(height: 16),
                 Text(
                   '학교에서 이수구분표를 불러오고 있어요',
@@ -357,7 +357,7 @@ class _StatusCard extends StatelessWidget {
                 Pressable.effect(
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.blue,
+                      backgroundColor: AppColors.green,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -366,7 +366,7 @@ class _StatusCard extends StatelessWidget {
                     onPressed: onRetry,
                     child: const Text(
                       '다시 시도',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -395,7 +395,7 @@ class _Header extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SkyPageBar(title: ''),
+            const AppPageBar(title: ''),
             Padding(
               // 오른쪽 마스코트와 겹치지 않게 비워 둔다.
               padding: const EdgeInsets.fromLTRB(24, 14, 120, 0),
@@ -403,7 +403,7 @@ class _Header extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(title, style: skyHeadlineStyle),
+                child: Text(title, style: headlineStyle),
               ),
             ),
           ],
@@ -413,9 +413,9 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// 상세 카드에서 쓰는 값 색 규칙 — 이수 학점이 0이면 회색, 아니면 진한 남색.
+/// 상세 카드에서 쓰는 값 색 규칙 — 이수 학점이 0이면 회색, 아니면 진한 글자색.
 Color _categoryValueColor(GraduationCreditCategory category) =>
-    category.earned == 0 ? AppColors.textMuted : AppColors.inkNavy;
+    category.earned == 0 ? AppColors.textMuted : AppColors.inkDark;
 
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
@@ -464,7 +464,7 @@ class _SummaryCard extends StatelessWidget {
                       style: TextStyle(
                         color: AppColors.textSub,
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text.rich(
@@ -473,9 +473,9 @@ class _SummaryCard extends StatelessWidget {
                           TextSpan(
                             text: '$totalEarned',
                             style: const TextStyle(
-                              color: AppColors.blue,
+                              color: AppColors.green,
                               fontSize: 38,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: -1.5,
                             ),
                           ),
@@ -485,7 +485,7 @@ class _SummaryCard extends StatelessWidget {
                               style: const TextStyle(
                                 color: AppColors.textSub,
                                 fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                         ],
@@ -499,15 +499,15 @@ class _SummaryCard extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.blueSoft,
+                          color: AppColors.greenSoft,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           '${(ratio * 100).round()}%',
                           style: const TextStyle(
-                            color: AppColors.blue,
+                            color: AppColors.green,
                             fontSize: 13,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -534,15 +534,15 @@ class _SummaryCard extends StatelessWidget {
                   style: TextStyle(
                     color: AppColors.textBody,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   gpa.toStringAsFixed(2),
                   style: const TextStyle(
-                    color: AppColors.blue,
+                    color: AppColors.green,
                     fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.51,
                   ),
                 ),
@@ -552,7 +552,7 @@ class _SummaryCard extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.textSub,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   Container(
@@ -567,9 +567,9 @@ class _SummaryCard extends StatelessWidget {
                     child: Text(
                       gpa >= gpaMinimum ? '충족' : '미충족',
                       style: const TextStyle(
-                        color: AppColors.inkNavy,
+                        color: AppColors.inkDark,
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -583,8 +583,8 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
-/// 도넛 링(총 이수학점 진행률)을 그리는 페인터. 연한 파랑 트랙 위에 끝이
-/// 둥근 파란 호를 12시 방향부터 시계방향으로 그린다.
+/// 도넛 링(총 이수학점 진행률)을 그리는 페인터. 옅은 초록 트랙 위에 끝이
+/// 둥근 초록 호를 12시 방향부터 시계방향으로 그린다.
 class _DonutPainter extends CustomPainter {
   const _DonutPainter({required this.ratio});
 
@@ -598,7 +598,7 @@ class _DonutPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: center, radius: radius);
 
     final trackPaint = Paint()
-      ..color = AppColors.blueSoft
+      ..color = AppColors.greenSoft
       ..style = PaintingStyle.stroke
       ..strokeWidth = _strokeWidth;
     canvas.drawCircle(center, radius, trackPaint);
@@ -606,7 +606,7 @@ class _DonutPainter extends CustomPainter {
     if (ratio <= 0) return;
 
     final progressPaint = Paint()
-      ..color = AppColors.blue
+      ..color = AppColors.green
       ..style = PaintingStyle.stroke
       ..strokeWidth = _strokeWidth
       ..strokeCap = StrokeCap.round;
@@ -676,7 +676,7 @@ class _CategoryChip extends StatelessWidget {
               style: TextStyle(
                 color: AppColors.textStrong.withValues(alpha: 0.6),
                 fontSize: 13,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             FittedBox(
@@ -688,9 +688,9 @@ class _CategoryChip extends StatelessWidget {
                     TextSpan(
                       text: '${category.earned}',
                       style: const TextStyle(
-                        color: AppColors.inkNavy,
+                        color: AppColors.inkDark,
                         fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.88,
                       ),
                     ),
@@ -757,7 +757,7 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -770,7 +770,7 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
                 style: const TextStyle(
                   color: AppColors.textStrong,
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const Spacer(),
@@ -779,7 +779,7 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
                   style: const TextStyle(
                     color: AppColors.textSub,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                   children: [
                     TextSpan(
@@ -818,7 +818,7 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
               style: const TextStyle(
                 color: AppColors.textSub,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -875,9 +875,9 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
                             style: TextStyle(
                               color: course.grade.isEmpty
                                   ? AppColors.textMuted
-                                  : AppColors.blue,
+                                  : AppColors.green,
                               fontSize: course.grade.isEmpty ? 12 : 14,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -892,7 +892,7 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
 }
 
 /// 상세 카드의 필터 한 줄 — "전체" 칩 뒤에 고를 값 칩이 가로로 늘어서고, 넘치면
-/// 옆으로 민다. 고른 칩은 파랑 바탕에 흰 글자.
+/// 옆으로 민다. 고른 칩은 초록 바탕에 흰 글자.
 class _FilterRow extends StatelessWidget {
   const _FilterRow({
     required this.allLabel,
@@ -915,7 +915,7 @@ class _FilterRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: on ? AppColors.blue : AppColors.fill,
+            color: on ? AppColors.green : AppColors.fill,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
@@ -923,7 +923,7 @@ class _FilterRow extends StatelessWidget {
             style: TextStyle(
               color: on ? Colors.white : AppColors.textSub,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -969,7 +969,7 @@ class _AreaProgressCard extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
               ),
             ),
@@ -984,7 +984,7 @@ class _AreaProgressCard extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textSub,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -1032,7 +1032,7 @@ class _AreaTile extends StatelessWidget {
           style: const TextStyle(
             color: AppColors.textSub,
             fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
@@ -1050,7 +1050,7 @@ class _AreaTile extends StatelessWidget {
               style: TextStyle(
                 color: done ? AppColors.textMuted : AppColors.textStrong,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.45,
               ),
             ),

@@ -8,7 +8,7 @@ import '../../../widgets/mascot_sticker.dart';
 import '../fileshare_colors.dart';
 
 /// 발견된 사람들을 가운데 원 바깥 타원 둘레에 배치한 레이더 시각화(v7).
-/// 가운데는 파란 원 안의 마스코트.
+/// 가운데는 초록 원 안의 마스코트.
 class RadarView extends StatelessWidget {
   const RadarView({super.key, required this.peers});
 
@@ -36,7 +36,7 @@ class RadarView extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 alignment: Alignment.bottomCenter,
                 decoration: const BoxDecoration(
-                  color: AppColors.blue,
+                  color: AppColors.green,
                   shape: BoxShape.circle,
                   boxShadow: AppColors.cardShadow,
                 ),
@@ -76,7 +76,7 @@ class RadarView extends StatelessWidget {
       height: diameter,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.blue.withValues(alpha: alpha),
+        color: AppColors.green.withValues(alpha: alpha),
       ),
     );
   }
@@ -111,7 +111,7 @@ class RadarView extends StatelessWidget {
           style: TextStyle(
             color: avatarForeground(color),
             fontSize: 12,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),

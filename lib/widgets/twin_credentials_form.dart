@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import 'pressable.dart';
-import 'sky.dart';
+import 'app_card.dart';
 
 /// 오류 안내 글자색(v7 디자인 07의 빨강).
 const _errorRed = Color(0xFFCC272E);
 
 /// 버튼 그라데이션 시작색 rgb(43, 140, 240)(v7 디자인 04 로그인 버튼).
-const _gradientStart = Color(0xFF2B8CF0);
+const _gradientStart = Color(0xFF0A7A52);
 
 /// 자동 로그인을 끄고 로그인해 기기에 학번·비밀번호가 없을 때 받는 입력 폼.
 /// 입력한 값은 이 화면에서만 쓰고 저장하지 않는다. 학과 등수·마일리지 화면이 같이 쓴다.
@@ -41,7 +41,7 @@ class TwinCredentialsForm extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -50,7 +50,7 @@ class TwinCredentialsForm extends StatelessWidget {
             style: TextStyle(
               color: AppColors.textStrong,
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),
@@ -71,7 +71,7 @@ class TwinCredentialsForm extends StatelessWidget {
             valueStyle: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               letterSpacing: 0.48,
             ),
           ),
@@ -85,7 +85,7 @@ class TwinCredentialsForm extends StatelessWidget {
             valueStyle: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: 3.4,
             ),
           ),
@@ -104,15 +104,14 @@ class TwinCredentialsForm extends StatelessWidget {
           Pressable.effect(
             pressedScale: 0.96,
             child: Container(
-              height: 60,
+              height: 52,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [_gradientStart, AppColors.blue],
+                  colors: [_gradientStart, AppColors.green],
                 ),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: AppColors.cardShadow,
+                borderRadius: BorderRadius.circular(14),
               ),
               child: ElevatedButton(
                 onPressed: onSubmit,
@@ -122,14 +121,14 @@ class TwinCredentialsForm extends StatelessWidget {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 child: Text(
                   buttonLabel,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -141,8 +140,8 @@ class TwinCredentialsForm extends StatelessWidget {
   }
 }
 
-/// 아이콘 상자 + 라벨 + 입력창 한 칸(디자인 04). 입력 중(포커스)에는 파란
-/// 테두리와 파란 아이콘 상자로 바뀐다.
+/// 아이콘 상자 + 라벨 + 입력창 한 칸(디자인 04). 입력 중(포커스)에는 초록
+/// 테두리와 초록 아이콘 상자로 바뀐다.
 class _CredentialField extends StatefulWidget {
   const _CredentialField({
     required this.icon,
@@ -196,9 +195,9 @@ class _CredentialFieldState extends State<_CredentialField> {
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
           color: AppColors.canvas,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           border: _focused
-              ? Border.all(color: AppColors.blue, width: 2)
+              ? Border.all(color: AppColors.green, width: 2)
               : Border.all(color: AppColors.fillDisabled),
         ),
         child: Row(
@@ -208,13 +207,13 @@ class _CredentialFieldState extends State<_CredentialField> {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: _focused ? AppColors.blue : Colors.white,
+                color: _focused ? AppColors.green : Colors.white,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 widget.icon,
                 size: 19,
-                color: _focused ? Colors.white : AppColors.blue,
+                color: _focused ? Colors.white : AppColors.green,
               ),
             ),
             const SizedBox(width: 14),
@@ -229,16 +228,16 @@ class _CredentialFieldState extends State<_CredentialField> {
                       color: AppColors.textBody,
                       fontSize: 12,
                       height: 1.4,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  // 어두운 앱 테마의 주황 선택 손잡이 대신 파랑을 쓴다.
+                  // 어두운 앱 테마의 주황 선택 손잡이 대신 초록을 쓴다.
                   TextSelectionTheme(
                     data: const TextSelectionThemeData(
-                      cursorColor: AppColors.blue,
-                      selectionColor: AppColors.blueSoftLine,
-                      selectionHandleColor: AppColors.blue,
+                      cursorColor: AppColors.green,
+                      selectionColor: AppColors.greenSoftLine,
+                      selectionHandleColor: AppColors.green,
                     ),
                     child: TextField(
                       controller: widget.controller,
@@ -247,7 +246,7 @@ class _CredentialFieldState extends State<_CredentialField> {
                       obscureText: widget.obscureText,
                       obscuringCharacter: '•',
                       onSubmitted: widget.onSubmitted,
-                      cursorColor: AppColors.blue,
+                      cursorColor: AppColors.green,
                       cursorWidth: 2,
                       style: widget.valueStyle,
                       decoration: const InputDecoration(

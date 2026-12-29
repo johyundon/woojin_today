@@ -87,7 +87,7 @@ class CampusMapTopBar extends StatelessWidget {
             padding: const EdgeInsets.only(left: 18, right: 14),
             decoration: BoxDecoration(
               color: AppColors.fill,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: const Row(
               children: [
@@ -157,7 +157,7 @@ class CampusMapTitleRow extends StatelessWidget {
             style: TextStyle(
               color: AppColors.textStrong,
               fontSize: 20,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
             ),
           ),
@@ -207,8 +207,8 @@ class _CategoryChip extends StatelessWidget {
         height: 38,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: selected ? AppColors.inkNavy : AppColors.fill,
-          borderRadius: BorderRadius.circular(20),
+          color: selected ? AppColors.inkDark : AppColors.fill,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -220,7 +220,7 @@ class _CategoryChip extends StatelessWidget {
               style: TextStyle(
                 color: foreground,
                 fontSize: 14,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w600,
                 letterSpacing: -0.3,
               ),
             ),

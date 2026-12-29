@@ -113,16 +113,16 @@ class _TimeChip extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.blueSoft : AppColors.fill,
+          color: selected ? AppColors.greenSoft : AppColors.fill,
           borderRadius: BorderRadius.circular(10),
-          border: selected ? Border.all(color: AppColors.blue) : null,
+          border: selected ? Border.all(color: AppColors.green) : null,
         ),
         child: Text(
           time,
           style: TextStyle(
-            color: selected ? AppColors.blueText : AppColors.textStrong,
+            color: selected ? AppColors.greenText : AppColors.textStrong,
             fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -158,7 +158,7 @@ class AdvisorNoVisitSlotsNotice extends StatelessWidget {
             style: TextStyle(
               color: AppColors.textSub,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

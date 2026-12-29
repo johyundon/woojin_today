@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/sky.dart';
+import '../widgets/app_card.dart';
 
 import '../theme/app_colors.dart';
 import 'student_id_header.dart';
@@ -20,7 +20,7 @@ class StudentIdResultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -49,11 +49,11 @@ class StudentIdResultScreen extends StatelessWidget {
                                 height: 60,
                                 alignment: Alignment.center,
                                 decoration: const BoxDecoration(
-                                  color: AppColors.blue,
+                                  color: AppColors.green,
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Color(0x240A78E6),
+                                      color: Color(0x0F14171A),
                                       offset: Offset(0, 4),
                                       blurRadius: 12,
                                     ),
@@ -82,11 +82,11 @@ class StudentIdResultScreen extends StatelessWidget {
                                 child: Text(
                                   studentId,
                                   style: const TextStyle(
-                                    color: AppColors.blue,
+                                    color: AppColors.green,
                                     fontSize: 44,
                                     height: 1.4,
                                     letterSpacing: -0.7,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -95,7 +95,7 @@ class StudentIdResultScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    StudentIdBlueButton(
+                    StudentIdWideButton(
                       label: '로그인하러 가기',
                       onPressed: () => Navigator.of(context).pop(studentId),
                     ),

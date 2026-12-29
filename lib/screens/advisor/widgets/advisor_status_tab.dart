@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:daejin_app/widgets/sky.dart';
+import 'package:daejin_app/widgets/app_card.dart';
 
 import '../../../services/advisor_consultation_service.dart';
 import '../../../theme/app_colors.dart';
@@ -8,7 +8,7 @@ import 'advisor_consultation_history_card.dart';
 import 'advisor_load_states.dart';
 
 const Color _trackBackground = Colors.white;
-const Color _divider = Color(0x3312315E);
+const Color _divider = Color(0x0F14171A);
 
 // 첫 칸(학기 라벨 열)의 머리글은 v7 시안처럼 비워 둔다.
 const List<String> _semesterStatHeader = ['', '1학년', '2학년', '3학년', '4학년', '합계'];
@@ -79,7 +79,7 @@ class AdvisorStatusTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      color: AppColors.blue,
+      color: AppColors.green,
       onRefresh: onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -93,7 +93,7 @@ class AdvisorStatusTab extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-            decoration: skyGlass(),
+            decoration: appCardBox(),
             child: _buildBody(),
           ),
         ],
@@ -160,9 +160,9 @@ class AdvisorStatusTab extends StatelessWidget {
             Text(
               '$approved',
               style: const TextStyle(
-                color: AppColors.blue,
+                color: AppColors.green,
                 fontSize: 44,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -1.2,
                 height: 1.4,
               ),
@@ -173,7 +173,7 @@ class AdvisorStatusTab extends StatelessWidget {
               style: TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(width: 6),
@@ -190,7 +190,7 @@ class AdvisorStatusTab extends StatelessWidget {
             value: progress,
             minHeight: 8,
             backgroundColor: _trackBackground,
-            valueColor: const AlwaysStoppedAnimation(AppColors.blue),
+            valueColor: const AlwaysStoppedAnimation(AppColors.green),
           ),
         ),
       ],
@@ -226,7 +226,7 @@ class AdvisorStatusTab extends StatelessWidget {
     bool alignLeft = false,
   }) {
     final color = isTotal
-        ? AppColors.blue
+        ? AppColors.green
         : isHeader
         ? AppColors.textSub
         : AppColors.textStrong;
@@ -238,7 +238,7 @@ class AdvisorStatusTab extends StatelessWidget {
         style: TextStyle(
           color: color,
           fontSize: 14,
-          fontWeight: isTotal ? FontWeight.w700 : FontWeight.w600,
+          fontWeight: isTotal ? FontWeight.w600 : FontWeight.w600,
         ),
       ),
     );

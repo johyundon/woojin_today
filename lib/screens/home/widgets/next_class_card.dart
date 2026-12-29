@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/school_break.dart';
 import '../../../utils/time_format.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 import '../../campus_map/models/campus_building.dart';
 import '../../campus_map/models/geo_point.dart';
 import '../../campus_map/services/campus_route_service.dart';
 
-/// 홈 화면의 흰 수업 카드. 다음 수업의 이름·시각·강의실과 "가는 길 보기" 버튼을
-/// 보여준다(남은 시간은 카드 위 [HomeHero]가 크게 보여준다).
+/// 홈 맨 위의 수업 카드. 다음 수업까지 남은 시간, 이름·시각·강의실, "가는 길
+/// 보기" 버튼을 보여주고, 그 뒤에 수업이 더 있으면 한 줄로 덧붙인다.
 /// [next]가 null이면 시간표를 아직 못 불러왔거나(= ![timetableLoaded]) 오늘
 /// 남은 수업이 없는 경우라, 대신 "수업 없음" 안내 + [upcoming](다음
 /// 수업일의 첫 수업)을 보여준다.
@@ -21,6 +21,9 @@ class NextClassCard extends StatelessWidget {
     required this.next,
     required this.nowMinutes,
     required this.timetableLoaded,
+    this.timetableKnown = true,
+    this.after,
+    this.afterRoom = '',
     required this.hasClassesToday,
     required this.upcoming,
     required this.upcomingDayLabel,
@@ -41,6 +44,14 @@ class NextClassCard extends StatelessWidget {
   /// 시간표 조회가 끝났는지. 끝나기 전에는 [next]/[hasClassesToday]/
   /// [upcoming]이 아직 신뢰할 수 없는 기본값이라 로딩 상태만 보여준다.
   final bool timetableLoaded;
+
+  /// 시간표를 받았는지. 조회가 끝났는데 false면 못 받은 것이라, 수업이 없다고
+  /// 하지 않는다.
+  final bool timetableKnown;
+
+  /// 오늘 [next] 다음에 있는 수업과 그 강의실. 없으면 null.
+  final TodayClass? after;
+  final String afterRoom;
 
   /// 오늘 요일에 애초에 수업이 하나라도 있었는지(이미 다 끝났더라도 true).
   /// [next]가 null일 때 "공강"과 "오늘 수업 다 끝남"을 구분하는 데 쓴다.
@@ -76,31 +87,49 @@ class NextClassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final item = next;
-    return SkyCard(
-      solid: true,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+    return AppCard(
+      padding: const EdgeInsets.all(18),
       child: !timetableLoaded
           ? _loading()
           : item != null
           ? _content(item)
-          : _empty(),
+          : timetableKnown
+          ? _empty()
+          : _unknown(),
     );
   }
 
   static const _titleStyle = TextStyle(
-    color: SkyColors.navy,
-    fontSize: 24,
+    color: UiColors.ink,
+    fontSize: 21,
     height: 1.35,
-    letterSpacing: -0.72,
-    fontWeight: FontWeight.w800,
+    letterSpacing: -0.5,
+    fontWeight: FontWeight.w700,
   );
 
   static const _subStyle = TextStyle(
-    color: SkyColors.sub,
-    fontSize: 16,
-    height: 1.4,
+    color: UiColors.sub,
+    fontSize: 14.5,
+    height: 1.45,
+    letterSpacing: -0.2,
     fontWeight: FontWeight.w500,
   );
+
+  static const _divider = Padding(
+    padding: EdgeInsets.symmetric(vertical: 14),
+    child: Divider(height: 1, thickness: 1, color: UiColors.line),
+  );
+
+  /// "20분 뒤", 수업 중이면 "50분 남음".
+  static String _remaining(int minutes, {required bool ongoing}) {
+    final hours = minutes ~/ 60;
+    final rest = minutes % 60;
+    final time = [
+      if (hours > 0) '$hours시간',
+      if (hours == 0 || rest > 0) '$rest분',
+    ].join(' ');
+    return ongoing ? '$time 남음' : '$time 뒤';
+  }
 
   Widget _loading() {
     return const Row(
@@ -110,7 +139,7 @@ class NextClassCard extends StatelessWidget {
           height: 22,
           child: CircularProgressIndicator(
             strokeWidth: 2.5,
-            color: SkyColors.blue,
+            color: UiColors.green,
           ),
         ),
         SizedBox(width: 12),
@@ -118,9 +147,9 @@ class NextClassCard extends StatelessWidget {
           child: Text(
             '수업 정보를 불러오는 중이에요',
             style: TextStyle(
-              color: SkyColors.navy,
+              color: UiColors.ink,
               fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -134,7 +163,7 @@ class NextClassCard extends StatelessWidget {
         ? ('지금은 방학이에요', '푹 쉬고 새 학기에 만나요!')
         : hasClassesToday
         ? ('오늘 수업 다 끝났어요!', '오늘 하루도 수고했어요!')
-        : ('수업 없음', '오늘 하루 푹 쉬어요.');
+        : ('오늘은 수업이 없어요', '오늘 하루 푹 쉬어요.');
     final item = upcoming;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,22 +181,12 @@ class NextClassCard extends StatelessWidget {
         const SizedBox(height: 2),
         Text(subtitle, style: _subStyle),
         if (item != null) ...[
-          const SizedBox(height: 16),
-          const Divider(height: 1, color: Color(0xFFDCE7F5)),
-          const SizedBox(height: 14),
-          Text('$upcomingDayLabel 수업', style: _subStyle.copyWith(fontSize: 14)),
-          Text(
-            '${formatMinutesAsTime(item.slot.startMinutes)} '
-            '${item.course.courseName}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: SkyColors.navy,
-              fontSize: 17,
-              height: 1.4,
-              letterSpacing: -0.4,
-              fontWeight: FontWeight.w700,
-            ),
+          _divider,
+          _ClassRow(
+            time:
+                '$upcomingDayLabel\n'
+                '${formatMinutesAsTime(item.slot.startMinutes)}',
+            title: item.course.courseName,
           ),
           const SizedBox(height: 14),
           _WideButton(label: '시간표 보기', onTap: onTimetableTap),
@@ -176,23 +195,51 @@ class NextClassCard extends StatelessWidget {
     );
   }
 
+  Widget _unknown() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('시간표를 불러오지 못했어요', style: _titleStyle),
+        const SizedBox(height: 2),
+        const Text('시간표 화면에서 다시 확인해 주세요.', style: _subStyle),
+        const SizedBox(height: 14),
+        _WideButton(label: '시간표 보기', onTap: onTimetableTap),
+      ],
+    );
+  }
+
   Widget _content(TodayClass item) {
     final ongoing = nowMinutes >= item.slot.startMinutes;
+    final minutes =
+        (ongoing ? item.slot.endMinutes : item.slot.startMinutes) - nowMinutes;
+    final after = this.after;
     final professor = item.course.professor.trim();
     final place = room.isEmpty ? '강의실 정보 없음' : room;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (ongoing || seasonal) ...[
-          Row(
-            children: [
-              if (ongoing) const _Tag(label: '수업 중'),
-              if (ongoing && seasonal) const SizedBox(width: 6),
-              if (seasonal) const _Tag(label: '계절학기'),
+        Row(
+          children: [
+            Text(ongoing ? '지금 수업' : '다음 수업', style: _subStyle),
+            if (seasonal) ...[
+              const SizedBox(width: 6),
+              const _Tag(label: '계절학기'),
             ],
-          ),
-          const SizedBox(height: 8),
-        ],
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _remaining(minutes, ongoing: ongoing),
+                maxLines: 1,
+                textAlign: TextAlign.end,
+                style: _subStyle.copyWith(
+                  color: UiColors.green,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
         Text(
           item.course.courseName,
           maxLines: 2,
@@ -219,12 +266,68 @@ class NextClassCard extends StatelessWidget {
             onTap: onDirectionsTap,
           ),
         ),
+        if (after != null) ...[
+          _divider,
+          _ClassRow(
+            time: formatMinutesAsTime(after.slot.startMinutes),
+            title: after.course.courseName,
+            subtitle: afterRoom.isEmpty ? '강의실 정보 없음' : afterRoom,
+          ),
+        ],
       ],
     );
   }
 }
 
-/// 카드 맨 위의 작은 표시("수업 중", "계절학기", "겨울방학").
+/// 카드 아래쪽의 수업 한 줄: 왼쪽에 시각, 오른쪽에 이름과 강의실.
+class _ClassRow extends StatelessWidget {
+  const _ClassRow({required this.time, required this.title, this.subtitle});
+
+  final String time;
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = this.subtitle;
+    return Row(
+      children: [
+        Text(
+          time,
+          style: const TextStyle(
+            color: UiColors.sub,
+            fontSize: 14,
+            height: 1.4,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(width: 18),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: rowTitleStyle,
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: rowSubStyle,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 카드 맨 위의 작은 표시("계절학기", "겨울방학").
 class _Tag extends StatelessWidget {
   const _Tag({required this.label, this.icon});
 
@@ -235,25 +338,25 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = this.icon;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFE3EFFF),
-        borderRadius: BorderRadius.circular(10),
+        color: UiColors.greenSoft,
+        borderRadius: BorderRadius.circular(7),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 15, color: SkyColors.blue),
+            Icon(icon, size: 15, color: UiColors.green),
             const SizedBox(width: 4),
           ],
           Text(
             label,
             style: const TextStyle(
-              color: SkyColors.blue,
+              color: UiColors.green,
               fontSize: 13,
               height: 1.4,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -329,7 +432,7 @@ class _WalkRouteState extends State<_WalkRoute> {
   Widget build(BuildContext context) => widget.builder(context, _route);
 }
 
-/// 카드 아래쪽을 꽉 채우는 파란 버튼. 오른쪽 끝에 [trailing]을 보여준다.
+/// 카드 폭을 꽉 채우는 초록 버튼. [trailing]은 글자 옆에 옅게 붙는다.
 class _WideButton extends StatelessWidget {
   const _WideButton({required this.label, required this.onTap, this.trailing});
 
@@ -339,9 +442,10 @@ class _WideButton extends StatelessWidget {
 
   static const _style = TextStyle(
     color: Colors.white,
-    fontSize: 16,
+    fontSize: 15.5,
     height: 1.4,
-    fontWeight: FontWeight.w700,
+    letterSpacing: -0.2,
+    fontWeight: FontWeight.w600,
   );
 
   @override
@@ -350,27 +454,30 @@ class _WideButton extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       child: Container(
-        height: 50,
-        padding: const EdgeInsets.only(left: 18, right: 14),
+        height: 46,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: SkyColors.blue,
-          borderRadius: BorderRadius.circular(16),
+          color: UiColors.green,
+          borderRadius: BorderRadius.circular(11),
         ),
-        child: Row(
-          children: [
-            Expanded(child: Text(label, style: _style)),
-            if (trailing != null)
-              Text(
-                trailing,
-                style: _style.copyWith(fontWeight: FontWeight.w500),
-              ),
-            const SizedBox(width: 4),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: Colors.white,
-              size: 22,
-            ),
-          ],
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            children: [
+              Text(label, style: _style),
+              if (trailing != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  trailing,
+                  style: _style.copyWith(
+                    color: const Color(0xFFD3EBE0),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

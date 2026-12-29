@@ -8,10 +8,10 @@ import '../../services/notification_service.dart';
 import '../../services/service_factory.dart';
 import '../../services/session_cache.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/sky_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../utils/wide_layout.dart';
 import '../../widgets/pressable.dart';
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/top_banner.dart';
 import '../calendar/widgets/ringing_bell.dart';
 import 'models/notice_item.dart';
@@ -295,7 +295,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
     final newCount = _notices.where(_isUnread).length;
 
     // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -342,10 +342,10 @@ class _NoticeScreenState extends State<NoticeScreen> {
             Expanded(
               child: _loading
                   ? const Center(
-                      child: CircularProgressIndicator(color: AppColors.blue),
+                      child: CircularProgressIndicator(color: AppColors.green),
                     )
                   : RefreshIndicator(
-                      color: AppColors.blue,
+                      color: AppColors.green,
                       backgroundColor: Colors.white,
                       onRefresh: () => _loadNotices(forceRefresh: true),
                       // 스크롤하면 카드가 칩 바로 아래에서 잘린 채 보이지 않도록
@@ -470,7 +470,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SkyPageBar(
+    return AppPageBar(
       title: '공지사항',
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -478,12 +478,12 @@ class _Header extends StatelessWidget {
           Text(
             '새 글 $newCount개',
             style: const TextStyle(
-              color: SkyColors.navy,
+              color: UiColors.ink,
               fontSize: 14,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 2),
           // 켜는 순간 종이 흔들리며 울린다.
           Pressable.icon(
             onTap: onNotifyTap,
@@ -491,15 +491,12 @@ class _Header extends StatelessWidget {
               width: 44,
               height: 44,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: SkyColors.glass,
-                shape: BoxShape.circle,
-              ),
+              color: Colors.transparent,
               child: RingingBell(
                 active: notifyEnabled,
-                size: 22,
-                activeColor: SkyColors.blue,
-                inactiveColor: SkyColors.navy,
+                size: 25,
+                activeColor: UiColors.green,
+                inactiveColor: UiColors.ink,
               ),
             ),
           ),
@@ -521,7 +518,7 @@ class _LoadErrorCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Row(
         children: [
           Expanded(
@@ -530,7 +527,7 @@ class _LoadErrorCard extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -539,8 +536,8 @@ class _LoadErrorCard extends StatelessWidget {
             child: const Text(
               '다시 시도',
               style: TextStyle(
-                color: AppColors.blue,
-                fontWeight: FontWeight.w800,
+                color: AppColors.green,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -573,16 +570,16 @@ class _FilterChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? SkyColors.navy : SkyColors.glass,
-          borderRadius: BorderRadius.circular(20),
+          color: selected ? UiColors.ink : UiColors.card,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : SkyColors.navy,
+            color: selected ? Colors.white : UiColors.ink,
             fontSize: 14,
             height: 1.4,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
           ),
         ),
       ),
@@ -611,7 +608,7 @@ class _SearchField extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
@@ -619,7 +616,7 @@ class _SearchField extends StatelessWidget {
             controller: controller,
             onChanged: onChanged,
             textInputAction: TextInputAction.search,
-            cursorColor: AppColors.blue,
+            cursorColor: AppColors.green,
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 14,
@@ -694,7 +691,7 @@ class _SearchStatus extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.textBody,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -704,7 +701,7 @@ class _SearchStatus extends StatelessWidget {
               height: 12,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.blue,
+                color: AppColors.green,
               ),
             ),
             const SizedBox(width: 6),

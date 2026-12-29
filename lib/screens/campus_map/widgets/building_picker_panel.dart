@@ -48,7 +48,7 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
       constraints: const BoxConstraints(maxHeight: 520),
       decoration: BoxDecoration(
         color: CampusMapColors.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: AppColors.cardShadow,
       ),
       child: Column(
@@ -63,7 +63,7 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
                 style: TextStyle(
                   color: CampusMapColors.textPrimary,
                   fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.6,
                 ),
               ),
@@ -76,7 +76,7 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
                 color: AppColors.fill,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 children: [
@@ -90,7 +90,7 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
                     child: TextField(
                       controller: _searchController,
                       onChanged: (value) => setState(() => _query = value),
-                      cursorColor: AppColors.blue,
+                      cursorColor: AppColors.green,
                       style: const TextStyle(
                         color: CampusMapColors.textPrimary,
                         fontSize: 15,
@@ -126,16 +126,16 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
                     children: [
                       Icon(
                         Icons.my_location_rounded,
-                        color: AppColors.blue,
+                        color: AppColors.green,
                         size: 18,
                       ),
                       SizedBox(width: 8),
                       Text(
                         '내 위치',
                         style: TextStyle(
-                          color: AppColors.blueText,
+                          color: AppColors.greenText,
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],

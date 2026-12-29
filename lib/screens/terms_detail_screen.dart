@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../widgets/pressable.dart';
-import '../widgets/sky.dart';
+import '../widgets/app_card.dart';
 
 /// 약관 상세/전체보기 화면 (Figma node 6:5).
 /// "이용약관 동의" 화면의 두 "보기" 링크(이용약관 / 개인정보 처리방침)가
@@ -235,13 +235,13 @@ Firebase Analytics 정보의 보유기간은 Google의 정책과 운영자가 �
 
   @override
   Widget build(BuildContext context) {
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SkyPageBar(title: title),
+            AppPageBar(title: title),
             Expanded(
               child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(
@@ -250,8 +250,7 @@ Firebase Analytics 정보의 보유기간은 Google의 정책과 운영자가 �
                   16,
                   24 + MediaQuery.paddingOf(context).bottom,
                 ),
-                child: SkyCard(
-                  solid: true,
+                child: AppCard(
                   padding: const EdgeInsets.all(22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,7 +311,7 @@ Firebase Analytics 정보의 보유기간은 Google의 정책과 운영자가 �
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 height: 1.4,
               ),
             ),
@@ -368,7 +367,7 @@ class _PrivacyPolicyLink extends StatelessWidget {
                   color: AppColors.textStrong,
                   fontSize: 14,
                   height: 1.4,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

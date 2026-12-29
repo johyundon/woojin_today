@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 
 /// 검색 결과 묶음 위의 머리말.
 class SearchSectionHeading extends StatelessWidget {
@@ -25,7 +25,7 @@ class SearchSectionHeading extends StatelessWidget {
               color: AppColors.textStrong,
               fontSize: 15,
               height: 1.4,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           if (count != null) ...[
@@ -33,10 +33,10 @@ class SearchSectionHeading extends StatelessWidget {
             Text(
               '$count',
               style: const TextStyle(
-                color: AppColors.blue,
+                color: AppColors.green,
                 fontSize: 15,
                 height: 1.4,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -57,13 +57,13 @@ class SearchResultCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Column(children: children),
     );
   }
 }
 
-/// 검색 결과 한 줄: 아이콘 상자 + 제목·부제 + 오른쪽 화살표.
+/// 검색 결과 한 줄: 아이콘 + 제목·부제 + 오른쪽 화살표.
 class SearchResultRow extends StatelessWidget {
   const SearchResultRow({
     super.key,
@@ -71,11 +71,13 @@ class SearchResultRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.iconColor = AppColors.greenText,
     this.showDivider = true,
     this.titleMaxLines = 1,
   });
 
   final IconData icon;
+  final Color iconColor;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -84,7 +86,7 @@ class SearchResultRow extends StatelessWidget {
   /// 제목 최대 줄 수(공지 제목처럼 긴 글은 2줄).
   final int titleMaxLines;
 
-  static const _divider = Color(0x2612315E);
+  static const _divider = Color(0x0F14171A);
 
   @override
   Widget build(BuildContext context) {
@@ -100,14 +102,10 @@ class SearchResultRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(icon, color: AppColors.blueText, size: 24),
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(icon, color: iconColor, size: 25),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -123,7 +121,7 @@ class SearchResultRow extends StatelessWidget {
                       fontSize: 16,
                       height: 1.4,
                       letterSpacing: -0.32,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 1),

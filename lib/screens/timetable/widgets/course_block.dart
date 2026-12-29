@@ -54,8 +54,7 @@ class CourseBlock extends StatelessWidget {
       margin: const EdgeInsets.all(_margin),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: courseBlockShadow,
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Stack(
         children: [
@@ -68,7 +67,7 @@ class CourseBlock extends StatelessWidget {
               nameStyle: TextStyle(
                 color: textColor,
                 fontSize: 12,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.36,
                 height: lineHeight,
               ),
@@ -159,7 +158,7 @@ class CourseBlockText extends StatelessWidget {
 }
 
 /// 빈 셀을 탭했을 때 보여주는 점선 테두리 미리보기 블록(상태 10 단순화).
-/// 드래그로 리사이즈하는 파란 핸들은 구현하지 않는다 — 탭 하나로 1시간
+/// 드래그로 리사이즈하는 초록 핸들은 구현하지 않는다 — 탭 하나로 1시간
 /// 미리보기를 만들고, 검색 결과에서 "시간표에 추가"를 눌러야 실제 블록으로
 /// 확정된다.
 class CourseBlockPreview extends StatelessWidget {
@@ -214,7 +213,7 @@ class CourseSlotPreview extends StatelessWidget {
               nameStyle: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.36,
                 height: 1.4,
               ),

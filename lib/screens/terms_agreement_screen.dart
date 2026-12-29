@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/sky_colors.dart';
-import '../widgets/sky.dart';
+import '../theme/ui_colors.dart';
+import '../widgets/app_card.dart';
 
 import '../services/terms_acceptance_storage.dart';
 import '../theme/app_colors.dart';
@@ -72,12 +72,12 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
   }
 
   /// 전체 동의 아래 구분선(디자인 값, 팔레트의 line보다 조금 옅다).
-  static const _dividerColor = Color(0x2612315E);
+  static const _dividerColor = Color(0x0F14171A);
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -87,9 +87,7 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Expanded(
-                    child: Text('이용약관에\n동의해 주세요', style: skyHeadlineStyle),
-                  ),
+                  Expanded(child: Text('이용약관에\n동의해 주세요', style: headlineStyle)),
                   MascotSticker(width: 110),
                 ],
               ),
@@ -114,7 +112,7 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
                                 child: Text(
                                   '서비스 이용을 위해 아래 약관을 확인하고 모두 동의해 주세요',
                                   style: TextStyle(
-                                    color: SkyColors.sub,
+                                    color: UiColors.sub,
                                     fontSize: 16,
                                     height: 1.45,
                                   ),
@@ -126,8 +124,8 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
                                 decoration: BoxDecoration(
                                   color: _allChecked
                                       ? Colors.white
-                                      : SkyColors.glass,
-                                  borderRadius: BorderRadius.circular(22),
+                                      : UiColors.card,
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: AppCheckboxRow(
                                   label: '전체 동의합니다',
@@ -140,7 +138,7 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
                                         : AppColors.textBody,
                                     fontSize: 16,
                                     height: 1.4,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -230,7 +228,7 @@ class _OnDeviceNoticeState extends State<_OnDeviceNotice> {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       clipBehavior: Clip.antiAlias,
       child: AnimatedSize(
         duration: const Duration(milliseconds: 200),
@@ -255,7 +253,7 @@ class _OnDeviceNoticeState extends State<_OnDeviceNotice> {
                             color: AppColors.textBody,
                             fontSize: 16,
                             height: 1.4,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),

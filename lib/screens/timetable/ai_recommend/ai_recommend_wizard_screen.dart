@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/ai_recommend_answers.dart';
 import '../timetable_colors.dart';
@@ -96,7 +96,7 @@ class _AiRecommendWizardScreenState extends State<AiRecommendWizardScreen> {
       ),
       _ExtraOptionStep(answers: _answers, onSubmit: _submit, onBack: _goBack),
     ];
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
@@ -148,7 +148,7 @@ class _StepChrome extends StatelessWidget {
                           height: 5,
                           decoration: BoxDecoration(
                             color: i < step
-                                ? AppColors.blue
+                                ? AppColors.green
                                 : AiRecommendColors.progressTrack,
                             borderRadius: BorderRadius.circular(2),
                           ),
@@ -169,19 +169,19 @@ class _StepChrome extends StatelessWidget {
               Text(
                 '$step/5',
                 style: const TextStyle(
-                  color: SkyColors.blue,
+                  color: UiColors.green,
                   fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   height: 1.4,
                 ),
               ),
               const SizedBox(height: 6),
-              Text(title, style: skyHeadlineStyle),
+              Text(title, style: headlineStyle),
               const SizedBox(height: 8),
               Text(
                 description,
                 style: const TextStyle(
-                  color: SkyColors.sub,
+                  color: UiColors.sub,
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   height: 1.5,
@@ -205,7 +205,7 @@ class _StepChrome extends StatelessWidget {
   }
 }
 
-/// 좌측 "< 이전" 흰 버튼 + 우측 꽉 찬 파란 버튼. [onBack]이 null이면(1단계)
+/// 좌측 "< 이전" 흰 버튼 + 우측 꽉 찬 초록 버튼. [onBack]이 null이면(1단계)
 /// 다음 버튼만 풀폭으로 보여준다.
 class _StepBottomBar extends StatelessWidget {
   const _StepBottomBar({
@@ -239,25 +239,25 @@ class _StepBottomBar extends StatelessWidget {
   }
 }
 
-/// 반투명 카드 모양 선택 버튼의 바탕. 선택되면 파란 바탕 + 흰 글자.
+/// 흰 카드 모양 선택 버튼의 바탕. 선택되면 초록 바탕 + 흰 글자.
 BoxDecoration _choiceDecoration(bool selected) {
   return BoxDecoration(
-    color: selected ? SkyColors.blue : SkyColors.glass,
-    borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: selected ? SkyColors.blue : SkyColors.glassLine),
+    color: selected ? UiColors.green : UiColors.card,
+    borderRadius: BorderRadius.circular(14),
+    border: Border.all(color: selected ? UiColors.green : UiColors.line),
   );
 }
 
 TextStyle _choiceTextStyle(bool selected) {
   return TextStyle(
-    color: selected ? Colors.white : SkyColors.navy,
+    color: selected ? Colors.white : UiColors.ink,
     fontSize: 16,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
   );
 }
 
 /// 설문 화면의 흰 카드(학점·비율 슬라이더 상자).
-BoxDecoration get _cardDecoration => skyGlass(solid: true);
+BoxDecoration get _cardDecoration => appCardBox();
 
 /// "상관없어요" 위의 옅은 가로줄(좌우 2씩 안쪽).
 const Widget _divider = Padding(
@@ -265,7 +265,7 @@ const Widget _divider = Padding(
   child: SizedBox(
     height: 1,
     width: double.infinity,
-    child: ColoredBox(color: Color(0x2612315E)),
+    child: ColoredBox(color: Color(0x0F14171A)),
   ),
 );
 
@@ -316,7 +316,7 @@ class _CreditStepState extends State<_CreditStep> {
   static const _rangeLabelStyle = TextStyle(
     color: AppColors.textSub,
     fontSize: 14,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
   );
 
   @override
@@ -339,9 +339,9 @@ class _CreditStepState extends State<_CreditStep> {
                 Text(
                   '${widget.answers.credit.round()}',
                   style: const TextStyle(
-                    color: AppColors.blue,
+                    color: AppColors.green,
                     fontSize: 56,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     height: 1.4,
                     letterSpacing: -1.4,
                   ),
@@ -352,7 +352,7 @@ class _CreditStepState extends State<_CreditStep> {
                   style: TextStyle(
                     color: TimetableColors.headerButtonText,
                     fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -1.4,
                   ),
                 ),
@@ -404,7 +404,7 @@ class _FreeDayStepState extends State<_FreeDayStep> {
   static const _rowTextStyle = TextStyle(
     color: AppColors.textStrong,
     fontSize: 14,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
   );
 
   void _selectSpecificDay(Weekday day) {
@@ -541,15 +541,15 @@ class _RoundNumberButton extends StatelessWidget {
         height: 30,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.blue : AppColors.blueSoft,
+          color: selected ? AppColors.green : AppColors.greenSoft,
           borderRadius: BorderRadius.circular(9),
         ),
         child: Text(
           '$number',
           style: TextStyle(
-            color: selected ? Colors.white : AppColors.blue,
+            color: selected ? Colors.white : AppColors.green,
             fontSize: 13,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
@@ -635,7 +635,7 @@ class _MajorRatioStepState extends State<_MajorRatioStep> {
   static const _labelStyle = TextStyle(
     color: AppColors.textStrong,
     fontSize: 13,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
   );
 
   /// 복수전공 스위치. 처음에는 고른 학과가 있으면 켜진 채로 시작한다.
@@ -697,8 +697,8 @@ class _MajorRatioStepState extends State<_MajorRatioStep> {
                                     TextSpan(
                                       text: '${answers.majorRatio.round()}%',
                                       style: const TextStyle(
-                                        color: AppColors.blue,
-                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.green,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ],
@@ -805,7 +805,7 @@ class _SecondMajorCard extends StatelessWidget {
                       style: TextStyle(
                         color: AppColors.textStrong,
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     SizedBox(height: 4),
@@ -831,8 +831,8 @@ class _SecondMajorCard extends StatelessWidget {
                     value: on,
                     onChanged: onToggle,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    activeThumbColor: AppColors.blue,
-                    activeTrackColor: AppColors.blueSoft,
+                    activeThumbColor: AppColors.green,
+                    activeTrackColor: AppColors.greenSoft,
                     inactiveThumbColor: Colors.white,
                     inactiveTrackColor: AppColors.fillDisabled,
                     trackOutlineColor: const WidgetStatePropertyAll(
@@ -865,9 +865,9 @@ class _SecondMajorCard extends StatelessWidget {
                     style: TextStyle(
                       color: second == null
                           ? AppColors.textSub
-                          : AppColors.blue,
+                          : AppColors.green,
                       fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const Icon(

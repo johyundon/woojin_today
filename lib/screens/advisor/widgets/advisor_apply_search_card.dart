@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/sky.dart';
+import '../../../widgets/app_card.dart';
 import '../models/advisor_consultation_models.dart';
 import 'advisor_load_states.dart';
 
@@ -59,7 +59,7 @@ class AdvisorProfessorSearchCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-      decoration: skyGlass(),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -148,9 +148,9 @@ class AdvisorProfessorSearchCard extends StatelessWidget {
                     child: const Text(
                       '더 보기',
                       style: TextStyle(
-                        color: AppColors.blue,
+                        color: AppColors.green,
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -185,7 +185,7 @@ class _ProfessorRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppColors.blue.withValues(alpha: 0.1)
+                ? AppColors.green.withValues(alpha: 0.1)
                 : AppColors.fill,
             borderRadius: BorderRadius.circular(10),
           ),
@@ -195,9 +195,9 @@ class _ProfessorRow extends StatelessWidget {
               Text(
                 professor.name,
                 style: TextStyle(
-                  color: isSelected ? AppColors.blue : AppColors.textStrong,
+                  color: isSelected ? AppColors.green : AppColors.textStrong,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(width: 8),
@@ -206,9 +206,9 @@ class _ProfessorRow extends StatelessWidget {
                   professor.isAdvisor ? '지도교수' : professor.department,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSelected ? AppColors.blue : AppColors.textSub,
+                    color: isSelected ? AppColors.green : AppColors.textSub,
                     fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

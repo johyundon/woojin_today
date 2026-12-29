@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
-import '../../theme/sky_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../utils/current_semester.dart';
 import '../../services/class_schedule_parser.dart';
 import '../../services/course_catalog_service.dart';
@@ -17,7 +17,6 @@ import '../../services/session_cache.dart';
 import '../../services/student_info_service.dart';
 import '../../services/syllabus_service.dart';
 import '../../widgets/pressable.dart';
-import '../../widgets/sky.dart';
 import '../../widgets/top_banner.dart';
 import '../campus_map/campus_map_screen.dart';
 import '../home/widgets/home_bottom_nav.dart';
@@ -272,7 +271,7 @@ class _TimetableScreenState extends State<TimetableScreen>
         const Text(
           '시간표를 만들어 주세요',
           style: TextStyle(
-            color: SkyColors.sub,
+            color: UiColors.sub,
             fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
@@ -286,8 +285,8 @@ class _TimetableScreenState extends State<TimetableScreen>
             height: 38,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: SkyColors.blue,
-              borderRadius: BorderRadius.circular(14),
+              color: UiColors.green,
+              borderRadius: BorderRadius.circular(10),
             ),
             child: const Text(
               '시간표 만들기',
@@ -369,14 +368,14 @@ class _TimetableScreenState extends State<TimetableScreen>
         ? credits.toInt().toString()
         : credits.toString();
     const label = TextStyle(
-      color: SkyColors.sub,
+      color: UiColors.sub,
       fontSize: 13,
       fontWeight: FontWeight.w600,
     );
     const value = TextStyle(
-      color: SkyColors.navy,
+      color: UiColors.ink,
       fontSize: 15,
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w700,
     );
     final earned = _earnedTotalCredits;
     final required = _requiredTotalCredits;
@@ -385,8 +384,8 @@ class _TimetableScreenState extends State<TimetableScreen>
       height: 44,
       margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
       decoration: BoxDecoration(
-        color: const Color(0x99FFFFFF),
-        borderRadius: BorderRadius.circular(20),
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(14),
       ),
       // 판 한가운데(가로·세로 모두)에 놓는다(사용자 요청, 2026-11-16). 글자들은
       // 한 덩어리 글(Text.rich)로 묶어 아랫선이 맞게 한다.
@@ -407,7 +406,7 @@ class _TimetableScreenState extends State<TimetableScreen>
               width: 1,
               height: 12,
               margin: const EdgeInsets.symmetric(horizontal: 14),
-              color: const Color(0xFFA9C3E6),
+              color: const Color(0xFFCBD0D8),
             ),
             Text.rich(
               TextSpan(
@@ -803,276 +802,254 @@ class _TimetableScreenState extends State<TimetableScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: SkyColors.sky.colors.last,
+        backgroundColor: UiColors.background,
         extendBody: true,
         bottomNavigationBar: _addPanelShown
             ? null
             : HomeBottomNav(selectedIndex: 0, onTap: _onTabTap),
-        body: SkyBackground(
-          smallCloud: false,
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                if (_editMode)
-                  TimetableEditBar(
-                    creditsLabel: '$_creditsText학점',
-                    onBack: _onEditBack,
-                    onSave: _openSaveDialog,
-                  )
-                else if (_useFigmaTopBar)
-                  TimetableTopBar(
-                    semesterLabel: '$_year년 $_semester학기',
-                    semesterKey: _headerKey,
-                    onSemesterTap: _openSemesterMenu,
-                    // 햄버거는 예전처럼 저장한 시간표 목록을 바로 연다(사용자 요청,
-                    // 2026-11-16). 불러오기·자동 생성·저장은 "시간표 만들기" 화면에 있다.
-                    onMoreTap: _useMoreMenu ? _openMoreMenu : _openSavedList,
-                    // 시안: 시간표가 비어 있으면 연필 대신 "시간표 만들기" 버튼.
-                    // 과목 추가 창이 열려 있으면 닫을 수 있게 연필을 둔다.
-                    onEditTap: _confirmedCourses.isEmpty && !_addPanelOpen
-                        ? null
-                        : () => _setAddPanelOpen(!_addPanelOpen),
-                    todayOnly: _todayOnly,
-                    onTodayOnlyChanged:
-                        _isViewingCurrentSemester &&
-                            _confirmedCourses.isNotEmpty
-                        ? (value) => setState(() => _todayOnly = value)
-                        : null,
-                    message: _todayMessage(now),
-                  )
-                else
-                  TimetableHeader(
-                    semesterLabel: '$_year년 $_semester학기',
-                    totalCredits: _totalCredits,
-                    savedCount: _savedCount,
-                    headerKey: _headerKey,
-                    onBack: () => Navigator.of(context).pop(),
-                    onSemesterTap: _openSemesterMenu,
-                    onSave: _openSaveDialog,
-                    readOnlyNote: _readOnlyNote,
-                    onOpenSavedList: _openSavedList,
-                    onAutoFill: _openAiRecommendWizard,
-                    onAddCourse: () => _setAddPanelOpen(!_addPanelOpen),
-                  ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      _bodyHeight = constraints.maxHeight;
-                      // 그리드 자체가 아니라 "그리드를 제외한 나머지 요소들의
-                      // 실측 높이"를 기준으로 상한을 계산해서, 핸들을 아무리
-                      // 당겨도 화면(Column)이 넘치지 않는 값으로만 움직이게
-                      // 한다.
-                      // 시안(2272-18343): 시트는 화면 높이의 최소 30%~최대 61% 사이를
-                      // 손잡이로 끌어 오간다. 격자 높이는 최소 높이만 비워 두고,
-                      // 시트를 더 올리면 격자 위로 겹쳐 덮는다(시안 "최대").
-                      final screenHeight = MediaQuery.sizeOf(context).height;
-                      // 90%는 상단 바 아래 영역보다 클 수 있어, 손잡이가 잘리지
-                      // 않게 그 영역 높이를 넘지 않게 한다.
-                      double panelHeight(double sheetFraction) =>
-                          _useFigmaTopBar
-                          ? math.min(
-                              screenHeight * sheetFraction,
-                              constraints.maxHeight,
-                            )
-                          : constraints.maxHeight * 0.75;
-                      final reserveHeight = _useFigmaTopBar
-                          ? screenHeight * _sheetMinFraction
-                          : panelHeight(_sheetFraction);
-                      // 하단 탭 바(extendBody라 아래 여백에 들어 있다)와 그 위 틈.
-                      final navReserve =
-                          MediaQuery.paddingOf(context).bottom + 12;
-                      final displayedGridHeight =
-                          _computedMaxGridViewportHeight(
-                            filterPanelOpen: false,
-                            extraReserve: _addPanelOpen
-                                ? reserveHeight
-                                : navReserve,
-                          );
-                      _scheduleChromeMeasurement(displayedGridHeight);
-
-                      final gridColumn = Column(
-                        children: [
-                          Column(
-                            key: _chromeAboveGridKey,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (_editMode)
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    18,
-                                    12,
-                                    18,
-                                    0,
-                                  ),
-                                  child: TimetableEditActions(
-                                    // 시안처럼 "자동 생성" 옆에 늘 둔다(사용자 요청,
-                                    // 2026-11-16: 개설과목이 아직 없는 학기라고 빼지 않음).
-                                    showLoadMine: true,
-                                    loading: _myTimetableLoading,
-                                    onLoadMine: () =>
-                                        _loadMyTimetable(announce: true),
-                                    onAutoFill: _openAiRecommendWizard,
-                                  ),
-                                )
-                              else
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    24,
-                                    4,
-                                    20,
-                                    0,
-                                  ),
-                                  child: QuickActionsRow(
-                                    loading: _myTimetableLoading,
-                                    onLoadMyTimetable: () =>
-                                        _loadMyTimetable(announce: true),
-                                    // 새 상단에서는 "내 시간표 불러오기"가 ⋮ 메뉴로
-                                    // 옮겨 가서, 이 줄엔 알림 스위치만 남는다.
-                                    showLoadButton:
-                                        !_useFigmaTopBar && !_catalogNotReady,
-                                    showNotificationToggle:
-                                        _isViewingCurrentSemester,
-                                    notificationsEnabled: _notificationsEnabled,
-                                    onNotificationsChanged:
-                                        _onNotificationsToggled,
-                                  ),
-                                ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 22,
-                                ),
-                                child: MyTimetableStatusBar(
-                                  status: _myTimetableStatus,
-                                  onRetry: _loadMyTimetable,
-                                  semesterWord: _semesterWord,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                            ],
-                          ),
-                          if (_useFigmaTopBar && !_editMode)
-                            // 격자와 학점 줄을 반투명한 판 하나에 담고, 하단 탭 바
-                            // 위에서 끝낸다.
-                            Expanded(
-                              child: Container(
-                                width: double.infinity,
-                                margin: EdgeInsets.fromLTRB(
-                                  8,
-                                  0,
-                                  8,
-                                  navReserve,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: SkyColors.glass,
-                                  borderRadius: BorderRadius.circular(26),
-                                  border: Border.all(
-                                    color: SkyColors.glassLine,
-                                  ),
-                                ),
-                                // 편집 화면에서 돌아온 첫 프레임엔 높이 실측이 한 박자
-                                // 늦어 내용이 잠깐 넘칠 수 있어, 넘침 경고 대신 잘라 보인다.
-                                child: SingleChildScrollView(
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Padding(
-                                        key: _gridWrapperKey,
-                                        padding: const EdgeInsets.fromLTRB(
-                                          6,
-                                          14,
-                                          6,
-                                          0,
-                                        ),
-                                        child: _gridWithEmptyPrompt(
-                                          now,
-                                          displayedGridHeight,
-                                        ),
-                                      ),
-                                      Column(
-                                        key: _chromeBelowGridKey,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          if (!_addPanelOpen)
-                                            _creditSummaryBar(),
-                                          const SizedBox(height: 14),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            )
-                          else ...[
-                            // 편집 화면에서도 그리드를 반투명 카드에 담는다.
-                            Padding(
-                              key: _gridWrapperKey,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.fromLTRB(
-                                  10,
-                                  12,
-                                  10,
-                                  10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: SkyColors.glass,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: SkyColors.glassLine,
-                                  ),
-                                ),
-                                child: _gridWithEmptyPrompt(
-                                  now,
-                                  displayedGridHeight,
-                                ),
-                              ),
-                            ),
-                            // 하단 탭 바(extendBody)에 그리드가 가려지지 않도록 남기는
-                            // 여백. 그리드 최대 높이 계산을 위해 실측 키를 붙인다.
-                            SizedBox(
-                              key: _chromeBelowGridKey,
-                              height: _addPanelOpen ? 0 : 100,
-                            ),
-                          ],
-                        ],
-                      );
-
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          gridColumn,
-                          if (_addPanelShown)
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
-                              child: ValueListenableBuilder<double>(
-                                valueListenable: _sheetFractionNotifier,
-                                builder: (context, sheetFraction, panel) =>
-                                    SizedBox(
-                                      height: panelHeight(sheetFraction),
-                                      child: panel,
-                                    ),
-                                child: IgnorePointer(
-                                  ignoring: !_addPanelOpen,
-                                  child: SlideTransition(
-                                    position: _addPanelOffset,
-                                    child: _buildAddPanel(),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              if (_editMode)
+                TimetableEditBar(
+                  creditsLabel: '$_creditsText학점',
+                  onBack: _onEditBack,
+                  onSave: _openSaveDialog,
+                )
+              else if (_useFigmaTopBar)
+                TimetableTopBar(
+                  semesterLabel: '$_year년 $_semester학기',
+                  semesterKey: _headerKey,
+                  onSemesterTap: _openSemesterMenu,
+                  // 햄버거는 예전처럼 저장한 시간표 목록을 바로 연다(사용자 요청,
+                  // 2026-11-16). 불러오기·자동 생성·저장은 "시간표 만들기" 화면에 있다.
+                  onMoreTap: _useMoreMenu ? _openMoreMenu : _openSavedList,
+                  // 시안: 시간표가 비어 있으면 연필 대신 "시간표 만들기" 버튼.
+                  // 과목 추가 창이 열려 있으면 닫을 수 있게 연필을 둔다.
+                  onEditTap: _confirmedCourses.isEmpty && !_addPanelOpen
+                      ? null
+                      : () => _setAddPanelOpen(!_addPanelOpen),
+                  todayOnly: _todayOnly,
+                  onTodayOnlyChanged:
+                      _isViewingCurrentSemester && _confirmedCourses.isNotEmpty
+                      ? (value) => setState(() => _todayOnly = value)
+                      : null,
+                  message: _todayMessage(now),
+                )
+              else
+                TimetableHeader(
+                  semesterLabel: '$_year년 $_semester학기',
+                  totalCredits: _totalCredits,
+                  savedCount: _savedCount,
+                  headerKey: _headerKey,
+                  onBack: () => Navigator.of(context).pop(),
+                  onSemesterTap: _openSemesterMenu,
+                  onSave: _openSaveDialog,
+                  readOnlyNote: _readOnlyNote,
+                  onOpenSavedList: _openSavedList,
+                  onAutoFill: _openAiRecommendWizard,
+                  onAddCourse: () => _setAddPanelOpen(!_addPanelOpen),
                 ),
-              ],
-            ),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    _bodyHeight = constraints.maxHeight;
+                    // 그리드 자체가 아니라 "그리드를 제외한 나머지 요소들의
+                    // 실측 높이"를 기준으로 상한을 계산해서, 핸들을 아무리
+                    // 당겨도 화면(Column)이 넘치지 않는 값으로만 움직이게
+                    // 한다.
+                    // 시안(2272-18343): 시트는 화면 높이의 최소 30%~최대 61% 사이를
+                    // 손잡이로 끌어 오간다. 격자 높이는 최소 높이만 비워 두고,
+                    // 시트를 더 올리면 격자 위로 겹쳐 덮는다(시안 "최대").
+                    final screenHeight = MediaQuery.sizeOf(context).height;
+                    // 90%는 상단 바 아래 영역보다 클 수 있어, 손잡이가 잘리지
+                    // 않게 그 영역 높이를 넘지 않게 한다.
+                    double panelHeight(double sheetFraction) => _useFigmaTopBar
+                        ? math.min(
+                            screenHeight * sheetFraction,
+                            constraints.maxHeight,
+                          )
+                        : constraints.maxHeight * 0.75;
+                    final reserveHeight = _useFigmaTopBar
+                        ? screenHeight * _sheetMinFraction
+                        : panelHeight(_sheetFraction);
+                    // 하단 탭 바(extendBody라 아래 여백에 들어 있다)와 그 위 틈.
+                    final navReserve =
+                        MediaQuery.paddingOf(context).bottom + 10;
+                    final displayedGridHeight = _computedMaxGridViewportHeight(
+                      filterPanelOpen: false,
+                      extraReserve: _addPanelOpen ? reserveHeight : navReserve,
+                    );
+                    _scheduleChromeMeasurement(displayedGridHeight);
+
+                    final gridColumn = Column(
+                      children: [
+                        Column(
+                          key: _chromeAboveGridKey,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_editMode)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  18,
+                                  12,
+                                  18,
+                                  0,
+                                ),
+                                child: TimetableEditActions(
+                                  // 시안처럼 "자동 생성" 옆에 늘 둔다(사용자 요청,
+                                  // 2026-11-16: 개설과목이 아직 없는 학기라고 빼지 않음).
+                                  showLoadMine: true,
+                                  loading: _myTimetableLoading,
+                                  onLoadMine: () =>
+                                      _loadMyTimetable(announce: true),
+                                  onAutoFill: _openAiRecommendWizard,
+                                ),
+                              )
+                            else
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  4,
+                                  20,
+                                  0,
+                                ),
+                                child: QuickActionsRow(
+                                  loading: _myTimetableLoading,
+                                  onLoadMyTimetable: () =>
+                                      _loadMyTimetable(announce: true),
+                                  // 새 상단에서는 "내 시간표 불러오기"가 ⋮ 메뉴로
+                                  // 옮겨 가서, 이 줄엔 알림 스위치만 남는다.
+                                  showLoadButton:
+                                      !_useFigmaTopBar && !_catalogNotReady,
+                                  showNotificationToggle:
+                                      _isViewingCurrentSemester,
+                                  notificationsEnabled: _notificationsEnabled,
+                                  onNotificationsChanged:
+                                      _onNotificationsToggled,
+                                ),
+                              ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 22,
+                              ),
+                              child: MyTimetableStatusBar(
+                                status: _myTimetableStatus,
+                                onRetry: _loadMyTimetable,
+                                semesterWord: _semesterWord,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                        ),
+                        if (_useFigmaTopBar && !_editMode)
+                          // 격자와 학점 줄을 흰 판 하나에 담고, 하단 탭 바
+                          // 위에서 끝낸다.
+                          Expanded(
+                            child: Container(
+                              width: double.infinity,
+                              margin: EdgeInsets.fromLTRB(8, 0, 8, navReserve),
+                              decoration: BoxDecoration(
+                                color: UiColors.card,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              // 편집 화면에서 돌아온 첫 프레임엔 높이 실측이 한 박자
+                              // 늦어 내용이 잠깐 넘칠 수 있어, 넘침 경고 대신 잘라 보인다.
+                              child: SingleChildScrollView(
+                                physics: const NeverScrollableScrollPhysics(),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Padding(
+                                      key: _gridWrapperKey,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        6,
+                                        14,
+                                        6,
+                                        0,
+                                      ),
+                                      child: _gridWithEmptyPrompt(
+                                        now,
+                                        displayedGridHeight,
+                                      ),
+                                    ),
+                                    Column(
+                                      key: _chromeBelowGridKey,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (!_addPanelOpen) _creditSummaryBar(),
+                                        const SizedBox(height: 14),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )
+                        else ...[
+                          // 편집 화면에서도 그리드를 흰 카드에 담는다.
+                          Padding(
+                            key: _gridWrapperKey,
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(
+                                10,
+                                12,
+                                10,
+                                10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: UiColors.card,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: _gridWithEmptyPrompt(
+                                now,
+                                displayedGridHeight,
+                              ),
+                            ),
+                          ),
+                          // 하단 탭 바(extendBody)에 그리드가 가려지지 않도록 남기는
+                          // 여백. 그리드 최대 높이 계산을 위해 실측 키를 붙인다.
+                          SizedBox(
+                            key: _chromeBelowGridKey,
+                            height: _addPanelOpen ? 0 : 100,
+                          ),
+                        ],
+                      ],
+                    );
+
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        gridColumn,
+                        if (_addPanelShown)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: ValueListenableBuilder<double>(
+                              valueListenable: _sheetFractionNotifier,
+                              builder: (context, sheetFraction, panel) =>
+                                  SizedBox(
+                                    height: panelHeight(sheetFraction),
+                                    child: panel,
+                                  ),
+                              child: IgnorePointer(
+                                ignoring: !_addPanelOpen,
+                                child: SlideTransition(
+                                  position: _addPanelOffset,
+                                  child: _buildAddPanel(),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),

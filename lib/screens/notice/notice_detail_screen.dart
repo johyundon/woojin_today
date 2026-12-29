@@ -8,7 +8,7 @@ import '../../services/notice_service.dart';
 import '../../services/service_factory.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/pressable.dart';
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/top_banner.dart';
 import 'models/notice_item.dart';
 
@@ -122,7 +122,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final detail = _detail;
-    return SkyScaffold(
+    return AppScaffold(
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -132,7 +132,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SkyPageBar(title: '${notice.tag.label} 공지'),
+              AppPageBar(title: '${notice.tag.label} 공지'),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
                 child: Column(
@@ -141,7 +141,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
                     if (notice.isRequired) ...[
                       const _Badge(
                         label: '필독',
-                        background: AppColors.blue,
+                        background: AppColors.green,
                         foreground: Colors.white,
                       ),
                       const SizedBox(height: 10),
@@ -152,7 +152,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
                         color: AppColors.textStrong,
                         fontSize: 24,
                         height: 1.4,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.88,
                       ),
                     ),
@@ -189,8 +189,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                child: SkyCard(
-                  solid: true,
+                child: AppCard(
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -218,7 +217,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
         Padding(
           padding: EdgeInsets.symmetric(vertical: 40),
           child: Center(
-            child: CircularProgressIndicator(color: AppColors.blue),
+            child: CircularProgressIndicator(color: AppColors.green),
           ),
         ),
       ];
@@ -231,7 +230,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
           style: const TextStyle(
             color: AppColors.textStrong,
             fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 12),
@@ -239,7 +238,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
           child: FilledButton(
             onPressed: _load,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.blue,
+              backgroundColor: AppColors.green,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -247,7 +246,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
             ),
             child: const Text(
               '다시 시도',
-              style: TextStyle(fontWeight: FontWeight.w700),
+              style: TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -315,7 +314,7 @@ class _Badge extends StatelessWidget {
           color: foreground,
           fontSize: 14,
           height: 1.4,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -350,7 +349,7 @@ class _MetaItem extends StatelessWidget {
   }
 }
 
-/// 첨부파일 한 건 — 파란 클립 네모, 파일 이름, 오른쪽 받기 아이콘. 카드 전체를
+/// 첨부파일 한 건 — 초록 클립 네모, 파일 이름, 오른쪽 받기 아이콘. 카드 전체를
 /// 누르면 받아서 연다(받는 중이면 아이콘 자리에 작은 원이 돈다).
 class _AttachmentRow extends StatelessWidget {
   const _AttachmentRow({
@@ -373,7 +372,7 @@ class _AttachmentRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.blueSoft,
+          color: AppColors.greenSoft,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -382,7 +381,7 @@ class _AttachmentRow extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.blue,
+                color: AppColors.green,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
@@ -401,7 +400,7 @@ class _AttachmentRow extends StatelessWidget {
                   color: AppColors.textStrong,
                   fontSize: 13,
                   height: 1.4,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -412,11 +411,11 @@ class _AttachmentRow extends StatelessWidget {
               child: downloading
                   ? const CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.blue,
+                      color: AppColors.green,
                     )
                   : const Icon(
                       Icons.download_rounded,
-                      color: AppColors.blue,
+                      color: AppColors.green,
                       size: 19,
                       semanticLabel: '미리보기',
                     ),

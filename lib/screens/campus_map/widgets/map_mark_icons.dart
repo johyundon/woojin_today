@@ -9,16 +9,16 @@ enum MapMarkKind {
   /// 장소 종류 칩으로 띄우는 장소 핀(지금은 칩이 없어 보이지 않는다).
   place,
 
-  /// 기본 화면에서 고른 건물(파란 마름모 안 흰 학사모).
+  /// 기본 화면에서 고른 건물(초록 마름모 안 흰 학사모).
   selectedBuilding,
 
-  /// 길안내 출발 건물(흰 원에 파란 테두리).
+  /// 길안내 출발 건물(흰 원에 초록 테두리).
   routeStart,
 
-  /// 길안내 도착 건물(파란 물방울 핀).
+  /// 길안내 도착 건물(초록 물방울 핀).
   routeEnd,
 
-  /// 현재 위치(옅은 파란 원 위 흰 테두리 파란 점).
+  /// 현재 위치(옅은 초록 원 위 흰 테두리 초록 점).
   myLocation,
 }
 
@@ -74,7 +74,7 @@ MapMarkIcon _baseMarkIcon(MapMarkKind kind) => switch (kind) {
     size: const Size(56, 60),
     anchor: const Offset(0.5, 56 / 60),
   ),
-  // 예전: 14px 흰 원 + 파란 테두리 5px(전체 24px), 가운데가 좌표.
+  // 예전: 14px 흰 원 + 초록 테두리 5px(전체 24px), 가운데가 좌표.
   MapMarkKind.routeStart => (
     child: const Center(child: _RouteStartDot()),
     size: const Size(32, 32),
@@ -90,7 +90,7 @@ MapMarkIcon _baseMarkIcon(MapMarkKind kind) => switch (kind) {
     size: const Size(56, 60),
     anchor: const Offset(0.5, 48 / 60),
   ),
-  // 예전: 28px 옅은 파란 원 가운데 14px 파란 점(+흰 테두리 3px).
+  // 예전: 28px 옅은 초록 원 가운데 14px 초록 점(+흰 테두리 3px).
   MapMarkKind.myLocation => (
     child: const Center(child: _MyLocationDot()),
     size: const Size(36, 36),

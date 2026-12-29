@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/sky_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 import '../models/calendar_event.dart';
 
-/// "일정" 화면의 월간 달력("맑은 하늘"). 날짜에 동그라미만 그려 어느 날에 일정이
-/// 있는지 보여주고, 일정 이름은 달력 아래 목록에서 보여준다.
+/// "일정" 화면의 월간 달력. 일정이 있는 날은 날짜 아래에 일정 색 점을 찍고,
+/// 일정 이름은 달력 아래 목록에서 보여준다.
 ///
-/// 오늘은 파란 동그라미, 가장 가까운 일정의 날([dueDate])은 빨간 동그라미, 다른
-/// 일정이 있는 날은 흰 동그라미다. 고른 날([selectedDay])에는 남색 테두리를 두른다.
+/// 오늘은 초록 동그라미이고, 고른 날([selectedDay])에는 테두리를 두른다.
 class CalendarCircleGrid extends StatelessWidget {
   const CalendarCircleGrid({
     required this.focusedMonth,
@@ -18,7 +17,6 @@ class CalendarCircleGrid extends StatelessWidget {
     required this.selectedDay,
     required this.today,
     required this.onDaySelected,
-    this.dueDate,
     super.key,
   });
 
@@ -33,21 +31,23 @@ class CalendarCircleGrid extends StatelessWidget {
   /// "오늘" 기준 날짜(테스트에서 고정할 수 있게 주입받는다).
   final DateTime today;
 
-  final DateTime? dueDate;
   final ValueChanged<int> onDaySelected;
 
-  /// 이보다 긴 일정(방학 등)은 달력이 온통 동그라미가 되지 않게 시작하는 날과
-  /// 끝나는 날에만 표시한다.
+  /// 이보다 긴 일정(방학 등)은 달력이 온통 점이 되지 않게 시작하는 날과 끝나는
+  /// 날에만 표시한다.
   static const int _longEventDays = 7;
 
-  bool _hasEvent(DateTime date) => events.any((event) {
+  /// 한 날짜에 찍는 점의 최대 개수.
+  static const int _maxDots = 3;
+
+  bool _isOn(CalendarEvent event, DateTime date) {
     final start = DateUtils.dateOnly(event.startDate);
     final end = DateUtils.dateOnly(event.endDate);
     if (date == start || date == end) return true;
     return end.difference(start).inDays < _longEventDays &&
         date.isAfter(start) &&
         date.isBefore(end);
-  });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,9 +70,9 @@ class CalendarCircleGrid extends StatelessWidget {
                   label,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: i == 0 ? SkyColors.sunday : SkyColors.sub,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    color: i == 0 ? UiColors.sunday : UiColors.sub,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -103,29 +103,25 @@ class CalendarCircleGrid extends StatelessWidget {
     int daysInMonth, {
     required bool isSunday,
   }) {
-    final circle = 36 + extraTextHeight(context, 20);
-    final height = circle + 14;
+    final circle = 34 + extraTextHeight(context, 20);
+    final height = circle + 16;
     if (day < 1 || day > daysInMonth) return SizedBox(height: height);
 
     final date = DateTime(focusedMonth.year, focusedMonth.month, day);
-    final due = dueDate;
     final isToday = DateUtils.isSameDay(date, today);
-    final isDue = due != null && DateUtils.isSameDay(date, due);
-    final hasEvent = _hasEvent(date);
-    final fill = isToday
-        ? SkyColors.blue
-        : isDue
-        ? SkyColors.red
-        : hasEvent
-        ? Colors.white
-        : Colors.transparent;
+    final selected = day == selectedDay;
+    // 색이 같은 일정은 점 하나로 합친다.
+    final dots = {
+      for (final event in events)
+        if (_isOn(event, date)) event.color,
+    }.take(_maxDots);
     return Semantics(
       button: true,
-      selected: day == selectedDay,
+      selected: selected,
       label: [
         '${date.month}월 $day일',
         if (isToday) '오늘',
-        if (hasEvent) '일정 있음',
+        if (dots.isNotEmpty) '일정 있음',
       ].join(', '),
       excludeSemantics: true,
       child: Pressable(
@@ -133,40 +129,53 @@ class CalendarCircleGrid extends StatelessWidget {
         pressedScale: 0.9,
         child: Container(
           height: height,
-          alignment: Alignment.center,
           // 동그라미 밖을 눌러도 되도록 칸 전체에 투명 바탕을 깐다.
           color: Colors.transparent,
-          child: Container(
-            // 고른 날의 테두리가 색 동그라미와 붙지 않게 사이를 띄운다.
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: day == selectedDay ? SkyColors.navy : Colors.transparent,
-                width: 2,
-              ),
-            ),
-            child: Container(
-              width: circle,
-              height: circle,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
-              child: Text(
-                '$day',
-                style: TextStyle(
-                  color: isToday || isDue
-                      ? Colors.white
-                      : isSunday
-                      ? SkyColors.sunday
-                      : SkyColors.navy,
-                  fontSize: 17,
-                  height: 1.2,
-                  fontWeight: isToday || isDue || hasEvent
-                      ? FontWeight.w700
-                      : FontWeight.w600,
+          child: Column(
+            children: [
+              const SizedBox(height: 2),
+              Container(
+                width: circle,
+                height: circle,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isToday ? UiColors.green : Colors.transparent,
+                  shape: BoxShape.circle,
+                  border: selected && !isToday
+                      ? Border.all(color: UiColors.green, width: 1.5)
+                      : null,
+                ),
+                child: Text(
+                  '$day',
+                  style: TextStyle(
+                    color: isToday
+                        ? Colors.white
+                        : isSunday
+                        ? UiColors.sunday
+                        : UiColors.ink,
+                    fontSize: 15.5,
+                    height: 1.2,
+                    fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(height: 3),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final color in dots)
+                    Container(
+                      width: 5,
+                      height: 5,
+                      margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

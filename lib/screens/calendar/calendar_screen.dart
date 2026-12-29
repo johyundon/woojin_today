@@ -9,11 +9,11 @@ import '../../services/academic_schedule_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/service_factory.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/sky_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../utils/wide_layout.dart';
 import '../../utils/weekday_labels.dart';
 import '../../widgets/pressable.dart';
-import '../../widgets/sky.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/top_banner.dart';
 import 'event_edit_screen.dart';
 import 'models/calendar_event.dart';
@@ -82,7 +82,7 @@ class _CalendarScreenState extends State<CalendarScreen>
   /// 달력이 펼쳐진 정도(0=접힘: 점 달력 + 그날 일정 목록, 1=펼침: 날짜 칸 안에
   /// 일정 막대). 끄는 동안은 손가락을 따라 움직이고, 손을 떼면 가까운 쪽(또는
   /// 튕긴 방향)으로 마저 움직인다.
-  /// 달력과 일정 목록을 한 장으로 스크롤하는 "맑은 하늘" 화면을 쓸지. false면 예전의 "점 달력 + 끌어서
+  /// 달력과 일정 목록을 한 장으로 스크롤하는 새 화면을 쓸지. false면 예전의 "점 달력 + 끌어서
   /// 펼치기" 화면이다(안 쓰는 화면이지만 지우지 않고 남겨 둔다).
   static const bool _useScrollLayout = true;
 
@@ -484,7 +484,7 @@ class _CalendarScreenState extends State<CalendarScreen>
           key: const ValueKey('expand-hint'),
           padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
           decoration: BoxDecoration(
-            color: AppColors.inkNavy,
+            color: AppColors.inkDark,
             borderRadius: BorderRadius.circular(12),
             boxShadow: AppColors.cardShadow,
           ),
@@ -496,7 +496,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(width: 4),
@@ -720,7 +720,9 @@ class _CalendarScreenState extends State<CalendarScreen>
         value: SystemUiOverlayStyle.dark,
         child: Scaffold(
           backgroundColor: AppColors.canvas,
-          body: Center(child: CircularProgressIndicator(color: AppColors.blue)),
+          body: Center(
+            child: CircularProgressIndicator(color: AppColors.green),
+          ),
         ),
       );
     }
@@ -734,7 +736,7 @@ class _CalendarScreenState extends State<CalendarScreen>
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: _useScrollLayout
-            ? SkyColors.sky.colors.last
+            ? UiColors.background
             : AppColors.canvas,
         extendBody: true,
         // 예전 화면에서만 "+"가 하단 탭 바 바로 위 오른쪽에 떠 있다.
@@ -752,67 +754,58 @@ class _CalendarScreenState extends State<CalendarScreen>
             }
           },
         ),
-        body: _withSky(
-          SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (_useScrollLayout)
-                  _skyHeader()
-                else
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                    child: Row(
-                      children: [
-                        _monthButton(
-                          Icons.chevron_left_rounded,
-                          _goToPreviousMonth,
-                        ),
-                        Expanded(
-                          child: Text(
-                            '${_focusedMonth.year}년 ${_focusedMonth.month}월',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppColors.textStrong,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.88,
-                            ),
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_useScrollLayout)
+                _header()
+              else
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                  child: Row(
+                    children: [
+                      _monthButton(
+                        Icons.chevron_left_rounded,
+                        _goToPreviousMonth,
+                      ),
+                      Expanded(
+                        child: Text(
+                          '${_focusedMonth.year}년 ${_focusedMonth.month}월',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.textStrong,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.88,
                           ),
                         ),
-                        _monthButton(
-                          Icons.chevron_right_rounded,
-                          _goToNextMonth,
-                        ),
-                      ],
-                    ),
+                      ),
+                      _monthButton(Icons.chevron_right_rounded, _goToNextMonth),
+                    ],
                   ),
-                Expanded(
-                  child: _useScrollLayout
-                      ? _buildScrollBody(
-                          context,
-                          selectedDay: _dayPicked ? selectedDay : null,
-                          dayEvents: dayEvents,
-                        )
-                      : _buildPanelBody(
-                          context,
-                          selectedDay: selectedDay,
-                          selectedDate: selectedDate,
-                          dayEvents: dayEvents,
-                        ),
                 ),
-              ],
-            ),
+              Expanded(
+                child: _useScrollLayout
+                    ? _buildScrollBody(
+                        context,
+                        selectedDay: _dayPicked ? selectedDay : null,
+                        dayEvents: dayEvents,
+                      )
+                    : _buildPanelBody(
+                        context,
+                        selectedDay: selectedDay,
+                        selectedDate: selectedDate,
+                        dayEvents: dayEvents,
+                      ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
-
-  /// 새 화면에는 하늘 배경을 깐다(예전 화면은 흰 바탕 그대로).
-  Widget _withSky(Widget child) =>
-      _useScrollLayout ? SkyBackground(smallCloud: false, child: child) : child;
 
   /// 예전 화면(점 달력 + 끌어서 펼치기 + 그날 일정 목록). [_useScrollLayout]이
   /// false일 때만 쓴다.
@@ -827,7 +820,7 @@ class _CalendarScreenState extends State<CalendarScreen>
       clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         boxShadow: [
           BoxShadow(
             color: Color(0x0F000000),
@@ -907,7 +900,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                                 style: const TextStyle(
                                   color: AppColors.textStrong,
                                   fontSize: 15,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   letterSpacing: -0.45,
                                 ),
                               ),
@@ -915,9 +908,9 @@ class _CalendarScreenState extends State<CalendarScreen>
                               Text(
                                 '일정 ${dayEvents.length}개',
                                 style: const TextStyle(
-                                  color: AppColors.blue,
+                                  color: AppColors.green,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -949,13 +942,15 @@ class _CalendarScreenState extends State<CalendarScreen>
                                         const SizedBox(height: 8),
                                     itemBuilder: (context, index) {
                                       final event = dayEvents[index];
-                                      return EventRow(
-                                        event: event,
-                                        // 종 버튼은 바로 켜고 끄지 않고 알림
-                                        // 설정 창을 연다(사용자 결정, 2026-11-13).
-                                        onReminderToggled: (_) =>
-                                            _openReminderSettings(event),
-                                        onTap: () => _openEventDetail(event),
+                                      return AppCard(
+                                        child: EventRow(
+                                          event: event,
+                                          // 종 버튼은 바로 켜고 끄지 않고 알림
+                                          // 설정 창을 연다(사용자 결정, 2026-11-13).
+                                          onReminderToggled: (_) =>
+                                              _openReminderSettings(event),
+                                          onTap: () => _openEventDetail(event),
+                                        ),
                                       );
                                     },
                                   ),
@@ -975,7 +970,7 @@ class _CalendarScreenState extends State<CalendarScreen>
     );
   }
 
-  /// "맑은 하늘" 화면: 위는 동그라미 달력, 아래는 다가오는 일정(날짜를 눌렀으면
+  /// 새 화면: 위는 점 달력, 아래는 다가오는 일정(날짜를 눌렀으면
   /// 그날 일정). 둘을 한 장으로 이어 스크롤한다.
   Widget _buildScrollBody(
     BuildContext context, {
@@ -984,8 +979,8 @@ class _CalendarScreenState extends State<CalendarScreen>
   }) {
     final bottom = MediaQuery.paddingOf(context).bottom + 20;
     final upcoming = _upcomingEvents;
-    final calendar = SkyCard(
-      padding: const EdgeInsets.fromLTRB(10, 18, 10, 8),
+    final calendar = AppCard(
+      padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
       // 달력을 좌우로 밀면 달을 넘긴다(왼쪽으로 밀면 다음 달, 오른쪽은 이전 달,
       // 피드백 반영 2026-11-16). 세로 스크롤과는 따로 인식된다.
       child: GestureDetector(
@@ -997,7 +992,6 @@ class _CalendarScreenState extends State<CalendarScreen>
           events: _eventsInFocusedMonth,
           selectedDay: selectedDay,
           today: DateTime.now(),
-          dueDate: upcoming.isEmpty ? null : _dueDay(upcoming.first),
           onDaySelected: _onDaySelected,
         ),
       ),
@@ -1014,14 +1008,14 @@ class _CalendarScreenState extends State<CalendarScreen>
           Expanded(
             flex: 3,
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(16, 4, 8, bottom),
+              padding: EdgeInsets.fromLTRB(12, 6, 4, bottom),
               child: calendar,
             ),
           ),
           Expanded(
             flex: 2,
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(8, 4, 16, bottom),
+              padding: EdgeInsets.fromLTRB(4, 6, 12, bottom),
               child: list,
             ),
           ),
@@ -1029,8 +1023,8 @@ class _CalendarScreenState extends State<CalendarScreen>
       );
     }
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, bottom),
-      child: Column(children: [calendar, const SizedBox(height: 18), list]),
+      padding: EdgeInsets.fromLTRB(12, 6, 12, bottom),
+      child: Column(children: [calendar, const SizedBox(height: 8), list]),
     );
   }
 
@@ -1060,75 +1054,55 @@ class _CalendarScreenState extends State<CalendarScreen>
       events = [..._eventsInFocusedMonth]
         ..sort((a, b) => a.startDate.compareTo(b.startDate));
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: SkyColors.navy,
-                    fontSize: 18,
-                    height: 1.4,
-                    letterSpacing: -0.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              if (_dayPicked) ...[
-                const SizedBox(width: 8),
-                Text(
-                  '일정 ${events.length}개',
-                  style: const TextStyle(
-                    color: SkyColors.sub,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+    return AppCard(
+      padding: const EdgeInsets.only(top: 16, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Row(
+              children: [
+                Expanded(child: Text(title, style: cardTitleStyle)),
+                if (_dayPicked)
+                  Text('일정 ${events.length}개', style: rowSubStyle),
               ],
-            ],
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        if (events.isEmpty)
-          SkyCard(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: Text(
-              emptyText,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: SkyColors.sub,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
+          const SizedBox(height: 4),
+          if (events.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 22),
+              child: Text(emptyText, style: rowSubStyle.copyWith(fontSize: 14)),
+            )
+          else
+            for (final (i, event) in events.indexed) ...[
+              if (i > 0)
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 18,
+                  endIndent: 18,
+                  color: UiColors.line,
+                ),
+              EventRow(
+                event: event,
+                highlight:
+                    upcoming.isNotEmpty && identical(event, upcoming.first),
+                // 종 버튼은 바로 켜고 끄지 않고 알림 설정 창을 연다
+                // (사용자 결정, 2026-11-13).
+                onReminderToggled: (_) => _openReminderSettings(event),
+                onTap: () => _openEventDetail(event),
               ),
-            ),
-          )
-        else
-          for (final (i, event) in events.indexed) ...[
-            if (i > 0) const SizedBox(height: 8),
-            EventRow(
-              event: event,
-              highlight:
-                  upcoming.isNotEmpty && identical(event, upcoming.first),
-              // 종 버튼은 바로 켜고 끄지 않고 알림 설정 창을 연다
-              // (사용자 결정, 2026-11-13).
-              onReminderToggled: (_) => _openReminderSettings(event),
-              onTap: () => _openEventDetail(event),
-            ),
-          ],
-      ],
+            ],
+        ],
+      ),
     );
   }
 
   /// 맨 위 줄: 큰 달 이름("11월", 올해가 아니면 "2027년 1월"), 달 이동 화살표,
   /// 오른쪽 끝의 일정 추가 버튼.
-  Widget _skyHeader() {
+  Widget _header() {
     Widget arrow(IconData icon, String label, VoidCallback onTap) => Semantics(
       button: true,
       label: label,
@@ -1137,13 +1111,13 @@ class _CalendarScreenState extends State<CalendarScreen>
         child: SizedBox(
           width: 40,
           height: 44,
-          child: Icon(icon, size: 28, color: SkyColors.navy),
+          child: Icon(icon, size: 24, color: UiColors.sub),
         ),
       ),
     );
     final month = '${_focusedMonth.month}월';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 20, 4),
+      padding: const EdgeInsets.fromLTRB(20, 4, 16, 4),
       child: Row(
         children: [
           Expanded(
@@ -1157,7 +1131,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                       _focusedMonth.year == DateTime.now().year
                           ? month
                           : '${_focusedMonth.year}년 $month',
-                      style: skyTitleStyle,
+                      style: tabTitleStyle,
                     ),
                   ),
                 ),
@@ -1173,16 +1147,22 @@ class _CalendarScreenState extends State<CalendarScreen>
             child: Pressable.icon(
               onTap: _onAddPressed,
               child: Container(
-                width: 46,
-                height: 46,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.add_rounded,
-                  size: 28,
-                  color: SkyColors.navy,
+                height: 44,
+                color: Colors.transparent,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: const Row(
+                  children: [
+                    Icon(Icons.add_rounded, size: 20, color: UiColors.green),
+                    SizedBox(width: 2),
+                    Text(
+                      '일정',
+                      style: TextStyle(
+                        color: UiColors.green,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1192,7 +1172,7 @@ class _CalendarScreenState extends State<CalendarScreen>
     );
   }
 
-  /// 일정 추가 버튼(파란 둥근 사각형, 파란 그림자).
+  /// 일정 추가 버튼(초록 둥근 사각형, 초록 그림자).
   Widget _addButton() {
     return Pressable.icon(
       onTap: _onAddPressed,
@@ -1200,11 +1180,11 @@ class _CalendarScreenState extends State<CalendarScreen>
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: AppColors.blue,
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.green,
+          borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: AppColors.blue.withValues(alpha: 0.28),
+              color: AppColors.green.withValues(alpha: 0.28),
               offset: const Offset(0, 6),
               blurRadius: 16,
             ),

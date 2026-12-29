@@ -4,7 +4,7 @@ import '../theme/app_colors.dart';
 import 'pressable.dart';
 
 /// 화면 하단에 고정되는 풀폭 CTA 버튼.
-/// enabled 여부에 따라 파랑(활성) / 회색(비활성) 스타일로 전환된다(v7).
+/// enabled 여부에 따라 초록(활성) / 회색(비활성) 스타일로 전환된다(v7).
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -22,28 +22,24 @@ class PrimaryButton extends StatelessWidget {
     return Pressable.effect(
       enabled: enabled,
       pressedScale: 0.96,
-      child: Container(
+      child: SizedBox(
         width: double.infinity,
-        height: 60,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: enabled ? AppColors.cardShadow : null,
-        ),
+        height: 52,
         child: ElevatedButton(
           onPressed: enabled ? onPressed : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.blue,
+            backgroundColor: AppColors.green,
             disabledBackgroundColor: AppColors.fillDisabled,
             foregroundColor: Colors.white,
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
           child: Text(
             label,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),
       ),

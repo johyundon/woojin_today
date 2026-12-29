@@ -34,7 +34,7 @@ typedef CurrentLocation = ({GeoPoint? point, LocationProblem? problem});
 /// 기기의 현재 위치를 한 번 읽어 온다.
 ///
 /// 위치 권한은 처음 부를 때만 묻는다. 거부했거나 위치 서비스가 꺼져 있거나
-/// 읽다가 실패하면 위치 대신 이유([LocationProblem])를 돌려준다(지도는 파란 점
+/// 읽다가 실패하면 위치 대신 이유([LocationProblem])를 돌려준다(지도는 초록 점
 /// 없이 그대로 쓴다).
 class CurrentLocationService {
   const CurrentLocationService();
