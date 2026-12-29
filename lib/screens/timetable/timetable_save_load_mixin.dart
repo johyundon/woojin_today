@@ -42,6 +42,7 @@ mixin TimetableSaveLoadMixin on TimetableDataLoadingMixin {
   Future<void> _openSavedList() async {
     final selected = await Navigator.of(context).push<SavedTimetable>(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.savedTimetables),
         builder: (_) => SavedTimetablesScreen(storage: _savedTimetableStorage),
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../services/credential_storage.dart';
+import '../../../services/screen_view_observer.dart';
 import '../../../services/service_factory.dart';
 import '../../../services/session_cache.dart';
 import '../../../services/twin_rank_service.dart';
@@ -222,6 +223,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
   Future<void> _changeDepartment() async {
     final selected = await Navigator.of(context).push<String>(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.departmentPicker),
         builder: (_) => DepartmentPickerScreen(
           currentDepartment: _department ?? '',
           departmentNames: departmentCodes.keys.toList(),

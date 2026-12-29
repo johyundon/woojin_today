@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../services/academic_schedule_service.dart';
+import '../../../services/screen_view_observer.dart';
 import '../../../services/service_factory.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
@@ -115,7 +116,10 @@ class _HomeNoticeBannerState extends State<HomeNoticeBanner> {
     final notice = item.notice;
     if (notice != null) {
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => NoticeDetailScreen(notice: notice)),
+        MaterialPageRoute(
+          settings: const RouteSettings(name: ScreenNames.noticeDetail),
+          builder: (_) => NoticeDetailScreen(notice: notice),
+        ),
       );
     } else {
       widget.onOpenCalendar?.call();

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../services/credential_storage.dart';
 import '../services/portal_login_service.dart';
+import '../services/screen_view_observer.dart';
 import '../services/service_factory.dart';
 import '../services/session_cache.dart';
 import '../services/terms_acceptance_storage.dart';
@@ -60,7 +61,10 @@ class _SplashScreenState extends State<SplashScreen> {
       if (!mounted) return;
       if (showOnboarding) {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+          MaterialPageRoute(
+            settings: const RouteSettings(name: ScreenNames.onboarding),
+            builder: (_) => const OnboardingScreen(),
+          ),
         );
       } else {
         _goToLogin();
@@ -97,8 +101,7 @@ class _SplashScreenState extends State<SplashScreen> {
         autoLogin: true,
       );
       if (!mounted) return;
-      Navigator.of(context)
-          .pushReplacement(MaterialPageRoute(builder: (_) => next));
+      Navigator.of(context).pushReplacement(postLoginRoute(next));
       return;
     }
 
@@ -156,6 +159,7 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.login),
         builder: (_) => LoginScreen(initialUserId: userId, notice: notice),
       ),
     );

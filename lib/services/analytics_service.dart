@@ -17,6 +17,9 @@ class AnalyticsService {
 
   static final instance = AnalyticsService._();
 
+  /// 연결이 끝나 통계를 보낼 수 있는지.
+  bool _ready = false;
+
   Future<void> initialize() async {
     final options = DefaultFirebaseOptions.currentPlatform;
     if (options == null) return;
@@ -25,8 +28,19 @@ class AnalyticsService {
       await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(
         !kDebugMode,
       );
+      _ready = true;
     } catch (e) {
       debugPrint('[Analytics] 초기화 실패: $e');
+    }
+  }
+
+  /// 연 화면의 이름([ScreenNames])만 보낸다.
+  Future<void> logScreen(String name) async {
+    if (!_ready) return;
+    try {
+      await FirebaseAnalytics.instance.logScreenView(screenName: name);
+    } catch (e) {
+      debugPrint('[Analytics] 화면 기록 실패: $e');
     }
   }
 }

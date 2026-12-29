@@ -7,6 +7,7 @@ import 'services/analytics_service.dart';
 import 'services/notice_background.dart';
 import 'services/notice_watcher.dart';
 import 'services/notification_service.dart';
+import 'services/screen_view_observer.dart';
 import 'theme/app_colors.dart';
 import 'theme/instant_page_transitions.dart';
 import 'utils/text_scale.dart';
@@ -52,11 +53,16 @@ const bool _centerOnWideScreen = false;
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  static final _screenViews = ScreenViewObserver(
+    AnalyticsService.instance.logScreen,
+  );
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: '우진이의 하루',
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [_screenViews],
       // v7: 밝은 바탕에 파랑 포인트. 화면마다 색을 직접 정해 두었고, 테마는
       // 따로 정하지 않은 글자·입력칸·팝업·글자 선택 손잡이의 기본값을 맞춘다.
       theme: ThemeData(

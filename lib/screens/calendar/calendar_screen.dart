@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/academic_schedule_service.dart';
 import '../../services/notification_service.dart';
+import '../../services/screen_view_observer.dart';
 import '../../services/service_factory.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/wide_layout.dart';
@@ -658,6 +659,7 @@ class _CalendarScreenState extends State<CalendarScreen>
   Future<void> _openEditor(CalendarEvent? event) async {
     final saved = await Navigator.of(context).push<CalendarEvent>(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.eventEdit),
         builder: (_) => EventEditScreen(
           event: event,
           initialDate: _selectedDate ?? DateTime.now(),

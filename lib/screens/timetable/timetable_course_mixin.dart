@@ -38,6 +38,7 @@ mixin TimetableCourseMixin on TimetableSessionMixin {
   void _openAiRecommendWizard() {
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.autoTimetable),
         builder: (_) => AiRecommendWizardScreen(
           onSubmit: _onAiRecommendSubmit,
           loadMyGrade: _loadMyGrade,
@@ -85,6 +86,7 @@ mixin TimetableCourseMixin on TimetableSessionMixin {
 
     await Navigator.of(stepContext).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.autoTimetableResult),
         builder: (_) => AiRecommendResultScreen(
           candidates: generateTimetableCandidates(
             catalog: _catalog,

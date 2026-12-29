@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/screen_view_observer.dart';
 import '../services/service_factory.dart';
 import '../services/student_id_service.dart';
 import '../theme/app_colors.dart';
@@ -228,6 +229,7 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
       case StudentIdFound(studentNo: final studentNo):
         final confirmedStudentId = await Navigator.of(context).push<String>(
           MaterialPageRoute(
+            settings: const RouteSettings(name: ScreenNames.studentIdResult),
             builder: (_) =>
                 StudentIdResultScreen(studentId: studentNo, name: name),
           ),

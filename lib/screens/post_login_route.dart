@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../services/screen_view_observer.dart';
 import '../services/session_cache.dart';
 import '../services/terms_acceptance_storage.dart';
 import 'calendar/services/calendar_reminder_restore.dart';
@@ -45,3 +46,15 @@ Future<Widget> postLoginScreen({
     userId2: userId2,
   );
 }
+
+/// [postLoginScreen]이 고른 화면으로 가는 길. 사용 통계에 쓸 화면 이름을 붙인다.
+Route<void> postLoginRoute(Widget next) => MaterialPageRoute(
+  settings: RouteSettings(
+    name: switch (next) {
+      HomeScreen() => ScreenNames.home,
+      TermsAgreementScreen() => ScreenNames.termsAgreement,
+      _ => ScreenNames.loginComplete,
+    },
+  ),
+  builder: (_) => next,
+);

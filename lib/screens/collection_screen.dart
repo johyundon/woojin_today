@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/screen_view_observer.dart';
 import '../theme/app_colors.dart';
 import '../utils/text_scale.dart';
 import '../utils/wide_layout.dart';
@@ -161,13 +162,21 @@ class CollectionScreen extends StatelessWidget {
 
   /// 통합 검색 화면. 홈의 돋보기와 같은 화면을 같은 값으로 연다.
   void _openSearch(BuildContext context) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => SearchScreen(links: _links)));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.search),
+        builder: (_) => SearchScreen(links: _links),
+      ),
+    );
   }
 
   void _openPlaceholder(BuildContext context) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const HomePlaceholderScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.comingSoon),
+        builder: (_) => const HomePlaceholderScreen(),
+      ),
+    );
   }
 
   /// "모든 메뉴" 흰 카드 하나(줄 사이 구분선 포함).

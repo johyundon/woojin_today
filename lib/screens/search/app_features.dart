@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../config/advisor_submit_config.dart';
+import '../../services/screen_view_observer.dart';
 import '../advisor/advisor_consultation_screen.dart';
 import '../cafeteria/cafeteria_screen.dart';
 import '../calendar/calendar_screen.dart';
@@ -66,8 +67,13 @@ class AppFeature {
 String normalizeSearchText(String text) =>
     text.replaceAll(RegExp(r'\s+'), '').toLowerCase();
 
-void _push(BuildContext context, Widget screen) {
-  Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+void _push(BuildContext context, String name, Widget screen) {
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      settings: RouteSettings(name: name),
+      builder: (_) => screen,
+    ),
+  );
 }
 
 /// 앱 기능 목록.
@@ -85,7 +91,8 @@ abstract final class AppFeatures {
     description: '오늘 메뉴를 봐요',
     icon: Icons.restaurant_rounded,
     keywords: const ['식당', '메뉴', '밥', '점심', '저녁', '아침', '학생식당'],
-    open: (context, links) => _push(context, const CafeteriaScreen()),
+    open: (context, links) =>
+        _push(context, ScreenNames.cafeteria, const CafeteriaScreen()),
   );
 
   static final calendar = AppFeature(
@@ -93,8 +100,11 @@ abstract final class AppFeatures {
     description: '학사일정을 확인해요',
     icon: Icons.event_rounded,
     keywords: const ['일정', '달력', '시험', '방학', '개강'],
-    open: (context, links) =>
-        _push(context, CalendarScreen(onTabTap: links.onTabTap)),
+    open: (context, links) => _push(
+      context,
+      ScreenNames.calendar,
+      CalendarScreen(onTabTap: links.onTabTap),
+    ),
   );
 
   static final notice = AppFeature(
@@ -102,7 +112,8 @@ abstract final class AppFeatures {
     description: '학교 소식을 확인해요',
     icon: Icons.campaign_rounded,
     keywords: const ['공지', '소식', '안내', '게시판'],
-    open: (context, links) => _push(context, const NoticeScreen()),
+    open: (context, links) =>
+        _push(context, ScreenNames.notice, const NoticeScreen()),
   );
 
   static final departmentRank = AppFeature(
@@ -112,6 +123,7 @@ abstract final class AppFeatures {
     keywords: const ['등수', '석차', '순위', '성적', '평점', '학점'],
     open: (context, links) => _push(
       context,
+      ScreenNames.departmentRank,
       DepartmentRankScreen(isDark: true, userId2: links.userId2),
     ),
   );
@@ -121,8 +133,11 @@ abstract final class AppFeatures {
     description: '남은 학점을 확인해요',
     icon: Icons.school_rounded,
     keywords: const ['졸업', '학점', '이수'],
-    open: (context, links) =>
-        _push(context, GraduationCreditScreen(userId2: links.userId2)),
+    open: (context, links) => _push(
+      context,
+      ScreenNames.graduation,
+      GraduationCreditScreen(userId2: links.userId2),
+    ),
   );
 
   static final mileage = AppFeature(
@@ -130,7 +145,8 @@ abstract final class AppFeatures {
     description: '내 마일리지를 확인해요',
     icon: Icons.stars_rounded,
     keywords: const ['장학', '장학금', '포인트', '점수'],
-    open: (context, links) => _push(context, const MileageScreen()),
+    open: (context, links) =>
+        _push(context, ScreenNames.mileage, const MileageScreen()),
   );
 
   /// 캠퍼스 지도와 같은 화면을 열어 메뉴가 중복돼 모아보기·검색 목록에서 뺐다.
@@ -140,7 +156,8 @@ abstract final class AppFeatures {
     description: '다음 수업까지 길을 봐요',
     icon: Icons.timelapse_rounded,
     keywords: const ['이동', '이동시간', '쉬는시간'],
-    open: (context, links) => _push(context, const CampusMapScreen()),
+    open: (context, links) =>
+        _push(context, ScreenNames.campusMap, const CampusMapScreen()),
   );
 
   static final weather = AppFeature(
@@ -148,7 +165,8 @@ abstract final class AppFeatures {
     description: '오늘 학교 날씨를 봐요',
     icon: Icons.wb_sunny_rounded,
     keywords: const ['기온', '비', '미세먼지', '우산'],
-    open: (context, links) => _push(context, const WeatherPage()),
+    open: (context, links) =>
+        _push(context, ScreenNames.weather, const WeatherPage()),
   );
 
   static final campusMap = AppFeature(
@@ -160,7 +178,8 @@ abstract final class AppFeatures {
       // 예전 "연강" 메뉴의 검색어(같은 화면이라 하나로 합침).
       '연강', '이동', '이동시간', '쉬는시간',
     ],
-    open: (context, links) => _push(context, const CampusMapScreen()),
+    open: (context, links) =>
+        _push(context, ScreenNames.campusMap, const CampusMapScreen()),
   );
 
   static final fileShare = AppFeature(
@@ -169,7 +188,11 @@ abstract final class AppFeatures {
     icon: Icons.folder_shared_rounded,
     keywords: const ['파일', '공유', '자료'],
     open: (context, links) => fileShareReady
-        ? _push(context, FileShareScreen(userId2: links.userId2))
+        ? _push(
+            context,
+            ScreenNames.fileShare,
+            FileShareScreen(userId2: links.userId2),
+          )
         : showTimetableNoticeDialog(
             context,
             icon: Icons.construction_rounded,
@@ -193,8 +216,11 @@ abstract final class AppFeatures {
     description: '교수님과 상담해요',
     icon: Icons.forum_rounded,
     keywords: const ['상담', '상담 예약', '교수', '면담'],
-    open: (context, links) =>
-        _push(context, AdvisorConsultationScreen(userId2: links.userId2)),
+    open: (context, links) => _push(
+      context,
+      ScreenNames.advisor,
+      AdvisorConsultationScreen(userId2: links.userId2),
+    ),
   );
 
   static final all = [

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../services/credential_storage.dart';
 import '../../services/mileage_service.dart';
+import '../../services/screen_view_observer.dart';
 import '../../services/service_factory.dart';
 import '../../services/twin_client.dart';
 import '../../theme/app_colors.dart';
@@ -163,6 +164,7 @@ class _MileageScreenState extends State<MileageScreen> {
     if (studentId == null) return;
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.mileageTargets),
         builder: (_) => Scaffold(
           backgroundColor: AppColors.canvas,
           appBar: AppBar(

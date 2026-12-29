@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:kakao_map_sdk/kakao_map_sdk.dart';
 
 import '../../services/class_schedule_parser.dart';
+import '../../services/screen_view_observer.dart';
 import '../../services/session_cache.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/push_until_closed.dart';
@@ -403,6 +404,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     final result = await pushUntilClosed<CampusSearchResult>(
       Navigator.of(context),
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.campusMapSearch),
         builder: (_) => CampusMapSearchScreen(
           todayClasses: todayClasses(courses: courses, now: now),
           now: now,
@@ -556,6 +558,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     final result = await pushUntilClosed<CampusSearchResult>(
       Navigator.of(context),
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.campusMapSearch),
         builder: (_) => CampusMapSearchScreen(
           todayClasses: todayClasses(courses: courses, now: now),
           now: now,

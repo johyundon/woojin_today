@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../services/notice_service.dart';
+import '../../../services/screen_view_observer.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
@@ -62,6 +63,7 @@ class NoticeListCard extends StatelessWidget {
     }
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.noticeDetail),
         builder: (_) =>
             NoticeDetailScreen(notice: notice, service: detailService),
       ),

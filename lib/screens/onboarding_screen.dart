@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/screen_view_observer.dart';
 import '../services/terms_acceptance_storage.dart';
 import '../theme/app_colors.dart';
 import '../widgets/mascot_sticker.dart';
@@ -52,9 +53,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       debugPrint('[Onboarding] 완료 저장 실패: $e');
     }
     if (!mounted) return;
-    Navigator.of(
-      context,
-    ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.login),
+        builder: (_) => const LoginScreen(),
+      ),
+    );
   }
 
   @override

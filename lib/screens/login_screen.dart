@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../services/credential_storage.dart';
 import '../services/portal_login_service.dart';
+import '../services/screen_view_observer.dart';
 import '../services/service_factory.dart';
 import '../services/session_cache.dart';
 import '../theme/app_colors.dart';
@@ -201,8 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
         userId2: result.userId2,
       );
       if (!mounted) return;
-      Navigator.of(context)
-          .pushReplacement(MaterialPageRoute(builder: (_) => next));
+      Navigator.of(context).pushReplacement(postLoginRoute(next));
       return;
     }
 
@@ -301,7 +301,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _onFindStudentId() async {
     final foundStudentId = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => const StudentIdFindScreen()),
+      MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.studentIdFind),
+        builder: (_) => const StudentIdFindScreen(),
+      ),
     );
     if (foundStudentId != null) {
       _idController.text = foundStudentId;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../services/notice_service.dart';
+import '../../services/screen_view_observer.dart';
 import '../../services/service_factory.dart';
 import '../../services/session_cache.dart';
 import '../../theme/app_colors.dart';
@@ -108,6 +109,7 @@ class _SearchScreenState extends State<SearchScreen> {
     _markRead(notice);
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.noticeDetail),
         builder: (_) =>
             NoticeDetailScreen(notice: notice, service: _noticeService),
       ),
@@ -127,6 +129,7 @@ class _SearchScreenState extends State<SearchScreen> {
   void _openPlace(CampusBuilding building) {
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.campusMap),
         builder: (_) => CampusMapScreen(initialSelectedBuilding: building.name),
       ),
     );
