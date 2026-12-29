@@ -11,6 +11,7 @@ import '../services/logout_cleaner.dart';
 import '../services/my_timetable_service.dart';
 import '../services/notice_watcher.dart';
 import '../services/notification_service.dart';
+import '../services/screen_view_observer.dart';
 import '../services/service_factory.dart';
 import '../services/session_cache.dart';
 import '../services/student_info_service.dart';
@@ -455,6 +456,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // 탭 화면(시간표/학식/챙길 것/나)으로 가는 경로. 하단 탭 바에서 서로 오갈 때도
   // 같은 경로를 쓰려고 따로 만들어 둔다.
   Route<void> _timetableRoute() => MaterialPageRoute(
+    settings: const RouteSettings(name: ScreenNames.timetable),
     builder: (_) => TimetableScreen(
       jsessionId: widget.jsessionId,
       wmonid: widget.wmonid,
@@ -464,6 +466,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   );
 
   Route<void> _collectionRoute() => MaterialPageRoute(
+    settings: const RouteSettings(name: ScreenNames.collection),
     builder: (_) => CollectionScreen(
       userId2: widget.userId2,
       onTabTap: _goToTab,
@@ -476,10 +479,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   );
 
   Route<void> _calendarRoute() => _refreshEventCardAfter(
-    MaterialPageRoute(builder: (_) => CalendarScreen(onTabTap: _goToTab)),
+    MaterialPageRoute(
+      settings: const RouteSettings(name: ScreenNames.calendar),
+      builder: (_) => CalendarScreen(onTabTap: _goToTab),
+    ),
   );
 
   Route<void> _cafeteriaRoute([DateTime? date]) => MaterialPageRoute(
+    settings: const RouteSettings(name: ScreenNames.cafeteria),
     builder: (_) => CafeteriaScreen(
       initialDate: date,
       service: widget.cafeteriaMenuService,
@@ -492,8 +499,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   void _openWeather() {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const WeatherPage()));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.weather),
+        builder: (_) => const WeatherPage(),
+      ),
+    );
   }
 
   void _openTimetable() {
@@ -505,6 +516,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // 검색에서도 캘린더로 갈 수 있다.
       _refreshEventCardAfter(
         MaterialPageRoute(
+          settings: const RouteSettings(name: ScreenNames.search),
           builder: (_) => SearchScreen(
             links: FeatureLinks(userId2: widget.userId2, onTabTap: _goToTab),
           ),
@@ -522,7 +534,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _openNotice() async {
     setState(() => _hasNewNotice = false);
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => NoticeScreen(watcher: _noticeWatcher)),
+      MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.notice),
+        builder: (_) => NoticeScreen(watcher: _noticeWatcher),
+      ),
     );
     // 공지사항 화면에서 다 읽지 않았으면 점을 다시 켠다.
     await _refreshNoticeDot();
@@ -536,6 +551,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }) {
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.campusMap),
         builder: (_) => CampusMapScreen(
           initialOriginBuilding: origin,
           initialDestinationBuilding: destination,
@@ -574,6 +590,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void _openTerms() {
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.terms),
         builder: (_) => const TermsDetailScreen(
           title: '이용약관',
           body: TermsDetailScreen.termsOfServiceBody,
@@ -602,7 +619,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await clearUserDataOnLogout();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.login),
+        builder: (_) => const LoginScreen(),
+      ),
       (route) => false,
     );
   }
@@ -666,7 +686,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             error: _studentInfoError,
             onRetry: () => _loadStudentInfo(forceRefresh: true),
             onGoToLogin: () => Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const LoginScreen()),
+              MaterialPageRoute(
+                settings: const RouteSettings(name: ScreenNames.login),
+                builder: (_) => const LoginScreen(),
+              ),
               (route) => false,
             ),
           );

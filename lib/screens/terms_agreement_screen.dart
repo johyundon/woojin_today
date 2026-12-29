@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/ui_colors.dart';
 import '../widgets/app_card.dart';
 
+import '../services/screen_view_observer.dart';
 import '../services/terms_acceptance_storage.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_checkbox_row.dart';
@@ -52,6 +53,7 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
   void _openDetail(String title, String body) {
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.terms),
         builder: (_) => TermsDetailScreen(title: title, body: body),
       ),
     );
@@ -67,8 +69,7 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
       userId2: widget.userId2,
     );
     if (!mounted) return;
-    Navigator.of(context)
-        .pushReplacement(MaterialPageRoute(builder: (_) => next));
+    Navigator.of(context).pushReplacement(postLoginRoute(next));
   }
 
   /// 전체 동의 아래 구분선(디자인 값, 팔레트의 line보다 조금 옅다).

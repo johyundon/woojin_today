@@ -65,6 +65,9 @@
 		<string>_daejinshare._tcp</string>
 	</array>
 	-->
+	<!-- 화면 이름은 앱이 직접 보낸다(ScreenViewObserver). 이름 없는 자동 기록은 끈다. -->
+	<key>FirebaseAutomaticScreenReportingEnabled</key>
+	<false/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

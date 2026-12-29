@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../services/screen_view_observer.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ui_colors.dart';
 import '../../utils/current_semester.dart';
@@ -512,6 +513,7 @@ class _TimetableScreenState extends State<TimetableScreen>
   void _openBuildingOnMap(String building, String room) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: ScreenNames.campusMap),
         builder: (_) => CampusMapScreen(
           initialSelectedBuilding: building,
           initialRoomCodes: CourseDetailDialog.roomCodesInBuilding(
@@ -578,6 +580,7 @@ class _TimetableScreenState extends State<TimetableScreen>
   void _openSyllabus(CourseCatalogItem item) {
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.syllabus),
         builder: (_) => SyllabusScreen(
           course: item,
           year: _year,

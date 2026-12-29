@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../services/screen_view_observer.dart';
 import '../theme/ui_colors.dart';
 import '../widgets/app_card.dart';
 
@@ -45,6 +46,7 @@ class _StudentIdLoginCompleteScreenState
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.home),
         builder: (_) => HomeScreen(
           jsessionId: widget.jsessionId,
           wmonid: widget.wmonid,

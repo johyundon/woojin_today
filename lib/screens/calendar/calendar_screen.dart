@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/academic_schedule_service.dart';
 import '../../services/notice_service.dart';
 import '../../services/notification_service.dart';
+import '../../services/screen_view_observer.dart';
 import '../../services/service_factory.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ui_colors.dart';
@@ -717,6 +718,7 @@ class _CalendarScreenState extends State<CalendarScreen>
   Future<void> _openEditor(CalendarEvent? event) async {
     final saved = await Navigator.of(context).push<CalendarEvent>(
       MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.eventEdit),
         builder: (_) => EventEditScreen(
           event: event,
           initialDate: _selectedDate ?? DateTime.now(),
@@ -1128,9 +1130,12 @@ class _CalendarScreenState extends State<CalendarScreen>
   /// 최근 공지 몇 개와 "공지 모두 보기".
   Widget _noticeList() {
     final notices = _notices;
-    void openAll() =>
-        Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => const NoticeScreen()));
+    void openAll() => Navigator.of(context).push(
+      MaterialPageRoute(
+        settings: const RouteSettings(name: ScreenNames.notice),
+        builder: (_) => const NoticeScreen(),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1160,6 +1165,7 @@ class _CalendarScreenState extends State<CalendarScreen>
               notice: notice,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
+                  settings: const RouteSettings(name: ScreenNames.noticeDetail),
                   builder: (_) => NoticeDetailScreen(notice: notice),
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/screen_view_observer.dart';
 import '../theme/app_colors.dart';
 import '../theme/ui_colors.dart';
 import '../widgets/pressable.dart';
@@ -349,6 +350,7 @@ class _PrivacyPolicyLink extends StatelessWidget {
     return Pressable(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(
+          settings: const RouteSettings(name: ScreenNames.terms),
           builder: (_) => const TermsDetailScreen(
             title: '개인정보 처리방침',
             body: TermsDetailScreen.privacyPolicyBody,

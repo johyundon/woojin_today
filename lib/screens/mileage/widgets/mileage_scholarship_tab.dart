@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../services/mileage_service.dart';
+import '../../../services/screen_view_observer.dart';
 import '../../../theme/app_colors.dart';
 import '../../notice/models/notice_item.dart';
 import '../../notice/notice_detail_screen.dart';
@@ -50,6 +51,7 @@ class _MileageScholarshipTabState extends State<MileageScholarshipTab> {
       myId: widget.studentId,
       onOpenNotice: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
+          settings: const RouteSettings(name: ScreenNames.noticeDetail),
           builder: (_) => NoticeDetailScreen(notice: notice),
         ),
       ),
