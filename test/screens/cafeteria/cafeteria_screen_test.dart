@@ -106,10 +106,10 @@ void main() {
   testWidgets('날짜 칩에는 주말도 있고, 처음에는 오늘이 왼쪽 끝에 온다', (tester) async {
     await _pump(tester);
 
-    // 오늘 칩이 왼쪽 여백(18) 바로 뒤에 있다(칩 너비 64의 가운데 = 50).
+    // 오늘 칩이 왼쪽 여백(16) 바로 뒤에 있다(칩 너비 60의 가운데 = 46).
     final todayChip = find.text('${_today.day}');
     expect(todayChip, findsOneWidget);
-    expect(tester.getCenter(todayChip).dx, closeTo(50, 1));
+    expect(tester.getCenter(todayChip).dx, closeTo(46, 1));
 
     // 오늘부터 일주일 안에는 토·일이 꼭 있다(화면 오른쪽 밖에 미리 그려 둔 칩 포함).
     expect(find.text('토', skipOffstage: false), findsWidgets);
@@ -222,7 +222,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('넓은 화면(펼친 듀오)에서는 나머지 메뉴를 두 칸으로 놓는다', (tester) async {
+  testWidgets('넓은 화면(펼친 듀오)에서는 메뉴를 네 칸으로 놓는다', (tester) async {
     tester.view.physicalSize = const Size(951, 669);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -239,7 +239,7 @@ void main() {
     final left = tester.getTopLeft(find.text('일품, 학생식당'));
     final right = tester.getTopLeft(find.text('누들송, 학생식당'));
     expect(right.dy, left.dy);
-    expect(right.dx, greaterThan(left.dx + 300));
+    expect(right.dx, greaterThan(left.dx + 200));
     expect(tester.takeException(), isNull);
   });
 }

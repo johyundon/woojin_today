@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/pressable.dart';
 
 /// 가로로 넘기는 날짜 칩 줄. 주말까지 포함해 오늘 [daysBefore]일
@@ -24,10 +25,10 @@ class CafeteriaDateStrip extends StatefulWidget {
   final int daysBefore;
   final int daysAfter;
 
-  /// 칩 너비와 칩 사이 간격, 줄 왼쪽 여백(64 / 6 / 18).
-  static const double chipWidth = 64;
-  static const double gap = 6;
-  static const double sidePadding = 18;
+  /// 칩 너비와 칩 사이 간격, 줄 왼쪽 여백(60 / 7 / 16).
+  static const double chipWidth = 60;
+  static const double gap = 7;
+  static const double sidePadding = 16;
 
   @override
   State<CafeteriaDateStrip> createState() => _CafeteriaDateStripState();
@@ -97,11 +98,11 @@ class _DayChip extends StatelessWidget {
       pressedScale: 0.9,
       child: Container(
         width: CafeteriaDateStrip.chipWidth,
-        padding: const EdgeInsets.symmetric(vertical: 9),
-        decoration: BoxDecoration(
-          color: selected ? UiColors.ink : UiColors.page,
-          borderRadius: BorderRadius.circular(18),
-        ),
+        // 테두리가 있는 쪽과 없는 쪽의 크기를 맞춘다.
+        padding: EdgeInsets.fromLTRB(0, selected ? 8 : 6, 0, 5),
+        decoration: selected
+            ? thickBox(UiColors.fieldBlue, radius: 15)
+            : thickOutlineBox(radius: 15),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

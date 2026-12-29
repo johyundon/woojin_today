@@ -30,31 +30,57 @@ class CourseBlock extends StatelessWidget {
       onTap: onTap,
       child: LayoutBuilder(
         builder: (context, constraints) =>
-            _block(context, constraints.maxHeight, color, textColor),
+            _block(context, constraints.biggest, color, textColor),
       ),
     );
   }
 
-  Widget _block(
-    BuildContext context,
-    double height,
-    Color color,
-    Color textColor,
-  ) {
+  Widget _block(BuildContext context, Size size, Color color, Color textColor) {
     // 1시간 15분 수업은 과목명 두 줄과 강의실이, 50분 수업은 과목명과 강의실이
     // 보통 줄 간격으로는 조금 모자라 글자가 잘린다. 모자란 만큼 줄 간격을 좁힌다.
-    final textHeight = height - 2 * (_margin + _padding);
+    final textHeight = size.height - 2 * (_margin + _padding);
     final double lineHeight;
     if (textGrowth(context) > 1 || textHeight >= 3 * 12 * 1.4) {
       lineHeight = 1.4;
     } else {
       lineHeight = textHeight >= 2 * 12 * 1.25 ? 1.25 : 1.15;
     }
+    final nameStyle = TextStyle(
+      color: textColor,
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.36,
+      height: lineHeight,
+    );
+    // 과목명이 한 줄이고 세 줄이 들어가면 강의실을 두 줄까지 보여 준다.
+    final name = TextPainter(
+      text: TextSpan(
+        text: layout.course.courseName,
+        style: DefaultTextStyle.of(context).style.merge(nameStyle),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout(maxWidth: math.max(0, size.width - 2 * (_margin + _padding)));
+    final roomLines =
+        textGrowth(context) <= 1 &&
+            !name.didExceedMaxLines &&
+            textHeight >= 3 * 12 * lineHeight
+        ? 2
+        : 1;
+    name.dispose();
     return Container(
       margin: const EdgeInsets.all(_margin),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      // 글자 자리를 줄이지 않게 아래쪽 두께는 위에 겹쳐 칠한다.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(11),
+        border: Border(
+          bottom: BorderSide(color: blockEdgeColor(color), width: 3),
+        ),
       ),
       child: Stack(
         children: [
@@ -63,20 +89,14 @@ class CourseBlock extends StatelessWidget {
             padding: const EdgeInsets.all(_padding),
             child: CourseBlockText(
               name: layout.course.courseName,
-              nameMaxLines: 2,
-              nameStyle: TextStyle(
-                color: textColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.36,
-                height: lineHeight,
-              ),
+              nameMaxLines: roomLines == 2 ? 1 : 2,
+              nameStyle: nameStyle,
               below: [
                 Opacity(
                   opacity: 0.9,
                   child: Text(
                     layout.course.room,
-                    maxLines: 1,
+                    maxLines: roomLines,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: textColor,
@@ -144,7 +164,11 @@ class CourseBlockText extends StatelessWidget {
           final lineHeight = nameStyle.fontSize! * nameStyle.height!;
           final lines = constraints.maxHeight ~/ lineHeight;
           return column((lines - below.length).clamp(1, nameMaxLines), [
-            for (final w in below) Flexible(child: w),
+            for (final w in below)
+              Flexible(
+                flex: math.max(1, (lines - nameMaxLines) ~/ below.length),
+                child: w,
+              ),
           ]);
         }
         final lines = constraints.maxHeight ~/ blockLineHeight(context);

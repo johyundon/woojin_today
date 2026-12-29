@@ -282,7 +282,6 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      field: UiColors.sky,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -454,7 +453,7 @@ class _Message extends StatelessWidget {
                 backgroundColor: AppColors.blue,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
+                shape: ThickButtonShape(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),

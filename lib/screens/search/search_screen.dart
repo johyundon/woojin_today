@@ -5,7 +5,6 @@ import '../../services/screen_view_observer.dart';
 import '../../services/service_factory.dart';
 import '../../services/session_cache.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/ui_colors.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/app_card.dart';
 import '../campus_map/campus_map_screen.dart';
@@ -168,7 +167,6 @@ class _SearchScreenState extends State<SearchScreen> {
         places.isEmpty &&
         !_noticesLoading;
     return AppScaffold(
-      field: UiColors.sky,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -277,11 +275,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return Container(
       height: 52,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: fieldBox(),
       child: TextField(
         controller: _controller,
         autofocus: true,

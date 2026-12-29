@@ -1,4 +1,4 @@
-// 하단 탭 바로 시간표 / 학식 / 챙길 것 / 나를 서로 오갈 때, 홈으로 튕기지 않고 누른
+// 하단 탭 바로 시간표 / 학식 / 일정 / 전체를 서로 오갈 때, 홈으로 튕기지 않고 누른
 // 탭의 화면으로 바로 가는지 확인한다.
 
 import 'package:flutter/material.dart';
@@ -29,7 +29,7 @@ Future<void> _openHome(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// 하단 탭 바의 [label] 탭을 누른다. 화면 안에도 같은 글자(예: 나 제목,
+/// 하단 탭 바의 [label] 탭을 누른다. 화면 안에도 같은 글자(예:전체 제목,
 /// "시간표" 카드)가 있어서 탭 바 안에서만 찾는다.
 Future<void> _tapTab(WidgetTester tester, String label) async {
   await tester.tap(
@@ -40,16 +40,16 @@ Future<void> _tapTab(WidgetTester tester, String label) async {
 
 void main() {
   for (final path in [
-    ['챙길 것'],
-    ['시간표', '챙길 것'],
-    ['챙길 것', '나'],
+    ['일정'],
+    ['시간표', '일정'],
+    ['일정', '전체'],
   ]) {
     testWidgets('${path.join(' → ')} 뒤 홈으로 오면 새로 넣은 일정이 보인다', (tester) async {
       await _openHome(tester);
       expect(find.text('새 약속'), findsNothing);
       for (final tab in path) {
         await _tapTab(tester, tab);
-        if (tab != '챙길 것') continue;
+        if (tab != '일정') continue;
         final day = DateUtils.dateOnly(
           DateTime.now().add(const Duration(days: 1)),
         );
@@ -70,14 +70,14 @@ void main() {
     });
   }
 
-  testWidgets('시간표 → 나: 홈이 아니라 나 화면으로 간다', (tester) async {
+  testWidgets('시간표 → 나: 홈이 아니라전체 화면으로 간다', (tester) async {
     await _openHome(tester);
 
     await _tapTab(tester, '시간표');
     expect(find.byKey(const ValueKey('timetable-more')), findsOneWidget);
 
-    await _tapTab(tester, '나');
-    expect(find.byType(CollectionScreen), findsOneWidget); // 나 화면
+    await _tapTab(tester, '전체');
+    expect(find.byType(CollectionScreen), findsOneWidget); //전체 화면
     expect(
       find.byKey(const ValueKey('timetable-more')),
       findsNothing,
@@ -85,17 +85,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('시간표 → 챙길 것 → 나 → 시간표로 계속 이어서 오갈 수 있다', (tester) async {
+  testWidgets('시간표 → 일정 →전체 → 시간표로 계속 이어서 오갈 수 있다', (tester) async {
     await _openHome(tester);
 
     await _tapTab(tester, '시간표');
-    await _tapTab(tester, '챙길 것');
+    await _tapTab(tester, '일정');
     expect(
       find.byIcon(Icons.chevron_right_rounded),
       findsOneWidget,
     ); // 캘린더의 달 이동 버튼
 
-    await _tapTab(tester, '나');
+    await _tapTab(tester, '전체');
     expect(find.byType(CollectionScreen), findsOneWidget);
 
     await _tapTab(tester, '시간표');
@@ -108,7 +108,7 @@ void main() {
 
     // 시간표 → 나로 바꾼 뒤 뒤로가기 → 홈(쌓인 화면이 하나만 남는다).
     await _tapTab(tester, '시간표');
-    await _tapTab(tester, '나');
+    await _tapTab(tester, '전체');
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     expect(await navigator.maybePop(), isTrue);
     await tester.pumpAndSettle();
@@ -116,9 +116,9 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(await navigator.maybePop(), isFalse); // 더 닫을 화면이 없다 = 홈
 
-    // 나 화면의 오늘 탭도 홈으로 돌아간다.
-    await _tapTab(tester, '나');
-    await _tapTab(tester, '오늘');
+    //전체 화면의 오늘 탭도 홈으로 돌아간다.
+    await _tapTab(tester, '전체');
+    await _tapTab(tester, '홈');
     expect(find.byType(CollectionScreen), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -130,7 +130,7 @@ void main() {
     expect(find.byType(CafeteriaScreen), findsOneWidget);
     expect(find.byType(AppBarButton), findsNothing);
 
-    await _tapTab(tester, '나');
+    await _tapTab(tester, '전체');
     expect(find.byType(CafeteriaScreen), findsNothing);
     expect(find.byType(CollectionScreen), findsOneWidget);
     expect(tester.takeException(), isNull);

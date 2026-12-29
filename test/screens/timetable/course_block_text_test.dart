@@ -31,9 +31,9 @@ PlannedCourse _course(String schedule) => PlannedCourse.fromCatalogItem(
 void main() {
   setUpAll(() async {
     // 테스트 기본 글꼴은 글자가 네모라 줄바꿈이 실제와 달라 앱 글꼴을 쓴다.
-    final font = File('assets/fonts/Pretendard-ExtraBold.otf');
+    final font = File('assets/fonts/SUIT-ExtraBold.otf');
     await (FontLoader(
-      'Pretendard',
+      'SUIT',
     )..addFont(font.readAsBytes().then((b) => ByteData.sublistView(b)))).load();
   });
 
@@ -46,7 +46,7 @@ void main() {
     testWidgets('$label 수업은 토요일 열이 있어도 과목명 줄이 잘리지 않는다', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(fontFamily: 'Pretendard'),
+          theme: ThemeData(fontFamily: 'SUIT'),
           home: Scaffold(
             body: Align(
               alignment: Alignment.topCenter,

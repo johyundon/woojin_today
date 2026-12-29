@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../models/notice_item.dart';
 
 /// 공지의 분류 칩 묶음 — "필독"(있으면, 파랑) + 분류(학사/일반/장학/취업/마일리지/
@@ -11,29 +12,12 @@ class NoticeTagChips extends StatelessWidget {
 
   final NoticeItem notice;
 
-  /// 일반·행사 칩 바탕.
-  static const _eventBackground = Color(0xFFFFE6D8);
-
-  static Color _tagBackground(NoticeTag tag) => switch (tag) {
-    NoticeTag.academic => AppColors.inkDark,
-    NoticeTag.general => _eventBackground,
-    NoticeTag.scholarship => AppColors.blueSoft,
-    NoticeTag.career => AppColors.blueSoft,
-    NoticeTag.mileage => AppColors.blueSoft,
-    NoticeTag.timetable => AppColors.blueSoft,
-    NoticeTag.department => AppColors.blueSoft,
-    NoticeTag.event => _eventBackground,
-  };
-
-  static Color _tagForeground(NoticeTag tag) => switch (tag) {
-    NoticeTag.academic => Colors.white,
-    NoticeTag.scholarship ||
-    NoticeTag.timetable ||
-    NoticeTag.department => AppColors.blue,
-    NoticeTag.general ||
-    NoticeTag.career ||
-    NoticeTag.mileage ||
-    NoticeTag.event => AppColors.textStrong,
+  static UiField _field(NoticeTag tag) => switch (tag) {
+    NoticeTag.academic => UiColors.dark,
+    NoticeTag.scholarship || NoticeTag.career => UiColors.purple,
+    NoticeTag.event || NoticeTag.mileage => UiColors.orange,
+    NoticeTag.general || NoticeTag.timetable || NoticeTag.department =>
+      const UiField(UiColors.chip, UiColors.ink, UiColors.outline),
   };
 
   @override
@@ -51,8 +35,8 @@ class NoticeTagChips extends StatelessWidget {
         ],
         _TagChip(
           label: notice.tag.label,
-          background: _tagBackground(notice.tag),
-          foreground: _tagForeground(notice.tag),
+          background: _field(notice.tag).color,
+          foreground: _field(notice.tag).text,
         ),
       ],
     );

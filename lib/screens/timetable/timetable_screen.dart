@@ -21,6 +21,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
 import '../campus_map/campus_map_screen.dart';
 import '../home/widgets/home_bottom_nav.dart';
+import '../../widgets/app_card.dart';
 import 'ai_recommend/ai_recommend_result_screen.dart';
 import 'ai_recommend/ai_recommend_wizard_screen.dart';
 import 'course_filters.dart';
@@ -285,10 +286,7 @@ class _TimetableScreenState extends State<TimetableScreen>
             width: 120,
             height: 38,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: UiColors.blue,
-              borderRadius: BorderRadius.circular(10),
-            ),
+            decoration: thickBox(UiColors.fieldBlue, radius: 12),
             child: const Text(
               '시간표 만들기',
               style: TextStyle(
@@ -384,10 +382,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       key: const ValueKey('timetable-credit-bar'),
       height: 44,
       margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-      decoration: BoxDecoration(
-        color: UiColors.chip,
-        borderRadius: BorderRadius.circular(22),
-      ),
+      decoration: thickOutlineBox(radius: 16),
       // 판 한가운데(가로·세로 모두)에 놓는다(사용자 요청, 2026-11-16). 글자들은
       // 한 덩어리 글(Text.rich)로 묶어 아랫선이 맞게 한다.
       alignment: Alignment.center,

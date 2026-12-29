@@ -167,7 +167,6 @@ class _MileageScreenState extends State<MileageScreen> {
       MaterialPageRoute(
         settings: const RouteSettings(name: ScreenNames.mileageTargets),
         builder: (_) => AppScaffold(
-          field: UiColors.butter,
           body: SafeArea(
             bottom: false,
             child: Column(
@@ -190,7 +189,6 @@ class _MileageScreenState extends State<MileageScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      field: UiColors.butter,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -352,7 +350,7 @@ class _Message extends StatelessWidget {
                 backgroundColor: AppColors.blue,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
+                shape: ThickButtonShape(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),

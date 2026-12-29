@@ -28,13 +28,13 @@ class AppColors {
   static const Color blushPink = Color(0xFFFFACBE);
   static const Color ink = Color(0xFF121212);
 
-  // 화면들이 함께 쓰는 색. 2026-12-29 "또렷한 색" 디자인에 맞췄다(같은 색이 [UiColors]에도 있다).
+  // 화면들이 함께 쓰는 색. 2026-12-29 "오늘 길잡이" 디자인에 맞췄다(같은 색이 [UiColors]에도 있다).
   static const Color blue = UiColors.blue;
-  static const Color blueDeep = Color(0xFF1257CC);
+  static const Color blueDeep = Color(0xFF0A45C2);
 
-  /// 옅은 파란 바탕(태그, 고른 항목).
+  /// 태그와 고른 항목의 바탕.
   static const Color blueSoft = UiColors.blueSoft;
-  static const Color blueSoftLine = Color(0xFFD3E2F8);
+  static const Color blueSoftLine = UiColors.outline;
 
   /// 선택된 탭 같은 파란 글자·아이콘.
   static const Color blueText = UiColors.blueText;

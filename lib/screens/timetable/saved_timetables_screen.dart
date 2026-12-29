@@ -104,7 +104,6 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      field: UiColors.aqua,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -200,10 +199,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
                         horizontal: 14,
                         vertical: 10,
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.blue,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+                      decoration: thickBox(UiColors.fieldBlue),
                       child: const Text(
                         '시간표로 보기',
                         style: TextStyle(

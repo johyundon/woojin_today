@@ -257,11 +257,11 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
     return FieldRow(
       leading: event == null
           ? FieldBubble.icon(
-              field: UiColors.peach,
+              field: UiColors.orange,
               icon: Icons.edit_calendar_rounded,
             )
           : FieldBubble.date(
-              field: isAcademic ? UiColors.coral : UiColors.fieldBlue,
+              field: isAcademic ? UiColors.purple : UiColors.fieldBlue,
               day: day.day,
               weekday: weekdayLabelsMonFirst[day.weekday - 1],
             ),

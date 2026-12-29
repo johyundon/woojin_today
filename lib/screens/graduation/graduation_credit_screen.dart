@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
-import '../../theme/ui_colors.dart';
 import '../../utils/text_scale.dart';
 import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
@@ -171,8 +170,6 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
     final selected = _selected;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return AppScaffold(
-      field: UiColors.lilac,
-      fieldHeight: 180,
       body: Stack(
         children: [
           SafeArea(
@@ -361,7 +358,7 @@ class _StatusCard extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.blue,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
+                      shape: ThickButtonShape(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
@@ -665,7 +662,7 @@ class _CategoryChip extends StatelessWidget {
       onTap: () => onTap(category),
       enabled: category.courses.isNotEmpty,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         decoration: _cardDecoration(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

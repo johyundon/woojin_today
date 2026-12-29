@@ -1,8 +1,8 @@
-// 오늘 화면의 학식 장: 지금 시각의 끼니(아침·점심·저녁)에서 음료·김치·밥 같은
+// 오늘 화면의 학식 칸: 지금 시각의 끼니(아침·점심·저녁)에서 음료·김치·밥 같은
 // 곁들이를 뺀 첫 메뉴를 크게 보여 준다.
 
 import 'package:daejin_app/screens/cafeteria/models/cafeteria_menu.dart';
-import 'package:daejin_app/screens/home/widgets/meal_page.dart';
+import 'package:daejin_app/screens/home/widgets/meal_banner.dart';
 import 'package:daejin_app/services/cafeteria_menu_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,8 +43,7 @@ Future<void> _pump(
     home: Scaffold(
       body: SizedBox(
         width: 340,
-        child: MealPage(
-          topInset: 0,
+        child: MealBanner(
           now: now ?? DateTime(2026, 11, 16, 11),
           onTap: (_) {},
           service: _FakeService(lunch, dinner),
@@ -92,9 +91,9 @@ void main() {
   });
 
   test('저녁 6시부터는 하루 순서의 맨 뒤에 "내일 학식"으로 둔다', () {
-    expect(MealPage.stopAt(DateTime(2026, 11, 16, 11)).time, '12:00');
-    expect(MealPage.stopAt(DateTime(2026, 11, 16, 17, 59)).label, '저녁');
-    final late = MealPage.stopAt(DateTime(2026, 11, 16, 18));
+    expect(MealBanner.stopAt(DateTime(2026, 11, 16, 11)).time, '12:00');
+    expect(MealBanner.stopAt(DateTime(2026, 11, 16, 17, 59)).label, '저녁');
+    final late = MealBanner.stopAt(DateTime(2026, 11, 16, 18));
     expect((late.minutes, late.time, late.label), (24 * 60, '내일', '학식'));
   });
 
@@ -117,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('오늘 점심은\n시골된장찌개 어때요?'), findsOneWidget);
     expect(find.text('생활관식당 5,500원'), findsOneWidget);
-    expect(find.text('오늘 점심 메뉴 4개 보기'), findsOneWidget);
+    expect(find.text('메뉴 4개 보기'), findsOneWidget);
   });
 
   group('메뉴가 없거나 저녁이 끝났을 때', () {
@@ -143,8 +142,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: MealPage(
-              topInset: 0,
+            body: MealBanner(
               key: UniqueKey(),
               now: now,
               onTap: (date) => tapped = date,
@@ -213,12 +211,7 @@ void main() {
       ]) {
         await tester.pumpWidget(
           MaterialApp(
-            home: MealPage(
-              topInset: 0,
-              now: now,
-              onTap: (_) {},
-              service: service,
-            ),
+            home: MealBanner(now: now, onTap: (_) {}, service: service),
           ),
         );
         await tester.pumpAndSettle();
@@ -234,8 +227,7 @@ void main() {
     ]) {
       await tester.pumpWidget(
         MaterialApp(
-          home: MealPage(
-            topInset: 0,
+          home: MealBanner(
             key: UniqueKey(),
             now: DateTime(2026, 12, 23, 17),
             onTap: (_) {},
@@ -278,12 +270,7 @@ void main() {
       home: Scaffold(
         body: SizedBox(
           width: 340,
-          child: MealPage(
-            topInset: 0,
-            now: now,
-            onTap: (_) {},
-            service: service,
-          ),
+          child: MealBanner(now: now, onTap: (_) {}, service: service),
         ),
       ),
     );
@@ -311,12 +298,7 @@ void main() {
     Future<void> show(DateTime now) async {
       await tester.pumpWidget(
         MaterialApp(
-          home: MealPage(
-            topInset: 0,
-            now: now,
-            onTap: (_) {},
-            service: service,
-          ),
+          home: MealBanner(now: now, onTap: (_) {}, service: service),
         ),
       );
       await tester.pumpAndSettle();

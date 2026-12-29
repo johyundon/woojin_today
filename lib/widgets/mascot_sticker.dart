@@ -100,33 +100,26 @@ class MascotImage extends StatelessWidget {
   }
 }
 
-/// 그림 둘레의 빈 곳을 잘라 낸 마스코트. [height]가 실제로 보이는 키다.
+/// 둘레에 빈 곳이 없는 마스코트. [height]가 실제로 보이는 키다. 로그인 화면의
+/// 원래 캐릭터 그림에서 바탕만 지운 것이라 선이 또렷하다.
 class MascotFigure extends StatelessWidget {
   const MascotFigure({super.key, required this.height});
 
   final double height;
 
-  // 원본 900×1123에서 마스코트가 차지하는 자리(208,261)~(673,963).
-  static const _imageWidth = 900.0;
-  static const _box = Rect.fromLTRB(208, 261, 673, 963);
+  static const _ratio = 436 / 664;
 
   @override
   Widget build(BuildContext context) {
-    final scale = height / _box.height;
-    return SizedBox(
-      width: _box.width * scale,
+    final pixels = (height * MediaQuery.devicePixelRatioOf(context)).ceil();
+    return Image.asset(
+      'assets/images/woojin.png',
       height: height,
-      child: ClipRect(
-        child: OverflowBox(
-          alignment: Alignment.topLeft,
-          maxWidth: double.infinity,
-          maxHeight: double.infinity,
-          child: Transform.translate(
-            offset: -_box.topLeft * scale,
-            child: MascotImage(width: _imageWidth * scale),
-          ),
-        ),
-      ),
+      // 그림을 읽기 전에도 자리가 잡혀 있게 폭을 정해 둔다.
+      width: height * _ratio,
+      cacheHeight: pixels < 664 ? pixels : null,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
     );
   }
 }

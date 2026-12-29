@@ -66,8 +66,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      field: UiColors.sky,
-      fieldHeight: MediaQuery.sizeOf(context).height * 0.76,
       body: SafeArea(
         child: Column(
           children: [
@@ -127,9 +125,7 @@ class _NextButton extends StatelessWidget {
             backgroundColor: AppColors.blue,
             foregroundColor: Colors.white,
             elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
+            shape: ThickButtonShape(borderRadius: BorderRadius.circular(14)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

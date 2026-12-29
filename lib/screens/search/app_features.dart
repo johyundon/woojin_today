@@ -105,7 +105,7 @@ abstract final class AppFeatures {
   );
 
   static final calendar = AppFeature(
-    label: '챙길 것',
+    label: '일정',
     description: '학사일정을 확인해요',
     icon: Icons.event_rounded,
     color: const Color(0xFF3B5BDB),

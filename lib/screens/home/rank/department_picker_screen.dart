@@ -72,7 +72,6 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
         ? widget.departmentNames
         : widget.departmentNames.where((n) => n.contains(_query)).toList();
     return AppScaffold(
-      field: UiColors.sky,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -205,7 +204,7 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                               foregroundColor: Colors.white,
                               disabledForegroundColor: AppColors.textMuted,
                               elevation: 0,
-                              shape: RoundedRectangleBorder(
+                              shape: ThickButtonShape(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
@@ -436,7 +435,7 @@ class _ConfirmSheet extends StatelessWidget {
                         backgroundColor: AppColors.blue,
                         foregroundColor: Colors.white,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(
+                        shape: ThickButtonShape(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),

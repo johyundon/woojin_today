@@ -4,6 +4,7 @@ import '../../../services/mileage_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../models/mileage_models.dart';
+import '../../../widgets/app_card.dart';
 import 'mileage_roster_dialog.dart';
 
 /// "{공지 제목} 공지" 다이얼로그(목데이터용) — 실제 대상자 판별 로직이 없어서
@@ -269,7 +270,7 @@ class _MileageTargetResultDialog extends StatelessWidget {
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
+                    shape: ThickButtonShape(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),

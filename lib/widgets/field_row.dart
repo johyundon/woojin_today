@@ -10,7 +10,7 @@ class FieldBubble extends StatelessWidget {
 
   /// 아이콘 하나를 넣은 칸.
   FieldBubble.icon({super.key, required this.field, required IconData icon})
-    : child = Icon(icon, size: 25, color: field.text);
+    : child = Icon(icon, size: 24, color: Colors.white);
 
   /// "5 / 목"처럼 날짜를 넣은 칸.
   FieldBubble.date({
@@ -53,15 +53,12 @@ class FieldBubble extends StatelessWidget {
     width: 46,
     height: 46,
     alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: field.color,
-      borderRadius: BorderRadius.circular(16),
-    ),
+    decoration: thickBox(field, depth: 3),
     child: child,
   );
 }
 
-/// 색 칸, 제목과 설명, 오른쪽 표시로 된 한 줄. 카드 없이 흰 바탕에 바로 놓는다.
+/// 색 칸, 제목과 설명, 오른쪽 표시로 된 한 줄. 흰 바탕이나 [AppCard] 안에 놓는다.
 class FieldRow extends StatelessWidget {
   const FieldRow({
     super.key,
@@ -122,24 +119,18 @@ class FieldRow extends StatelessWidget {
   }
 }
 
-/// "아침 | 점심 | 저녁"처럼 하나만 고르는 둥근 단추.
+/// "아침 | 점심 | 저녁"처럼 하나만 고르는 도톰한 단추.
 class PillButton extends StatelessWidget {
   const PillButton({
     super.key,
     required this.label,
     required this.selected,
     required this.onTap,
-    this.selectedColor = UiColors.ink,
-    this.color = UiColors.chip,
-    this.textColor = UiColors.ink,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final Color selectedColor;
-  final Color color;
-  final Color textColor;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -148,15 +139,15 @@ class PillButton extends StatelessWidget {
     child: Pressable(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
-        decoration: BoxDecoration(
-          color: selected ? selectedColor : color,
-          borderRadius: BorderRadius.circular(24),
-        ),
+        // 테두리가 있는 쪽과 없는 쪽의 크기를 맞춘다.
+        padding: selected
+            ? const EdgeInsets.fromLTRB(17, 11, 17, 9)
+            : const EdgeInsets.fromLTRB(15, 9, 15, 9),
+        decoration: selected ? thickBox(UiColors.fieldBlue) : thickOutlineBox(),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : textColor,
+            color: selected ? Colors.white : UiColors.sub,
             fontSize: 15,
             height: 1.3,
             letterSpacing: -0.3,

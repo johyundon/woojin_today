@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
-import '../../theme/ui_colors.dart';
 
 /// 시간표 화면들("우진이의 하루" v7)의 색상 팔레트.
 ///
@@ -53,32 +52,22 @@ class TimetableColors {
   static const Color headerButtonText = Color(0xFF3F4558);
 }
 
-/// 강의 블록 색상 팔레트. 흰 바탕에서 서로 헷갈리지 않게 색을 넓게 벌려 골랐다.
-/// 글자색은 [_blockTextColors]에 있다.
+/// 강의 블록 색상 팔레트. 흰 글자가 잘 읽히는 진한 색으로 서로 멀리 벌려 골랐다
+/// (노랑만 어두운 글자). 파스텔톤은 쓰지 않는다.
 const List<Color> timetableBlockPalette = [
-  Color(0xFFCDF1F5), // 하늘
-  Color(0xFFFFEFB3), // 노랑
-  Color(0xFFC6B5FF), // 보라
-  Color(0xFFFFDCD3), // 살구
-  Color(0xFF1E6FF2), // 파랑
-  Color(0xFFFFD9E8), // 분홍
-  Color(0xFFD3E6FF), // 옅은 파랑
-  Color(0xFFFFB454), // 귤
+  Color(0xFF1463FF), // 파랑
+  Color(0xFFD14200), // 주황
+  Color(0xFF7A3FF2), // 보라
+  Color(0xFFFFB700), // 노랑
+  Color(0xFFD91E4A), // 빨강
+  Color(0xFF007C94), // 청록
+  Color(0xFF16181D), // 검정
+  Color(0xFFB81D8A), // 자주
 ];
 
-final Map<Color, Color> _blockTextColors = {
-  for (final field in [
-    UiColors.aqua,
-    UiColors.butter,
-    UiColors.lilac,
-    UiColors.peach,
-    UiColors.fieldBlue,
-    UiColors.pink,
-    UiColors.sky,
-  ])
-    field.color: field.text,
-  const Color(0xFFFFB454): const Color(0xFF4A2A00),
-};
+/// 블록 아래쪽에 두께처럼 칠하는, 그 색보다 진한 색.
+Color blockEdgeColor(Color color) =>
+    Color.lerp(color, const Color(0xFF000000), 0.28)!;
 
 /// 한 시간표 안의 과목마다 색을 정한다. 같은 과목은 되도록 늘 같은 색이 되게 키
 /// 해시로 고르되, 이미 다른 과목이 쓴 색이면 남은 색 중 다음 것을 준다(과목이
@@ -99,15 +88,9 @@ Map<String, Color> assignCourseColors(Iterable<String> keys) {
   return colors;
 }
 
-/// [timetableBlockPalette] 색상 위에 올릴 텍스트 색(그 색의 진한 글자색). 팔레트
-/// 밖 색이면 밝기로 고른다.
-Color textColorOnBlock(Color background) {
-  final mapped = _blockTextColors[background];
-  if (mapped != null) return mapped;
-  return background.computeLuminance() > 0.5
-      ? AppColors.textStrong
-      : Colors.white;
-}
+/// [timetableBlockPalette] 색상 위에 올릴 글자색. 밝은 색 위에는 어두운 글자를 쓴다.
+Color textColorOnBlock(Color background) =>
+    background.computeLuminance() > 0.35 ? AppColors.textStrong : Colors.white;
 
 /// 강의계획서 화면(v7 디자인 26) 전용 색.
 class SyllabusColors {

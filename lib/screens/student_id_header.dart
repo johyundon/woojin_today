@@ -97,9 +97,7 @@ class StudentIdWideButton extends StatelessWidget {
             foregroundColor: foreground,
             disabledForegroundColor: foreground,
             elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
+            shape: ThickButtonShape(borderRadius: BorderRadius.circular(14)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

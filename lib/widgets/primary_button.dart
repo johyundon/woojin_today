@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/ui_colors.dart';
 import 'pressable.dart';
 
 /// 화면 하단에 고정되는 풀폭 CTA 버튼.
@@ -22,9 +23,15 @@ class PrimaryButton extends StatelessWidget {
     return Pressable.effect(
       enabled: enabled,
       pressedScale: 0.96,
-      child: SizedBox(
+      // 버튼 뒤의 진한 색이 아래로 4만큼 보여 도톰해 보인다.
+      child: Container(
         width: double.infinity,
-        height: 52,
+        height: 56,
+        padding: const EdgeInsets.only(bottom: 4),
+        decoration: BoxDecoration(
+          color: enabled ? UiColors.fieldBlue.edge : UiColors.outline,
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: ElevatedButton(
           onPressed: enabled ? onPressed : null,
           style: ElevatedButton.styleFrom(
@@ -34,12 +41,12 @@ class PrimaryButton extends StatelessWidget {
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
           ),
           child: Text(
             label,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
           ),
         ),
       ),

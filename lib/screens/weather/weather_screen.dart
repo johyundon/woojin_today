@@ -89,8 +89,6 @@ class WeatherScreen extends StatelessWidget {
     final rainName = _rainName(current);
     final airGrade = airQuality?.grade;
     return AppScaffold(
-      field: UiColors.sky,
-      fieldHeight: 250,
       body: SafeArea(
         bottom: false,
         child: Column(

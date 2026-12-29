@@ -5,6 +5,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/app_card.dart';
+import '../../../widgets/field_row.dart';
 
 /// 시간표 상단 두 줄. 첫 줄은 큰 제목, "한 주/오늘" 전환, 연필(과목
 /// 추가), 햄버거 메뉴이고, 둘째 줄은 학기 칩과 오늘 수업이 언제 끝나는지다.
@@ -118,7 +119,7 @@ class TimetableTopBar extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
                   decoration: BoxDecoration(
                     color: UiColors.chip,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -175,47 +176,18 @@ class _WeekTodaySwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: UiColors.chip,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (label, value) in [('한 주', false), ('오늘', true)])
-            Semantics(
-              button: true,
-              selected: value == todayOnly,
-              child: Pressable(
-                onTap: () => onChanged(value),
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 54),
-                  height: 32,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: value == todayOnly
-                        ? UiColors.ink
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(17),
-                  ),
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      color: value == todayOnly ? Colors.white : UiColors.sub,
-                      fontSize: 13.5,
-                      fontWeight: value == todayOnly
-                          ? FontWeight.w700
-                          : FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (label, value) in [('한 주', false), ('오늘', true)]) ...[
+          if (value) const SizedBox(width: 6),
+          PillButton(
+            label: label,
+            selected: value == todayOnly,
+            onTap: () => onChanged(value),
+          ),
         ],
-      ),
+      ],
     );
   }
 }

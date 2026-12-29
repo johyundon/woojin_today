@@ -56,9 +56,9 @@ Future<void> _pump(
 void main() {
   setUpAll(() async {
     // 테스트 기본 글꼴은 글자가 넓어 실제로는 안 넘치는 곳도 넘친다.
-    final loader = FontLoader('Pretendard');
+    final loader = FontLoader('SUIT');
     for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-      loader.addFont(rootBundle.load('assets/fonts/Pretendard-$w.otf'));
+      loader.addFont(rootBundle.load('assets/fonts/SUIT-$w.otf'));
     }
     await loader.load();
   });
@@ -161,7 +161,7 @@ void main() {
     final today = _weather();
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(fontFamily: 'Pretendard'),
+        theme: ThemeData(fontFamily: 'SUIT'),
         home: WeatherScreen(
           weather: WeatherResponse(
             currentTemp: today.currentTemp,
@@ -214,7 +214,7 @@ void main() {
       final base = _weather();
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(fontFamily: 'Pretendard'),
+          theme: ThemeData(fontFamily: 'SUIT'),
           home: WeatherScreen(
             weather: WeatherResponse(
               currentTemp: -5,
@@ -286,7 +286,7 @@ void main() {
       final base = _weather();
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(fontFamily: 'Pretendard'),
+          theme: ThemeData(fontFamily: 'SUIT'),
           home: WeatherScreen(
             key: UniqueKey(),
             weather: WeatherResponse(

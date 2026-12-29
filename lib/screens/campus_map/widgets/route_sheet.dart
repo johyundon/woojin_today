@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../campus_map_colors.dart';
+import '../../../widgets/app_card.dart';
 
 /// 길안내 화면 아래쪽 시트(시안 3번) — 도착지 이름, "여유 시간 N분" 배지,
 /// "걸어서 N분 · Nm · HH:MM 도착 예정", "안내 시작" 버튼.
@@ -118,10 +120,7 @@ class RouteSheet extends StatelessWidget {
             pressedScale: 0.97,
             child: Container(
               height: 54,
-              decoration: BoxDecoration(
-                color: AppColors.blue,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: thickBox(UiColors.fieldBlue),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

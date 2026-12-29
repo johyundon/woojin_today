@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../services/screen_view_observer.dart';
 import '../theme/app_colors.dart';
-import '../theme/ui_colors.dart';
 import '../widgets/pressable.dart';
 import '../widgets/app_card.dart';
 
@@ -238,8 +237,6 @@ Firebase Analytics 정보의 보유기간은 Google의 정책과 운영자가 �
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      field: UiColors.sky,
-      fieldHeight: 78,
       body: SafeArea(
         bottom: false,
         child: Column(

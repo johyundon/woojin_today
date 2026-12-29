@@ -90,9 +90,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('지금 수업 중이에요\n50분 남았어요'), findsOneWidget);
-      expect(find.textContaining('10:00 자료구조'), findsOneWidget);
-      expect(find.text('시간표를 불러오지 못했어요'), findsNothing);
+      expect(find.text('50분 뒤에 끝나요'), findsOneWidget);
+      expect(find.text('10:00, 공학관201'), findsOneWidget);
+      expect(find.text('시간표를\n불러오지 못했어요'), findsNothing);
     });
 
     testWidgets('다음 수업 강의실 건물을 못 찾으면 걷는 시간을 보여주지 않는다', (tester) async {
@@ -124,8 +124,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('10:00 자료구조\n공학관201, 홍길동 교수님'), findsOneWidget);
-      expect(find.text('가는 길 보기'), findsOneWidget);
+      expect(find.text('공학관201호로\n가면 돼요'), findsOneWidget);
+      expect(find.text('길찾기'), findsOneWidget);
       expect(find.textContaining('걸어서'), findsNothing);
     });
 
@@ -162,14 +162,11 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      expect(find.text('12:00 사회학개론\n사회과학관202, 이교수 교수님'), findsOneWidget);
-      expect(
-        find.textContaining(RegExp(r'^걸어서 \d+분, 가는 길 보기$')),
-        findsOneWidget,
-      );
+      expect(find.text('사회과학관202호로\n가면 돼요'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'걸어서 \d+분$')), findsOneWidget);
     });
 
-    testWidgets('하루를 시각 순서로 늘어놓고, 단추를 누르거나 옆으로 밀면 그 장이 보인다', (tester) async {
+    testWidgets('하루를 시각 순서로 이어 놓고, 수업을 누르면 쉬운 설명이 뜬다', (tester) async {
       const rows =
           '<tr><td>SOC201</td><td>사회학개론</td><td>01</td><td>전선</td>'
           '<td>3</td><td>이교수</td><td>화13:00-14:15</td><td>사회과학관202</td>'
@@ -198,28 +195,26 @@ void main() {
       await tester.pumpAndSettle();
 
       // 10시의 끼니는 점심이라 두 수업 사이에 온다.
-      final labels = ['자료구조', '점심', '사회학개론', '수업 끝'];
-      final x = [for (final l in labels) tester.getCenter(find.text(l)).dx];
-      expect(x, [...x]..sort());
-      expect(find.textContaining('지금 수업 중이에요'), findsOneWidget);
+      final labels = ['자료구조', '점심 먹기', '사회학개론', '오늘 수업 끝'];
+      final y = [for (final l in labels) tester.getCenter(find.text(l)).dy];
+      expect(y, [...y]..sort());
+      expect(find.text('지금 수업 중이에요'), findsOneWidget);
 
       await tester.tap(find.text('사회학개론'));
       await tester.pumpAndSettle();
-      expect(find.text('1시에\n수업이 있어요'), findsOneWidget);
-
-      await tester.fling(
-        find.byKey(const ValueKey('day-pages')),
-        const Offset(-300, 0),
-        1500,
-      );
+      expect(find.text('3시간 뒤 시작'), findsOneWidget);
+      expect(find.text('2층에 있어요'), findsOneWidget);
+      expect(find.text('전선 과목이에요'), findsOneWidget);
+      expect(find.text('이교수 교수님'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
-      expect(find.text('2시 15분이면\n오늘 수업 끝!'), findsOneWidget);
 
-      // 직접 넘긴 뒤에는 시간이 흘러도 보던 장에 머문다.
-      now = DateTime(2026, 10, 6, 10, 30);
+      // 첫 수업이 끝나면 지금 할 일이 점심으로 넘어가고, 끝난 수업에 표시한다.
+      now = DateTime(2026, 10, 6, 10, 55);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      expect(find.text('2시 15분이면\n오늘 수업 끝!'), findsOneWidget);
+      expect(find.text('지금 수업 중이에요'), findsNothing);
+      expect(find.text('잘 다녀왔어요'), findsOneWidget);
     });
 
     testWidgets('일정이 없으면 추가해 보라고 안내하고, 셔틀버스는 없다', (tester) async {
@@ -236,7 +231,7 @@ void main() {
         await tester.pumpWidget(MaterialApp(home: HomeScreen()));
         await tester.pumpAndSettle();
 
-        expect(find.text('시간표를 불러오지 못했어요'), findsOneWidget);
+        expect(find.text('시간표를\n불러오지 못했어요'), findsOneWidget);
       },
     );
 
@@ -306,7 +301,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('시간표를 불러오지 못했어요'), findsOneWidget);
+      expect(find.text('시간표를\n불러오지 못했어요'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -331,13 +326,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('20분 뒤에\n수업이 시작돼요'), findsOneWidget);
+      expect(find.text('20분 뒤에 시작해요'), findsOneWidget);
 
       // 시각이 흐르고 다음 "분"이 되면 앱을 다시 열지 않아도 화면이 바뀐다.
       now = DateTime(2026, 10, 6, 9, 50);
       await tester.pump(const Duration(seconds: 61));
-      expect(find.text('10분 뒤에\n수업이 시작돼요'), findsOneWidget);
-      expect(find.text('20분 뒤에\n수업이 시작돼요'), findsNothing);
+      expect(find.text('10분 뒤에 시작해요'), findsOneWidget);
+      expect(find.text('20분 뒤에 시작해요'), findsNothing);
 
       now = DateTime(2026, 10, 6, 10, 1);
       await tester.pump(const Duration(seconds: 61));
@@ -371,7 +366,7 @@ void main() {
       WidgetTester tester, {
       bool settleAfterOpen = true,
     }) async {
-      await tester.tap(find.text('나'));
+      await tester.tap(find.text('전체'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('my-info-card')));
       await tester.pumpAndSettle();

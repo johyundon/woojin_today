@@ -207,7 +207,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 목록 제목이 달력 아래가 아니라 오른쪽 위에 있다.
-    final dayTitle = tester.getTopLeft(find.text('다가오는 일정'));
+    final dayTitle = tester.getTopLeft(find.text('곧 챙길 것'));
     expect(dayTitle.dx, greaterThan(951 * 0.55));
     expect(dayTitle.dy, lessThan(669 / 2));
     expect(tester.takeException(), isNull);
@@ -222,7 +222,7 @@ void main() {
     for (final label in ['월', '화', '수', '목', '금', '토', '일']) {
       expect(find.text(label), findsWidgets);
     }
-    expect(find.text('다가오는 일정'), findsOneWidget);
+    expect(find.text('곧 챙길 것'), findsOneWidget);
     expect(find.byIcon(Icons.add_rounded), findsOneWidget);
   });
 
@@ -310,13 +310,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('수강 정정 안내'), findsWidgets);
     expect(find.text('공지 모두 보기'), findsOneWidget);
-    expect(find.text('다가오는 일정'), findsNothing);
+    expect(find.text('곧 챙길 것'), findsNothing);
 
     // 일정으로 돌아갔다 와도 다시 받지 않는다.
     final calls = notices.calls;
-    await _tapInList(tester, find.text('일정'));
+    await _tapInList(tester, find.text('일정').first);
     await tester.pumpAndSettle();
-    expect(find.text('다가오는 일정'), findsOneWidget);
+    expect(find.text('곧 챙길 것'), findsOneWidget);
     await _tapInList(tester, find.text('공지'));
     await tester.pumpAndSettle();
     expect(notices.calls, calls);
@@ -324,18 +324,18 @@ void main() {
 
   testWidgets('날짜를 누르면 그날 일정이, 다시 누르면 다가오는 일정이 보인다', (tester) async {
     await _pump(tester, schedule: _FakeSchedule(_thisMonthSchedule()));
-    expect(find.text('다가오는 일정'), findsOneWidget);
+    expect(find.text('곧 챙길 것'), findsOneWidget);
 
     await tester.tap(find.text('21').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('월 21일 '), findsWidgets);
     expect(find.text('일정 2개'), findsOneWidget);
     expect(_card('수업평가 참여 기간'), findsOneWidget);
-    expect(find.text('다가오는 일정'), findsNothing);
+    expect(find.text('곧 챙길 것'), findsNothing);
 
     await tester.tap(find.text('21').first);
     await tester.pumpAndSettle();
-    expect(find.text('다가오는 일정'), findsOneWidget);
+    expect(find.text('곧 챙길 것'), findsOneWidget);
   });
 
   testWidgets('다가오는 일정은 가까운 순서이고, 지난 일정은 빠지며, 첫 일정만 강조한다', (tester) async {

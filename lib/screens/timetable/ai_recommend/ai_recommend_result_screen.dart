@@ -171,8 +171,6 @@ class _AiRecommendResultScreenState extends State<AiRecommendResultScreen> {
   Widget build(BuildContext context) {
     final hasCandidates = _candidates.isNotEmpty;
     return AppScaffold(
-      field: UiColors.aqua,
-      fieldHeight: 200,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -428,10 +426,7 @@ class _ConfirmButton extends StatelessWidget {
       child: Container(
         height: 52,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: UiColors.blue,
-          borderRadius: BorderRadius.circular(14),
-        ),
+        decoration: thickBox(UiColors.fieldBlue),
         child: const Text(
           '이 시간표 할래요',
           style: TextStyle(

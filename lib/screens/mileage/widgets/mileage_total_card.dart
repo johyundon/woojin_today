@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../services/mileage_mock_data.dart';
+import '../../../widgets/app_card.dart';
 
 /// 1,240 같은 천 단위 쉼표 표기.
 String formatPoints(int value) => value.toString().replaceAllMapped(
@@ -39,10 +40,7 @@ class MileageTotalCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: AppColors.blue,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: thickBox(UiColors.fieldBlue, radius: 20, depth: 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

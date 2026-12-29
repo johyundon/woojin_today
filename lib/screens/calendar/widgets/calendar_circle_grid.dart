@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/ui_colors.dart';
+import '../../../widgets/app_card.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
@@ -115,15 +116,7 @@ class CalendarCircleGrid extends StatelessWidget {
       for (final event in events)
         if (_isOn(event, date)) event.color,
     }.take(_maxDots).toList();
-    // 이 날 시작하는 일정이 있으면 그 색으로 칸을 칠한다. 칠한 색은 점에서 뺀다.
-    final fill = isToday
-        ? UiColors.ink
-        : events
-              .where((e) => DateUtils.isSameDay(e.startDate, date))
-              .firstOrNull
-              ?.color;
-    if (!isToday) dots.remove(fill);
-    final hasEvent = dots.isNotEmpty || (fill != null && !isToday);
+    final hasEvent = dots.isNotEmpty;
     return Semantics(
       button: true,
       selected: selected,
@@ -148,29 +141,26 @@ class CalendarCircleGrid extends StatelessWidget {
                 height: circle,
                 margin: const EdgeInsets.symmetric(horizontal: 1.5),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: fill,
-                  borderRadius: BorderRadius.circular(circle * 0.38),
-                  border: selected
-                      ? Border.all(
-                          color: isToday ? UiColors.blue : UiColors.ink,
-                          width: 2.5,
-                        )
-                      : null,
-                ),
+                // 오늘은 도톰한 파란 칸, 고른 날은 진한 테두리.
+                decoration: isToday
+                    ? thickBox(UiColors.fieldBlue, radius: 12, depth: 3)
+                    : selected
+                    ? BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: UiColors.ink, width: 2.5),
+                      )
+                    : null,
                 child: Text(
                   '$day',
                   style: TextStyle(
-                    color: fill != null
-                        ? onEventColor(fill)
+                    color: isToday
+                        ? UiColors.fieldBlue.text
                         : isSunday
                         ? UiColors.sunday
                         : UiColors.ink,
                     fontSize: 15.5,
                     height: 1.2,
-                    fontWeight: fill != null
-                        ? FontWeight.w800
-                        : FontWeight.w600,
+                    fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
                   ),
                 ),
               ),

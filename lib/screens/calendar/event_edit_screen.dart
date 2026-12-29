@@ -140,7 +140,6 @@ class _EventEditScreenState extends State<EventEditScreen> {
   Widget build(BuildContext context) {
     final error = _rangeError;
     return AppScaffold(
-      field: UiColors.peach,
       // 앱 테마가 어두운 테마라 글자 선택 손잡이·선택 영역 색을 직접 정한다.
       body: Theme(
         data: Theme.of(context).copyWith(
@@ -412,14 +411,7 @@ class _InputBox extends StatelessWidget {
     return Container(
       height: 58,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: focused ? Colors.white : UiColors.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: focused ? AppColors.blue : Colors.transparent,
-          width: 2,
-        ),
-      ),
+      decoration: fieldBox(focused: focused),
       child: Row(
         children: [
           if (icon != null) ...[
@@ -453,11 +445,7 @@ class _ValueBox extends StatelessWidget {
       child: Container(
         height: 58,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: UiColors.card,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.transparent, width: 2),
-        ),
+        decoration: fieldBox(),
         child: Row(
           children: [
             Icon(icon, size: 17, color: AppColors.blue),

@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/ui_colors.dart';
-import '../utils/text_scale.dart';
 import 'pressable.dart';
 
-/// 안쪽 화면의 옅은 바탕에 놓는 흰 카드. 그림자나 테두리 없이 바탕색 차이로만 구분한다.
+/// 흰 카드. 테두리를 두르고 아래쪽을 두껍게 해 도톰해 보인다.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -30,7 +29,35 @@ class AppCard extends StatelessWidget {
 /// [AppCard]의 모양만 필요할 때 쓰는 바탕(크기를 직접 정하는 카드용).
 BoxDecoration appCardBox() => BoxDecoration(
   color: UiColors.card,
-  borderRadius: BorderRadius.circular(24),
+  borderRadius: BorderRadius.circular(20),
+  border: const Border(
+    top: BorderSide(color: UiColors.outline, width: 2),
+    left: BorderSide(color: UiColors.outline, width: 2),
+    right: BorderSide(color: UiColors.outline, width: 2),
+    bottom: BorderSide(color: UiColors.outline, width: 5),
+  ),
+);
+
+/// 색 버튼과 색 칸의 바탕. 아래쪽 [depth]만큼을 진한 색으로 칠해 도톰해 보인다.
+BoxDecoration thickBox(UiField field, {double radius = 14, double depth = 4}) =>
+    BoxDecoration(
+      color: field.color,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border(
+        bottom: BorderSide(color: field.edge, width: depth),
+      ),
+    );
+
+/// 고르지 않은 버튼의 바탕. [thickBox]와 나란히 놓아도 높이가 같다.
+BoxDecoration thickOutlineBox({double radius = 14}) => BoxDecoration(
+  color: UiColors.card,
+  borderRadius: BorderRadius.circular(radius),
+  border: const Border(
+    top: BorderSide(color: UiColors.outline, width: 2),
+    left: BorderSide(color: UiColors.outline, width: 2),
+    right: BorderSide(color: UiColors.outline, width: 2),
+    bottom: BorderSide(color: UiColors.outline, width: 4),
+  ),
 );
 
 /// 탭 화면 맨 위의 제목 글자("이번 주 수업", "이번 달 챙길 것").
@@ -194,61 +221,67 @@ const TextStyle headlineStyle = TextStyle(
   letterSpacing: -1.2,
 );
 
-/// 눌러서 들어간 화면의 틀. [field]를 주면 맨 위를 그 색으로 칠하고 내용이 그
-/// 위에서 시작한다. 밝은 바탕이라 상태 표시줄 글자는 어둡게 한다.
+/// 눌러서 들어간 화면의 틀. 흰 바탕이라 상태 표시줄 글자는 어둡게 한다.
 class AppScaffold extends StatelessWidget {
   const AppScaffold({
     super.key,
     required this.body,
     this.resizeToAvoidBottomInset,
-    this.field,
-    this.fieldHeight = 116,
   });
 
   final Widget body;
-
-  /// 화면 위쪽에 칠할 색. 없으면 바탕색만 깐다.
-  final UiField? field;
-
-  /// 상태 표시줄 아래로 색을 칠할 높이. 큰 제목이 색 끝에 걸치지 않게 화면마다
-  /// 맞춘다. 휴대폰 글자를 키우면 같이 늘어난다.
-  final double fieldHeight;
   final bool? resizeToAvoidBottomInset;
 
   @override
   Widget build(BuildContext context) {
-    final field = this.field;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: UiColors.background,
         resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-        body: field == null
-            ? SizedBox.expand(child: body)
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    height:
-                        MediaQuery.paddingOf(context).top +
-                        fieldHeight +
-                        extraTextHeight(context, fieldHeight * 0.6),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: field.color,
-                        borderRadius: const BorderRadius.vertical(
-                          bottom: Radius.circular(34),
-                        ),
-                      ),
-                    ),
-                  ),
-                  body,
-                ],
-              ),
+        body: SizedBox.expand(child: body),
       ),
     );
+  }
+}
+
+/// 흰 화면에 놓는 입력칸의 바탕. 쓰는 중이면 파란 테두리를 두른다.
+BoxDecoration fieldBox({bool focused = false, double radius = 14}) =>
+    BoxDecoration(
+      color: UiColors.card,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: focused ? UiColors.blue : UiColors.outline,
+        width: 2,
+      ),
+    );
+
+/// 색 버튼의 모양. 아래쪽 4만큼을 어둡게 칠해 [thickBox]처럼 도톰해 보인다.
+class ThickButtonShape extends RoundedRectangleBorder {
+  const ThickButtonShape({super.side, super.borderRadius});
+
+  static const double _depth = 4;
+
+  @override
+  ThickButtonShape copyWith({
+    BorderSide? side,
+    BorderRadiusGeometry? borderRadius,
+  }) => ThickButtonShape(
+    side: side ?? this.side,
+    borderRadius: borderRadius ?? this.borderRadius,
+  );
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final outer = getOuterPath(rect, textDirection: textDirection);
+    canvas.drawPath(
+      Path.combine(
+        PathOperation.difference,
+        outer,
+        outer.shift(const Offset(0, -_depth)),
+      ),
+      Paint()..color = const Color(0x4D000000),
+    );
+    super.paint(canvas, rect, textDirection: textDirection);
   }
 }

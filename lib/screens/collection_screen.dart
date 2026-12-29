@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +8,7 @@ import '../theme/ui_colors.dart';
 import '../utils/wide_layout.dart';
 import '../widgets/app_card.dart';
 import '../widgets/field_row.dart';
+import '../widgets/mascot_sticker.dart';
 import '../widgets/pressable.dart';
 import 'graduation/graduation_credit_screen.dart';
 import 'graduation/models/graduation_credit.dart';
@@ -112,32 +111,64 @@ class _CollectionScreenState extends State<CollectionScreen> {
     FeatureLinks(userId2: widget.userId2, onTabTap: widget.onTabTap),
   );
 
-  static final _features = [
-    (AppFeatures.graduationCredit, UiColors.lilac),
-    (AppFeatures.departmentRank, UiColors.sky),
-    (AppFeatures.mileage, UiColors.butter),
-    if (AppFeatures.advisorReady) (AppFeatures.advisor, UiColors.pink),
-    (AppFeatures.campusMap, UiColors.aqua),
-    (AppFeatures.weather, UiColors.sky),
-    (AppFeatures.notice, UiColors.lavender),
-    if (AppFeatures.fileShareReady) (AppFeatures.fileShare, UiColors.butter),
+  static final _campus = [
+    (AppFeatures.campusMap, UiColors.fieldBlue),
+    (AppFeatures.notice, UiColors.pinkRed),
+    if (AppFeatures.advisorReady) (AppFeatures.advisor, UiColors.purple),
+    (AppFeatures.weather, UiColors.orange),
+    if (AppFeatures.fileShareReady) (AppFeatures.fileShare, UiColors.dark),
+  ];
+  static final _records = [
+    (AppFeatures.graduationCredit, UiColors.fieldBlue),
+    (AppFeatures.departmentRank, UiColors.dark),
+    (AppFeatures.mileage, UiColors.yellow),
   ];
 
-  List<Widget> get _rows => [
-    for (final (feature, field) in _features)
-      FieldRow(
-        leading: FieldBubble.icon(field: field, icon: feature.icon),
-        title: feature.label,
-        subtitle: feature.description,
-        trailing: _chevron,
-        onTap: () => _open(feature),
-      ),
-    _MyInfoRow(
-      key: const ValueKey('my-info-card'),
-      student: widget.student,
-      onTap: () => widget.onMyInfo?.call(),
-    ),
-  ];
+  /// 이름이 붙은 카드 하나에 기능들을 한 줄씩 넣는다.
+  Widget _group(
+    String title,
+    List<(AppFeature, UiField)> features, {
+    Widget? last,
+  }) {
+    final rows = [
+      for (final (feature, field) in features)
+        FieldRow(
+          leading: FieldBubble.icon(field: field, icon: feature.icon),
+          title: feature.label,
+          subtitle: feature.description,
+          trailing: _chevron,
+          onTap: () => _open(feature),
+        ),
+      ?last,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+          child: Text(title, style: cardTitleStyle),
+        ),
+        AppCard(
+          child: Column(
+            children: [
+              for (final (i, row) in rows.indexed)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: i == 0
+                      ? null
+                      : const BoxDecoration(
+                          border: Border(
+                            top: BorderSide(color: UiColors.line, width: 2),
+                          ),
+                        ),
+                  child: row,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   static const _chevron = Icon(
     Icons.chevron_right_rounded,
@@ -146,7 +177,16 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final rows = _rows;
+    final campus = _group('학교생활', _campus);
+    final records = _group(
+      '내 기록',
+      _records,
+      last: _MyInfoRow(
+        key: const ValueKey('my-info-card'),
+        student: widget.student,
+        onTap: () => widget.onMyInfo?.call(),
+      ),
+    );
     // 밝은 바탕이라 상태 표시줄 글자(시계·배터리)를 어둡게 그린다.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -167,31 +207,25 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 onSearch: () => widget.onSearch?.call(),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (_credit case final credit?) _AreaBars(credit: credit),
-                    // 넓은 화면(펼친 듀오 등)에서는 두 줄로 나란히 둔다.
+                    // 넓은 화면(펼친 듀오 등)에서는 나란히 둔다.
                     if (isWideLayout(context))
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              children: rows.sublist(0, rows.length ~/ 2),
-                            ),
-                          ),
-                          const SizedBox(width: 28),
-                          Expanded(
-                            child: Column(
-                              children: rows.sublist(rows.length ~/ 2),
-                            ),
-                          ),
+                          Expanded(child: campus),
+                          const SizedBox(width: 20),
+                          Expanded(child: records),
                         ],
                       )
-                    else
-                      ...rows,
+                    else ...[
+                      campus,
+                      records,
+                    ],
                     const SizedBox(height: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -221,8 +255,7 @@ int _earnedOf(GraduationCreditSummary credit) =>
     credit.totalEarned ??
     credit.categories.fold<int>(0, (sum, c) => sum + c.earned);
 
-/// 맨 위 연보라 칸: 졸업까지 남은 학점과 동그란 그래프. 아직 못 받았으면 그래프
-/// 없이 "나"만 보여준다.
+/// 제목 줄과 졸업까지 남은 학점을 보여주는 파란 칸. 누르면 졸업학점 화면으로 간다.
 class _CreditHero extends StatelessWidget {
   const _CreditHero({
     required this.credit,
@@ -236,79 +269,92 @@ class _CreditHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const field = UiColors.lilac;
+    const field = UiColors.fieldBlue;
     final credit = this.credit;
     final earned = credit == null ? 0 : _earnedOf(credit);
     final required = credit?.totalRequired;
     final headline = credit == null
-        ? '졸업까지\n몇 학점?'
+        ? '몇 학점 남았을까요?'
         : required == null
-        ? '지금까지\n$earned학점 들었어요'
+        ? '$earned학점 들었어요'
         : earned >= required
-        ? '졸업학점을\n모두 채웠어요'
-        : '졸업까지\n${required - earned}학점';
-    return Container(
+        ? '모두 채웠어요'
+        : '${required - earned}학점 남았어요';
+    final small = rowSubStyle.copyWith(
+      color: field.text,
+      fontSize: 14.5,
+      fontWeight: FontWeight.w600,
+    );
+    return Padding(
       padding: EdgeInsets.fromLTRB(
-        22,
-        MediaQuery.paddingOf(context).top + 2,
-        10,
-        26,
-      ),
-      decoration: BoxDecoration(
-        color: field.color,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(34)),
+        16,
+        MediaQuery.paddingOf(context).top + 4,
+        16,
+        0,
       ),
       child: Column(
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  '나',
-                  style: pageTitleStyle.copyWith(color: field.text),
-                ),
-              ),
+              const SizedBox(width: 4),
+              const Expanded(child: Text('전체', style: tabTitleStyle)),
               HomeV7IconButton(
                 icon: HomeV7IconButton.searchIcon,
                 semanticLabel: '검색',
-                color: field.text,
+                color: UiColors.ink,
                 onTap: onSearch,
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Pressable(
             onTap: onTap,
             child: Container(
-              color: Colors.transparent,
-              padding: const EdgeInsets.only(right: 12),
-              child: Row(
+              width: double.infinity,
+              clipBehavior: Clip.antiAlias,
+              decoration: thickBox(field, radius: 20, depth: 5),
+              child: Stack(
                 children: [
-                  Expanded(
+                  const Positioned(
+                    right: 12,
+                    top: 14,
+                    child: MascotFigure(height: 142),
+                  ),
+                  Container(
+                    constraints: const BoxConstraints(minHeight: 126),
+                    padding: const EdgeInsets.fromLTRB(18, 14, 112, 14),
+                    alignment: Alignment.centerLeft,
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Text('졸업까지', style: small),
                         Text(
                           headline,
-                          style: headlineStyle.copyWith(color: field.text),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          credit == null ? '눌러서 졸업학점을 봐요' : '눌러서 자세히 봐요',
-                          style: TextStyle(
+                          style: headlineStyle.copyWith(
                             color: field.text,
-                            fontSize: 15,
-                            height: 1.4,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 24,
                           ),
+                        ),
+                        if (required != null && required > 0) ...[
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(
+                            value: (earned / required).clamp(0.0, 1.0),
+                            minHeight: 11,
+                            borderRadius: BorderRadius.circular(6),
+                            color: UiColors.yellow.color,
+                            backgroundColor: field.edge,
+                          ),
+                        ],
+                        const SizedBox(height: 5),
+                        Text(
+                          required == null
+                              ? '눌러서 졸업학점을 봐요'
+                              : '$required학점 중 $earned학점',
+                          style: small,
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  _CreditRing(
-                    earned: credit == null ? null : earned,
-                    required: required,
                   ),
                 ],
               ),
@@ -320,94 +366,6 @@ class _CreditHero extends StatelessWidget {
   }
 }
 
-class _CreditRing extends StatelessWidget {
-  const _CreditRing({required this.earned, required this.required});
-
-  /// 아직 모르면 null. 빈 고리만 그린다.
-  final int? earned;
-  final int? required;
-
-  @override
-  Widget build(BuildContext context) {
-    final earned = this.earned;
-    final required = this.required;
-    final ratio = earned == null || required == null || required == 0
-        ? 0.0
-        : (earned / required).clamp(0.0, 1.0);
-    return CustomPaint(
-      painter: _RingPainter(ratio),
-      child: SizedBox(
-        width: 136,
-        height: 136,
-        child: Padding(
-          padding: const EdgeInsets.all(26),
-          child: earned == null
-              ? Icon(Icons.school_rounded, size: 46, color: UiColors.lilac.text)
-              : FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    children: [
-                      Text(
-                        '$earned',
-                        style: TextStyle(
-                          color: UiColors.lilac.text,
-                          fontSize: 32,
-                          height: 1.1,
-                          letterSpacing: -1,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        required == null ? '학점' : '/ $required학점',
-                        style: TextStyle(
-                          color: UiColors.lilac.text,
-                          fontSize: 14,
-                          height: 1.4,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 연보라 위에서 채운 만큼을 나타내는 진한 보라.
-const _ringColor = Color(0xFF5B3BD6);
-
-class _RingPainter extends CustomPainter {
-  const _RingPainter(this.ratio);
-
-  final double ratio;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 18.0;
-    final rect = (Offset.zero & size).deflate(stroke / 2);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFE5DCFF);
-    canvas.drawArc(rect, 0, math.pi * 2, false, paint);
-    if (ratio > 0) {
-      canvas.drawArc(
-        rect,
-        -math.pi / 2,
-        math.pi * 2 * ratio,
-        false,
-        paint..color = _ringColor,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) => old.ratio != ratio;
-}
-
 /// 주전공·교양 같은 구분마다 채운 만큼을 막대로 보여준다. 학교 표에 기준이 없는
 /// 구분은 비교할 수 없어 뺀다.
 class _AreaBars extends StatelessWidget {
@@ -416,10 +374,10 @@ class _AreaBars extends StatelessWidget {
   final GraduationCreditSummary credit;
 
   static const _colors = [
-    _ringColor,
-    Color(0xFFFF7D66),
-    Color(0xFFFFC21F),
     UiColors.blue,
+    Color(0xFFFF5A1F),
+    Color(0xFF7A3FF2),
+    Color(0xFFFFB700),
   ];
 
   @override
@@ -430,7 +388,7 @@ class _AreaBars extends StatelessWidget {
     ];
     if (areas.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 14),
+      padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
       child: Column(
         children: [
           for (final (i, area) in areas.indexed)
@@ -493,7 +451,7 @@ class _MyInfoRow extends StatelessWidget {
     ].join(' ');
     return FieldRow(
       leading: FieldBubble.icon(
-        field: UiColors.peach,
+        field: UiColors.purple,
         icon: Icons.person_rounded,
       ),
       title: name.isEmpty ? '내 정보' : name,

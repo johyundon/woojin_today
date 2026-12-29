@@ -97,8 +97,6 @@ class _AiRecommendWizardScreenState extends State<AiRecommendWizardScreen> {
       _ExtraOptionStep(answers: _answers, onSubmit: _submit, onBack: _goBack),
     ];
     return AppScaffold(
-      field: UiColors.aqua,
-      fieldHeight: 240,
       body: SafeArea(
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
@@ -243,11 +241,7 @@ class _StepBottomBar extends StatelessWidget {
 
 /// 흰 카드 모양 선택 버튼의 바탕. 선택되면 파란 바탕 + 흰 글자.
 BoxDecoration _choiceDecoration(bool selected) {
-  return BoxDecoration(
-    color: selected ? UiColors.blue : UiColors.card,
-    borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: selected ? UiColors.blue : UiColors.line),
-  );
+  return selected ? thickBox(UiColors.fieldBlue) : thickOutlineBox();
 }
 
 TextStyle _choiceTextStyle(bool selected) {

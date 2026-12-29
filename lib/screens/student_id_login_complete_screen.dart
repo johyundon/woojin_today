@@ -68,8 +68,6 @@ class _StudentIdLoginCompleteScreenState
     // 맞춘다: 회색 배경 + 마스코트 + 큰 제목.
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return AppScaffold(
-      field: UiColors.sky,
-      fieldHeight: MediaQuery.sizeOf(context).height * 0.6,
       body: Stack(
         children: [
           Center(

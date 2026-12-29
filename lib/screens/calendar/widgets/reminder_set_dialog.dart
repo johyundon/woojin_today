@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/app_card.dart';
 import 'calendar_colors.dart';
 import 'ringing_bell.dart';
 
@@ -90,7 +91,7 @@ Future<void> showReminderSetDialog(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.blue,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(
+                    shape: ThickButtonShape(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),

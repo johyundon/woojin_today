@@ -296,7 +296,6 @@ class _NoticeScreenState extends State<NoticeScreen> {
 
     // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
     return AppScaffold(
-      field: UiColors.lavender,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -564,16 +563,11 @@ class _FilterChip extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       pressedScale: 0.92,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-        height: 38,
+      child: Container(
+        height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? UiColors.ink : UiColors.card,
-          borderRadius: BorderRadius.circular(14),
-        ),
+        decoration: selected ? thickBox(UiColors.fieldBlue) : thickOutlineBox(),
         child: Text(
           label,
           style: TextStyle(
@@ -607,10 +601,7 @@ class _SearchField extends StatelessWidget {
       child: Container(
         height: 48,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-        ),
+        decoration: fieldBox(),
         child: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
           builder: (context, value, _) => TextField(

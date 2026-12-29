@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../timetable_colors.dart';
+import '../../../widgets/app_card.dart';
 
 /// 시간표 화면의 안내 팝업(아이콘 + 제목 + 설명 + "확인"). 모양은 캘린더의
 /// 안내 팝업(reminder_past_dialog.dart)과 같다.
@@ -67,7 +68,7 @@ Future<void> showTimetableNoticeDialog(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.blue,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(
+                    shape: ThickButtonShape(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),

@@ -1116,11 +1116,8 @@ class _CalendarScreenState extends State<CalendarScreen>
           child: Container(
             width: 46,
             height: 46,
-            decoration: const BoxDecoration(
-              color: UiColors.chip,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.add_rounded, size: 26, color: UiColors.ink),
+            decoration: thickBox(UiColors.fieldBlue),
+            child: const Icon(Icons.add_rounded, size: 26, color: Colors.white),
           ),
         ),
       ),
@@ -1200,7 +1197,7 @@ class _CalendarScreenState extends State<CalendarScreen>
       emptyText = '이 날은 일정이 없어요';
       events = dayEvents;
     } else if (_isThisMonth) {
-      title = '다가오는 일정';
+      title = '곧 챙길 것';
       emptyText = '다가오는 일정이 없어요';
       events = upcoming;
     } else {
@@ -1225,16 +1222,26 @@ class _CalendarScreenState extends State<CalendarScreen>
             child: Text(emptyText, style: rowSubStyle),
           )
         else
-          for (final event in events)
-            EventRow(
-              event: event,
-              highlight:
-                  upcoming.isNotEmpty && identical(event, upcoming.first),
-              // 종 버튼은 바로 켜고 끄지 않고 알림 설정 창을 연다
-              // (사용자 결정, 2026-11-13).
-              onReminderToggled: (_) => _openReminderSettings(event),
-              onTap: () => _openEventDetail(event),
+          AppCard(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
+              child: Column(
+                children: [
+                  for (final event in events)
+                    EventRow(
+                      event: event,
+                      highlight:
+                          upcoming.isNotEmpty &&
+                          identical(event, upcoming.first),
+                      // 종 버튼은 바로 켜고 끄지 않고 알림 설정 창을 연다
+                      // (사용자 결정, 2026-11-13).
+                      onReminderToggled: (_) => _openReminderSettings(event),
+                      onTap: () => _openEventDetail(event),
+                    ),
+                ],
+              ),
             ),
+          ),
       ],
     );
   }

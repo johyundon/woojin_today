@@ -15,11 +15,11 @@ abstract final class HomeTab {
   static const int cafeteria = 4;
 }
 
-/// 다섯 탭 화면 아래의 탭 바. 오늘 / 시간표 / 학식 / 챙길 것 / 나 순서로 보인다.
+/// 다섯 탭 화면 아래의 탭 바. 홈 / 시간표 / 학식 / 일정 / 전체 순서로 보인다.
 /// 탭을 눌렀을 때 어디로 이동할지는 [onTap]이 [HomeTab] 번호로 받아 처리한다.
 ///
-/// 아이콘은 Material Symbols Rounded이고, 선택된 탭은 안이 채워진 것을 그 화면의
-/// 색 위에 얹는다.
+/// 아이콘은 Material Symbols Rounded이고, 선택된 탭은 안이 채워진 것을 파랗게
+/// 보여 준다(메뉴 아이콘은 한 가지뿐이다).
 class HomeBottomNav extends StatelessWidget {
   const HomeBottomNav({super.key, required this.selectedIndex, this.onTap});
 
@@ -29,26 +29,11 @@ class HomeBottomNav extends StatelessWidget {
 
   // 보이는 순서대로 나열한다.
   static const _items = [
-    (index: HomeTab.today, icon: 'home', label: '오늘', color: Color(0xFFD3E6FF)),
-    (
-      index: HomeTab.timetable,
-      icon: 'view_week',
-      label: '시간표',
-      color: Color(0xFFCDF1F5),
-    ),
-    (
-      index: HomeTab.cafeteria,
-      icon: 'restaurant',
-      label: '학식',
-      color: Color(0xFFFFD53D),
-    ),
-    (
-      index: HomeTab.todo,
-      icon: 'checklist',
-      label: '챙길 것',
-      color: Color(0xFFFFDCD3),
-    ),
-    (index: HomeTab.me, icon: 'person', label: '나', color: Color(0xFFC6B5FF)),
+    (index: HomeTab.today, icon: 'home', label: '홈'),
+    (index: HomeTab.timetable, icon: 'view_week', label: '시간표'),
+    (index: HomeTab.cafeteria, icon: 'restaurant', label: '학식'),
+    (index: HomeTab.todo, icon: 'calendar_month', label: '일정'),
+    (index: HomeTab.me, icon: 'menu', label: '전체'),
   ];
 
   /// 버튼을 모아 둘 최대 폭. 아이폰 세로 화면에서는 바가 이보다 좁아 아무것도
@@ -59,7 +44,10 @@ class HomeBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      color: UiColors.page,
+      decoration: const BoxDecoration(
+        color: UiColors.page,
+        border: Border(top: BorderSide(color: UiColors.line, width: 2)),
+      ),
       child: SizedBox(
         height: 64 + extraTextHeight(context, 16),
         child: Center(
@@ -71,11 +59,10 @@ class HomeBottomNav extends StatelessWidget {
                 for (final item in _items)
                   Expanded(
                     child: _NavItem(
-                      asset: item.index == selectedIndex
+                      asset: item.index == selectedIndex || item.icon == 'menu'
                           ? 'assets/icons/${item.icon}.svg'
                           : 'assets/icons/${item.icon}_outline.svg',
                       label: item.label,
-                      color: item.color,
                       selected: item.index == selectedIndex,
                       onTap: () => onTap?.call(item.index),
                     ),
@@ -93,7 +80,6 @@ class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.asset,
     required this.label,
-    required this.color,
     required this.selected,
     required this.onTap,
   });
@@ -101,14 +87,12 @@ class _NavItem extends StatelessWidget {
   final String asset;
   final String label;
 
-  /// 선택됐을 때 아이콘 뒤에 까는 색.
-  final Color color;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final ink = selected ? UiColors.ink : UiColors.navOff;
+    final ink = selected ? UiColors.blueText : UiColors.navOff;
     return Semantics(
       button: true,
       selected: selected,
@@ -120,21 +104,11 @@ class _NavItem extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 54,
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected ? color : color.withValues(alpha: 0),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: SvgPicture.asset(
-                  asset,
-                  width: 24,
-                  height: 24,
-                  colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
-                ),
+              SvgPicture.asset(
+                asset,
+                width: 26,
+                height: 26,
+                colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
               ),
               const SizedBox(height: 2),
               Text(

@@ -329,8 +329,6 @@ class _LoginScreenState extends State<LoginScreen> {
     // 키가 작은 화면(예 360x640)에서는 제목을 가리지 않도록 마스코트를 줄인다.
     final compact = MediaQuery.sizeOf(context).height < 740;
     return AppScaffold(
-      field: UiColors.sky,
-      fieldHeight: MediaQuery.sizeOf(context).height * 0.5,
       body: SafeArea(
         bottom: false,
         // 작은 화면에서 키보드가 올라오면 제목+카드가 남은 높이보다 커지므로
@@ -594,9 +592,7 @@ class _LoginButton extends StatelessWidget {
               foregroundColor: Colors.white,
               disabledForegroundColor: Colors.white,
               elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+              shape: ThickButtonShape(borderRadius: BorderRadius.circular(14)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -681,13 +677,7 @@ class _LoginFieldState extends State<_LoginField> {
         height: 72,
         // 테두리 두께는 Container가 안쪽 여백에 더해 준다(1 또는 2).
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: _focused
-              ? Border.all(color: AppColors.blue, width: 2)
-              : Border.all(color: Colors.white),
-        ),
+        decoration: fieldBox(focused: _focused, radius: 16),
         child: Row(
           children: [
             Container(

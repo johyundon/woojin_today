@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../theme/ui_colors.dart';
+import '../../timetable/timetable_colors.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/app_card.dart';
@@ -80,7 +81,11 @@ class EventRow extends StatelessWidget {
         child: Row(
           children: [
             FieldBubble.date(
-              field: UiField(event.color, onEventColor(event.color)),
+              field: UiField(
+                event.color,
+                onEventColor(event.color),
+                blockEdgeColor(event.color),
+              ),
               day: event.startDate.day,
               weekday: weekdayLabelsMonFirst[event.startDate.weekday - 1],
             ),
@@ -164,7 +169,7 @@ class _NextReminderChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF1FD),
+        color: UiColors.chip,
         borderRadius: BorderRadius.circular(6),
       ),
       // 글자를 키워 자리가 모자라면 자르지 않고 줄인다.

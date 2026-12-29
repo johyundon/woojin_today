@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../../../services/advisor_consultation_service.dart';
+import '../../../widgets/app_card.dart';
 import 'advisor_load_states.dart';
 
 const Color _barrier = Color(0x8C0A0F3C);
@@ -128,7 +129,7 @@ class _AdvisorConsultationDetailSheetState
                   backgroundColor: AppColors.blue,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(
+                  shape: ThickButtonShape(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),

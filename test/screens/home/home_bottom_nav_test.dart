@@ -1,11 +1,11 @@
-// 하단 탭 바: 오늘·시간표·학식·챙길 것·나 다섯 개가 순서대로 보이고, 고른 탭만 진하다.
+// 하단 탭 바: 홈·시간표·학식·일정·전체 다섯 개가 순서대로 보이고, 고른 탭만 파랗다.
 
 import 'package:daejin_app/screens/home/widgets/home_bottom_nav.dart';
 import 'package:daejin_app/theme/ui_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _labels = ['오늘', '시간표', '학식', '챙길 것', '나'];
+const _labels = ['홈', '시간표', '학식', '일정', '전체'];
 
 Future<void> _pump(
   WidgetTester tester,
@@ -24,25 +24,25 @@ Future<void> _pump(
 
 void main() {
   for (final (index, selected) in [
-    (2, '오늘'),
+    (2, '홈'),
     (0, '시간표'),
     (4, '학식'),
-    (3, '챙길 것'),
-    (1, '나'),
+    (3, '일정'),
+    (1, '전체'),
   ]) {
-    testWidgets('$selected 화면이면 $selected 탭만 진하다', (tester) async {
+    testWidgets('$selected 화면이면 $selected 탭만 파랗다', (tester) async {
       await _pump(tester, index);
       for (final label in _labels) {
         expect(
           tester.widget<Text>(find.text(label)).style?.color,
-          label == selected ? UiColors.ink : UiColors.navOff,
+          label == selected ? UiColors.blueText : UiColors.navOff,
           reason: label,
         );
       }
     });
   }
 
-  testWidgets('오늘·시간표·학식·챙길 것·나 순서로 보이고, 탭 번호는 그대로다', (tester) async {
+  testWidgets('홈·시간표·학식·일정·전체 순서로 보이고, 탭 번호는 그대로다', (tester) async {
     final tapped = <int>[];
     await _pump(tester, 2, tapped.add);
 

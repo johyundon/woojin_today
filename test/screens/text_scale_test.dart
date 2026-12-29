@@ -1,7 +1,7 @@
 // 휴대폰 글자 크기를 바꿔도 화면이 깨지지 않는지 확인한다(사용자 제보, 2026-12-23).
 // 안드로이드 글자 크기 단계(0.85·1.0·1.15·1.3배)에서 넘치거나 잘리는 글자가 없는지,
 // 그보다 크게 키우면 앱은 1.3배에서 멈추는지, 켜 둔 채 바꿔도 되돌아오는지 본다.
-// 글자 폭이 실제와 같도록 앱 글꼴(Pretendard)을 읽어서 그린다.
+// 글자 폭이 실제와 같도록 앱 글꼴(SUIT)을 읽어서 그린다.
 
 import 'dart:convert';
 
@@ -17,8 +17,8 @@ import 'package:daejin_app/screens/collection_screen.dart';
 import 'package:daejin_app/screens/graduation/graduation_credit_screen.dart';
 import 'package:daejin_app/screens/graduation/models/graduation_credit.dart';
 import 'package:daejin_app/screens/home/rank/department_rank_screen.dart';
-import 'package:daejin_app/screens/home/widgets/day_page.dart';
-import 'package:daejin_app/screens/home/widgets/meal_page.dart';
+import 'package:daejin_app/screens/home/widgets/guide_path.dart';
+import 'package:daejin_app/screens/home/widgets/meal_banner.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/login_privacy_notice.dart';
 import 'package:daejin_app/screens/login_screen.dart';
@@ -314,9 +314,9 @@ List<String> _cutTexts(WidgetTester tester) => [
 
 void main() {
   setUpAll(() async {
-    final loader = FontLoader('Pretendard');
+    final loader = FontLoader('SUIT');
     for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-      loader.addFont(rootBundle.load('assets/fonts/Pretendard-$w.otf'));
+      loader.addFont(rootBundle.load('assets/fonts/SUIT-$w.otf'));
     }
     await loader.load();
   });
@@ -393,7 +393,7 @@ void main() {
     // 학식 장이 화면 밖이면 단추를 눌러 연다.
     for (final label in ['아침', '점심', '저녁', '학식']) {
       final pill = find.descendant(
-        of: find.byType(DayPager),
+        of: find.byType(DayGuide),
         matching: find.text(label),
       );
       if (pill.evaluate().isEmpty) continue;
@@ -402,7 +402,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
     final card = find.descendant(
-      of: find.byType(MealPage),
+      of: find.byType(MealBanner),
       matching: find.byType(RichText),
     );
     for (final p in tester.renderObjectList<RenderParagraph>(card)) {

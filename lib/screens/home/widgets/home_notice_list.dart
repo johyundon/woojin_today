@@ -103,7 +103,7 @@ class _HomeNoticeListState extends State<HomeNoticeList> {
     ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
     return FieldRow(
       leading: FieldBubble.date(
-        field: UiColors.lemon,
+        field: UiColors.purple,
         day: day.day,
         weekday: weekdayLabelsMonFirst[day.weekday - 1],
       ),
@@ -149,7 +149,7 @@ class NoticeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FieldRow(
     leading: FieldBubble.icon(
-      field: UiColors.lavender,
+      field: UiColors.pinkRed,
       icon: Icons.campaign_rounded,
     ),
     title: notice.title,

@@ -86,7 +86,7 @@ void main() {
 
   testWidgets('로그아웃은 한 번 더 묻고, 취소하면 그대로 있다', (tester) async {
     await _pump(tester, const HomeScreen());
-    await tester.tap(find.text('나'));
+    await tester.tap(find.text('전체'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('로그아웃'));
     await tester.tap(find.text('로그아웃'));
@@ -101,8 +101,8 @@ void main() {
 
   testWidgets('넓은 화면(펼친 듀오)에서는 줄이 두 칸으로 나란히 보인다', (tester) async {
     await _pump(tester, const CollectionScreen(), size: const Size(951, 669));
-    final left = tester.getTopLeft(find.text('졸업학점'));
-    final right = tester.getTopLeft(find.text('캠퍼스 지도'));
+    final left = tester.getTopLeft(find.text('캠퍼스 지도'));
+    final right = tester.getTopLeft(find.text('졸업학점'));
     expect(right.dy, left.dy);
     expect(right.dx, greaterThan(left.dx + 300));
     expect(tester.takeException(), isNull);
@@ -114,9 +114,8 @@ void main() {
       tester,
       CollectionScreen(userId2: 'u1', creditService: service),
     );
-    expect(find.text('졸업까지\n109학점'), findsOneWidget);
-    expect(find.text('17'), findsOneWidget);
-    expect(find.text('/ 126학점'), findsOneWidget);
+    expect(find.text('109학점 남았어요'), findsOneWidget);
+    expect(find.text('126학점 중 17학점'), findsOneWidget);
     expect(find.text('주전공'), findsOneWidget);
     expect(find.text('6 / 60'), findsOneWidget);
     expect(find.text('11 / 45'), findsOneWidget);
@@ -133,7 +132,7 @@ void main() {
           creditService: service,
         ),
       );
-      expect(find.text('졸업까지\n몇 학점?'), findsOneWidget);
+      expect(find.text('몇 학점 남았을까요?'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
     }
     expect(service.calls, 1);

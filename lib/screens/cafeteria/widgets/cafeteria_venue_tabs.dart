@@ -4,7 +4,7 @@ import '../../../widgets/field_row.dart';
 import '../models/cafeteria_menu.dart';
 
 /// 전체/학생식당/생활관식당/교직원식당 탭. [selected]가 null이면 "전체"다. 선택한 탭은
-/// 진한 색 바탕에 흰 글자, 나머지는 옅은 회색.
+/// 파란 바탕에 흰 글자, 나머지는 테두리만 있다.
 class CafeteriaVenueTabs extends StatelessWidget {
   const CafeteriaVenueTabs({
     required this.selected,
@@ -22,7 +22,7 @@ class CafeteriaVenueTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 22),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           _tab(null, '전체'),
