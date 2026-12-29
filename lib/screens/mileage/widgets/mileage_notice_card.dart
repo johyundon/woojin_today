@@ -56,8 +56,8 @@ class MileageNoticeCard extends StatelessWidget {
             child: FilledButton(
               onPressed: onCheck,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.greenSoft,
-                foregroundColor: AppColors.greenText,
+                backgroundColor: AppColors.blueSoft,
+                foregroundColor: AppColors.blueText,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 8,

@@ -195,7 +195,7 @@ class CourseResultTile extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: alreadyAdded
                           ? AppColors.fillDisabled
-                          : AppColors.greenSoft,
+                          : AppColors.blueSoft,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
@@ -210,7 +210,7 @@ class CourseResultTile extends StatelessWidget {
                           style: TextStyle(
                             color: alreadyAdded
                                 ? AppColors.textMuted
-                                : AppColors.green,
+                                : AppColors.blueText,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -265,7 +265,7 @@ class CourseResultTile extends StatelessWidget {
                           children: [
                             const Icon(
                               Icons.location_on_rounded,
-                              color: AppColors.green,
+                              color: AppColors.blue,
                               size: 16,
                             ),
                             const SizedBox(width: 3),

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 
-/// 헤더 바로 아래 줄(v7 디자인 23): "내 시간표 불러오기" 옅은 초록 버튼 +
+/// 헤더 바로 아래 줄(v7 디자인 23): "내 시간표 불러오기" 옅은 파란 버튼 +
 /// "강의시간 알림" 토글.
 class QuickActionsRow extends StatelessWidget {
   const QuickActionsRow({
@@ -42,7 +42,7 @@ class QuickActionsRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.greenSoft,
+                color: AppColors.blueSoft,
                 borderRadius: BorderRadius.circular(19),
               ),
               child: loading
@@ -51,13 +51,13 @@ class QuickActionsRow extends StatelessWidget {
                       height: 14,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.green,
+                        color: AppColors.blue,
                       ),
                     )
                   : const Text(
                       '내 시간표 불러오기',
                       style: TextStyle(
-                        color: AppColors.green,
+                        color: AppColors.blueText,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         height: 1.4,
@@ -81,7 +81,7 @@ class QuickActionsRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           // 디자인 토글은 46x26(손잡이 20). 머티리얼 Switch(52x32)를 그 크기로
-          // 줄여 쓴다 — 켜짐: 옅은 초록 바탕 + 초록 손잡이.
+          // 줄여 쓴다 — 켜짐: 옅은 파란 바탕 + 파란 손잡이.
           SizedBox(
             width: 46,
             height: 26,
@@ -90,8 +90,8 @@ class QuickActionsRow extends StatelessWidget {
                 value: notificationsEnabled,
                 onChanged: onNotificationsChanged,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                activeThumbColor: AppColors.green,
-                activeTrackColor: AppColors.greenSoft,
+                activeThumbColor: AppColors.blue,
+                activeTrackColor: AppColors.blueSoft,
                 inactiveThumbColor: Colors.white,
                 inactiveTrackColor: AppColors.fillDisabled,
                 trackOutlineColor: const WidgetStatePropertyAll(

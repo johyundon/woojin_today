@@ -161,7 +161,7 @@ class _HomeNoticeBannerState extends State<HomeNoticeBanner> {
                           height: 5,
                           decoration: BoxDecoration(
                             color: i == _page
-                                ? UiColors.green
+                                ? UiColors.blue
                                 : const Color(0xFFCBD0D8),
                             borderRadius: BorderRadius.circular(3),
                           ),

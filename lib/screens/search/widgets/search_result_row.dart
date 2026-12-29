@@ -33,7 +33,7 @@ class SearchSectionHeading extends StatelessWidget {
             Text(
               '$count',
               style: const TextStyle(
-                color: AppColors.green,
+                color: AppColors.blueText,
                 fontSize: 15,
                 height: 1.4,
                 fontWeight: FontWeight.w600,
@@ -71,7 +71,7 @@ class SearchResultRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.iconColor = AppColors.greenText,
+    this.iconColor = AppColors.blueText,
     this.showDivider = true,
     this.titleMaxLines = 1,
   });

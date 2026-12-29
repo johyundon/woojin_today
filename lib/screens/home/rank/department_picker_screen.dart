@@ -103,7 +103,7 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.green,
+                                color: AppColors.blue,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -134,7 +134,7 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                       child: TextField(
                         controller: _searchController,
                         onChanged: (v) => setState(() => _query = v),
-                        cursorColor: AppColors.green,
+                        cursorColor: AppColors.blue,
                         style: const TextStyle(
                           color: AppColors.textStrong,
                           fontSize: 14,
@@ -199,7 +199,7 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                           child: ElevatedButton(
                             onPressed: _canChange ? _confirm : null,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.green,
+                              backgroundColor: AppColors.blue,
                               disabledBackgroundColor: AppColors.fillDisabled,
                               foregroundColor: Colors.white,
                               disabledForegroundColor: AppColors.textMuted,
@@ -254,7 +254,7 @@ class _DepartmentRow extends StatelessWidget {
           color: selected ? Colors.white : UiColors.card,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? AppColors.green : Colors.transparent,
+            color: selected ? AppColors.blue : Colors.transparent,
             width: 2,
           ),
         ),
@@ -267,13 +267,13 @@ class _DepartmentRow extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.green : Colors.white,
+                  color: selected ? AppColors.blue : Colors.white,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.school_rounded,
                   size: 17,
-                  color: selected ? Colors.white : AppColors.green,
+                  color: selected ? Colors.white : AppColors.blue,
                 ),
               ),
               const SizedBox(width: 12),
@@ -311,7 +311,7 @@ class _DepartmentRow extends StatelessWidget {
               height: 26,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(9),
-                color: selected ? AppColors.green : Colors.transparent,
+                color: selected ? AppColors.blue : Colors.transparent,
                 border: selected
                     ? null
                     : Border.all(color: AppColors.checkLine, width: 2),
@@ -362,13 +362,13 @@ class _ConfirmSheet extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: const BoxDecoration(
-              color: AppColors.greenSoft,
+              color: AppColors.blueSoft,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.swap_horiz_rounded,
               size: 24,
-              color: AppColors.green,
+              color: AppColors.blue,
             ),
           ),
           const SizedBox(height: 16),
@@ -432,7 +432,7 @@ class _ConfirmSheet extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () => Navigator.of(context).pop(true),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.green,
+                        backgroundColor: AppColors.blue,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(

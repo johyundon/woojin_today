@@ -99,7 +99,7 @@ class _DayChip extends StatelessWidget {
         width: CafeteriaDateStrip.chipWidth,
         padding: const EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? UiColors.green : UiColors.card,
+          color: selected ? UiColors.blue : UiColors.card,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(

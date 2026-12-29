@@ -48,7 +48,7 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
   }
 
   // v7 디자인 24: 학기 버튼 바로 아래(왼쪽으로 6 비켜서)에 폭 206 흰 상자로
-  // 뜬다. 지금 보고 있는 학기 줄만 옅은 초록 바탕 + 초록 굵은 글자.
+  // 뜬다. 지금 보고 있는 학기 줄만 옅은 파란 바탕 + 파란 굵은 글자.
   static const double _semesterMenuWidth = 206;
 
   Future<void> _openSemesterMenu() async {
@@ -140,13 +140,13 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
-        color: selected ? AppColors.greenSoft : null,
+        color: selected ? AppColors.blueSoft : null,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: selected ? AppColors.green : AppColors.textStrong,
+          color: selected ? AppColors.blueText : AppColors.textStrong,
           fontSize: 14,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
           height: 1.4,

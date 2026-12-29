@@ -95,13 +95,13 @@ class CourseResultCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.greenSoft,
+                      color: AppColors.blueSoft,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Text(
                       '담기',
                       style: TextStyle(
-                        color: AppColors.green,
+                        color: AppColors.blueText,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         height: 1.4,

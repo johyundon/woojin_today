@@ -90,7 +90,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
             TextField(
               controller: _controller,
               autofocus: true,
-              cursorColor: AppColors.green,
+              cursorColor: AppColors.blue,
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
@@ -115,10 +115,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                    color: AppColors.green,
-                    width: 2,
-                  ),
+                  borderSide: const BorderSide(color: AppColors.blue, width: 2),
                 ),
               ),
               onSubmitted: (_) => _confirm(),
@@ -153,7 +150,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
                 Expanded(
                   child: _button(
                     label: '확인',
-                    background: AppColors.green,
+                    background: AppColors.blue,
                     textStyle: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,

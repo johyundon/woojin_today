@@ -178,7 +178,7 @@ class _MileageTargetResultDialog extends StatelessWidget {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const Column(
                     children: [
-                      CircularProgressIndicator(color: AppColors.green),
+                      CircularProgressIndicator(color: AppColors.blue),
                       SizedBox(height: 12),
                       Text(
                         '명단에서 내 학번을 찾는 중이에요',
@@ -265,7 +265,7 @@ class _MileageTargetResultDialog extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.green,
+                    backgroundColor: AppColors.blue,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 13),
@@ -301,8 +301,8 @@ class _OutlineAction extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.green,
-          side: const BorderSide(color: AppColors.greenSoftLine),
+          foregroundColor: AppColors.blue,
+          side: const BorderSide(color: AppColors.blueSoftLine),
           padding: const EdgeInsets.symmetric(vertical: 13),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

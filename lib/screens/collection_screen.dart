@@ -203,7 +203,7 @@ class _MyInfoCard extends StatelessWidget {
               height: 48,
               clipBehavior: Clip.antiAlias,
               decoration: const BoxDecoration(
-                color: Color(0xFFE6F4EE),
+                color: Color(0xFFEAF1FD),
                 shape: BoxShape.circle,
               ),
               // 얼굴만 보이게 그림의 위쪽 가운데를 확대해 둔다.

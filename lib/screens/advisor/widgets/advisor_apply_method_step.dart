@@ -196,14 +196,14 @@ class _MethodButton extends StatelessWidget {
         height: 52,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.greenSoft : Colors.white,
+          color: selected ? AppColors.blueSoft : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: selected ? AppColors.green : _methodBorder),
+          border: Border.all(color: selected ? AppColors.blue : _methodBorder),
         ),
         child: Text(
           method.label,
           style: TextStyle(
-            color: selected ? AppColors.greenText : _methodText,
+            color: selected ? AppColors.blueText : _methodText,
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),

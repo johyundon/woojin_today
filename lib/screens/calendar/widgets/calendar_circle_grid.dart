@@ -9,7 +9,7 @@ import '../models/calendar_event.dart';
 /// "일정" 화면의 월간 달력. 일정이 있는 날은 날짜 아래에 일정 색 점을 찍고,
 /// 일정 이름은 달력 아래 목록에서 보여준다.
 ///
-/// 오늘은 초록 동그라미이고, 고른 날([selectedDay])에는 테두리를 두른다.
+/// 오늘은 파란 동그라미이고, 고른 날([selectedDay])에는 테두리를 두른다.
 class CalendarCircleGrid extends StatelessWidget {
   const CalendarCircleGrid({
     required this.focusedMonth,
@@ -139,10 +139,10 @@ class CalendarCircleGrid extends StatelessWidget {
                 height: circle,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isToday ? UiColors.green : Colors.transparent,
+                  color: isToday ? UiColors.blue : Colors.transparent,
                   shape: BoxShape.circle,
                   border: selected && !isToday
-                      ? Border.all(color: UiColors.green, width: 1.5)
+                      ? Border.all(color: UiColors.blue, width: 1.5)
                       : null,
                 ),
                 child: Text(

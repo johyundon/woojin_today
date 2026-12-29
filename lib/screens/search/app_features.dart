@@ -80,7 +80,7 @@ abstract final class AppFeatures {
     label: '시간표',
     description: '다음 수업을 확인해요',
     icon: Icons.calendar_month_rounded,
-    color: const Color(0xFF0A7A52),
+    color: const Color(0xFF0A78E6),
     keywords: const ['수업', '강의', '과목', '강의실', '수강'],
     open: (context, links) => links.onTabTap?.call(0),
   );
@@ -150,7 +150,7 @@ abstract final class AppFeatures {
     label: '연강',
     description: '다음 수업까지 길을 봐요',
     icon: Icons.timelapse_rounded,
-    color: const Color(0xFF0A7A52),
+    color: const Color(0xFF0A78E6),
     keywords: const ['이동', '이동시간', '쉬는시간'],
     open: (context, links) => _push(context, const CampusMapScreen()),
   );
@@ -168,7 +168,7 @@ abstract final class AppFeatures {
     label: '캠퍼스 지도',
     description: '강의실 위치를 찾아요',
     icon: Icons.map_rounded,
-    color: const Color(0xFF0A7A52),
+    color: const Color(0xFF0A78E6),
     keywords: const [
       '지도', '길찾기', '건물', '위치',
       // 예전 "연강" 메뉴의 검색어(같은 화면이라 하나로 합침).
@@ -207,7 +207,7 @@ abstract final class AppFeatures {
     label: '지도교수 상담',
     description: '교수님과 상담해요',
     icon: Icons.forum_rounded,
-    color: const Color(0xFF1C7ED6),
+    color: const Color(0xFFD6336C),
     keywords: const ['상담', '상담 예약', '교수', '면담'],
     open: (context, links) =>
         _push(context, AdvisorConsultationScreen(userId2: links.userId2)),

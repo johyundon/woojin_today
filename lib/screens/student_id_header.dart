@@ -60,7 +60,7 @@ class StudentIdHeader extends StatelessWidget {
   }
 }
 
-/// 큰 초록 버튼(글자 + 화살표). [looksEnabled]가 false면 회색으로
+/// 큰 파란 버튼(글자 + 화살표). [looksEnabled]가 false면 회색으로
 /// 보이지만, [onPressed]가 있으면 여전히 눌린다(입력 확인 알림을 띄우기 위해).
 class StudentIdWideButton extends StatelessWidget {
   const StudentIdWideButton({
@@ -89,10 +89,10 @@ class StudentIdWideButton extends StatelessWidget {
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
             backgroundColor: looksEnabled
-                ? AppColors.green
+                ? AppColors.blue
                 : AppColors.fillDisabled,
             disabledBackgroundColor: looksEnabled
-                ? AppColors.green
+                ? AppColors.blue
                 : AppColors.fillDisabled,
             foregroundColor: foreground,
             disabledForegroundColor: foreground,

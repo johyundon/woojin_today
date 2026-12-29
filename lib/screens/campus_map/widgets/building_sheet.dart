@@ -25,7 +25,7 @@ class BuildingSheet extends StatelessWidget {
   final int? walkMinutes;
   final double? distanceMeters;
 
-  /// 오른쪽 위 초록 배지(예: "오늘 수업 2개"). null이면 숨긴다.
+  /// 오른쪽 위 파란 배지(예: "오늘 수업 2개"). null이면 숨긴다.
   final String? badge;
 
   /// 구분선 아래 안내 문구. null이면 구분선째 숨긴다.
@@ -85,13 +85,13 @@ class BuildingSheet extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.greenSoft,
+                    color: AppColors.blueSoft,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     badge,
                     style: const TextStyle(
-                      color: AppColors.greenText,
+                      color: AppColors.blueText,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -150,7 +150,7 @@ class BuildingSheet extends StatelessWidget {
                 flex: 3,
                 child: _SheetButton(
                   label: '길 찾기',
-                  background: AppColors.green,
+                  background: AppColors.blue,
                   foreground: Colors.white,
                   trailingIcon: Icons.arrow_forward_rounded,
                   onTap: onDirections,

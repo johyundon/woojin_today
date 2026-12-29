@@ -86,7 +86,7 @@ class PeerRow extends StatelessWidget {
                 child: Text(
                   _buttonLabel,
                   style: const TextStyle(
-                    color: AppColors.green,
+                    color: AppColors.blueText,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),

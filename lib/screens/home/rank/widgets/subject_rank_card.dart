@@ -86,7 +86,7 @@ class _SubjectRow extends StatelessWidget {
 
   Color get _badgeColor {
     if (subject.grade.startsWith('A')) {
-      return subject.grade == 'A+' ? AppColors.lime : const Color(0xFFE6F4EE);
+      return subject.grade == 'A+' ? AppColors.lime : const Color(0xFFEAF1FD);
     }
     return AppColors.blushPink;
   }

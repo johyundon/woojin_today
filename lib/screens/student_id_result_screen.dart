@@ -49,7 +49,7 @@ class StudentIdResultScreen extends StatelessWidget {
                                 height: 60,
                                 alignment: Alignment.center,
                                 decoration: const BoxDecoration(
-                                  color: AppColors.green,
+                                  color: AppColors.blue,
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
@@ -82,7 +82,7 @@ class StudentIdResultScreen extends StatelessWidget {
                                 child: Text(
                                   studentId,
                                   style: const TextStyle(
-                                    color: AppColors.green,
+                                    color: AppColors.blueText,
                                     fontSize: 44,
                                     height: 1.4,
                                     letterSpacing: -0.7,

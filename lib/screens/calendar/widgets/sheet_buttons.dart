@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 
-/// 바텀시트 하단의 "취소"(연한 회색) / "저장"(초록) 버튼 한 쌍(v7).
+/// 바텀시트 하단의 "취소"(연한 회색) / "저장"(파랑) 버튼 한 쌍(v7).
 /// [onSave]가 null이면 저장 버튼이 비활성화(회색)된다.
 class SheetButtonRow extends StatelessWidget {
   const SheetButtonRow({
@@ -52,7 +52,7 @@ class SheetButtonRow extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: onSave,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.green,
+                  backgroundColor: AppColors.blue,
                   disabledBackgroundColor: AppColors.fillDisabled,
                   foregroundColor: Colors.white,
                   disabledForegroundColor: AppColors.textMuted,

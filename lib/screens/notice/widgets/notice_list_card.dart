@@ -118,7 +118,7 @@ class NoticeListCard extends StatelessWidget {
                                 : Icons.bookmark_border_rounded,
                             key: ValueKey(bookmarked),
                             size: 22,
-                            color: bookmarked ? AppColors.green : _bookmarkOff,
+                            color: bookmarked ? AppColors.blue : _bookmarkOff,
                           ),
                         ),
                       ),
@@ -156,7 +156,7 @@ class NoticeListCard extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.greenSoft,
+                  color: AppColors.blueSoft,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text.rich(
@@ -165,7 +165,7 @@ class NoticeListCard extends StatelessWidget {
                       const TextSpan(
                         text: '본문  ',
                         style: TextStyle(
-                          color: AppColors.green,
+                          color: AppColors.blueText,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

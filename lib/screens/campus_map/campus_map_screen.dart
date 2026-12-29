@@ -164,7 +164,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   bool _routeRequested = false;
   _PickerTarget _pickerTarget = _PickerTarget.none;
 
-  /// 기기의 현재 위치. 권한이 없거나 못 읽었으면 null(초록 점을 안 그린다).
+  /// 기기의 현재 위치. 권한이 없거나 못 읽었으면 null(파란 점을 안 그린다).
   GeoPoint? _myLocation;
 
   /// 현재 위치 버튼을 눌러 위치를 읽는 중이면 true(버튼에 빙글이를 띄운다).
@@ -253,7 +253,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     super.dispose();
   }
 
-  /// 현재 위치를 읽어 초록 점을 갱신한다. [moveCamera]면(현재 위치 버튼)
+  /// 현재 위치를 읽어 파란 점을 갱신한다. [moveCamera]면(현재 위치 버튼)
   /// 지도도 그 자리로 옮기고, 못 읽으면 안내 배너를 띄운다.
   Future<void> _loadMyLocation({bool moveCamera = false}) async {
     if (moveCamera) {

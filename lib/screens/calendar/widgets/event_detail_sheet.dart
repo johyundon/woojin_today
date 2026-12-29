@@ -98,13 +98,13 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: AppColors.greenSoft,
+                color: AppColors.blueSoft,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 event.label,
                 style: const TextStyle(
-                  color: AppColors.greenText,
+                  color: AppColors.blueText,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -220,7 +220,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                     child: _SheetButton(
                       icon: Icons.edit_rounded,
                       label: '수정하기',
-                      background: AppColors.green,
+                      background: AppColors.blue,
                       foreground: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -235,7 +235,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                 width: double.infinity,
                 child: _SheetButton(
                   label: '닫기',
-                  background: AppColors.green,
+                  background: AppColors.blue,
                   foreground: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -323,10 +323,10 @@ class _InfoRow extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: AppColors.greenSoft,
+              color: AppColors.blueSoft,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, size: 17, color: AppColors.greenText),
+            child: Icon(icon, size: 17, color: AppColors.blueText),
           ),
           const SizedBox(width: 12),
           Expanded(

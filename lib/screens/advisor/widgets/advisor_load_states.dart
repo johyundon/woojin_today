@@ -34,7 +34,7 @@ class AdvisorLoadingBox extends StatelessWidget {
             height: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: AppColors.green,
+              color: AppColors.blue,
             ),
           ),
           const SizedBox(width: 8),
@@ -92,7 +92,7 @@ class AdvisorErrorBox extends StatelessWidget {
               child: const Text(
                 '다시 시도',
                 style: TextStyle(
-                  color: AppColors.green,
+                  color: AppColors.blueText,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),

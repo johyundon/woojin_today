@@ -9,10 +9,10 @@ String formatPoints(int value) => value.toString().replaceAllMapped(
   (_) => ',',
 );
 
-/// 초록 카드 위 연한 글자색.
-const _softText = Color(0xFFD9EFE6);
+/// 파란 카드 위 연한 글자색.
+const _softText = Color(0xFFD6E8FC);
 
-/// 초록 "현재 마일리지" 카드 — 지금 점수, 학기마다 초기화된다는 안내,
+/// 파란 "현재 마일리지" 카드 — 지금 점수, 학기마다 초기화된다는 안내,
 /// 다음 등급까지 남은 포인트와 진행 바.
 ///
 /// 등급 문구·진행 바는 학교 API에 등급 기준이 없어 기본으로 숨긴다
@@ -40,7 +40,7 @@ class MileageTotalCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.green,
+        color: AppColors.blue,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

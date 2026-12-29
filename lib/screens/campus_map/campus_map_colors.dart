@@ -12,7 +12,7 @@ class CampusMapColors {
   static const Color surface = Colors.white;
   static const Color textPrimary = AppColors.textStrong;
   static const Color textSecondary = AppColors.textSub;
-  static const Color accent = AppColors.green;
+  static const Color accent = AppColors.blue;
 
   /// 건물 상세 카드의 건물 이름 글자.
   static const Color buildingName = AppColors.textStrong;

@@ -1,4 +1,4 @@
-// 하단 탭 바: 홈·시간표·일정·전체 네 개가 순서대로 보이고, 고른 탭만 초록이다.
+// 하단 탭 바: 홈·시간표·일정·전체 네 개가 순서대로 보이고, 고른 탭만 파랑이다.
 
 import 'package:daejin_app/screens/home/widgets/home_bottom_nav.dart';
 import 'package:daejin_app/theme/ui_colors.dart';
@@ -29,12 +29,12 @@ void main() {
     (3, '일정'),
     (1, '전체'),
   ]) {
-    testWidgets('$selected 화면이면 $selected 탭만 초록이다', (tester) async {
+    testWidgets('$selected 화면이면 $selected 탭만 파랑이다', (tester) async {
       await _pump(tester, index);
       for (final label in _labels) {
         expect(
           tester.widget<Text>(find.text(label)).style?.color,
-          label == selected ? UiColors.green : UiColors.navOff,
+          label == selected ? UiColors.blue : UiColors.navOff,
           reason: label,
         );
       }

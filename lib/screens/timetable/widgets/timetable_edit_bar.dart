@@ -69,7 +69,7 @@ class TimetableEditBar extends StatelessWidget {
               child: Text(
                 '저장',
                 style: TextStyle(
-                  color: AppColors.green,
+                  color: AppColors.blueText,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
@@ -121,13 +121,13 @@ class TimetableEditActions extends StatelessWidget {
                       height: 14,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.green,
+                        color: AppColors.blue,
                       ),
                     )
                   : const Text(
                       '내 시간표 불러오기',
                       style: TextStyle(
-                        color: AppColors.green,
+                        color: AppColors.blueText,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),

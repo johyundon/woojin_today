@@ -211,7 +211,7 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
         decoration: BoxDecoration(
           color: editing ? CampusMapColors.surface : UiColors.card,
           borderRadius: BorderRadius.circular(14),
-          border: editing ? Border.all(color: AppColors.green, width: 2) : null,
+          border: editing ? Border.all(color: AppColors.blue, width: 2) : null,
         ),
         child: Row(
           children: [
@@ -331,7 +331,7 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
       decoration: BoxDecoration(
         color: CampusMapColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.green, width: 2),
+        border: Border.all(color: AppColors.blue, width: 2),
       ),
       child: Row(
         children: [
@@ -537,7 +537,7 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// 초록 "오늘 수업 길찾기" 카드.
+/// 파란 "오늘 수업 길찾기" 카드.
 class _NextHopCard extends StatelessWidget {
   const _NextHopCard({
     required this.title,
@@ -557,9 +557,9 @@ class _NextHopCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
         decoration: BoxDecoration(
-          color: AppColors.greenSoft,
+          color: AppColors.blueSoft,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.greenSoftLine),
+          border: Border.all(color: AppColors.blueSoftLine),
         ),
         child: Row(
           children: [
@@ -570,7 +570,7 @@ class _NextHopCard extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      color: AppColors.greenText,
+                      color: AppColors.blueText,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.5,
@@ -590,7 +590,7 @@ class _NextHopCard extends StatelessWidget {
             ),
             const Icon(
               Icons.arrow_forward_rounded,
-              color: AppColors.green,
+              color: AppColors.blue,
               size: 26,
             ),
           ],

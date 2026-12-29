@@ -255,13 +255,13 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
             height: 46,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.greenSoft,
+              color: AppColors.blueSoft,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               _advisorInitial,
               style: const TextStyle(
-                color: AppColors.green,
+                color: AppColors.blueText,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
@@ -305,7 +305,7 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
             height: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: AppColors.green,
+              color: AppColors.blue,
             ),
           ),
           SizedBox(width: 8),
@@ -335,7 +335,7 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
         children: [
           TextSpan(
             text: advisorName,
-            style: const TextStyle(color: AppColors.green),
+            style: const TextStyle(color: AppColors.blueText),
           ),
           const TextSpan(
             text: ' 교수님',

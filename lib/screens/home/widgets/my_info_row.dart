@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../home_colors.dart';
 
-/// "내 정보" 모달의 한 줄: 옅은 초록 아이콘 칸 + 라벨 + 값을 연한 회색 칸에 담는다.
+/// "내 정보" 모달의 한 줄: 옅은 파란 아이콘 칸 + 라벨 + 값을 연한 회색 칸에 담는다.
 class MyInfoRow extends StatelessWidget {
   const MyInfoRow({
     super.key,
@@ -32,10 +32,10 @@ class MyInfoRow extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: AppColors.greenSoft,
+              color: AppColors.blueSoft,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, size: 20, color: AppColors.green),
+            child: Icon(icon, size: 20, color: AppColors.blue),
           ),
           const SizedBox(width: 12),
           Expanded(

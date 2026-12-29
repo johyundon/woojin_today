@@ -52,7 +52,7 @@ class RouteEndpointsCard extends StatelessWidget {
                 time: destinationTime,
                 icon: const Icon(
                   Icons.location_on_rounded,
-                  color: AppColors.green,
+                  color: AppColors.blue,
                   size: 24,
                 ),
                 onTap: onTapDestination,
@@ -159,7 +159,7 @@ class _EndpointRow extends StatelessWidget {
   }
 }
 
-/// 출발점 아이콘: 옅은 원 안의 초록 점.
+/// 출발점 아이콘: 옅은 원 안의 파란 점.
 class _OriginDot extends StatelessWidget {
   const _OriginDot();
 
@@ -169,7 +169,7 @@ class _OriginDot extends StatelessWidget {
       width: 22,
       height: 22,
       decoration: const BoxDecoration(
-        color: AppColors.greenSoft,
+        color: AppColors.blueSoft,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
@@ -177,7 +177,7 @@ class _OriginDot extends StatelessWidget {
         width: 12,
         height: 12,
         decoration: const BoxDecoration(
-          color: AppColors.green,
+          color: AppColors.blue,
           shape: BoxShape.circle,
         ),
       ),

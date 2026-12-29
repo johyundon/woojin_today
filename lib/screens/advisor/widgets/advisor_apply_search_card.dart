@@ -148,7 +148,7 @@ class AdvisorProfessorSearchCard extends StatelessWidget {
                     child: const Text(
                       '더 보기',
                       style: TextStyle(
-                        color: AppColors.green,
+                        color: AppColors.blueText,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -185,7 +185,7 @@ class _ProfessorRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppColors.green.withValues(alpha: 0.1)
+                ? AppColors.blue.withValues(alpha: 0.1)
                 : AppColors.fill,
             borderRadius: BorderRadius.circular(10),
           ),
@@ -195,7 +195,7 @@ class _ProfessorRow extends StatelessWidget {
               Text(
                 professor.name,
                 style: TextStyle(
-                  color: isSelected ? AppColors.green : AppColors.textStrong,
+                  color: isSelected ? AppColors.blueText : AppColors.textStrong,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -206,7 +206,7 @@ class _ProfessorRow extends StatelessWidget {
                   professor.isAdvisor ? '지도교수' : professor.department,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSelected ? AppColors.green : AppColors.textSub,
+                    color: isSelected ? AppColors.blueText : AppColors.textSub,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),

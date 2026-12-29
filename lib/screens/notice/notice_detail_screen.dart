@@ -141,7 +141,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
                     if (notice.isRequired) ...[
                       const _Badge(
                         label: '필독',
-                        background: AppColors.green,
+                        background: AppColors.blue,
                         foreground: Colors.white,
                       ),
                       const SizedBox(height: 10),
@@ -217,7 +217,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
         Padding(
           padding: EdgeInsets.symmetric(vertical: 40),
           child: Center(
-            child: CircularProgressIndicator(color: AppColors.green),
+            child: CircularProgressIndicator(color: AppColors.blue),
           ),
         ),
       ];
@@ -238,7 +238,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
           child: FilledButton(
             onPressed: _load,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.green,
+              backgroundColor: AppColors.blue,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -349,7 +349,7 @@ class _MetaItem extends StatelessWidget {
   }
 }
 
-/// 첨부파일 한 건 — 초록 클립 네모, 파일 이름, 오른쪽 받기 아이콘. 카드 전체를
+/// 첨부파일 한 건 — 파란 클립 네모, 파일 이름, 오른쪽 받기 아이콘. 카드 전체를
 /// 누르면 받아서 연다(받는 중이면 아이콘 자리에 작은 원이 돈다).
 class _AttachmentRow extends StatelessWidget {
   const _AttachmentRow({
@@ -372,7 +372,7 @@ class _AttachmentRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.greenSoft,
+          color: AppColors.blueSoft,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -381,7 +381,7 @@ class _AttachmentRow extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.green,
+                color: AppColors.blue,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
@@ -411,11 +411,11 @@ class _AttachmentRow extends StatelessWidget {
               child: downloading
                   ? const CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.green,
+                      color: AppColors.blue,
                     )
                   : const Icon(
                       Icons.download_rounded,
-                      color: AppColors.green,
+                      color: AppColors.blue,
                       size: 19,
                       semanticLabel: '미리보기',
                     ),

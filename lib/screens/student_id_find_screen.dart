@@ -63,7 +63,7 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
   /// 입력값 검증 안내는 예전처럼 알림창으로 보여준다.
   String? _resultError;
 
-  /// 이름과 휴대폰 번호 칸이 모두 채워졌는지. 버튼을 초록/회색으로 보여주는 데만
+  /// 이름과 휴대폰 번호 칸이 모두 채워졌는지. 버튼을 파랑/회색으로 보여주는 데만
   /// 쓰고, 회색이어도 누르면 예전처럼 어떤 칸이 비었는지 알림창으로 알려준다.
   bool get _inputFilled =>
       _nameController.text.trim().isNotEmpty &&
@@ -122,12 +122,12 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: AppColors.greenSoft,
+                color: AppColors.blueSoft,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.error_outline,
-                color: AppColors.green,
+                color: AppColors.blue,
                 size: 26,
               ),
             ),
@@ -150,7 +150,7 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.green,
+                    backgroundColor: AppColors.blue,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: const StadiumBorder(),
@@ -255,7 +255,7 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => FocusScope.of(context).unfocus(),
-          // 초록 제목 영역과 흰 카드를 한 스크롤 안에 둔다. 키보드가 올라와
+          // 파란 제목 영역과 흰 카드를 한 스크롤 안에 둔다. 키보드가 올라와
           // 화면이 줄어도 버튼까지 스크롤해서 닿을 수 있고, 화면이 충분히
           // 크면 minHeight 덕에 카드가 화면 맨 아래에 붙는다.
           child: LayoutBuilder(
@@ -415,7 +415,7 @@ class _FieldLabel extends StatelessWidget {
         height: 20 + extraTextHeight(context, 17),
         child: Row(
           children: [
-            Icon(icon, size: 15, color: AppColors.green),
+            Icon(icon, size: 15, color: AppColors.blue),
             const SizedBox(width: 6),
             Text(
               text,
@@ -444,7 +444,7 @@ const _inputTextStyle = TextStyle(
   fontWeight: FontWeight.w600,
 );
 
-/// 회색 입력 칸 바탕. 입력 중에는 초록 테두리를 두른다(두께 2는 항상 유지해
+/// 회색 입력 칸 바탕. 입력 중에는 파란 테두리를 두른다(두께 2는 항상 유지해
 /// 글자가 움직이지 않게 한다).
 class _InputBox extends StatelessWidget {
   const _InputBox({
@@ -470,7 +470,7 @@ class _InputBox extends StatelessWidget {
         color: AppColors.fill,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: focused ? AppColors.green : Colors.transparent,
+          color: focused ? AppColors.blue : Colors.transparent,
           width: 2,
         ),
       ),
@@ -514,7 +514,7 @@ class _FindTextFieldState extends State<_FindTextField> {
       child: TextField(
         controller: widget.controller,
         focusNode: _focusNode,
-        cursorColor: AppColors.green,
+        cursorColor: AppColors.blue,
         style: _inputTextStyle,
         decoration: InputDecoration(
           hintText: widget.hintText,
@@ -587,7 +587,7 @@ class _PhoneSegmentFieldState extends State<_PhoneSegmentField> {
           LengthLimitingTextInputFormatter(widget.maxLength),
         ],
         textAlign: TextAlign.center,
-        cursorColor: AppColors.green,
+        cursorColor: AppColors.blue,
         style: _inputTextStyle,
         decoration: InputDecoration(
           hintText: '0000',
@@ -698,7 +698,7 @@ class _WheelColumn extends StatelessWidget {
           final TextStyle style;
           if (distance == 0) {
             style = const TextStyle(
-              color: AppColors.green,
+              color: AppColors.blueText,
               fontSize: 17,
               letterSpacing: -0.34,
               fontWeight: FontWeight.w700,

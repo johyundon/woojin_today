@@ -61,13 +61,13 @@ class AdvisorProfessorSummaryCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.greenSoft,
+                color: AppColors.blueSoft,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 searching ? '닫기' : '변경',
                 style: const TextStyle(
-                  color: AppColors.greenText,
+                  color: AppColors.blueText,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -99,7 +99,7 @@ class _SelectedProfessorLabel extends StatelessWidget {
             height: 14,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: AppColors.green,
+              color: AppColors.blue,
             ),
           ),
           SizedBox(width: 8),

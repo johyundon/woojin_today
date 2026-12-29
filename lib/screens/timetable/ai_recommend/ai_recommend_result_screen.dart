@@ -33,7 +33,7 @@ const TextStyle _dayLabelStyle = TextStyle(
   height: 1.4,
 );
 const TextStyle _freeDayLabelStyle = TextStyle(
-  color: AppColors.green,
+  color: AppColors.blueText,
   fontSize: 14,
   fontWeight: FontWeight.w600,
   height: 1.4,
@@ -360,20 +360,20 @@ class _RegenerateButton extends StatelessWidget {
                 height: 15,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.green,
+                  color: AppColors.blue,
                 ),
               )
             else
               const Icon(
                 Icons.refresh_rounded,
-                color: AppColors.green,
+                color: AppColors.blue,
                 size: 15,
               ),
             const SizedBox(width: 4),
             Text(
               label,
               style: const TextStyle(
-                color: AppColors.green,
+                color: AppColors.blueText,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -412,7 +412,7 @@ class _ConditionChip extends StatelessWidget {
   }
 }
 
-/// "이 시간표 할래요" 초록 버튼.
+/// "이 시간표 할래요" 파란 버튼.
 class _ConfirmButton extends StatelessWidget {
   const _ConfirmButton({required this.onTap});
 
@@ -427,7 +427,7 @@ class _ConfirmButton extends StatelessWidget {
         height: 52,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: UiColors.green,
+          color: UiColors.blue,
           borderRadius: BorderRadius.circular(14),
         ),
         child: const Text(
@@ -543,7 +543,7 @@ class _CandidateGrid extends StatelessWidget {
                             width: columnWidth,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: AppColors.green.withValues(alpha: 0.05),
+                                color: AppColors.blue.withValues(alpha: 0.05),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),

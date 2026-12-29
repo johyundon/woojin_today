@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// 카드형 디자인(2026-12-29 사용자가 고른 시안 9)의 색. 옅은 회색 바탕에 흰
-/// 카드를 놓고, 눌러야 할 것과 오늘에만 초록을 쓴다. 단추·입력칸처럼 자잘한 색은
+/// 카드를 놓고, 눌러야 할 것과 오늘에만 파랑을 쓴다. 단추·입력칸처럼 자잘한 색은
 /// [AppColors]에 있다.
 abstract final class UiColors {
   /// 화면 바탕.
@@ -20,10 +20,13 @@ abstract final class UiColors {
   static const Color sub = Color(0xFF5F6672);
 
   /// 버튼, 오늘, 선택된 탭.
-  static const Color green = Color(0xFF0A7A52);
+  static const Color blue = Color(0xFF0A78E6);
 
-  /// 초록 글자를 얹는 옅은 바탕.
-  static const Color greenSoft = Color(0xFFE6F4EE);
+  /// 흰 바탕과 회색 바탕 위의 파란 글자. 작아도 읽히게 [blue]보다 조금 진하다.
+  static const Color blueText = Color(0xFF0A66C8);
+
+  /// 파란 글자를 얹는 옅은 바탕.
+  static const Color blueSoft = Color(0xFFEAF1FD);
 
   /// 지금 시각, 새 글 점.
   static const Color red = Color(0xFFE03131);

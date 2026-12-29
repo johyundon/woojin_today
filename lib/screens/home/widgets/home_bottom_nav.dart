@@ -101,7 +101,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? UiColors.green : UiColors.navOff;
+    final color = selected ? UiColors.blue : UiColors.navOff;
     return Semantics(
       button: true,
       selected: selected,

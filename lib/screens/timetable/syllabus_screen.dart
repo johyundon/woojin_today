@@ -158,7 +158,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         Padding(
           padding: EdgeInsets.symmetric(vertical: 40),
           child: Center(
-            child: CircularProgressIndicator(color: AppColors.green),
+            child: CircularProgressIndicator(color: AppColors.blue),
           ),
         ),
       ];
@@ -466,13 +466,13 @@ class _AccordionSection extends StatelessWidget {
                   height: 26,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: expanded ? AppColors.green : Colors.white,
+                    color: expanded ? AppColors.blue : Colors.white,
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: Text(
                     '$number',
                     style: TextStyle(
-                      color: expanded ? Colors.white : AppColors.green,
+                      color: expanded ? Colors.white : AppColors.blueText,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       height: 1.4,

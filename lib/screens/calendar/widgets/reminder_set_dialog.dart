@@ -45,7 +45,7 @@ Future<void> showReminderSetDialog(
               width: 56,
               height: 56,
               decoration: const BoxDecoration(
-                color: AppColors.greenSoft,
+                color: AppColors.blueSoft,
                 shape: BoxShape.circle,
               ),
               // 팝업이 뜨면서 종이 한 번 울린다.
@@ -54,8 +54,8 @@ Future<void> showReminderSetDialog(
                   active: true,
                   playOnStart: true,
                   size: 26,
-                  activeColor: AppColors.green,
-                  inactiveColor: AppColors.green,
+                  activeColor: AppColors.blue,
+                  inactiveColor: AppColors.blue,
                 ),
               ),
             ),
@@ -88,7 +88,7 @@ Future<void> showReminderSetDialog(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.green,
+                    backgroundColor: AppColors.blue,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

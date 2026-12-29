@@ -125,10 +125,8 @@ class SearchFilterBar extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  // 디자인은 늘 초록. 필터가 펼쳐져 있으면 조금 진한 초록으로 구분한다.
-                  color: filterPanelOpen
-                      ? AppColors.greenDeep
-                      : AppColors.green,
+                  // 디자인은 늘 파랑. 필터가 펼쳐져 있으면 조금 진한 파랑으로 구분한다.
+                  color: filterPanelOpen ? AppColors.blueDeep : AppColors.blue,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -410,7 +408,7 @@ class _ActiveChip extends StatelessWidget {
       margin: const EdgeInsets.only(right: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.green,
+        color: AppColors.blue,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -436,9 +434,9 @@ TextStyle _chipTextStyle(Color color) => TextStyle(
   height: 1.4,
 );
 
-/// 필터 칩 바탕: 고른 상태면 초록, 아니면 옅은 회색. 모서리 8, 높이 33.
+/// 필터 칩 바탕: 고른 상태면 파랑, 아니면 옅은 회색. 모서리 8, 높이 33.
 BoxDecoration _chipDecoration(bool active) => BoxDecoration(
-  color: active ? AppColors.green : AppColors.fill,
+  color: active ? AppColors.blue : AppColors.fill,
   borderRadius: BorderRadius.circular(8),
 );
 

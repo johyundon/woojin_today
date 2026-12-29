@@ -113,14 +113,14 @@ class _TimeChip extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.greenSoft : AppColors.fill,
+          color: selected ? AppColors.blueSoft : AppColors.fill,
           borderRadius: BorderRadius.circular(10),
-          border: selected ? Border.all(color: AppColors.green) : null,
+          border: selected ? Border.all(color: AppColors.blue) : null,
         ),
         child: Text(
           time,
           style: TextStyle(
-            color: selected ? AppColors.greenText : AppColors.textStrong,
+            color: selected ? AppColors.blueText : AppColors.textStrong,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),

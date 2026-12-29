@@ -148,7 +148,7 @@ class _StepChrome extends StatelessWidget {
                           height: 5,
                           decoration: BoxDecoration(
                             color: i < step
-                                ? AppColors.green
+                                ? AppColors.blue
                                 : AiRecommendColors.progressTrack,
                             borderRadius: BorderRadius.circular(2),
                           ),
@@ -169,7 +169,7 @@ class _StepChrome extends StatelessWidget {
               Text(
                 '$step/5',
                 style: const TextStyle(
-                  color: UiColors.green,
+                  color: UiColors.blueText,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   height: 1.4,
@@ -205,7 +205,7 @@ class _StepChrome extends StatelessWidget {
   }
 }
 
-/// 좌측 "< 이전" 흰 버튼 + 우측 꽉 찬 초록 버튼. [onBack]이 null이면(1단계)
+/// 좌측 "< 이전" 흰 버튼 + 우측 꽉 찬 파란 버튼. [onBack]이 null이면(1단계)
 /// 다음 버튼만 풀폭으로 보여준다.
 class _StepBottomBar extends StatelessWidget {
   const _StepBottomBar({
@@ -239,12 +239,12 @@ class _StepBottomBar extends StatelessWidget {
   }
 }
 
-/// 흰 카드 모양 선택 버튼의 바탕. 선택되면 초록 바탕 + 흰 글자.
+/// 흰 카드 모양 선택 버튼의 바탕. 선택되면 파란 바탕 + 흰 글자.
 BoxDecoration _choiceDecoration(bool selected) {
   return BoxDecoration(
-    color: selected ? UiColors.green : UiColors.card,
+    color: selected ? UiColors.blue : UiColors.card,
     borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: selected ? UiColors.green : UiColors.line),
+    border: Border.all(color: selected ? UiColors.blue : UiColors.line),
   );
 }
 
@@ -339,7 +339,7 @@ class _CreditStepState extends State<_CreditStep> {
                 Text(
                   '${widget.answers.credit.round()}',
                   style: const TextStyle(
-                    color: AppColors.green,
+                    color: AppColors.blueText,
                     fontSize: 56,
                     fontWeight: FontWeight.w700,
                     height: 1.4,
@@ -541,13 +541,13 @@ class _RoundNumberButton extends StatelessWidget {
         height: 30,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.green : AppColors.greenSoft,
+          color: selected ? AppColors.blue : AppColors.blueSoft,
           borderRadius: BorderRadius.circular(9),
         ),
         child: Text(
           '$number',
           style: TextStyle(
-            color: selected ? Colors.white : AppColors.green,
+            color: selected ? Colors.white : AppColors.blueText,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -697,7 +697,7 @@ class _MajorRatioStepState extends State<_MajorRatioStep> {
                                     TextSpan(
                                       text: '${answers.majorRatio.round()}%',
                                       style: const TextStyle(
-                                        color: AppColors.green,
+                                        color: AppColors.blueText,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -831,8 +831,8 @@ class _SecondMajorCard extends StatelessWidget {
                     value: on,
                     onChanged: onToggle,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    activeThumbColor: AppColors.green,
-                    activeTrackColor: AppColors.greenSoft,
+                    activeThumbColor: AppColors.blue,
+                    activeTrackColor: AppColors.blueSoft,
                     inactiveThumbColor: Colors.white,
                     inactiveTrackColor: AppColors.fillDisabled,
                     trackOutlineColor: const WidgetStatePropertyAll(
@@ -865,7 +865,7 @@ class _SecondMajorCard extends StatelessWidget {
                     style: TextStyle(
                       color: second == null
                           ? AppColors.textSub
-                          : AppColors.green,
+                          : AppColors.blueText,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),

@@ -79,12 +79,12 @@ class _LoginScreenState extends State<LoginScreen> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: AppColors.greenSoft,
+                color: AppColors.blueSoft,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.error_outline,
-                color: AppColors.green,
+                color: AppColors.blue,
                 size: 26,
               ),
             ),
@@ -107,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.green,
+                    backgroundColor: AppColors.blue,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: const StadiumBorder(),
@@ -246,10 +246,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 width: 52,
                 height: 52,
                 decoration: const BoxDecoration(
-                  color: AppColors.greenSoft,
+                  color: AppColors.blueSoft,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.lock_reset, color: AppColors.green),
+                child: const Icon(Icons.lock_reset, color: AppColors.blue),
               ),
               const SizedBox(height: 14),
               const Text(
@@ -279,7 +279,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: ElevatedButton(
                     onPressed: () => Navigator.of(dialogContext).pop(),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.green,
+                      backgroundColor: AppColors.blue,
                       elevation: 0,
                       shape: const StadiumBorder(),
                     ),
@@ -445,7 +445,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                               materialTapTargetSize:
                                                   MaterialTapTargetSize
                                                       .shrinkWrap,
-                                              activeTrackColor: AppColors.green,
+                                              activeTrackColor: AppColors.blue,
                                               activeThumbColor: Colors.white,
                                               inactiveTrackColor:
                                                   AppColors.checkLine,
@@ -560,7 +560,7 @@ class _LoginScreenState extends State<LoginScreen> {
   static const _errorRed = Color(0xFFCC272E);
 }
 
-/// 초록 로그인 버튼. 로그인 중에는 눌리지 않고 옅어진다.
+/// 파란 로그인 버튼. 로그인 중에는 눌리지 않고 옅어진다.
 class _LoginButton extends StatelessWidget {
   const _LoginButton({required this.isLoading, required this.onPressed});
 
@@ -577,7 +577,7 @@ class _LoginButton extends StatelessWidget {
         child: Container(
           height: 52,
           decoration: BoxDecoration(
-            color: AppColors.green,
+            color: AppColors.blue,
             borderRadius: BorderRadius.circular(14),
           ),
           child: ElevatedButton(
@@ -617,7 +617,7 @@ class _LoginButton extends StatelessWidget {
 }
 
 /// 로그인 카드 안의 아이콘 + 라벨 + 입력창 한 세트.
-/// 입력 중(포커스)에는 초록 테두리와 초록 아이콘 상자로 바뀐다(디자인 04).
+/// 입력 중(포커스)에는 파란 테두리와 파란 아이콘 상자로 바뀐다(디자인 04).
 class _LoginField extends StatefulWidget {
   const _LoginField({
     required this.icon,
@@ -680,7 +680,7 @@ class _LoginFieldState extends State<_LoginField> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: _focused
-              ? Border.all(color: AppColors.green, width: 2)
+              ? Border.all(color: AppColors.blue, width: 2)
               : Border.all(color: Colors.white),
         ),
         child: Row(
@@ -690,13 +690,13 @@ class _LoginFieldState extends State<_LoginField> {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: _focused ? AppColors.green : AppColors.greenSoft,
+                color: _focused ? AppColors.blue : AppColors.blueSoft,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 widget.icon,
                 size: 19,
-                color: _focused ? Colors.white : AppColors.green,
+                color: _focused ? Colors.white : AppColors.blue,
               ),
             ),
             const SizedBox(width: 14),
@@ -726,7 +726,7 @@ class _LoginFieldState extends State<_LoginField> {
                     onSubmitted: widget.onSubmitted,
                     autocorrect: false,
                     enableSuggestions: false,
-                    cursorColor: AppColors.green,
+                    cursorColor: AppColors.blue,
                     cursorWidth: 2,
                     style: widget.valueStyle,
                     decoration: const InputDecoration(

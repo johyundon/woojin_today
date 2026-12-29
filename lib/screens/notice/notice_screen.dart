@@ -342,10 +342,10 @@ class _NoticeScreenState extends State<NoticeScreen> {
             Expanded(
               child: _loading
                   ? const Center(
-                      child: CircularProgressIndicator(color: AppColors.green),
+                      child: CircularProgressIndicator(color: AppColors.blue),
                     )
                   : RefreshIndicator(
-                      color: AppColors.green,
+                      color: AppColors.blue,
                       backgroundColor: Colors.white,
                       onRefresh: () => _loadNotices(forceRefresh: true),
                       // 스크롤하면 카드가 칩 바로 아래에서 잘린 채 보이지 않도록
@@ -495,7 +495,7 @@ class _Header extends StatelessWidget {
               child: RingingBell(
                 active: notifyEnabled,
                 size: 25,
-                activeColor: UiColors.green,
+                activeColor: UiColors.blue,
                 inactiveColor: UiColors.ink,
               ),
             ),
@@ -536,7 +536,7 @@ class _LoadErrorCard extends StatelessWidget {
             child: const Text(
               '다시 시도',
               style: TextStyle(
-                color: AppColors.green,
+                color: AppColors.blueText,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -616,7 +616,7 @@ class _SearchField extends StatelessWidget {
             controller: controller,
             onChanged: onChanged,
             textInputAction: TextInputAction.search,
-            cursorColor: AppColors.green,
+            cursorColor: AppColors.blue,
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 14,
@@ -701,7 +701,7 @@ class _SearchStatus extends StatelessWidget {
               height: 12,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.green,
+                color: AppColors.blue,
               ),
             ),
             const SizedBox(width: 6),

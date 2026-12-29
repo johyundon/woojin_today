@@ -101,7 +101,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-/// 초록 "다음/시작하기" 버튼(글자 + 화살표).
+/// 파란 "다음/시작하기" 버튼(글자 + 화살표).
 class _NextButton extends StatelessWidget {
   const _NextButton({required this.label, required this.onPressed});
 
@@ -118,7 +118,7 @@ class _NextButton extends StatelessWidget {
         child: ElevatedButton(
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.green,
+            backgroundColor: AppColors.blue,
             foregroundColor: Colors.white,
             elevation: 0,
             shape: RoundedRectangleBorder(
@@ -154,7 +154,7 @@ const _dotOff = Color(0xFFC4C9D1);
 /// 위까지의 영역이며, 화면이 이보다 작으면 통째로 줄여서 넘치지 않게 한다.
 const _decorSize = Size(390, 408);
 
-/// 온보딩 한 장의 공통 틀: 초록 글자 이름표 + 큰 제목 + 아래 장식 영역.
+/// 온보딩 한 장의 공통 틀: 파란 글자 이름표 + 큰 제목 + 아래 장식 영역.
 class _OnboardingPage extends StatelessWidget {
   const _OnboardingPage({
     required this.badge,
@@ -181,7 +181,7 @@ class _OnboardingPage extends StatelessWidget {
               Text(
                 badge,
                 style: const TextStyle(
-                  color: UiColors.green,
+                  color: UiColors.blueText,
                   fontSize: 16,
                   height: 1.4,
                   fontWeight: FontWeight.w700,
@@ -261,7 +261,7 @@ class _CampusPage extends StatelessWidget {
           angle: -0.1396, // -8˚
           child: _InfoChip(
             icon: Icons.location_on_rounded,
-            iconColor: AppColors.green,
+            iconColor: AppColors.blue,
             textColor: AppColors.textStrong,
             soft: false,
             label: '강의실 어디예요',
@@ -285,8 +285,8 @@ class _CampusPage extends StatelessWidget {
           angle: -0.0698, // -4˚
           child: _InfoChip(
             icon: Icons.restaurant_rounded,
-            iconColor: AppColors.green,
-            textColor: AppColors.green,
+            iconColor: AppColors.blue,
+            textColor: AppColors.blue,
             soft: true,
             label: '오늘 학식 뭐예요',
           ),
@@ -323,7 +323,7 @@ class _FeaturesPage extends StatelessWidget {
           child: _FeatureCard(
             icon: Icons.calendar_month_rounded,
             iconBoxSize: 40,
-            iconBackground: AppColors.green,
+            iconBackground: AppColors.blue,
             iconColor: Colors.white,
             soft: false,
             textColor: AppColors.textStrong,
@@ -354,10 +354,10 @@ class _FeaturesPage extends StatelessWidget {
           child: _FeatureCard(
             icon: Icons.stars_rounded,
             iconBoxSize: 38,
-            iconBackground: AppColors.green,
+            iconBackground: AppColors.blue,
             iconColor: Colors.white,
             soft: true,
-            textColor: AppColors.green,
+            textColor: AppColors.blue,
             caption: '마일리지',
             value: '1,240 P',
           ),
@@ -388,8 +388,8 @@ class _NotificationsPage extends StatelessWidget {
           angle: -0.0349, // -2˚
           child: _NotificationCard(
             icon: Icons.campaign_rounded,
-            iconBackground: AppColors.greenSoft,
-            iconColor: AppColors.green,
+            iconBackground: AppColors.blueSoft,
+            iconColor: AppColors.blue,
             time: '지금',
             title: '새 공지가 올라왔어요',
             subtitle: '2학기 수강신청 안내',
@@ -401,7 +401,7 @@ class _NotificationsPage extends StatelessWidget {
           angle: 0.0262, // +1.5˚
           child: _NotificationCard(
             icon: Icons.event_rounded,
-            iconBackground: AppColors.greenSoft,
+            iconBackground: AppColors.blueSoft,
             iconColor: AppColors.textStrong,
             time: '10분 전',
             title: '중간고사',
@@ -414,7 +414,7 @@ class _NotificationsPage extends StatelessWidget {
           angle: -0.0175, // -1˚
           child: _NotificationCard(
             icon: Icons.schedule_rounded,
-            iconBackground: AppColors.green,
+            iconBackground: AppColors.blue,
             iconColor: Colors.white,
             time: '1시간 전',
             title: '자료구조 수업 10분 전',
@@ -651,7 +651,7 @@ class _Dot extends StatelessWidget {
       width: active ? 22 : 6,
       height: 6,
       decoration: BoxDecoration(
-        color: active ? AppColors.green : _dotOff,
+        color: active ? AppColors.blue : _dotOff,
         borderRadius: BorderRadius.circular(3),
       ),
     );

@@ -99,7 +99,7 @@ class ReceivedFileRow extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.download_rounded,
-                color: AppColors.green,
+                color: AppColors.blue,
                 size: 18,
               ),
             ),

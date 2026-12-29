@@ -58,7 +58,7 @@ class _ActivityRow extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(activity.icon, size: 18, color: AppColors.green),
+            child: Icon(activity.icon, size: 18, color: AppColors.blue),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -94,7 +94,7 @@ class _ActivityRow extends StatelessWidget {
             child: Text(
               '+${activity.points}',
               style: const TextStyle(
-                color: AppColors.greenText,
+                color: AppColors.blueText,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),

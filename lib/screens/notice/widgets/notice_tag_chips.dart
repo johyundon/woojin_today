@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../models/notice_item.dart';
 
-/// 공지의 분류 칩 묶음 — "필독"(있으면, 초록) + 분류(학사/일반/장학/취업/마일리지/
+/// 공지의 분류 칩 묶음 — "필독"(있으면, 파랑) + 분류(학사/일반/장학/취업/마일리지/
 /// 종합강의시간표/학과/행사).
 /// 목록 카드가 쓴다.
 class NoticeTagChips extends StatelessWidget {
@@ -17,11 +17,11 @@ class NoticeTagChips extends StatelessWidget {
   static Color _tagBackground(NoticeTag tag) => switch (tag) {
     NoticeTag.academic => AppColors.inkDark,
     NoticeTag.general => _eventBackground,
-    NoticeTag.scholarship => AppColors.greenSoft,
-    NoticeTag.career => AppColors.greenSoft,
-    NoticeTag.mileage => AppColors.greenSoft,
-    NoticeTag.timetable => AppColors.greenSoft,
-    NoticeTag.department => AppColors.greenSoft,
+    NoticeTag.scholarship => AppColors.blueSoft,
+    NoticeTag.career => AppColors.blueSoft,
+    NoticeTag.mileage => AppColors.blueSoft,
+    NoticeTag.timetable => AppColors.blueSoft,
+    NoticeTag.department => AppColors.blueSoft,
     NoticeTag.event => _eventBackground,
   };
 
@@ -29,7 +29,7 @@ class NoticeTagChips extends StatelessWidget {
     NoticeTag.academic => Colors.white,
     NoticeTag.scholarship ||
     NoticeTag.timetable ||
-    NoticeTag.department => AppColors.green,
+    NoticeTag.department => AppColors.blue,
     NoticeTag.general ||
     NoticeTag.career ||
     NoticeTag.mileage ||
@@ -44,7 +44,7 @@ class NoticeTagChips extends StatelessWidget {
         if (notice.isRequired) ...[
           const _TagChip(
             label: '필독',
-            background: AppColors.green,
+            background: AppColors.blue,
             foreground: Colors.white,
           ),
           const SizedBox(width: 6),

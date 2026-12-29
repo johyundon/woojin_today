@@ -29,16 +29,16 @@ class AppColors {
   static const Color ink = Color(0xFF121212);
 
   // 화면들이 함께 쓰는 색. 2026-12-29 카드형 디자인에 맞춰 회색 바탕, 검정 글자,
-  // 초록 버튼으로 바꿨다(같은 색이 [UiColors]에도 있다).
-  static const Color green = UiColors.green;
-  static const Color greenDeep = Color(0xFF075C3E);
+  // 파란 버튼으로 바꿨다(같은 색이 [UiColors]에도 있다).
+  static const Color blue = UiColors.blue;
+  static const Color blueDeep = Color(0xFF0A5FC0);
 
-  /// 옅은 초록 바탕(태그, 고른 항목).
-  static const Color greenSoft = UiColors.greenSoft;
-  static const Color greenSoftLine = Color(0xFFBFE0D2);
+  /// 옅은 파란 바탕(태그, 고른 항목).
+  static const Color blueSoft = UiColors.blueSoft;
+  static const Color blueSoftLine = Color(0xFFD3E2F8);
 
-  /// 선택된 탭 같은 초록 글자·아이콘.
-  static const Color greenText = UiColors.green;
+  /// 선택된 탭 같은 파란 글자·아이콘.
+  static const Color blueText = UiColors.blueText;
 
   /// 화면 바탕.
   static const Color canvas = UiColors.background;

@@ -139,7 +139,7 @@ class NextClassCard extends StatelessWidget {
           height: 22,
           child: CircularProgressIndicator(
             strokeWidth: 2.5,
-            color: UiColors.green,
+            color: UiColors.blue,
           ),
         ),
         SizedBox(width: 12),
@@ -232,7 +232,7 @@ class NextClassCard extends StatelessWidget {
                 maxLines: 1,
                 textAlign: TextAlign.end,
                 style: _subStyle.copyWith(
-                  color: UiColors.green,
+                  color: UiColors.blueText,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -340,20 +340,20 @@ class _Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: UiColors.greenSoft,
+        color: UiColors.blueSoft,
         borderRadius: BorderRadius.circular(7),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 15, color: UiColors.green),
+            Icon(icon, size: 15, color: UiColors.blue),
             const SizedBox(width: 4),
           ],
           Text(
             label,
             style: const TextStyle(
-              color: UiColors.green,
+              color: UiColors.blueText,
               fontSize: 13,
               height: 1.4,
               fontWeight: FontWeight.w600,
@@ -432,7 +432,7 @@ class _WalkRouteState extends State<_WalkRoute> {
   Widget build(BuildContext context) => widget.builder(context, _route);
 }
 
-/// 카드 폭을 꽉 채우는 초록 버튼. [trailing]은 글자 옆에 옅게 붙는다.
+/// 카드 폭을 꽉 채우는 파란 버튼. [trailing]은 글자 옆에 옅게 붙는다.
 class _WideButton extends StatelessWidget {
   const _WideButton({required this.label, required this.onTap, this.trailing});
 
@@ -458,7 +458,7 @@ class _WideButton extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: UiColors.green,
+          color: UiColors.blue,
           borderRadius: BorderRadius.circular(11),
         ),
         child: FittedBox(
@@ -471,7 +471,7 @@ class _WideButton extends StatelessWidget {
                 Text(
                   trailing,
                   style: _style.copyWith(
-                    color: const Color(0xFFD3EBE0),
+                    color: const Color(0xFFD6E8FC),
                     fontWeight: FontWeight.w500,
                   ),
                 ),

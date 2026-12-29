@@ -152,7 +152,7 @@ class TimetableHeader extends StatelessWidget {
             child: const Text(
               '저장',
               style: TextStyle(
-                color: AppColors.green,
+                color: AppColors.blueText,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 height: 1.4,
@@ -181,7 +181,7 @@ class TimetableHeader extends StatelessWidget {
                       vertical: 1,
                     ),
                     decoration: const BoxDecoration(
-                      color: AppColors.green,
+                      color: AppColors.blue,
                       shape: BoxShape.circle,
                     ),
                     constraints: const BoxConstraints(
@@ -271,7 +271,7 @@ class TimetableHeader extends StatelessWidget {
               children: [
                 const Icon(
                   Icons.verified_rounded,
-                  color: AppColors.green,
+                  color: AppColors.blue,
                   size: 15,
                 ),
                 const SizedBox(width: 5),
@@ -293,7 +293,7 @@ class TimetableHeader extends StatelessWidget {
   }
 }
 
-/// "자동 생성" 버튼. 초록→보라→분홍 그라데이션 테두리(1.5) 안에 흰 바탕,
+/// "자동 생성" 버튼. 파랑→보라→분홍 그라데이션 테두리(1.5) 안에 흰 바탕,
 /// 반짝이 아이콘도 같은 그라데이션으로 칠한다.
 class TimetableAutoFillButton extends StatelessWidget {
   const TimetableAutoFillButton({super.key, required this.onTap});

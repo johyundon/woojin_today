@@ -169,7 +169,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   Widget _buildBody() {
     if (_loading) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.green),
+        child: CircularProgressIndicator(color: AppColors.blue),
       );
     }
     if (_loadFailed) {
@@ -244,7 +244,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
             child: const Text(
               '다시 시도',
               style: TextStyle(
-                color: AppColors.green,
+                color: AppColors.blueText,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -340,7 +340,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.greenSoft,
+                color: AppColors.blueSoft,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -348,7 +348,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: AppColors.green,
+                  color: AppColors.blueText,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   height: 1.4,

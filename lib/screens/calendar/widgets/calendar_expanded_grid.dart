@@ -326,9 +326,9 @@ class CalendarExpandedGrid extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
-                    color: selected ? AppColors.green : Colors.transparent,
+                    color: selected ? AppColors.blue : Colors.transparent,
                     border: !selected && isToday
-                        ? Border.all(color: AppColors.green, width: 1.5)
+                        ? Border.all(color: AppColors.blue, width: 1.5)
                         : null,
                   ),
                   child: Text(
@@ -338,7 +338,7 @@ class CalendarExpandedGrid extends StatelessWidget {
                       color: selected
                           ? Colors.white
                           : isToday
-                          ? AppColors.green
+                          ? AppColors.blueText
                           : AppColors.textSub,
                       fontSize: 12,
                       fontWeight: selected || isToday

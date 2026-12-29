@@ -58,7 +58,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
   /// 시간표 화면을 열 때 이 시간표가 먼저 보이게 하는 체크 줄.
   Widget _buildPreferredToggle(SavedTimetable item) {
     final preferred = _preferredId == item.id;
-    final color = preferred ? AppColors.green : AppColors.textSub;
+    final color = preferred ? AppColors.blue : AppColors.textSub;
     return Semantics(
       button: true,
       checked: preferred,
@@ -113,7 +113,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
             Expanded(
               child: _loading
                   ? const Center(
-                      child: CircularProgressIndicator(color: AppColors.green),
+                      child: CircularProgressIndicator(color: AppColors.blue),
                     )
                   : _items.isEmpty
                   ? const Center(
@@ -199,7 +199,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.green,
+                        color: AppColors.blue,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Text(

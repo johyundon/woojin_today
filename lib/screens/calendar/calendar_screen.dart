@@ -720,9 +720,7 @@ class _CalendarScreenState extends State<CalendarScreen>
         value: SystemUiOverlayStyle.dark,
         child: Scaffold(
           backgroundColor: AppColors.canvas,
-          body: Center(
-            child: CircularProgressIndicator(color: AppColors.green),
-          ),
+          body: Center(child: CircularProgressIndicator(color: AppColors.blue)),
         ),
       );
     }
@@ -908,7 +906,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                               Text(
                                 '일정 ${dayEvents.length}개',
                                 style: const TextStyle(
-                                  color: AppColors.green,
+                                  color: AppColors.blueText,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1152,12 +1150,12 @@ class _CalendarScreenState extends State<CalendarScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: const Row(
                   children: [
-                    Icon(Icons.add_rounded, size: 20, color: UiColors.green),
+                    Icon(Icons.add_rounded, size: 20, color: UiColors.blue),
                     SizedBox(width: 2),
                     Text(
                       '일정',
                       style: TextStyle(
-                        color: UiColors.green,
+                        color: UiColors.blueText,
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1172,7 +1170,7 @@ class _CalendarScreenState extends State<CalendarScreen>
     );
   }
 
-  /// 일정 추가 버튼(초록 둥근 사각형, 초록 그림자).
+  /// 일정 추가 버튼(파란 둥근 사각형, 파란 그림자).
   Widget _addButton() {
     return Pressable.icon(
       onTap: _onAddPressed,
@@ -1180,11 +1178,11 @@ class _CalendarScreenState extends State<CalendarScreen>
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: AppColors.green,
+          color: AppColors.blue,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: AppColors.green.withValues(alpha: 0.28),
+              color: AppColors.blue.withValues(alpha: 0.28),
               offset: const Offset(0, 6),
               blurRadius: 16,
             ),

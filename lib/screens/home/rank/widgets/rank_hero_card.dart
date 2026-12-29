@@ -59,7 +59,7 @@ class RankHeroCard extends StatelessWidget {
               Text(
                 '${data.myRank}',
                 style: const TextStyle(
-                  color: AppColors.green,
+                  color: AppColors.blueText,
                   fontSize: 72,
                   fontWeight: FontWeight.w700,
                   height: 1.4,
@@ -81,7 +81,7 @@ class RankHeroCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.greenSoft,
+              color: AppColors.blueSoft,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -90,13 +90,13 @@ class RankHeroCard extends StatelessWidget {
                 const Icon(
                   Icons.trending_up_rounded,
                   size: 13,
-                  color: AppColors.green,
+                  color: AppColors.blue,
                 ),
                 const SizedBox(width: 3),
                 Text(
                   '상위 ${topPercent(data)}%',
                   style: const TextStyle(
-                    color: AppColors.green,
+                    color: AppColors.blueText,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -160,7 +160,7 @@ int myBellBin(int myRank, int totalCount, int bins) {
 
 /// 학과 점수 분포를 [_binCount]칸 막대로 보여준다. 왼쪽이 낮은 점수,
 /// 오른쪽이 높은 점수다. 시안처럼 양옆이 대칭인 종 모양([bellHeights])으로
-/// 그리고, 내 칸은 내 등수([myBellBin])로 정한다. 내 칸은 초록, 나보다 높은 칸은 중간 톤으로 칠하고
+/// 그리고, 내 칸은 내 등수([myBellBin])로 정한다. 내 칸은 파랑, 나보다 높은 칸은 중간 톤으로 칠하고
 /// 내 칸 위에 "나" 표시를 띄운다.
 class _ScoreHistogram extends StatelessWidget {
   const _ScoreHistogram({required this.data});
@@ -201,7 +201,7 @@ class _ScoreHistogram extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.green,
+                            color: AppColors.blue,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: const Text(
@@ -220,10 +220,10 @@ class _ScoreHistogram extends StatelessWidget {
                     height: 10 + 50 * heights[i],
                     decoration: BoxDecoration(
                       color: i == myBin
-                          ? AppColors.green
+                          ? AppColors.blue
                           : i > myBin
                           ? _aboveMeBar
-                          : AppColors.greenSoft,
+                          : AppColors.blueSoft,
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(4),
                         bottom: Radius.circular(2),

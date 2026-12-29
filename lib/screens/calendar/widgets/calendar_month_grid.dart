@@ -8,7 +8,7 @@ import '../models/calendar_event.dart';
 import 'calendar_colors.dart';
 
 /// 일요일부터 시작하는 월간 날짜 격자(v7). 일정이 있는 날짜는 숫자 아래에 일정
-/// 색 점(최대 3개)을 찍고, 선택한 날짜는 초록 둥근 사각형, 오늘은 초록 테두리
+/// 색 점(최대 3개)을 찍고, 선택한 날짜는 파란 둥근 사각형, 오늘은 파란 테두리
 /// 둥근 사각형으로 표시한다.
 class CalendarMonthGrid extends StatelessWidget {
   const CalendarMonthGrid({
@@ -39,8 +39,8 @@ class CalendarMonthGrid extends StatelessWidget {
 
   final ValueChanged<int> onDaySelected;
 
-  /// 기간 선택 표시(날짜 고르기 시트에서만 씀). 둘 다 있으면 시작~끝을 초록 원으로,
-  /// 그 사이를 옅은 초록 띠로 잇는다. 메인 캘린더는 넘기지 않아 모양이 그대로다.
+  /// 기간 선택 표시(날짜 고르기 시트에서만 씀). 둘 다 있으면 시작~끝을 파란 원으로,
+  /// 그 사이를 옅은 파란 띠로 잇는다. 메인 캘린더는 넘기지 않아 모양이 그대로다.
   final DateTime? rangeStart;
   final DateTime? rangeEnd;
 
@@ -49,7 +49,7 @@ class CalendarMonthGrid extends StatelessWidget {
   final bool Function(DateTime date)? isEnabled;
 
   /// 여러 날을 골라 둔 표시(알림 날짜 여러 개 고르기에서만 씀). true인 날은
-  /// [selectedDay]처럼 초록 칸으로 보인다.
+  /// [selectedDay]처럼 파란 칸으로 보인다.
   final bool Function(DateTime date)? isSelected;
 
   /// 날짜 칸 위를 끌 때(드래그) 손가락 아래에 있는 날(일)을 알린다. 끌기 시작한
@@ -236,7 +236,7 @@ class CalendarMonthGrid extends StatelessWidget {
                           height: 36,
                           color: isRangeStart
                               ? Colors.transparent
-                              : AppColors.greenSoft,
+                              : AppColors.blueSoft,
                         ),
                       ),
                       Expanded(
@@ -244,7 +244,7 @@ class CalendarMonthGrid extends StatelessWidget {
                           height: 36,
                           color: isRangeEnd
                               ? Colors.transparent
-                              : AppColors.greenSoft,
+                              : AppColors.blueSoft,
                         ),
                       ),
                     ],
@@ -255,9 +255,9 @@ class CalendarMonthGrid extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    color: selected ? AppColors.green : Colors.transparent,
+                    color: selected ? AppColors.blue : Colors.transparent,
                     border: !selected && isToday
-                        ? Border.all(color: AppColors.green, width: 1.5)
+                        ? Border.all(color: AppColors.blue, width: 1.5)
                         : null,
                     boxShadow: selected ? AppColors.cardShadow : null,
                   ),

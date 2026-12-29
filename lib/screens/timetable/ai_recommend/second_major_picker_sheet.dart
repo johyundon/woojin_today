@@ -99,7 +99,7 @@ class _SecondMajorPickerSheetState extends State<_SecondMajorPickerSheet> {
                   color: AppColors.textStrong,
                   fontSize: 15,
                 ),
-                cursorColor: AppColors.green,
+                cursorColor: AppColors.blue,
                 decoration: InputDecoration(
                   hintText: '학과 이름 검색',
                   hintStyle: const TextStyle(color: AppColors.textMuted),
@@ -168,10 +168,10 @@ class _Row extends StatelessWidget {
           height: 52,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: selected ? AppColors.greenSoft : AppColors.fill,
+            color: selected ? AppColors.blueSoft : AppColors.fill,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected ? AppColors.green : Colors.transparent,
+              color: selected ? AppColors.blue : Colors.transparent,
               width: 1.5,
             ),
           ),
@@ -182,7 +182,7 @@ class _Row extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: selected
-                        ? AppColors.greenText
+                        ? AppColors.blueText
                         : muted
                         ? AppColors.textSub
                         : AppColors.textStrong,
@@ -194,7 +194,7 @@ class _Row extends StatelessWidget {
               if (selected)
                 const Icon(
                   Icons.check_rounded,
-                  color: AppColors.green,
+                  color: AppColors.blue,
                   size: 20,
                 ),
             ],

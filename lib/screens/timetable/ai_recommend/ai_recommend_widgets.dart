@@ -61,13 +61,13 @@ class AiBackButton extends StatelessWidget {
   }
 }
 
-/// v7 슬라이더 모양: 높이 8 옅은 초록 트랙 + 흰 바탕에 초록 5px 테두리의 둥근
+/// v7 슬라이더 모양: 높이 8 옅은 파란 트랙 + 흰 바탕에 파란 5px 테두리의 둥근
 /// 손잡이(28x28). 트랙은 슬라이더 폭을 꽉 채운다.
 SliderThemeData aiSliderTheme(BuildContext context) {
   return SliderTheme.of(context).copyWith(
     trackHeight: 8,
-    activeTrackColor: AppColors.green,
-    inactiveTrackColor: const Color(0xFFC5E3D7),
+    activeTrackColor: AppColors.blueText,
+    inactiveTrackColor: const Color(0xFFC9DDF7),
     thumbColor: Colors.white,
     overlayShape: SliderComponentShape.noOverlay,
     thumbShape: const _SquareThumbShape(),
@@ -179,7 +179,7 @@ class _SquareThumbShape extends SliderComponentShape {
     for (final shadow in AiRecommendColors.thumbShadow) {
       canvas.drawRRect(rrect.shift(shadow.offset), shadow.toPaint());
     }
-    canvas.drawRRect(rrect, Paint()..color = AppColors.green);
+    canvas.drawRRect(rrect, Paint()..color = AppColors.blue);
     canvas.drawRRect(rrect.deflate(_border), Paint()..color = Colors.white);
   }
 }

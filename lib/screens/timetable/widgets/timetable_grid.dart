@@ -496,7 +496,7 @@ class _UntimedCourseRow extends StatelessWidget {
   }
 }
 
-/// 요일 헤더 글자 하나. 오늘이면 초록 알약 바탕에 흰 글자로 강조한다.
+/// 요일 헤더 글자 하나. 오늘이면 파란 알약 바탕에 흰 글자로 강조한다.
 class _WeekdayLabel extends StatelessWidget {
   const _WeekdayLabel({required this.label, required this.isToday});
 
@@ -512,7 +512,7 @@ class _WeekdayLabel extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
           decoration: isToday
               ? BoxDecoration(
-                  color: UiColors.green,
+                  color: UiColors.blue,
                   borderRadius: BorderRadius.circular(10),
                 )
               : null,

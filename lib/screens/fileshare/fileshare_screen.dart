@@ -555,13 +555,13 @@ class _FileShareScreenState extends State<FileShareScreen> {
                                   vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.greenSoft,
+                                  color: AppColors.blueSoft,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Text(
                                   '파일공유',
                                   style: TextStyle(
-                                    color: AppColors.green,
+                                    color: AppColors.blueText,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -647,7 +647,7 @@ class _FileShareScreenState extends State<FileShareScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: _enabled ? AppColors.greenSoft : AppColors.fill,
+        color: _enabled ? AppColors.blueSoft : AppColors.fill,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -660,12 +660,12 @@ class _FileShareScreenState extends State<FileShareScreen> {
                 height: 42,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: _enabled ? AppColors.green : Colors.white,
+                  color: _enabled ? AppColors.blue : Colors.white,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.wifi_tethering_rounded,
-                  color: _enabled ? Colors.white : AppColors.green,
+                  color: _enabled ? Colors.white : AppColors.blue,
                   size: 19,
                 ),
               ),
@@ -697,8 +697,8 @@ class _FileShareScreenState extends State<FileShareScreen> {
               ),
               Switch(
                 value: _enabled,
-                activeTrackColor: AppColors.greenSoft,
-                activeThumbColor: AppColors.green,
+                activeTrackColor: AppColors.blueSoft,
+                activeThumbColor: AppColors.blue,
                 inactiveThumbColor: Colors.white,
                 inactiveTrackColor: AppColors.checkLine,
                 trackOutlineColor: const WidgetStatePropertyAll(
@@ -739,7 +739,7 @@ class _FileShareScreenState extends State<FileShareScreen> {
         child: ElevatedButton.icon(
           onPressed: _enabled ? _sendFile : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.green,
+            backgroundColor: AppColors.blue,
             foregroundColor: Colors.white,
             disabledBackgroundColor: AppColors.fillDisabled,
             disabledForegroundColor: AppColors.textMuted,
@@ -799,7 +799,7 @@ class _FileShareScreenState extends State<FileShareScreen> {
           padding: const EdgeInsets.only(top: 14),
           child: PeerRow(
             peer: peers[i],
-            color: AppColors.greenSoft,
+            color: AppColors.blueSoft,
             onSend: () => _sendToPeer(peers[i]),
             progress: _sendProgress[peers[i].name ?? ''],
           ),

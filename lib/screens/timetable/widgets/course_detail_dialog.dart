@@ -8,7 +8,7 @@ import '../../../utils/credit_format.dart';
 import '../../../widgets/pressable.dart';
 import '../timetable_colors.dart';
 
-/// 과목 상세 팝업(v7 디자인 25). "닫기"(초록) / "강의계획서 보기"(회색 바탕) 두 버튼.
+/// 과목 상세 팝업(v7 디자인 25). "닫기"(파랑) / "강의계획서 보기"(회색 바탕) 두 버튼.
 /// [onShowOnMap]을 주면 강의실 줄 아래에 건물마다 "지도에서 보기"를 붙인다.
 ///
 /// 원본 디자인(상태 6)의 "학과" 행은 개설학과([CourseCatalogItem.department])가
@@ -114,7 +114,7 @@ class CourseDetailDialog extends StatelessWidget {
             const SizedBox(height: 13),
             _DialogButton(
               label: '닫기',
-              background: AppColors.green,
+              background: AppColors.blue,
               textStyle: const TextStyle(
                 color: Colors.white,
                 fontSize: 16,
@@ -127,7 +127,7 @@ class CourseDetailDialog extends StatelessWidget {
               label: '강의계획서 보기',
               background: AppColors.fill,
               textStyle: const TextStyle(
-                color: AppColors.green,
+                color: AppColors.blueText,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -140,7 +140,7 @@ class CourseDetailDialog extends StatelessWidget {
   }
 }
 
-/// 강의실 줄 아래 오른쪽의 초록 "📍 건물 지도에서 보기" 작은 버튼.
+/// 강의실 줄 아래 오른쪽의 파란 "📍 건물 지도에서 보기" 작은 버튼.
 class _MapLink extends StatelessWidget {
   const _MapLink({required this.buildingName, required this.onTap});
 
@@ -158,7 +158,7 @@ class _MapLink extends StatelessWidget {
           margin: const EdgeInsets.only(top: 6),
           padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
           decoration: BoxDecoration(
-            color: AppColors.greenSoft,
+            color: AppColors.blueSoft,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
@@ -166,14 +166,14 @@ class _MapLink extends StatelessWidget {
             children: [
               const Icon(
                 Icons.location_on_rounded,
-                color: AppColors.green,
+                color: AppColors.blue,
                 size: 15,
               ),
               const SizedBox(width: 3),
               Text(
                 '$buildingName 지도에서 보기',
                 style: const TextStyle(
-                  color: AppColors.green,
+                  color: AppColors.blueText,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   height: 1.4,

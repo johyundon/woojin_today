@@ -17,7 +17,7 @@ class TimetableColors {
   static const Color border = AppColors.line;
   static const Color textPrimary = AppColors.textStrong;
   static const Color textSecondary = AppColors.textSub;
-  static const Color accent = AppColors.green;
+  static const Color accent = AppColors.blue;
   static const Color danger = Color(0xFFFF4D4F);
 
   /// 그리드 가로줄 rgb(232, 234, 238).
@@ -40,11 +40,11 @@ class TimetableColors {
     BoxShadow(color: Color(0x0F000000), offset: Offset(0, -4), blurRadius: 20),
   ];
 
-  /// "자동 생성" 버튼 테두리·아이콘 그라데이션(초록 → 청록 → 파랑).
+  /// "자동 생성" 버튼 테두리·아이콘 그라데이션(파랑 → 보라 → 분홍).
   static const LinearGradient aiGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF0A7A52), Color(0xFF1098AD), Color(0xFF3B5BDB)],
+    colors: [Color(0xFF0A78E6), Color(0xFF7C5CF0), Color(0xFFD25FE0)],
     stops: [0, 0.55, 1],
   );
 
@@ -60,7 +60,7 @@ const List<Color> timetableBlockPalette = [
   Color(0xFFE4EAFB), // 옅은 파랑
   Color(0xFFFBE6E6), // 옅은 빨강
   Color(0xFFEFEAFB), // 연보라
-  Color(0xFF0A7A52), // 진한 초록
+  Color(0xFF0A66C8), // 진한 파랑
   Color(0xFFE0F1F5), // 청록
   Color(0xFFFDE6F0), // 분홍
 ];
@@ -71,7 +71,7 @@ final Map<Color, Color> _blockTextColors = {
   Color(0xFFE4EAFB): Color(0xFF24408E),
   Color(0xFFFBE6E6): Color(0xFF8A2424),
   Color(0xFFEFEAFB): Color(0xFF4B3594),
-  Color(0xFF0A7A52): Colors.white,
+  Color(0xFF0A66C8): Colors.white,
   Color(0xFFE0F1F5): Color(0xFF0D4F5E),
   Color(0xFFFDE6F0): Color(0xFF8A1F52),
 };
@@ -126,10 +126,10 @@ class AiRecommendColors {
     BoxShadow(color: Color(0x29000000), offset: Offset(0, 1), blurRadius: 3),
   ];
 
-  /// "이 시간표 할래요" 버튼 색(한 가지 초록).
+  /// "이 시간표 할래요" 버튼 색(한 가지 파랑).
   static const LinearGradient confirmGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [AppColors.green, AppColors.green],
+    colors: [AppColors.blue, AppColors.blue],
   );
 }

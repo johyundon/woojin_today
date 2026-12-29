@@ -76,13 +76,13 @@ class RouteSheet extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.greenSoft,
+                    color: AppColors.blueSoft,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '여유 시간 $spare분',
                     style: const TextStyle(
-                      color: AppColors.greenText,
+                      color: AppColors.blueText,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -119,7 +119,7 @@ class RouteSheet extends StatelessWidget {
             child: Container(
               height: 54,
               decoration: BoxDecoration(
-                color: AppColors.green,
+                color: AppColors.blue,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Row(

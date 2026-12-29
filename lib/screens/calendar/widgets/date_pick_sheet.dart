@@ -8,7 +8,7 @@ import 'sheet_buttons.dart';
 import 'sheet_header.dart';
 
 /// 날짜를 고르는 바텀시트. 캘린더 화면과 같은 월간 격자(일요일 시작, 한국어 요일,
-/// 초록 선택 칸)를 쓰고, 위쪽 화살표로 달을 넘긴다. 저장하면 고른 날짜를, 취소하면
+/// 파란 선택 칸)를 쓰고, 위쪽 화살표로 달을 넘긴다. 저장하면 고른 날짜를, 취소하면
 /// null을 반환한다. 일정 수정 화면의 시작/끝 날짜 칸에서 쓴다.
 ///
 /// [firstDate]·[lastDate]를 주면 그 밖의 날은 흐리게 막고, 그 밖의 달로는 넘어가지
@@ -484,7 +484,7 @@ class _DateRangePickSheetState extends State<_DateRangePickSheet> {
           Text(
             summary,
             style: TextStyle(
-              color: end == null ? AppColors.green : AppColors.textSub,
+              color: end == null ? AppColors.blueText : AppColors.textSub,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),

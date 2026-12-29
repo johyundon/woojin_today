@@ -90,7 +90,7 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
                     child: TextField(
                       controller: _searchController,
                       onChanged: (value) => setState(() => _query = value),
-                      cursorColor: AppColors.green,
+                      cursorColor: AppColors.blue,
                       style: const TextStyle(
                         color: CampusMapColors.textPrimary,
                         fontSize: 15,
@@ -126,14 +126,14 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
                     children: [
                       Icon(
                         Icons.my_location_rounded,
-                        color: AppColors.green,
+                        color: AppColors.blue,
                         size: 18,
                       ),
                       SizedBox(width: 8),
                       Text(
                         '내 위치',
                         style: TextStyle(
-                          color: AppColors.greenText,
+                          color: AppColors.blueText,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),

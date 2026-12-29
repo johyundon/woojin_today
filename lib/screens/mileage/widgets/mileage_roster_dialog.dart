@@ -133,7 +133,7 @@ class _MileageRosterDialogState extends State<_MileageRosterDialog> {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: mine
-                                  ? AppColors.green
+                                  ? AppColors.blue
                                   : const Color(0xFFF3F4F6),
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -159,8 +159,8 @@ class _MileageRosterDialogState extends State<_MileageRosterDialog> {
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.green,
-                      side: const BorderSide(color: AppColors.greenSoftLine),
+                      foregroundColor: AppColors.blue,
+                      side: const BorderSide(color: AppColors.blueSoftLine),
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

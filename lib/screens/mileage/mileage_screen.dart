@@ -194,7 +194,7 @@ class _MileageScreenState extends State<MileageScreen> {
             const AppPageBar(title: '마일리지'),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.green,
+                color: AppColors.blue,
                 backgroundColor: Colors.white,
                 onRefresh: () => _load(forceRefresh: true),
                 child: ListView(
@@ -219,7 +219,7 @@ class _MileageScreenState extends State<MileageScreen> {
     if (_loading) {
       return const [
         SizedBox(height: 80),
-        Center(child: CircularProgressIndicator(color: AppColors.green)),
+        Center(child: CircularProgressIndicator(color: AppColors.blue)),
       ];
     }
     if (_needCredentials) {
@@ -264,7 +264,7 @@ class _MileageScreenState extends State<MileageScreen> {
               if (history.isNotEmpty)
                 TextSpan(
                   text: '  ${history.length}건',
-                  style: const TextStyle(color: AppColors.green),
+                  style: const TextStyle(color: AppColors.blueText),
                 ),
             ],
           ),
@@ -345,7 +345,7 @@ class _Message extends StatelessWidget {
             child: FilledButton(
               onPressed: onRetry,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.green,
+                backgroundColor: AppColors.blue,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(

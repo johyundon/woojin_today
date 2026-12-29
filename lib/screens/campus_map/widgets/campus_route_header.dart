@@ -166,7 +166,7 @@ class _EndpointField extends StatelessWidget {
   }
 }
 
-/// 도착 칸 아이콘: 초록 위치 핀.
+/// 도착 칸 아이콘: 파란 위치 핀.
 class RouteDestinationPin extends StatelessWidget {
   const RouteDestinationPin({super.key});
 
@@ -174,13 +174,13 @@ class RouteDestinationPin extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Icon(
       Icons.location_on_rounded,
-      color: AppColors.green,
+      color: AppColors.blue,
       size: 22,
     );
   }
 }
 
-/// 출발 칸 아이콘: 옅은 원 안의 초록 점(예전 출발·도착 카드와 같다).
+/// 출발 칸 아이콘: 옅은 원 안의 파란 점(예전 출발·도착 카드와 같다).
 class RouteOriginDot extends StatelessWidget {
   const RouteOriginDot({super.key});
 
@@ -190,7 +190,7 @@ class RouteOriginDot extends StatelessWidget {
       width: 20,
       height: 20,
       decoration: const BoxDecoration(
-        color: AppColors.greenSoft,
+        color: AppColors.blueSoft,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
@@ -198,7 +198,7 @@ class RouteOriginDot extends StatelessWidget {
         width: 10,
         height: 10,
         decoration: const BoxDecoration(
-          color: AppColors.green,
+          color: AppColors.blue,
           shape: BoxShape.circle,
         ),
       ),

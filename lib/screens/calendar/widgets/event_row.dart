@@ -137,7 +137,7 @@ class EventRow extends StatelessWidget {
                 child: RingingBell(
                   active: event.hasReminder,
                   size: 22,
-                  activeColor: UiColors.green,
+                  activeColor: UiColors.blue,
                   inactiveColor: UiColors.navOff,
                 ),
               ),
@@ -172,7 +172,7 @@ class _NextReminderChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFFE6F4EE),
+        color: const Color(0xFFEAF1FD),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
@@ -181,13 +181,13 @@ class _NextReminderChip extends StatelessWidget {
           const Icon(
             Icons.notifications_rounded,
             size: 11,
-            color: UiColors.green,
+            color: UiColors.blue,
           ),
           const SizedBox(width: 3),
           Text(
             _text,
             style: const TextStyle(
-              color: UiColors.green,
+              color: UiColors.blueText,
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),

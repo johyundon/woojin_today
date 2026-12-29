@@ -133,7 +133,7 @@ class _TopBannerState extends State<_TopBanner>
                         width: 40,
                         height: 40,
                         decoration: const BoxDecoration(
-                          color: AppColors.green,
+                          color: AppColors.blue,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(icon, color: Colors.white, size: 20),

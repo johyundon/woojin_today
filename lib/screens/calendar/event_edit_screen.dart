@@ -39,7 +39,7 @@ class _EventEditScreenState extends State<EventEditScreen> {
     text: widget.event?.location ?? '',
   );
 
-  /// 입력 중인 칸은 흰 바탕 + 초록 테두리로 바꿔 보여준다(v7).
+  /// 입력 중인 칸은 흰 바탕 + 파란 테두리로 바꿔 보여준다(v7).
   final _titleFocus = FocusNode();
   final _locationFocus = FocusNode();
 
@@ -125,7 +125,7 @@ class _EventEditScreenState extends State<EventEditScreen> {
         endDate: _endDate,
         label: original?.label ?? '내 일정',
         title: _titleController.text.trim(),
-        color: original?.color ?? AppColors.green,
+        color: original?.color ?? AppColors.blue,
         startTime: _allDay ? null : _time,
         endTime: null,
         location: location.isEmpty ? null : location,
@@ -144,9 +144,9 @@ class _EventEditScreenState extends State<EventEditScreen> {
       body: Theme(
         data: Theme.of(context).copyWith(
           textSelectionTheme: const TextSelectionThemeData(
-            cursorColor: AppColors.green,
-            selectionColor: AppColors.greenSoftLine,
-            selectionHandleColor: AppColors.green,
+            cursorColor: AppColors.blueText,
+            selectionColor: AppColors.blueSoftLine,
+            selectionHandleColor: AppColors.blueText,
           ),
         ),
         child: SafeArea(
@@ -173,7 +173,7 @@ class _EventEditScreenState extends State<EventEditScreen> {
                                 controller: _titleController,
                                 focusNode: _titleFocus,
                                 onChanged: (_) => setState(() {}),
-                                cursorColor: AppColors.green,
+                                cursorColor: AppColors.blue,
                                 style: _valueStyle,
                                 decoration: _inputDecoration('일정 제목'),
                               ),
@@ -250,7 +250,7 @@ class _EventEditScreenState extends State<EventEditScreen> {
                                       onChanged: (v) =>
                                           setState(() => _allDay = v),
                                       activeThumbColor: Colors.white,
-                                      activeTrackColor: AppColors.green,
+                                      activeTrackColor: AppColors.blue,
                                       inactiveThumbColor: Colors.white,
                                       inactiveTrackColor: AppColors.checkLine,
                                       trackOutlineColor:
@@ -281,7 +281,7 @@ class _EventEditScreenState extends State<EventEditScreen> {
                               child: TextField(
                                 controller: _locationController,
                                 focusNode: _locationFocus,
-                                cursorColor: AppColors.green,
+                                cursorColor: AppColors.blue,
                                 style: _valueStyle,
                                 decoration: _inputDecoration('장소 (선택)'),
                               ),
@@ -398,7 +398,7 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// 글자를 입력하는 칸(높이 58). 평소엔 흰색, 입력 중엔 흰 바탕 + 초록 테두리.
+/// 글자를 입력하는 칸(높이 58). 평소엔 흰색, 입력 중엔 흰 바탕 + 파란 테두리.
 class _InputBox extends StatelessWidget {
   const _InputBox({required this.focused, required this.child, this.icon});
 
@@ -415,14 +415,14 @@ class _InputBox extends StatelessWidget {
         color: focused ? Colors.white : UiColors.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: focused ? AppColors.green : Colors.transparent,
+          color: focused ? AppColors.blue : Colors.transparent,
           width: 2,
         ),
       ),
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 17, color: AppColors.green),
+            Icon(icon, size: 17, color: AppColors.blue),
             const SizedBox(width: 10),
           ],
           Expanded(child: child),
@@ -432,7 +432,7 @@ class _InputBox extends StatelessWidget {
   }
 }
 
-/// 눌러서 고르는 값(날짜/시간) 칸. 흰 바탕에 초록 아이콘과 값.
+/// 눌러서 고르는 값(날짜/시간) 칸. 흰 바탕에 파란 아이콘과 값.
 class _ValueBox extends StatelessWidget {
   const _ValueBox({
     required this.icon,
@@ -459,7 +459,7 @@ class _ValueBox extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 17, color: AppColors.green),
+            Icon(icon, size: 17, color: AppColors.blue),
             const SizedBox(width: 10),
             Expanded(
               // 글자를 키운 휴대폰에서 "12.24 목"의 요일이 잘리지 않게 줄인다.

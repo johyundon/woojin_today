@@ -285,7 +285,7 @@ class _TimetableScreenState extends State<TimetableScreen>
             height: 38,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: UiColors.green,
+              color: UiColors.blue,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Text(

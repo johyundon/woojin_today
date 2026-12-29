@@ -260,7 +260,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
                   ),
                 ),
                 trailing: g == _grade
-                    ? const Icon(Icons.check_rounded, color: AppColors.green)
+                    ? const Icon(Icons.check_rounded, color: AppColors.blue)
                     : null,
                 onTap: () => Navigator.of(sheetContext).pop(g),
               ),
@@ -287,7 +287,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
             const AppPageBar(title: '학과 등수'),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.green,
+                color: AppColors.blue,
                 backgroundColor: Colors.white,
                 onRefresh: () => _load(forceRefresh: true),
                 child: ListView(
@@ -331,7 +331,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
     if (_loading) {
       return const [
         SizedBox(height: 80),
-        Center(child: CircularProgressIndicator(color: AppColors.green)),
+        Center(child: CircularProgressIndicator(color: AppColors.blue)),
       ];
     }
     if (_needCredentials) {
@@ -448,7 +448,7 @@ class _Message extends StatelessWidget {
             child: FilledButton(
               onPressed: onPressed,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.green,
+                backgroundColor: AppColors.blue,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(

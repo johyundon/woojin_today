@@ -25,7 +25,7 @@ class PrivacyNotice extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 1),
-            child: Icon(Icons.lock_rounded, size: 14, color: AppColors.green),
+            child: Icon(Icons.lock_rounded, size: 14, color: AppColors.blue),
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -45,12 +45,12 @@ class PrivacyNotice extends StatelessWidget {
                         // 글 속 위젯은 바깥 글이 이미 키워 주므로 여기서 또 키우지 않는다.
                         textScaler: TextScaler.noScaling,
                         style: TextStyle(
-                          color: AppColors.greenText,
+                          color: AppColors.blueText,
                           fontSize: 12,
                           height: 1.4,
                           fontWeight: FontWeight.w700,
                           decoration: TextDecoration.underline,
-                          decorationColor: AppColors.greenText,
+                          decorationColor: AppColors.blueText,
                         ),
                       ),
                     ),
@@ -186,7 +186,7 @@ class PrivacyDetailsSheet extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.green,
+                      backgroundColor: AppColors.blue,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: const StadiumBorder(),
@@ -231,10 +231,10 @@ class _Section extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: const BoxDecoration(
-              color: AppColors.greenSoft,
+              color: AppColors.blueSoft,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 18, color: AppColors.green),
+            child: Icon(icon, size: 18, color: AppColors.blue),
           ),
           const SizedBox(width: 12),
           Expanded(

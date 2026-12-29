@@ -107,7 +107,7 @@ class IncomingOfferDialog extends StatelessWidget {
                 Expanded(
                   child: _DialogButton(
                     label: '받기',
-                    background: AppColors.green,
+                    background: AppColors.blue,
                     foreground: Colors.white,
                     onTap: () => Navigator.of(context).pop(true),
                   ),

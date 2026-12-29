@@ -132,7 +132,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
                           child: ElevatedButton(
                             onPressed: _load,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.green,
+                              backgroundColor: AppColors.blue,
                               foregroundColor: Colors.white,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
@@ -147,7 +147,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
                         ),
                       ],
                     )
-                  : const CircularProgressIndicator(color: AppColors.green),
+                  : const CircularProgressIndicator(color: AppColors.blue),
             ),
           ],
         ),

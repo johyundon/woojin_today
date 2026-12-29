@@ -48,8 +48,8 @@ List<GpaRankingRow> gpaRankingRows(DepartmentRank data) {
 }
 
 /// "컴퓨터공학전공(3학년) 성적 분포" 카드: 학과 학생들의 평점을 1위부터 전부
-/// 막대로 나열한다. 위쪽 점수 분포 카드처럼 다른 사람은 옅은 초록, 내 평점
-/// 줄은 진한 초록과 "나" 표시로 구분한다. 이름은 받지 않으므로
+/// 막대로 나열한다. 위쪽 점수 분포 카드처럼 다른 사람은 옅은 파랑, 내 평점
+/// 줄은 진한 파랑과 "나" 표시로 구분한다. 이름은 받지 않으므로
 /// 순위와 평점만 보여준다.
 class GpaRankingListCard extends StatelessWidget {
   const GpaRankingListCard({required this.data, super.key});
@@ -99,7 +99,7 @@ class _RankingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = row.isMe ? AppColors.green : AppColors.textSub;
+    final color = row.isMe ? AppColors.blue : AppColors.textSub;
     return SizedBox(
       height: 30,
       child: Row(
@@ -123,7 +123,7 @@ class _RankingRow extends StatelessWidget {
                 child: Container(
                   height: 14,
                   decoration: BoxDecoration(
-                    color: row.isMe ? AppColors.green : _otherBar,
+                    color: row.isMe ? AppColors.blue : _otherBar,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -142,7 +142,7 @@ class _RankingRow extends StatelessWidget {
                       vertical: 1,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.green,
+                      color: AppColors.blue,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: const Text(
@@ -159,7 +159,7 @@ class _RankingRow extends StatelessWidget {
                 Text(
                   row.gpa.toStringAsFixed(2),
                   style: TextStyle(
-                    color: row.isMe ? AppColors.green : AppColors.textStrong,
+                    color: row.isMe ? AppColors.blueText : AppColors.textStrong,
                     fontSize: 14,
                     fontWeight: row.isMe ? FontWeight.w700 : FontWeight.w600,
                   ),

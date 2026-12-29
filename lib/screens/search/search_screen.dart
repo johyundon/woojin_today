@@ -282,7 +282,7 @@ class _SearchScreenState extends State<SearchScreen> {
         autofocus: true,
         textInputAction: TextInputAction.search,
         onChanged: (v) => setState(() => _query = v),
-        cursorColor: AppColors.green,
+        cursorColor: AppColors.blue,
         style: const TextStyle(
           color: AppColors.textStrong,
           fontSize: 16,
@@ -352,7 +352,7 @@ class _EmptyResult extends StatelessWidget {
             ),
             child: const Icon(
               Icons.search_off_rounded,
-              color: AppColors.green,
+              color: AppColors.blue,
               size: 26,
             ),
           ),
@@ -400,7 +400,7 @@ class _NoticeStatus extends StatelessWidget {
               height: 14,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.green,
+                color: AppColors.blue,
               ),
             )
           else

@@ -131,7 +131,7 @@ class WeatherScreen extends StatelessWidget {
                                 : Icons.umbrella_rounded,
                             label: '$rainName 올 확률',
                             value: _percent(rainProbability),
-                            // 비 걱정이 없으면 초록, 높으면(50% 이상) 회색.
+                            // 비 걱정이 없으면 파랑, 높으면(50% 이상) 회색.
                             good:
                                 rainProbability != null &&
                                 rainProbability < _rainyProbability,
@@ -143,7 +143,7 @@ class WeatherScreen extends StatelessWidget {
                             icon: Icons.air_rounded,
                             label: '미세먼지',
                             value: airGrade?.label ?? '-',
-                            // 좋음·보통이면 초록, 나쁨 이상이거나 값이 없으면 회색.
+                            // 좋음·보통이면 파랑, 나쁨 이상이거나 값이 없으면 회색.
                             good:
                                 airGrade == AirGrade.good ||
                                 airGrade == AirGrade.normal,
@@ -475,7 +475,7 @@ class _WeeklyCard extends StatelessWidget {
                 _percent(rain),
                 style: style(
                   rain != null && rain >= _rainyProbability
-                      ? AppColors.green
+                      ? AppColors.blue
                       : AppColors.textSub,
                   FontWeight.w600,
                 ),
@@ -569,7 +569,7 @@ class _HourCell extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        color: highlighted ? AppColors.green : Colors.transparent,
+        color: highlighted ? AppColors.blue : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -613,7 +613,7 @@ class _InfoCard extends StatelessWidget {
   final String label;
   final String value;
 
-  /// 좋은 상태(비 걱정 없음·공기 좋음)면 값을 초록, 아니면 회색으로 쓴다.
+  /// 좋은 상태(비 걱정 없음·공기 좋음)면 값을 파랑, 아니면 회색으로 쓴다.
   final bool good;
 
   @override
@@ -649,7 +649,7 @@ class _InfoCard extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              color: good ? AppColors.green : AppColors.textBody,
+              color: good ? AppColors.blueText : AppColors.textBody,
               fontSize: 22,
               fontWeight: FontWeight.w700,
               height: 1.4,

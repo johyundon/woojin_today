@@ -30,10 +30,10 @@ Future<void> showTimetableNoticeDialog(
               width: 56,
               height: 56,
               decoration: const BoxDecoration(
-                color: AppColors.greenSoft,
+                color: AppColors.blueSoft,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.green),
+              child: Icon(icon, color: AppColors.blue),
             ),
             const SizedBox(height: 14),
             Text(
@@ -65,7 +65,7 @@ Future<void> showTimetableNoticeDialog(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.green,
+                    backgroundColor: AppColors.blue,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

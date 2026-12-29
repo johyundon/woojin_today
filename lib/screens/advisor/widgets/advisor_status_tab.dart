@@ -79,7 +79,7 @@ class AdvisorStatusTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      color: AppColors.green,
+      color: AppColors.blue,
       onRefresh: onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -160,7 +160,7 @@ class AdvisorStatusTab extends StatelessWidget {
             Text(
               '$approved',
               style: const TextStyle(
-                color: AppColors.green,
+                color: AppColors.blueText,
                 fontSize: 44,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -1.2,
@@ -190,7 +190,7 @@ class AdvisorStatusTab extends StatelessWidget {
             value: progress,
             minHeight: 8,
             backgroundColor: _trackBackground,
-            valueColor: const AlwaysStoppedAnimation(AppColors.green),
+            valueColor: const AlwaysStoppedAnimation(AppColors.blue),
           ),
         ),
       ],
@@ -226,7 +226,7 @@ class AdvisorStatusTab extends StatelessWidget {
     bool alignLeft = false,
   }) {
     final color = isTotal
-        ? AppColors.green
+        ? AppColors.blue
         : isHeader
         ? AppColors.textSub
         : AppColors.textStrong;

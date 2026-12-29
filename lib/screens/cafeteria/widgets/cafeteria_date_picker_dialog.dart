@@ -179,7 +179,7 @@ class _CafeteriaDatePickerDialogState
                         Navigator.of(context)
                             .pop(DateTime(_year, _month, _day)),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.green,
+                      backgroundColor: AppColors.blue,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(

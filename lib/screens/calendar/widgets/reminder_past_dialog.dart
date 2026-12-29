@@ -35,13 +35,10 @@ Future<void> showReminderPastDialog(
               width: 56,
               height: 56,
               decoration: const BoxDecoration(
-                color: AppColors.greenSoft,
+                color: AppColors.blueSoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.alarm_off_rounded,
-                color: AppColors.green,
-              ),
+              child: const Icon(Icons.alarm_off_rounded, color: AppColors.blue),
             ),
             const SizedBox(height: 14),
             const Text(
@@ -72,7 +69,7 @@ Future<void> showReminderPastDialog(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.green,
+                    backgroundColor: AppColors.blue,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

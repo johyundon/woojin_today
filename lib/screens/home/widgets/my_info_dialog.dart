@@ -49,13 +49,13 @@ class MyInfoDialog extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.greenSoft,
+                color: AppColors.blueSoft,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Text(
                 '내 정보',
                 style: TextStyle(
-                  color: AppColors.greenText,
+                  color: AppColors.blueText,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -70,7 +70,7 @@ class MyInfoDialog extends StatelessWidget {
                 onTap: () => Navigator.of(context).pop(),
                 pressedScale: 0.96,
                 child: Material(
-                  color: AppColors.green,
+                  color: AppColors.blue,
                   borderRadius: BorderRadius.circular(12),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 15),
@@ -105,7 +105,7 @@ class MyInfoDialog extends StatelessWidget {
               height: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: AppColors.green,
+                color: AppColors.blue,
               ),
             ),
           ),
@@ -129,7 +129,7 @@ class MyInfoDialog extends StatelessWidget {
             height: 56,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: AppColors.green,
+              color: AppColors.blue,
               shape: BoxShape.circle,
             ),
             child: hasName
@@ -244,7 +244,7 @@ class MyInfoDialog extends StatelessWidget {
   }
 }
 
-/// 오류 안내 아래의 복구 버튼(옅은 초록). 텍스트 버튼 대신 눈에 띄게 보여준다.
+/// 오류 안내 아래의 복구 버튼(옅은 파랑). 텍스트 버튼 대신 눈에 띄게 보여준다.
 class _ActionButton extends StatelessWidget {
   const _ActionButton({required this.label, required this.onTap});
 
@@ -259,7 +259,7 @@ class _ActionButton extends StatelessWidget {
         onTap: onTap,
         pressedScale: 0.96,
         child: Material(
-          color: AppColors.greenSoft,
+          color: AppColors.blueSoft,
           borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -267,7 +267,7 @@ class _ActionButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: AppColors.greenText,
+                color: AppColors.blueText,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),

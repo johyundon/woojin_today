@@ -21,18 +21,18 @@ class AdvisorDoneCard extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 14),
-              // 옅은 초록 원 + 초록 테두리 안의 체크.
+              // 옅은 파란 원 + 파란 테두리 안의 체크.
               Container(
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: AppColors.greenSoft,
+                  color: AppColors.blueSoft,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.green, width: 2),
+                  border: Border.all(color: AppColors.blue, width: 2),
                 ),
                 child: const Icon(
                   Icons.check_rounded,
-                  color: AppColors.green,
+                  color: AppColors.blue,
                   size: 27,
                 ),
               ),
