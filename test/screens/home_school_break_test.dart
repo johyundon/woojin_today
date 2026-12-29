@@ -2,7 +2,7 @@
 // 방학에 쉬고 개강하면 다시 예약되는지 확인한다. 기간은 학교 학사일정의
 // "겨울방학"(2026.12.21~2027.02.28)·"겨울 계절학기"(2026.12.21~2027.01.12)를 쓴다.
 
-import 'package:daejin_app/screens/home/widgets/next_class_card.dart';
+import 'package:daejin_app/screens/home/widgets/class_page.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/timetable/services/class_reminder_settings.dart';
 import 'package:daejin_app/services/academic_schedule_service.dart';
@@ -141,11 +141,9 @@ Future<void> _pump(
   await tester.pump(const Duration(seconds: 1));
 }
 
-/// 바로가기의 날씨 아이콘과 헷갈리지 않게 수업 카드 안에서만 찾는다.
-Finder _cardIcon(IconData icon) => find.descendant(
-  of: find.byType(NextClassCard),
-  matching: find.byIcon(icon),
-);
+/// 날짜 옆 날씨 아이콘과 헷갈리지 않게 방학 화면 안에서만 찾는다.
+Finder _cardIcon(IconData icon) =>
+    find.descendant(of: find.byType(NoClassPage), matching: find.byIcon(icon));
 
 void main() {
   setUp(() {
@@ -159,11 +157,11 @@ void main() {
   testWidgets('계절학기를 안 들으면 방학 문구를 보여 주고 2학기 수업은 안 보인다', (tester) async {
     await _pump(tester, wed);
 
-    expect(find.text('겨울방학'), findsOneWidget);
+    expect(find.text('겨울방학'), findsWidgets);
     expect(_cardIcon(Icons.ac_unit_rounded), findsOneWidget);
     expect(find.text('지금은 방학이에요'), findsOneWidget);
     expect(find.text('푹 쉬고 새 학기에 만나요!'), findsOneWidget);
-    expect(find.text('오늘 수업'), findsNothing);
+    expect(find.byType(ClassPage), findsNothing);
     expect(find.textContaining('정규과목'), findsNothing);
     expect(SessionCache.breakCourses, isEmpty);
   });
@@ -172,9 +170,9 @@ void main() {
     final timetable = _Timetable(seasonal: [_course('계절과목', '수10:00-12:00')]);
     await _pump(tester, wed, timetable: timetable);
 
-    expect(find.text('다음 수업'), findsOneWidget);
+    expect(find.text('1시간 뒤에\n수업이 시작돼요'), findsOneWidget);
     expect(find.text('계절학기'), findsOneWidget);
-    expect(find.text('계절과목'), findsOneWidget);
+    expect(find.textContaining('10:00 계절과목'), findsOneWidget);
     expect(find.textContaining('정규과목'), findsNothing);
     expect(timetable.requested, ['202622']);
   });
@@ -199,7 +197,7 @@ void main() {
     await _pump(tester, DateTime(2026, 7, 1, 9), timetable: timetable);
 
     expect(timetable.requested, ['202611']);
-    expect(find.text('여름방학'), findsOneWidget);
+    expect(find.text('여름방학'), findsWidgets);
     expect(_cardIcon(Icons.wb_sunny_rounded), findsOneWidget);
     expect(find.text('지금은 방학이에요'), findsOneWidget);
   });
@@ -214,8 +212,8 @@ void main() {
   testWidgets('학기 중과 수강 신청 기간에는 전처럼 수업을 보여 준다', (tester) async {
     await _pump(tester, DateTime(2026, 11, 18, 9));
 
-    expect(find.text('다음 수업'), findsOneWidget);
-    expect(find.text('정규과목'), findsOneWidget);
+    expect(find.text('1시간 뒤에\n수업이 시작돼요'), findsOneWidget);
+    expect(find.textContaining('10:00 정규과목'), findsOneWidget);
     expect(find.text('계절학기'), findsNothing);
     expect(SessionCache.breakCourses, isNull);
   });
@@ -230,7 +228,7 @@ void main() {
   testWidgets('학사일정을 못 받으면 전처럼 학기 시간표를 보여 준다', (tester) async {
     await _pump(tester, wed, failSchedule: true);
 
-    expect(find.text('정규과목'), findsOneWidget);
+    expect(find.textContaining('10:00 정규과목'), findsOneWidget);
   });
 
   testWidgets('계절학기 시간표를 못 받으면 방학이라고도 2학기 수업이라고도 하지 않는다', (tester) async {

@@ -14,6 +14,7 @@ import '../services/notification_service.dart';
 import '../services/service_factory.dart';
 import '../services/session_cache.dart';
 import '../services/student_info_service.dart';
+import '../services/weather_service.dart';
 import '../utils/current_semester.dart';
 import '../utils/school_break.dart';
 import '../utils/weekday_labels.dart';
@@ -22,24 +23,25 @@ import 'calendar/calendar_screen.dart';
 import 'collection_screen.dart';
 import 'home/home_colors.dart';
 import 'home/home_enums.dart';
-import 'home/widgets/home_shortcuts.dart';
-import 'home/widgets/cafeteria_menu_card.dart';
+import 'home/widgets/class_page.dart';
+import 'home/widgets/day_page.dart';
 import 'home/widgets/home_bottom_nav.dart';
 import 'home/widgets/upcoming_event_card.dart';
 import 'home/widgets/home_top_icon_button.dart';
 import 'home/services/home_banner_items.dart';
-import 'home/widgets/home_notice_banner.dart';
+import 'home/widgets/home_notice_list.dart';
+import 'home/widgets/meal_page.dart';
 import 'home/widgets/my_info_dialog.dart';
-import 'home/widgets/next_class_card.dart';
 import '../theme/ui_colors.dart';
+import '../utils/time_format.dart';
 import '../widgets/app_card.dart';
+import '../widgets/pressable.dart';
 import 'campus_map/campus_map_screen.dart';
 import 'campus_map/models/route_classes.dart';
 import 'campus_map/models/room_building.dart';
 import 'login_screen.dart';
 import 'notice/notice_screen.dart';
 import 'search/app_features.dart';
-import 'search/feature_usage_store.dart';
 import 'search/search_screen.dart';
 import 'terms_detail_screen.dart';
 import 'timetable/models/planned_course.dart';
@@ -47,11 +49,13 @@ import 'timetable/services/class_reminder_planner.dart';
 import 'timetable/services/class_reminder_settings.dart';
 import 'timetable/timetable_screen.dart';
 import 'timetable/widgets/course_remove_dialog.dart';
+import 'weather/weather_page.dart';
+import 'weather/weather_screen.dart';
 
 /// "우진이의 하루" 홈 화면.
 ///
-/// 날짜와 검색·알림 버튼 아래에 수업, 바로가기, 오늘 학식, 다가오는 일정, 공지
-/// 카드를 차례로 둔다.
+/// 오늘 할 일(수업, 점심, 다음 수업, 끝)을 색 화면으로 한 장씩 옆으로 넘겨 보고,
+/// 그 아래에 곧 챙길 일정과 공지를 둔다.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -65,6 +69,7 @@ class HomeScreen extends StatefulWidget {
     this.noticeWatcher,
     this.scheduleService,
     this.notificationService,
+    this.weatherService,
   });
 
   /// 포털 로그인으로 얻은 세션 쿠키 값. 로그인 화면/스플래시 화면에서 로그인
@@ -99,6 +104,9 @@ class HomeScreen extends StatefulWidget {
   final AcademicScheduleServiceBase? scheduleService;
   final NotificationService? notificationService;
 
+  /// 테스트용. 날짜 옆 기온을 읽는 날씨 서비스를 가짜로 바꾼다.
+  final WeatherService? weatherService;
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -109,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// 공지사항 화면에서 아직 보지 않은 새 공지가 있으면 종 아이콘에 점을 띄운다.
   bool _hasNewNotice = false;
 
-  /// 앱을 열 때의 새 공지 확인. 배너는 이게 끝난 뒤 공지를 읽어, 같은 목록을
+  /// 앱을 열 때의 새 공지 확인. 공지 목록은 이게 끝난 뒤 공지를 읽어, 같은 목록을
   /// 학교에 두 번 묻지 않고 방금 저장된 것을 쓴다.
   Future<void>? _firstNoticeCheck;
 
@@ -135,8 +143,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final StudentInfoServiceBase _studentInfoService;
   StudentInfoResponse? _studentInfoData;
 
-  /// 전체 화면 맨 위 내 정보 카드가 보는 값. 전체 화면을 연 뒤에 늦게 받아 와도
-  /// 카드에 바로 나온다.
+  /// 나 화면의 내 정보 줄이 보는 값. 화면을 연 뒤에 늦게 받아 와도
+  /// 바로 나온다.
   final _student = ValueNotifier<StudentInfoResponse?>(null);
   bool _studentInfoLoading = true;
   StudentInfoErrorKind? _studentInfoError;
@@ -161,6 +169,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _firstNoticeCheck = _checkNotices();
     _loadTodayClasses();
     _loadStudentInfo();
+    _loadWeather();
     _scheduleClockTick();
   }
 
@@ -179,6 +188,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _checkNotices();
       _onClockTick();
+      final at = _weatherAt;
+      if (at != null && _now().difference(at) >= WeatherPage.refreshAfter) {
+        _loadWeather();
+      }
+    }
+  }
+
+  /// 날짜 옆에 적는 지금 기온. 못 받으면 날씨 아이콘만 보인다.
+  WeatherResponse? _weather;
+  DateTime? _weatherAt;
+
+  Future<void> _loadWeather() async {
+    _weatherAt = _now();
+    try {
+      final weather = await (widget.weatherService ?? WeatherService())
+          .fetchWeather();
+      if (mounted) setState(() => _weather = weather);
+    } catch (e) {
+      debugPrint('[Home] 날씨 조회 실패: $e');
     }
   }
 
@@ -424,13 +452,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _openCafeteria(DateTime date) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => CafeteriaScreen(initialDate: date)),
-    );
-  }
-
-  // 탭 화면(시간표/전체/일정)으로 가는 경로. 하단 탭 바에서 서로 오갈 때도
+  // 탭 화면(시간표/학식/챙길 것/나)으로 가는 경로. 하단 탭 바에서 서로 오갈 때도
   // 같은 경로를 쓰려고 따로 만들어 둔다.
   Route<void> _timetableRoute() => MaterialPageRoute(
     builder: (_) => TimetableScreen(
@@ -457,6 +479,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     MaterialPageRoute(builder: (_) => CalendarScreen(onTabTap: _goToTab)),
   );
 
+  Route<void> _cafeteriaRoute([DateTime? date]) => MaterialPageRoute(
+    builder: (_) => CafeteriaScreen(
+      initialDate: date,
+      service: widget.cafeteriaMenuService,
+      onTabTap: _goToTab,
+    ),
+  );
+
+  void _openCafeteria([DateTime? date]) {
+    Navigator.of(context).push(_cafeteriaRoute(date));
+  }
+
+  void _openWeather() {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const WeatherPage()));
+  }
+
   void _openTimetable() {
     Navigator.of(context).push(_timetableRoute());
   }
@@ -476,19 +515,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _openCollection() {
     Navigator.of(context).push(_collectionRoute());
-  }
-
-  void _openShortcut(AppFeature feature) {
-    // 공지는 알림 점도 함께 바꿔야 해서 홈의 동작으로 연다.
-    if (feature == AppFeatures.notice) {
-      const FeatureUsageStore().record(feature.label);
-      _openNotice();
-      return;
-    }
-    feature.openAndRecord(
-      context,
-      FeatureLinks(userId2: widget.userId2, onTabTap: _goToTab),
-    );
   }
 
   /// 공지사항 화면이 열리면서 새 공지 표시를 지우므로 점도 바로 끄고, 돌아오면
@@ -519,14 +545,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// "다가오는 일정" 카드를 다시 읽게 할 때 올린다(카드의 key로 쓴다).
-  int _eventCardVersion = 0;
+  /// "곧 챙길 것"의 일정 줄을 다시 읽게 할 때 올린다(그 줄의 key로 쓴다).
+  int _eventRowVersion = 0;
 
-  /// [route]가 닫히면 캘린더에서 추가·수정한 일정이 보이게 카드를 다시 읽는다.
+  /// [route]가 닫히면 캘린더에서 추가·수정한 일정이 보이게 다시 읽는다.
   /// 탭 바로 다른 탭에 가면서 걷어낸 경우도 닫힌 것으로 친다.
   Route<void> _refreshEventCardAfter(Route<void> route) {
     route.popped.then((_) {
-      if (mounted) setState(() => _eventCardVersion++);
+      if (mounted) setState(() => _eventRowVersion++);
     });
     return route;
   }
@@ -535,12 +561,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     Navigator.of(context).push(_calendarRoute());
   }
 
-  /// 위쪽 공지·이벤트 배너 카드. 새 공지 확인이 끝난 뒤 저장된 공지를 쓴다.
+  /// "곧 챙길 것"의 학사일정과 공지. 새 공지 확인이 끝난 뒤 저장된 공지를 쓴다.
   Future<List<HomeBannerItem>> _loadBanner() async {
     await _firstNoticeCheck;
     return loadHomeBannerItems(
       notices: ServiceFactory.notice(),
-      schedule: ServiceFactory.academicSchedule(),
+      schedule: _scheduleService,
       now: _now(),
     );
   }
@@ -581,35 +607,40 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 홈 위에 열린 탭 화면(시간표/전체/일정)의 하단 탭 바를 눌렀을 때. 지금
+  /// 홈 위에 열린 탭 화면(시간표/학식/챙길 것/나)의 하단 탭 바를 눌렀을 때. 지금
   /// 화면을 닫고 홈으로 돌아가는 게 아니라, 누른 탭의 화면으로 바로 바꿔 준다 —
   /// 홈 위의 화면들을 걷어내고 그 탭 화면 하나만 올리므로 뒤로가기는 홈으로 간다.
   /// 홈 탭은 홈으로 돌아간다.
   void _goToTab(int index) {
     switch (index) {
-      case 0:
+      case HomeTab.timetable:
         Navigator.of(context)
             .pushAndRemoveUntil(_timetableRoute(), (route) => route.isFirst);
-      case 1:
+      case HomeTab.me:
         Navigator.of(context)
             .pushAndRemoveUntil(_collectionRoute(), (route) => route.isFirst);
-      case 2:
+      case HomeTab.today:
         Navigator.of(context).popUntil((route) => route.isFirst);
-      case 3:
+      case HomeTab.todo:
         Navigator.of(context)
             .pushAndRemoveUntil(_calendarRoute(), (route) => route.isFirst);
+      case HomeTab.cafeteria:
+        Navigator.of(context)
+            .pushAndRemoveUntil(_cafeteriaRoute(), (route) => route.isFirst);
     }
   }
 
-  /// 하단 탭 바의 탭을 눌렀을 때. 2(홈)는 이미 홈이라 아무것도 하지 않는다.
+  /// 하단 탭 바의 탭을 눌렀을 때. 오늘 탭은 이미 이 화면이라 아무것도 하지 않는다.
   void _onTabTap(int index) {
     switch (index) {
-      case 0:
+      case HomeTab.timetable:
         _openTimetable();
-      case 1:
+      case HomeTab.me:
         _openCollection();
-      case 3:
+      case HomeTab.todo:
         _openCalendar();
+      case HomeTab.cafeteria:
+        _openCafeteria();
     }
   }
 
@@ -645,30 +676,139 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _myInfoDialogRefresh = null;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final now = _now();
+  /// 오늘 하루의 자리들을 시각 순서로 만든다: 수업, 학식, 수업이 끝나는 때.
+  /// 수업이 없거나 시간표를 모르면 그 안내 한 장과 학식만 있다.
+  ({List<DayStop> stops, int current}) _buildDay(DateTime now) {
     final nowMinutes = now.hour * 60 + now.minute;
-    final remaining = _todayClasses
+    final next = _todayClasses
         .where((c) => c.slot.endMinutes > nowMinutes)
-        .toList();
-    final next = remaining.isEmpty ? null : remaining.first;
-    // 걷는 거리: 오늘 바로 앞 수업 강의실 건물 → 다음 수업 강의실 건물.
-    final nextRoom = next == null ? '' : roomForSlot(next);
-    final nextIndex = next == null ? -1 : _todayClasses.indexOf(next);
-    final after = remaining.length > 1 ? remaining[1] : null;
-    final walkDestination = buildingForRoom(nextRoom);
-    final walkOrigin = nextIndex > 0
-        ? buildingForRoom(roomForSlot(_todayClasses[nextIndex - 1]))
-        : null;
+        .firstOrNull;
+    final hasClasses = _todayClasses.isNotEmpty;
+    final lastEnd = _todayClasses.fold(
+      0,
+      (end, c) => c.slot.endMinutes > end ? c.slot.endMinutes : end,
+    );
+    final classStops = [
+      for (final (i, item) in _todayClasses.indexed)
+        (at: item.slot.startMinutes, stop: _classStop(i, next, nowMinutes)),
+    ];
+    final noClass = DayStop(
+      id: 'no-class',
+      time: hasClasses ? formatMinutesAsTime(lastEnd) : '오늘',
+      label: hasClasses
+          ? '수업 끝'
+          : _todayClassesKnown
+          ? '쉬는 날'
+          : '시간표',
+      field: NoClassPage.fieldFor(
+        loaded: _timetableLoaded,
+        known: _todayClassesKnown,
+        hasClassesToday: hasClasses,
+      ),
+      builder: (topInset) => _noClassPage(
+        now,
+        topInset: topInset,
+        allOver: next == null,
+        endMinutes: lastEnd,
+      ),
+    );
+    final meal = MealPage.stopAt(now);
+    final mealStop = DayStop(
+      id: 'meal',
+      time: meal.time,
+      label: meal.label,
+      field: UiColors.lemon,
+      builder: (topInset) => MealPage(
+        now: now,
+        topInset: topInset,
+        onTap: _openCafeteria,
+        service: widget.cafeteriaMenuService,
+      ),
+    );
 
-    final onVacation =
-        _break != null && _todayClassesKnown && _enrolledCourses.isEmpty;
-    final dateLabel =
-        '${now.month}월 ${now.day}일 ${weekdayLabelsMonFirst[now.weekday - 1]}요일';
-    var upcoming = next == null
-        ? nextClassAfterToday(courses: _enrolledCourses, now: now)
-        : null;
+    // 12시를 걸친 수업이 있으면 그 수업이 끝난 뒤가 밥 먹을 때다.
+    var mealAt = meal.minutes;
+    for (final c in _todayClasses) {
+      if (c.slot.startMinutes <= mealAt && mealAt < c.slot.endMinutes) {
+        mealAt = c.slot.endMinutes;
+      }
+    }
+    final entries = [
+      ...classStops,
+      (at: hasClasses ? lastEnd : 0, stop: noClass),
+      (at: mealAt, stop: mealStop),
+    ];
+    // 같은 시각이면 넣은 순서(수업 → 끝 → 학식)를 지킨다.
+    final order = [for (var i = 0; i < entries.length; i++) i]
+      ..sort((a, b) {
+        final byTime = entries[a].at.compareTo(entries[b].at);
+        return byTime != 0 ? byTime : a.compareTo(b);
+      });
+    final stops = [for (final i in order) entries[i].stop];
+
+    // 지금 볼 차례: 다음 수업. 그 전에 밥 먹을 때가 먼저면 학식.
+    var current = noClass;
+    if (next != null) {
+      final nextStop = classStops[_todayClasses.indexOf(next)];
+      final eatFirst =
+          mealAt < nextStop.at &&
+          nowMinutes < nextStop.at &&
+          mealAt < 1080 &&
+          _todayClasses.any((c) => c.slot.endMinutes <= mealAt) &&
+          !_todayClasses.any(
+            (c) =>
+                c.slot.startMinutes > nowMinutes &&
+                c.slot.startMinutes < mealAt,
+          ) &&
+          nextStop.at - nowMinutes > 30;
+      current = eatFirst ? mealStop : nextStop.stop;
+    }
+    return (stops: stops, current: stops.indexOf(current));
+  }
+
+  DayStop _classStop(int index, TodayClass? next, int nowMinutes) {
+    final item = _todayClasses[index];
+    final room = roomForSlot(item);
+    final destination = buildingForRoom(room);
+    // 걷는 거리: 오늘 바로 앞 수업 강의실 건물 → 이 수업 강의실 건물.
+    final before = index > 0 ? _todayClasses[index - 1] : null;
+    final origin = before == null ? null : buildingForRoom(roomForSlot(before));
+    final isNext = item == next;
+    return DayStop(
+      id: '${item.course.courseCode}-${item.slot.startMinutes}',
+      time: formatMinutesAsTime(item.slot.startMinutes),
+      label: item.course.courseName,
+      field: ClassPage.fieldFor(
+        isNext: isNext,
+        isOver: nowMinutes >= item.slot.endMinutes,
+      ),
+      builder: (topInset) => ClassPage(
+        item: item,
+        room: room,
+        nowMinutes: nowMinutes,
+        isNext: isNext,
+        topInset: topInset,
+        seasonal: _break != null,
+        origin: origin,
+        destination: destination,
+        onDirectionsTap: () => _openCampusMap(
+          origin: origin?.name,
+          destination: destination?.name,
+          classes: origin != null && before != null
+              ? RouteClasses(from: before, to: item)
+              : null,
+        ),
+      ),
+    );
+  }
+
+  Widget _noClassPage(
+    DateTime now, {
+    required double topInset,
+    required bool allOver,
+    required int endMinutes,
+  }) {
+    var upcoming = nextClassAfterToday(courses: _enrolledCourses, now: now);
     if (upcoming != null) {
       // 종강 직전이면 그 요일은 이미 방학이라 알려 주지 않는다.
       final daysAhead =
@@ -676,102 +816,176 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final date = DateTime(now.year, now.month, now.day + daysAhead);
       if (schoolBreakOn(_schedule, date)?.kind != _break?.kind) upcoming = null;
     }
-    final upcomingDayLabel = upcoming == null
-        ? ''
-        : Weekday.values.indexOf(upcoming.day) == now.weekday % 7
-        ? '내일'
-        : '${weekdayLabelsMonFirst[Weekday.values.indexOf(upcoming.day)]}요일';
+    final day = upcoming == null ? -1 : Weekday.values.indexOf(upcoming.day);
+    final onVacation =
+        _break != null && _todayClassesKnown && _enrolledCourses.isEmpty;
+    return NoClassPage(
+      topInset: topInset,
+      loaded: _timetableLoaded,
+      known: _todayClassesKnown,
+      hasClassesToday: _todayClasses.isNotEmpty,
+      allOver: allOver,
+      endMinutes: endMinutes,
+      vacation: onVacation ? _break : null,
+      upcoming: upcoming,
+      upcomingDayLabel: day < 0
+          ? ''
+          : day == now.weekday % 7
+          ? '내일'
+          : '${weekdayLabelsMonFirst[day]}요일',
+      onTimetableTap: _openTimetable,
+    );
+  }
 
-    const gap = SizedBox(height: 8);
-    // 밝은 바탕이라 상태 표시줄 글자(시계·배터리)를 어둡게 그린다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: UiColors.background,
-        bottomNavigationBar: HomeBottomNav(selectedIndex: 2, onTap: _onTabTap),
-        body: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
-            child: Column(
+  /// 색 화면 위의 날짜·날씨·검색·알림 줄.
+  Widget _header(DateTime now, Color color) {
+    final weather = _weather;
+    final dateLabel =
+        '${now.month}월 ${now.day}일 ${weekdayLabelsMonFirst[now.weekday - 1]}요일';
+    final style = TextStyle(
+      color: color,
+      fontSize: 16,
+      height: 1.3,
+      letterSpacing: -0.4,
+      fontWeight: FontWeight.w700,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 2, 10, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Row(
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          dateLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tabTitleStyle,
-                        ),
-                      ),
-                      HomeV7IconButton(
-                        icon: HomeV7IconButton.searchIcon,
-                        semanticLabel: '검색',
-                        onTap: _openSearch,
-                      ),
-                      HomeV7IconButton(
-                        icon: HomeV7IconButton.notificationsIcon,
-                        semanticLabel: '알림',
-                        onTap: _openNotice,
-                        dot: _hasNewNotice,
-                      ),
-                    ],
+                // 좁은 화면에서 요일이 잘리지 않게 줄인다.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(dateLabel, style: style),
                   ),
                 ),
-                const SizedBox(height: 6),
-                NextClassCard(
-                  next: next,
-                  nowMinutes: nowMinutes,
-                  timetableLoaded: _timetableLoaded,
-                  timetableKnown: _todayClassesKnown,
-                  hasClassesToday: _todayClasses.isNotEmpty,
-                  vacation: onVacation ? _break : null,
-                  seasonal: _break != null,
-                  after: after,
-                  afterRoom: after == null ? '' : roomForSlot(after),
-                  upcoming: upcoming,
-                  upcomingDayLabel: upcomingDayLabel,
-                  room: nextRoom,
-                  walkOrigin: walkOrigin,
-                  walkDestination: walkDestination,
-                  onDirectionsTap: () => _openCampusMap(
-                    origin: walkOrigin?.name,
-                    destination: walkDestination?.name,
-                    classes: walkOrigin != null && next != null
-                        ? RouteClasses(
-                            from: _todayClasses[nextIndex - 1],
-                            to: next,
-                          )
-                        : null,
+                Semantics(
+                  button: true,
+                  label: '날씨',
+                  child: Pressable(
+                    onTap: _openWeather,
+                    child: Container(
+                      height: 44,
+                      color: Colors.transparent,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            weather == null
+                                ? Icons.wb_cloudy_rounded
+                                : weatherIconFor(weather.currentWeatherCode),
+                            size: 20,
+                            color: color,
+                          ),
+                          if (weather != null) ...[
+                            const SizedBox(width: 5),
+                            Text(
+                              '${weather.currentTemp.round()}도',
+                              style: style,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
-                  onTimetableTap: _openTimetable,
-                ),
-                gap,
-                HomeShortcuts(onOpen: _openShortcut),
-                gap,
-                CafeteriaMenuCard(
-                  now: now,
-                  onTap: _openCafeteria,
-                  service: widget.cafeteriaMenuService,
-                ),
-                gap,
-                // 캘린더에서 돌아오면 다시 읽는다.
-                UpcomingEventCard(
-                  key: ValueKey(_eventCardVersion),
-                  now: now,
-                  onTap: _openCalendar,
-                ),
-                HomeNoticeBanner(
-                  load: _loadBanner,
-                  onOpenCalendar: _openCalendar,
-                  now: _now,
-                  padding: const EdgeInsets.only(top: 8),
                 ),
               ],
             ),
+          ),
+          HomeV7IconButton(
+            icon: HomeV7IconButton.searchIcon,
+            semanticLabel: '검색',
+            color: color,
+            onTap: _openSearch,
+          ),
+          HomeV7IconButton(
+            icon: HomeV7IconButton.notificationsIcon,
+            semanticLabel: '알림',
+            color: color,
+            onTap: _openNotice,
+            dot: _hasNewNotice,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 일정 줄이 보여 주는 학사일정 제목. 바로 아래 목록에서는 뺀다.
+  String? _shownEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = _now();
+    final (:stops, :current) = _buildDay(now);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: UiColors.page,
+        bottomNavigationBar: HomeBottomNav(
+          selectedIndex: HomeTab.today,
+          onTap: _onTabTap,
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DayPager(
+                stops: stops,
+                current: current,
+                header: (color) => _header(now, color),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text('곧 챙길 것', style: cardTitleStyle),
+                        ),
+                        Pressable(
+                          onTap: _openCalendar,
+                          child: Container(
+                            height: 44,
+                            alignment: Alignment.center,
+                            color: Colors.transparent,
+                            child: const Text(
+                              '모두 보기',
+                              style: TextStyle(
+                                color: UiColors.blueText,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    // 챙길 것 화면에서 돌아오면 다시 읽는다.
+                    UpcomingEventCard(
+                      key: ValueKey(_eventRowVersion),
+                      now: now,
+                      onTap: _openCalendar,
+                      schedule: _scheduleService,
+                      onShown: (title) => setState(() => _shownEvent = title),
+                    ),
+                    HomeNoticeList(
+                      load: _loadBanner,
+                      onOpenCalendar: _openCalendar,
+                      now: _now,
+                      hiddenEvent: _shownEvent,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

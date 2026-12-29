@@ -384,8 +384,8 @@ class _TimetableScreenState extends State<TimetableScreen>
       height: 44,
       margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFFFF),
-        borderRadius: BorderRadius.circular(14),
+        color: UiColors.chip,
+        borderRadius: BorderRadius.circular(22),
       ),
       // 판 한가운데(가로·세로 모두)에 놓는다(사용자 요청, 2026-11-16). 글자들은
       // 한 덩어리 글(Text.rich)로 묶어 아랫선이 맞게 한다.
@@ -802,11 +802,11 @@ class _TimetableScreenState extends State<TimetableScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: UiColors.background,
+        backgroundColor: UiColors.page,
         extendBody: true,
         bottomNavigationBar: _addPanelShown
             ? null
-            : HomeBottomNav(selectedIndex: 0, onTap: _onTabTap),
+            : HomeBottomNav(selectedIndex: HomeTab.timetable, onTap: _onTabTap),
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -944,16 +944,11 @@ class _TimetableScreenState extends State<TimetableScreen>
                           ],
                         ),
                         if (_useFigmaTopBar && !_editMode)
-                          // 격자와 학점 줄을 흰 판 하나에 담고, 하단 탭 바
-                          // 위에서 끝낸다.
+                          // 격자와 학점 줄을 하단 탭 바 위에서 끝낸다.
                           Expanded(
                             child: Container(
                               width: double.infinity,
                               margin: EdgeInsets.fromLTRB(8, 0, 8, navReserve),
-                              decoration: BoxDecoration(
-                                color: UiColors.card,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
                               // 편집 화면에서 돌아온 첫 프레임엔 높이 실측이 한 박자
                               // 늦어 내용이 잠깐 넘칠 수 있어, 넘침 경고 대신 잘라 보인다.
                               child: SingleChildScrollView(
@@ -988,7 +983,7 @@ class _TimetableScreenState extends State<TimetableScreen>
                             ),
                           )
                         else ...[
-                          // 편집 화면에서도 그리드를 흰 카드에 담는다.
+                          // 편집 화면의 그리드.
                           Padding(
                             key: _gridWrapperKey,
                             padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -999,10 +994,7 @@ class _TimetableScreenState extends State<TimetableScreen>
                                 10,
                                 10,
                               ),
-                              decoration: BoxDecoration(
-                                color: UiColors.card,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
+                              color: UiColors.page,
                               child: _gridWithEmptyPrompt(
                                 now,
                                 displayedGridHeight,
@@ -1161,22 +1153,25 @@ class _TimetableScreenState extends State<TimetableScreen>
     }
 
     if (_catalogError != null) {
+      // 작은 폰에서 글자를 키우면 자리가 모자라 스크롤되게 한다.
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _catalogError!,
-              style: const TextStyle(color: TimetableColors.textSecondary),
-            ),
-            const SizedBox(height: 8),
-            Pressable.effect(
-              child: TextButton(
-                onPressed: () => _loadCatalog(forceRefresh: true),
-                child: const Text('다시 시도'),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _catalogError!,
+                style: const TextStyle(color: TimetableColors.textSecondary),
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              Pressable.effect(
+                child: TextButton(
+                  onPressed: () => _loadCatalog(forceRefresh: true),
+                  child: const Text('다시 시도'),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

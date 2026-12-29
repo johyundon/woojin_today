@@ -41,7 +41,7 @@ const _sunIcon = Color(0xFFF2A81D); // 맑음 아이콘 rgb(242, 168, 29)
   if (code >= 95 && code <= 99) {
     return (icon: Icons.thunderstorm_rounded, color: _rainIcon);
   }
-  return (icon: _iconFor(code), color: _cloudIcon);
+  return (icon: weatherIconFor(code), color: _cloudIcon);
 }
 
 /// 눈 예보 코드인지(71~77 눈, 85·86 소낙눈).
@@ -52,7 +52,7 @@ bool _isSnow(int code) =>
 bool _isRain(int code) => code >= 51 && !_isSnow(code);
 
 /// 날씨 코드에 맞는 아이콘(기존 [weatherDisplay] 구분을 둥근 아이콘으로).
-IconData _iconFor(int code) {
+IconData weatherIconFor(int code) {
   if (code == 0 || code == 1) return Icons.wb_sunny_rounded;
   if (code == 45 || code == 48) return Icons.foggy;
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
@@ -89,6 +89,8 @@ class WeatherScreen extends StatelessWidget {
     final rainName = _rainName(current);
     final airGrade = airQuality?.grade;
     return AppScaffold(
+      field: UiColors.sky,
+      fieldHeight: 250,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -116,7 +118,7 @@ class WeatherScreen extends StatelessWidget {
                   const SizedBox(height: 11),
                   _HourlyStrip(
                     nowTemp: weather.currentTemp,
-                    nowIcon: _iconFor(weather.currentWeatherCode),
+                    nowIcon: weatherIconFor(weather.currentWeatherCode),
                     slots: slots,
                   ),
                   const SizedBox(height: 13),

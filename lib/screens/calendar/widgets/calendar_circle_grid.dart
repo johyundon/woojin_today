@@ -6,10 +6,10 @@ import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 import '../models/calendar_event.dart';
 
-/// "일정" 화면의 월간 달력. 일정이 있는 날은 날짜 아래에 일정 색 점을 찍고,
-/// 일정 이름은 달력 아래 목록에서 보여준다.
+/// "챙길 것" 화면의 월간 달력. 일정이 시작하는 날은 그 일정 색으로 칠하고, 이어지는
+/// 날과 겹친 일정은 날짜 아래에 점으로 찍는다. 일정 이름은 아래 목록에서 보여준다.
 ///
-/// 오늘은 파란 동그라미이고, 고른 날([selectedDay])에는 테두리를 두른다.
+/// 오늘은 검은 칸이고, 고른 날([selectedDay])에는 테두리를 두른다.
 class CalendarCircleGrid extends StatelessWidget {
   const CalendarCircleGrid({
     required this.focusedMonth,
@@ -72,7 +72,7 @@ class CalendarCircleGrid extends StatelessWidget {
                   style: TextStyle(
                     color: i == 0 ? UiColors.sunday : UiColors.sub,
                     fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -103,7 +103,7 @@ class CalendarCircleGrid extends StatelessWidget {
     int daysInMonth, {
     required bool isSunday,
   }) {
-    final circle = 34 + extraTextHeight(context, 20);
+    final circle = 38 + extraTextHeight(context, 20);
     final height = circle + 16;
     if (day < 1 || day > daysInMonth) return SizedBox(height: height);
 
@@ -114,14 +114,23 @@ class CalendarCircleGrid extends StatelessWidget {
     final dots = {
       for (final event in events)
         if (_isOn(event, date)) event.color,
-    }.take(_maxDots);
+    }.take(_maxDots).toList();
+    // 이 날 시작하는 일정이 있으면 그 색으로 칸을 칠한다. 칠한 색은 점에서 뺀다.
+    final fill = isToday
+        ? UiColors.ink
+        : events
+              .where((e) => DateUtils.isSameDay(e.startDate, date))
+              .firstOrNull
+              ?.color;
+    if (!isToday) dots.remove(fill);
+    final hasEvent = dots.isNotEmpty || (fill != null && !isToday);
     return Semantics(
       button: true,
       selected: selected,
       label: [
         '${date.month}월 $day일',
         if (isToday) '오늘',
-        if (dots.isNotEmpty) '일정 있음',
+        if (hasEvent) '일정 있음',
       ].join(', '),
       excludeSemantics: true,
       child: Pressable(
@@ -129,7 +138,7 @@ class CalendarCircleGrid extends StatelessWidget {
         pressedScale: 0.9,
         child: Container(
           height: height,
-          // 동그라미 밖을 눌러도 되도록 칸 전체에 투명 바탕을 깐다.
+          // 칠한 칸 밖을 눌러도 되도록 칸 전체에 투명 바탕을 깐다.
           color: Colors.transparent,
           child: Column(
             children: [
@@ -137,25 +146,31 @@ class CalendarCircleGrid extends StatelessWidget {
               Container(
                 width: circle,
                 height: circle,
+                margin: const EdgeInsets.symmetric(horizontal: 1.5),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isToday ? UiColors.blue : Colors.transparent,
-                  shape: BoxShape.circle,
-                  border: selected && !isToday
-                      ? Border.all(color: UiColors.blue, width: 1.5)
+                  color: fill,
+                  borderRadius: BorderRadius.circular(circle * 0.38),
+                  border: selected
+                      ? Border.all(
+                          color: isToday ? UiColors.blue : UiColors.ink,
+                          width: 2.5,
+                        )
                       : null,
                 ),
                 child: Text(
                   '$day',
                   style: TextStyle(
-                    color: isToday
-                        ? Colors.white
+                    color: fill != null
+                        ? onEventColor(fill)
                         : isSunday
                         ? UiColors.sunday
                         : UiColors.ink,
                     fontSize: 15.5,
                     height: 1.2,
-                    fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: fill != null
+                        ? FontWeight.w800
+                        : FontWeight.w600,
                   ),
                 ),
               ),
@@ -181,4 +196,12 @@ class CalendarCircleGrid extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 일정 색 [background] 위에서 더 잘 읽히는 글자색(검정 또는 흰색).
+Color onEventColor(Color background) {
+  final l = background.computeLuminance();
+  // 명암비 (밝은 쪽 + 0.05) / (어두운 쪽 + 0.05)를 서로 견준다.
+  final onInk = (l + 0.05) / (UiColors.ink.computeLuminance() + 0.05);
+  return onInk > 1.05 / (l + 0.05) ? UiColors.ink : Colors.white;
 }

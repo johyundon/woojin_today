@@ -54,7 +54,7 @@ class CourseBlock extends StatelessWidget {
       margin: const EdgeInsets.all(_margin),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(13),
       ),
       child: Stack(
         children: [

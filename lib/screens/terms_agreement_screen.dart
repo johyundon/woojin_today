@@ -78,6 +78,8 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return AppScaffold(
+      field: UiColors.sky,
+      fieldHeight: 262,
       body: SafeArea(
         bottom: false,
         child: Column(

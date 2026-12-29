@@ -62,6 +62,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      field: UiColors.sky,
+      fieldHeight: MediaQuery.sizeOf(context).height * 0.76,
       body: SafeArea(
         child: Column(
           children: [

@@ -4,7 +4,7 @@ import '../../../services/academic_schedule_service.dart';
 import '../../../services/notice_service.dart';
 import '../../notice/models/notice_item.dart';
 
-/// 홈·모아보기 위쪽 배너 한 장. 공지([notice]) 또는 학사일정([event]) 중 하나.
+/// 오늘 화면 "곧 챙길 것" 한 줄. 공지([notice]) 또는 학사일정([event]) 중 하나.
 class HomeBannerItem {
   const HomeBannerItem.notice(NoticeItem this.notice) : event = null;
   const HomeBannerItem.event(AcademicScheduleItem this.event) : notice = null;
@@ -13,16 +13,40 @@ class HomeBannerItem {
   final AcademicScheduleItem? event;
 }
 
-/// 배너에 보여줄 공지는 최근 것부터 이만큼.
+/// 보여줄 공지는 최근 것부터 이만큼.
 const int _maxNotices = 3;
 
 /// 앞으로 이 기간 안에 시작하는(또는 진행 중인) 학사일정을 보여준다.
 const Duration _eventWindow = Duration(days: 14);
 
-/// 배너에 보여줄 학사일정은 가까운 것부터 이만큼.
+/// 보여줄 학사일정은 가까운 것부터 이만큼.
 const int _maxEvents = 2;
 
-/// 배너 카드들을 모은다. 공지는 로그인 없이 볼 수 있는 게시판(학사·마일리지장학)의
+/// 로그인 없이 볼 수 있는 게시판(학사·마일리지장학)의 공지를 최근 것부터 모은다.
+/// 못 받은 게시판은 건너뛰고, 하나도 못 받았으면 그 오류를 던진다([orThrow]일 때).
+Future<List<NoticeItem>> loadRecentNotices(
+  NoticeServiceBase notices, {
+  bool orThrow = false,
+}) async {
+  final items = <NoticeItem>[];
+  Object? error;
+  // 새 공지 확인([NoticeWatcher.check])과 같은 게시판을 읽어야 저장분을 같이 쓴다.
+  for (final board in NoticeBoard.values) {
+    if (board.requiresLogin || !board.listed) continue;
+    try {
+      items.addAll(await notices.fetchNotices(board));
+    } catch (e) {
+      debugPrint('[HomeBanner] ${board.name} 공지 읽기 실패: $e');
+      error = e;
+    }
+  }
+  if (orThrow && items.isEmpty && error != null) throw error;
+  // 날짜는 "2026.11.06" 형식이라 글자 순서가 곧 날짜 순서다.
+  items.sort((a, b) => b.date.compareTo(a.date));
+  return items;
+}
+
+/// "곧 챙길 것"에 보여줄 줄들을 모은다. 공지는 로그인 없이 볼 수 있는 게시판(학사·마일리지장학)의
 /// 최근 글, 학사일정은 오늘부터 2주 안의 일정이다.
 ///
 /// 두 서비스 모두 받은 목록을 기기에 저장해 두고(공지 1시간, 학사일정 하루)
@@ -33,18 +57,7 @@ Future<List<HomeBannerItem>> loadHomeBannerItems({
   required AcademicScheduleServiceBase schedule,
   required DateTime now,
 }) async {
-  final noticeItems = <NoticeItem>[];
-  // 새 공지 확인([NoticeWatcher.check])과 같은 게시판을 읽어야 저장분을 같이 쓴다.
-  for (final board in NoticeBoard.values) {
-    if (board.requiresLogin || !board.listed) continue;
-    try {
-      noticeItems.addAll(await notices.fetchNotices(board));
-    } catch (e) {
-      debugPrint('[HomeBanner] ${board.name} 공지 읽기 실패: $e');
-    }
-  }
-  // 날짜는 "2026.11.06" 형식이라 글자 순서가 곧 날짜 순서다.
-  noticeItems.sort((a, b) => b.date.compareTo(a.date));
+  final noticeItems = await loadRecentNotices(notices);
 
   final today = DateTime(now.year, now.month, now.day);
   final until = today.add(_eventWindow);

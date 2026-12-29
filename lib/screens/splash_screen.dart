@@ -173,6 +173,8 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return AppScaffold(
+      field: UiColors.sky,
+      fieldHeight: MediaQuery.sizeOf(context).height,
       body: Stack(
         children: [
           Center(

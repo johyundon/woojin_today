@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../utils/text_scale.dart';
 import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
@@ -33,7 +34,6 @@ class GraduationCreditScreen extends StatefulWidget {
   /// 교필·교선 등)의 학점·기준·과목을 묶음별로 더한다. 복수전공은 기준도 과목도
   /// 없으면(복수전공을 안 하는 학생) 뺀다. 어느 묶음에도 없는 구분(예: 일선)은
   /// 칩으로 보여주지 않는다(총 이수학점에는 들어 있다).
-  @visibleForTesting
   static List<GraduationCreditCategory> groupCategories(
     List<GraduationCreditCategory> categories,
   ) {
@@ -171,6 +171,8 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
     final selected = _selected;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return AppScaffold(
+      field: UiColors.lilac,
+      fieldHeight: 180,
       body: Stack(
         children: [
           SafeArea(

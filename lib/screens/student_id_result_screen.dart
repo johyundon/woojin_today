@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/app_card.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/ui_colors.dart';
 import 'student_id_header.dart';
 
 /// 학번 찾기 결과 화면 (v7 디자인 08).
@@ -21,6 +22,8 @@ class StudentIdResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return AppScaffold(
+      field: UiColors.sky,
+      fieldHeight: 200,
       body: SafeArea(
         bottom: false,
         child: Column(

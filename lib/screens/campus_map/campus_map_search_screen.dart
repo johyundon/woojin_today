@@ -165,6 +165,8 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      field: UiColors.aqua,
+      fieldHeight: 78,
       body: SafeArea(
         bottom: false,
         child: Column(

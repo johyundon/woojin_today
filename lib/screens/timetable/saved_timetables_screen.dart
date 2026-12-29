@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'models/saved_timetable.dart';
 import 'services/saved_timetable_storage.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/app_card.dart';
 
@@ -103,6 +104,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      field: UiColors.aqua,
       body: SafeArea(
         bottom: false,
         child: Column(

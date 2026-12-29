@@ -7,6 +7,7 @@ import '../../services/service_factory.dart';
 import '../../services/session_cache.dart';
 import '../../services/student_info_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/top_banner.dart';
 import 'widgets/advisor_apply_tab.dart';
@@ -197,6 +198,7 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      field: UiColors.pink,
       body: SafeArea(
         bottom: false,
         child: Column(

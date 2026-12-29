@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../services/air_quality_service.dart';
 import '../../services/weather_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/app_card.dart';
 import 'weather_screen.dart';
@@ -104,6 +105,7 @@ class _WeatherPageState extends State<WeatherPage> with WidgetsBindingObserver {
       );
     }
     return AppScaffold(
+      field: UiColors.sky,
       body: SafeArea(
         child: Stack(
           children: [

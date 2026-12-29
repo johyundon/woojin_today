@@ -97,6 +97,8 @@ class _AiRecommendWizardScreenState extends State<AiRecommendWizardScreen> {
       _ExtraOptionStep(answers: _answers, onSubmit: _submit, onBack: _goBack),
     ];
     return AppScaffold(
+      field: UiColors.aqua,
+      fieldHeight: 240,
       body: SafeArea(
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),

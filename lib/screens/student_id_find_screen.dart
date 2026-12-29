@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../services/service_factory.dart';
 import '../services/student_id_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/ui_colors.dart';
 import '../utils/text_scale.dart';
 import '../widgets/pressable.dart';
 import 'student_id_header.dart';
@@ -250,6 +251,8 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return AppScaffold(
+      field: UiColors.sky,
+      fieldHeight: 200,
       body: SafeArea(
         bottom: false,
         child: GestureDetector(

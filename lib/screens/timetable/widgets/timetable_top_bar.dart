@@ -47,7 +47,7 @@ class TimetableTopBar extends StatelessWidget {
     final onTodayOnly = onTodayOnlyChanged;
     final message = this.message;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+      padding: const EdgeInsets.fromLTRB(22, 4, 10, 4),
       child: Column(
         children: [
           Row(
@@ -115,10 +115,10 @@ class TimetableTopBar extends StatelessWidget {
                 key: semesterKey,
                 onTap: onSemesterTap,
                 child: Container(
-                  padding: const EdgeInsets.fromLTRB(12, 7, 8, 7),
+                  padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFFFFF),
-                    borderRadius: BorderRadius.circular(10),
+                    color: UiColors.chip,
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -178,8 +178,8 @@ class _WeekTodaySwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFFE6E8EC),
-        borderRadius: BorderRadius.circular(12),
+        color: UiColors.chip,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -197,18 +197,18 @@ class _WeekTodaySwitch extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     color: value == todayOnly
-                        ? Colors.white
+                        ? UiColors.ink
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(17),
                   ),
                   child: Text(
                     label,
                     style: TextStyle(
-                      color: value == todayOnly ? UiColors.ink : UiColors.sub,
+                      color: value == todayOnly ? Colors.white : UiColors.sub,
                       fontSize: 13.5,
                       fontWeight: value == todayOnly
-                          ? FontWeight.w600
-                          : FontWeight.w500,
+                          ? FontWeight.w700
+                          : FontWeight.w600,
                     ),
                   ),
                 ),

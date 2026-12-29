@@ -251,6 +251,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   Widget build(BuildContext context) {
     final course = widget.course;
     return AppScaffold(
+      field: UiColors.aqua,
+      fieldHeight: 160,
       body: SafeArea(
         bottom: false,
         child: Column(

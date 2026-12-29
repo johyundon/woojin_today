@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../theme/ui_colors.dart';
 
 /// 시간표 화면들("우진이의 하루" v7)의 색상 팔레트.
 ///
@@ -52,28 +53,31 @@ class TimetableColors {
   static const Color headerButtonText = Color(0xFF3F4558);
 }
 
-/// 강의 블록 색상 팔레트. 흰 카드 위에서 서로 헷갈리지 않게 색을 넓게 벌려
-/// 골랐다. 글자색은 [_blockTextColors]에 있다.
+/// 강의 블록 색상 팔레트. 흰 바탕에서 서로 헷갈리지 않게 색을 넓게 벌려 골랐다.
+/// 글자색은 [_blockTextColors]에 있다.
 const List<Color> timetableBlockPalette = [
-  Color(0xFFE3F1EB), // 옅은 초록
-  Color(0xFFFFF0D9), // 살구
-  Color(0xFFE4EAFB), // 옅은 파랑
-  Color(0xFFFBE6E6), // 옅은 빨강
-  Color(0xFFEFEAFB), // 연보라
-  Color(0xFF0A66C8), // 진한 파랑
-  Color(0xFFE0F1F5), // 청록
-  Color(0xFFFDE6F0), // 분홍
+  Color(0xFFCDF1F5), // 하늘
+  Color(0xFFFFEFB3), // 노랑
+  Color(0xFFC6B5FF), // 보라
+  Color(0xFFFFDCD3), // 살구
+  Color(0xFF1E6FF2), // 파랑
+  Color(0xFFFFD9E8), // 분홍
+  Color(0xFFD3E6FF), // 옅은 파랑
+  Color(0xFFFFB454), // 귤
 ];
 
 final Map<Color, Color> _blockTextColors = {
-  Color(0xFFE3F1EB): Color(0xFF0B4F37),
-  Color(0xFFFFF0D9): Color(0xFF6B4100),
-  Color(0xFFE4EAFB): Color(0xFF24408E),
-  Color(0xFFFBE6E6): Color(0xFF8A2424),
-  Color(0xFFEFEAFB): Color(0xFF4B3594),
-  Color(0xFF0A66C8): Colors.white,
-  Color(0xFFE0F1F5): Color(0xFF0D4F5E),
-  Color(0xFFFDE6F0): Color(0xFF8A1F52),
+  for (final field in [
+    UiColors.aqua,
+    UiColors.butter,
+    UiColors.lilac,
+    UiColors.peach,
+    UiColors.fieldBlue,
+    UiColors.pink,
+    UiColors.sky,
+  ])
+    field.color: field.text,
+  const Color(0xFFFFB454): const Color(0xFF4A2A00),
 };
 
 /// 한 시간표 안의 과목마다 색을 정한다. 같은 과목은 되도록 늘 같은 색이 되게 키

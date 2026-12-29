@@ -1,10 +1,10 @@
-// 홈·모아보기 위쪽 공지·이벤트 배너: 어떤 카드를 모으는지, 화면에 어떻게
-// 보이고 넘어가는지, 누르면 어디로 가는지 확인한다.
+// 오늘 화면 "곧 챙길 것"의 학사일정·공지: 무엇을 모으는지, 어떻게 보이는지,
+// 누르면 어디로 가는지 확인한다.
 
 import 'dart:typed_data';
 
 import 'package:daejin_app/screens/home/services/home_banner_items.dart';
-import 'package:daejin_app/screens/home/widgets/home_notice_banner.dart';
+import 'package:daejin_app/screens/home/widgets/home_notice_list.dart';
 import 'package:daejin_app/screens/notice/models/notice_item.dart';
 import 'package:daejin_app/screens/notice/notice_detail_screen.dart';
 import 'package:daejin_app/services/academic_schedule_service.dart';
@@ -151,22 +151,23 @@ void main() {
     });
   });
 
-  group('HomeNoticeBanner', () {
+  group('HomeNoticeList', () {
     Future<void> pump(
       WidgetTester tester,
       List<HomeBannerItem> items, {
       VoidCallback? onOpenCalendar,
+      String? hiddenEvent,
     }) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: Column(
               children: [
-                HomeNoticeBanner(
+                HomeNoticeList(
                   load: () async => items,
                   onOpenCalendar: onOpenCalendar,
                   now: () => DateTime(2026, 11, 7),
-                  padding: const EdgeInsets.all(18),
+                  hiddenEvent: hiddenEvent,
                 ),
                 const Text('아래 내용'),
               ],
@@ -179,7 +180,6 @@ void main() {
 
     testWidgets('보여줄 것이 없으면 칸 자체를 숨긴다', (tester) async {
       await pump(tester, const []);
-      expect(find.byType(PageView), findsNothing);
       expect(
         tester.getTopLeft(find.text('아래 내용')).dy,
         lessThan(10),
@@ -187,33 +187,27 @@ void main() {
       );
     });
 
-    testWidgets('공지와 학사일정을 보여주고 4초마다 다음 카드로 넘긴다', (tester) async {
+    testWidgets('학사일정과 공지를 한 줄씩 모두 보여준다', (tester) async {
       await pump(tester, [
         HomeBannerItem.notice(_notice('수강 정정 안내', '2026.11.06', isNew: true)),
         HomeBannerItem.event(_event('기말고사', DateTime(2026, 11, 10))),
       ]);
 
       expect(find.text('수강 정정 안내'), findsOneWidget);
-      expect(find.text('학사 공지 · 11.06'), findsOneWidget);
-      expect(
-        tester
-            .getSize(
-              find
-                  .ancestor(
-                    of: find.byType(PageView),
-                    matching: find.byType(Container),
-                  )
-                  .first,
-            )
-            .height,
-        68,
-      );
-
-      await tester.pump(HomeNoticeBanner.autoSlide);
-      await tester.pumpAndSettle();
+      expect(find.text('학사 공지, 11월 6일'), findsOneWidget);
       expect(find.text('기말고사'), findsOneWidget);
-      expect(find.text('D-3 · 학사일정'), findsOneWidget);
+      expect(find.text('D-3'), findsOneWidget);
+      expect(find.text('학사일정'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('바로 위에서 보여 준 일정은 또 보여주지 않는다', (tester) async {
+      await pump(tester, [
+        HomeBannerItem.event(_event('기말고사', DateTime(2026, 11, 10))),
+        HomeBannerItem.event(_event('성적 확인', DateTime(2026, 11, 12))),
+      ], hiddenEvent: '기말고사');
+      expect(find.text('기말고사'), findsNothing);
+      expect(find.text('성적 확인'), findsOneWidget);
     });
 
     testWidgets('켜 둔 채 날짜가 바뀌면 끝난 일정을 빼려고 한 번 다시 불러온다', (tester) async {
@@ -223,7 +217,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: HomeNoticeBanner(
+              body: HomeNoticeList(
                 now: () => now,
                 load: () async {
                   loads++;
@@ -265,8 +259,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(calendarOpened, 1);
 
-      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1500);
-      await tester.pumpAndSettle();
       await tester.tap(find.text('수강 정정 안내'));
       await tester.pumpAndSettle();
       expect(find.byType(NoticeDetailScreen), findsOneWidget);

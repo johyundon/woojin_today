@@ -5,10 +5,12 @@ import '../../../theme/ui_colors.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/app_card.dart';
+import '../../../widgets/field_row.dart';
 import '../models/calendar_event.dart';
+import 'calendar_circle_grid.dart';
 import 'ringing_bell.dart';
 
-/// 일정 한 줄: 제목과 날짜(장소가 있으면 장소), 남은 날("D-2"), 알림 종. 줄을
+/// 일정 한 줄: 일정 색 위의 날짜, 제목과 날짜(장소가 있으면 장소), 남은 날("D-2"), 알림 종. 줄을
 /// 누르면 상세 팝업이 열리고, 종을 누르면 알림 설정 창이 열린다(일정 화면이 처리).
 /// 바탕 카드는 쓰는 쪽에서 깐다.
 class EventRow extends StatelessWidget {
@@ -74,9 +76,15 @@ class EventRow extends StatelessWidget {
       child: Container(
         // 빈 곳도 눌리게 투명 바탕을 깐다.
         color: Colors.transparent,
-        padding: const EdgeInsets.fromLTRB(18, 12, 6, 12),
+        padding: const EdgeInsets.symmetric(vertical: 11),
         child: Row(
           children: [
+            FieldBubble.date(
+              field: UiField(event.color, onEventColor(event.color)),
+              day: event.startDate.day,
+              weekday: weekdayLabelsMonFirst[event.startDate.weekday - 1],
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,27 +96,11 @@ class EventRow extends StatelessWidget {
                     style: rowTitleStyle,
                   ),
                   const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      // 달력에서 고른 일정 색.
-                      Container(
-                        width: 7,
-                        height: 7,
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: BoxDecoration(
-                          color: event.color,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      Flexible(
-                        child: Text(
-                          _subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: rowSubStyle,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    _subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: rowSubStyle,
                   ),
                   if (upcoming.isNotEmpty) ...[
                     const SizedBox(height: 4),
@@ -120,7 +112,7 @@ class EventRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             DdayTag(label: _dday, due: highlight),
             Pressable(
               onTap: () => onReminderToggled(!event.hasReminder),
@@ -175,24 +167,28 @@ class _NextReminderChip extends StatelessWidget {
         color: const Color(0xFFEAF1FD),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.notifications_rounded,
-            size: 11,
-            color: UiColors.blue,
-          ),
-          const SizedBox(width: 3),
-          Text(
-            _text,
-            style: const TextStyle(
-              color: UiColors.blueText,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+      // 글자를 키워 자리가 모자라면 자르지 않고 줄인다.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.notifications_rounded,
+              size: 11,
+              color: UiColors.blue,
             ),
-          ),
-        ],
+            const SizedBox(width: 3),
+            Text(
+              _text,
+              style: const TextStyle(
+                color: UiColors.blueText,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

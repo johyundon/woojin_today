@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../services/academic_schedule_service.dart';
 import '../../../services/service_factory.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/app_card.dart';
-import '../../../widgets/pressable.dart';
+import '../../../widgets/field_row.dart';
 import '../../calendar/models/calendar_event.dart';
 import '../../calendar/services/calendar_event_storage.dart';
 
@@ -132,11 +133,11 @@ String upcomingEventDate(UpcomingEvent e, DateTime now) {
   return '${e.start.month}월 ${e.start.day}일 $weekday요일';
 }
 
-/// 다가오는 일정 한 줄짜리 카드. 내 일정 → 학사일정 순으로
+/// "곧 챙길 것"의 다가오는 일정 한 줄. 내 일정 → 학사일정 순으로
 /// 가장 가까운 일정을 보여주고, 없으면 일정을 추가해 보라고 안내한다.
 ///
 /// 학사일정은 이번 달·다음 달을 읽는다. 학사일정 서비스는 받은 목록을 하루 동안
-/// 기기에 저장하므로, 위쪽 배너가 이미 받았으면 학교에 다시 묻지 않는다.
+/// 기기에 저장하므로, 아래 학사일정 줄이 이미 받았으면 학교에 다시 묻지 않는다.
 class UpcomingEventCard extends StatefulWidget {
   const UpcomingEventCard({
     super.key,
@@ -144,6 +145,7 @@ class UpcomingEventCard extends StatefulWidget {
     required this.onTap,
     this.storage,
     this.schedule,
+    this.onShown,
   });
 
   final DateTime now;
@@ -152,6 +154,10 @@ class UpcomingEventCard extends StatefulWidget {
   /// 테스트에서 바꿔 끼우려고 주입할 수 있다.
   final CalendarEventStorage? storage;
   final AcademicScheduleServiceBase? schedule;
+
+  /// 보여 주는 일정의 제목이 바뀔 때. 아래 목록이 같은 일정을 또 보여 주지 않게
+  /// 홈이 쓴다.
+  final ValueChanged<String?>? onShown;
 
   /// 학사일정을 못 받았을 때 다시 받아 보기까지의 간격.
   static const retryAfter = Duration(minutes: 10);
@@ -234,6 +240,7 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
         now: widget.now,
       );
     });
+    widget.onShown?.call(_event?.title);
   }
 
   @override
@@ -241,48 +248,39 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
     final event = _event;
     final now = widget.now;
     final more = event?.more ?? 0;
-    return Pressable(
-      onTap: widget.onTap,
-      child: AppCard(
-        padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    event?.title ?? '예정된 일정이 없어요',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: rowTitleStyle,
-                  ),
-                  Text(
-                    event == null
-                        ? '눌러서 추가해 보세요'
-                        : [
-                            upcomingEventDate(event, now),
-                            if (more > 0) '일정 $more개 더 있어요',
-                          ].join(', '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: rowSubStyle,
-                  ),
-                ],
-              ),
+    final isAcademic = _mine.every((e) => !_isMineLeft(e, now));
+    // 이미 시작한 일정은 시작한 날 대신 오늘을 적는다.
+    final today = DateUtils.dateOnly(now);
+    final day = event == null || event.start.isBefore(today)
+        ? today
+        : event.start;
+    return FieldRow(
+      leading: event == null
+          ? FieldBubble.icon(
+              field: UiColors.peach,
+              icon: Icons.edit_calendar_rounded,
+            )
+          : FieldBubble.date(
+              field: isAcademic ? UiColors.coral : UiColors.fieldBlue,
+              day: day.day,
+              weekday: weekdayLabelsMonFirst[day.weekday - 1],
             ),
-            if (event != null) ...[
-              const SizedBox(width: 10),
-              DdayTag(
-                label: upcomingEventDday(event, now),
-                due:
-                    event.start.difference(now).inDays < 3 &&
-                    !event.start.isBefore(DateUtils.dateOnly(now)),
-              ),
-            ],
-          ],
-        ),
-      ),
+      title: event?.title ?? '예정된 일정이 없어요',
+      subtitle: event == null
+          ? '눌러서 추가해 보세요'
+          : [
+              upcomingEventDate(event, now),
+              if (more > 0) '일정 $more개 더 있어요',
+            ].join(', '),
+      trailing: event == null
+          ? null
+          : DdayTag(
+              label: upcomingEventDday(event, now),
+              due:
+                  event.start.difference(now).inDays < 3 &&
+                  !event.start.isBefore(today),
+            ),
+      onTap: widget.onTap,
     );
   }
 }

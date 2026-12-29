@@ -72,6 +72,7 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
         ? widget.departmentNames
         : widget.departmentNames.where((n) => n.contains(_query)).toList();
     return AppScaffold(
+      field: UiColors.sky,
       body: SafeArea(
         bottom: false,
         child: Column(

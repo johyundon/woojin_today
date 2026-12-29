@@ -326,6 +326,8 @@ class _LoginScreenState extends State<LoginScreen> {
     // 키가 작은 화면(예 360x640)에서는 제목을 가리지 않도록 마스코트를 줄인다.
     final compact = MediaQuery.sizeOf(context).height < 740;
     return AppScaffold(
+      field: UiColors.sky,
+      fieldHeight: MediaQuery.sizeOf(context).height * 0.5,
       body: SafeArea(
         bottom: false,
         // 작은 화면에서 키보드가 올라오면 제목+카드가 남은 높이보다 커지므로

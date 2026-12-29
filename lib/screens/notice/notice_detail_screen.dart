@@ -7,6 +7,7 @@ import '../../services/file_transfer.dart' show sanitizeFileName;
 import '../../services/notice_service.dart';
 import '../../services/service_factory.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/top_banner.dart';
@@ -123,6 +124,8 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
   Widget build(BuildContext context) {
     final detail = _detail;
     return AppScaffold(
+      field: UiColors.lavender,
+      fieldHeight: 200,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(

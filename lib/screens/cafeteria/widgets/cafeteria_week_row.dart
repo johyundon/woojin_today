@@ -5,7 +5,7 @@ import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 
-/// 가로로 넘기는 날짜 칩 줄(디자인 "07 학식"). 주말까지 포함해 오늘 [daysBefore]일
+/// 가로로 넘기는 날짜 칩 줄. 주말까지 포함해 오늘 [daysBefore]일
 /// 전부터 [daysAfter]일 뒤까지 보여주고, 처음에는 오늘이 왼쪽 끝에 오게 놓는다. 양쪽
 /// 칩이 화면 끝에서 잘려 보이도록 화면 가장자리까지 그린다(넘길 수 있다는 표시).
 class CafeteriaDateStrip extends StatefulWidget {
@@ -24,10 +24,10 @@ class CafeteriaDateStrip extends StatefulWidget {
   final int daysBefore;
   final int daysAfter;
 
-  /// 칩 너비와 칩 사이 간격, 줄 왼쪽 여백(디자인 64 / 8 / 16).
+  /// 칩 너비와 칩 사이 간격, 줄 왼쪽 여백(64 / 6 / 18).
   static const double chipWidth = 64;
-  static const double gap = 8;
-  static const double sidePadding = 16;
+  static const double gap = 6;
+  static const double sidePadding = 18;
 
   @override
   State<CafeteriaDateStrip> createState() => _CafeteriaDateStripState();
@@ -53,7 +53,7 @@ class _CafeteriaDateStripState extends State<CafeteriaDateStrip> {
     final count = widget.daysBefore + widget.daysAfter + 1;
 
     return SizedBox(
-      // 칩 높이(약 60) + 그림자가 잘리지 않게 위아래 여유.
+      // 칩 높이(약 60) + 위아래 여유.
       height: 70 + extraTextHeight(context, 39),
       child: ListView.separated(
         controller: _controller,
@@ -99,8 +99,8 @@ class _DayChip extends StatelessWidget {
         width: CafeteriaDateStrip.chipWidth,
         padding: const EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? UiColors.blue : UiColors.card,
-          borderRadius: BorderRadius.circular(14),
+          color: selected ? UiColors.ink : UiColors.page,
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

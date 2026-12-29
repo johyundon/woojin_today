@@ -165,6 +165,7 @@ class _MileageScreenState extends State<MileageScreen> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => AppScaffold(
+          field: UiColors.butter,
           body: SafeArea(
             bottom: false,
             child: Column(
@@ -187,6 +188,7 @@ class _MileageScreenState extends State<MileageScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      field: UiColors.butter,
       body: SafeArea(
         bottom: false,
         child: Column(

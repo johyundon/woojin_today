@@ -280,6 +280,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      field: UiColors.sky,
       body: SafeArea(
         bottom: false,
         child: Column(

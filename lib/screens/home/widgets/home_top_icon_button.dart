@@ -64,6 +64,7 @@ class HomeV7IconButton extends StatelessWidget {
     required this.onTap,
     this.dot = false,
     this.semanticLabel,
+    this.color = UiColors.ink,
   });
 
   static const searchIcon = Icons.search_rounded;
@@ -73,6 +74,9 @@ class HomeV7IconButton extends StatelessWidget {
   final VoidCallback onTap;
   final bool dot;
   final String? semanticLabel;
+
+  /// 색 화면 위에서는 그 화면의 글자색을 쓴다.
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +92,7 @@ class HomeV7IconButton extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Icon(icon, size: 27, color: UiColors.ink),
+              Icon(icon, size: 27, color: color),
               if (dot)
                 Positioned(
                   top: 9,
@@ -99,7 +103,7 @@ class HomeV7IconButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: UiColors.red,
                       shape: BoxShape.circle,
-                      border: Border.all(color: UiColors.background, width: 2),
+                      border: Border.all(color: Colors.white, width: 2),
                     ),
                   ),
                 ),

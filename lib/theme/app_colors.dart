@@ -28,10 +28,9 @@ class AppColors {
   static const Color blushPink = Color(0xFFFFACBE);
   static const Color ink = Color(0xFF121212);
 
-  // 화면들이 함께 쓰는 색. 2026-12-29 카드형 디자인에 맞춰 회색 바탕, 검정 글자,
-  // 파란 버튼으로 바꿨다(같은 색이 [UiColors]에도 있다).
+  // 화면들이 함께 쓰는 색. 2026-12-29 "또렷한 색" 디자인에 맞췄다(같은 색이 [UiColors]에도 있다).
   static const Color blue = UiColors.blue;
-  static const Color blueDeep = Color(0xFF0A5FC0);
+  static const Color blueDeep = Color(0xFF1257CC);
 
   /// 옅은 파란 바탕(태그, 고른 항목).
   static const Color blueSoft = UiColors.blueSoft;

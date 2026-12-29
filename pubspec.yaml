@@ -123,6 +123,7 @@ flutter:
   # https://flutter.dev/to/resolution-aware-images
   assets:
     - assets/images/
+    - assets/images/dishes/
     - assets/campus/
     - assets/icons/
 

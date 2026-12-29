@@ -17,7 +17,8 @@ import 'package:daejin_app/screens/collection_screen.dart';
 import 'package:daejin_app/screens/graduation/graduation_credit_screen.dart';
 import 'package:daejin_app/screens/graduation/models/graduation_credit.dart';
 import 'package:daejin_app/screens/home/rank/department_rank_screen.dart';
-import 'package:daejin_app/screens/home/widgets/cafeteria_menu_card.dart';
+import 'package:daejin_app/screens/home/widgets/day_page.dart';
+import 'package:daejin_app/screens/home/widgets/meal_page.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/login_privacy_notice.dart';
 import 'package:daejin_app/screens/login_screen.dart';
@@ -232,10 +233,10 @@ Future<({String userId, String userPwd})?> _account() async =>
     (userId: '20240001', userPwd: 'pw');
 
 final _screens = <String, Widget Function()>{
-  '홈': _home,
-  '홈(학식 없음)': () => _home(_NoMenu()),
-  '전체': () => const CollectionScreen(),
-  '일정': () => CalendarScreen(scheduleService: _Schedule()),
+  '오늘': _home,
+  '오늘(학식 없음)': () => _home(_NoMenu()),
+  '나': () => const CollectionScreen(),
+  '챙길 것': () => CalendarScreen(scheduleService: _Schedule()),
   '일정 수정': () => EventEditScreen(initialDate: DateTime(2026, 12, 24)),
   '학식': () => CafeteriaScreen(service: FakeCafeteriaMenuService()),
   '시간표 격자': () => Scaffold(
@@ -386,11 +387,22 @@ void main() {
     });
   }
 
-  testWidgets('홈 학식 카드 안내 문구는 1.3배에서도 "…"로 줄지 않는다', (tester) async {
+  testWidgets('오늘 화면 학식 안내 문구는 1.3배에서도 "…"로 줄지 않는다', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     await _pump(tester, _home(_NoMenu()));
+    // 학식 장이 화면 밖이면 단추를 눌러 연다.
+    for (final label in ['아침', '점심', '저녁', '학식']) {
+      final pill = find.descendant(
+        of: find.byType(DayPager),
+        matching: find.text(label),
+      );
+      if (pill.evaluate().isEmpty) continue;
+      await tester.ensureVisible(pill);
+      await tester.tap(pill);
+      await tester.pump(const Duration(seconds: 1));
+    }
     final card = find.descendant(
-      of: find.byType(CafeteriaMenuCard),
+      of: find.byType(MealPage),
       matching: find.byType(RichText),
     );
     for (final p in tester.renderObjectList<RenderParagraph>(card)) {

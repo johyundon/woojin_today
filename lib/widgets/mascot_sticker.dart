@@ -99,3 +99,34 @@ class MascotImage extends StatelessWidget {
     );
   }
 }
+
+/// 그림 둘레의 빈 곳을 잘라 낸 마스코트. [height]가 실제로 보이는 키다.
+class MascotFigure extends StatelessWidget {
+  const MascotFigure({super.key, required this.height});
+
+  final double height;
+
+  // 원본 900×1123에서 마스코트가 차지하는 자리(208,261)~(673,963).
+  static const _imageWidth = 900.0;
+  static const _box = Rect.fromLTRB(208, 261, 673, 963);
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = height / _box.height;
+    return SizedBox(
+      width: _box.width * scale,
+      height: height,
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          maxWidth: double.infinity,
+          maxHeight: double.infinity,
+          child: Transform.translate(
+            offset: -_box.topLeft * scale,
+            child: MascotImage(width: _imageWidth * scale),
+          ),
+        ),
+      ),
+    );
+  }
+}

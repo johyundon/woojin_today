@@ -171,6 +171,8 @@ class _AiRecommendResultScreenState extends State<AiRecommendResultScreen> {
   Widget build(BuildContext context) {
     final hasCandidates = _candidates.isNotEmpty;
     return AppScaffold(
+      field: UiColors.aqua,
+      fieldHeight: 200,
       body: SafeArea(
         bottom: false,
         child: Column(

@@ -140,6 +140,7 @@ class _EventEditScreenState extends State<EventEditScreen> {
   Widget build(BuildContext context) {
     final error = _rangeError;
     return AppScaffold(
+      field: UiColors.peach,
       // 앱 테마가 어두운 테마라 글자 선택 손잡이·선택 영역 색을 직접 정한다.
       body: Theme(
         data: Theme.of(context).copyWith(

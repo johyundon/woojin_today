@@ -21,11 +21,11 @@ class FeatureLinks {
   /// 포털 로그인으로 얻은 본인 SSO uid(학과 등수·졸업학점·파일공유·지도교수 상담).
   final String? userId2;
 
-  /// 홈의 하단 탭 이동(0 시간표). 시간표는 세션 쿠키가 필요해 이 경로로 연다.
+  /// 홈의 하단 탭 이동([HomeTab] 번호). 시간표는 세션 쿠키가 필요해 이 경로로 연다.
   final ValueChanged<int>? onTabTap;
 }
 
-/// 앱 기능 하나. 전체 화면과 검색 화면이 같은 목록을 쓴다.
+/// 앱 기능 하나. 나 화면과 검색 화면이 같은 목록을 쓴다.
 class AppFeature {
   const AppFeature({
     required this.label,
@@ -40,7 +40,7 @@ class AppFeature {
   final String description;
   final IconData icon;
 
-  /// 홈·전체·검색에서 아이콘에 칠하는 색.
+  /// 검색에서 아이콘에 칠하는 색.
   final Color color;
 
   /// 이름·설명에 없는 말로도 찾을 수 있게 하는 검색어(예: 학식 → 밥, 점심).
@@ -48,7 +48,7 @@ class AppFeature {
 
   final void Function(BuildContext context, FeatureLinks links) open;
 
-  /// 연 횟수를 기록하고 [open]한다. 전체·검색 화면은 이걸로 연다.
+  /// 연 횟수를 기록하고 [open]한다. 나·검색 화면은 이걸로 연다.
   void openAndRecord(BuildContext context, FeatureLinks links) {
     const FeatureUsageStore().record(label);
     open(context, links);
@@ -91,15 +91,16 @@ abstract final class AppFeatures {
     icon: Icons.restaurant_rounded,
     color: const Color(0xFFF08C00),
     keywords: const ['식당', '메뉴', '밥', '점심', '저녁', '아침', '학생식당'],
-    open: (context, links) => _push(context, const CafeteriaScreen()),
+    open: (context, links) =>
+        _push(context, CafeteriaScreen(onTabTap: links.onTabTap)),
   );
 
   static final calendar = AppFeature(
-    label: '일정',
+    label: '챙길 것',
     description: '학사일정을 확인해요',
     icon: Icons.event_rounded,
     color: const Color(0xFF3B5BDB),
-    keywords: const ['캘린더', '달력', '시험', '방학', '개강'],
+    keywords: const ['일정', '캘린더', '달력', '시험', '방학', '개강'],
     open: (context, links) =>
         _push(context, CalendarScreen(onTabTap: links.onTabTap)),
   );
@@ -144,7 +145,7 @@ abstract final class AppFeatures {
     open: (context, links) => _push(context, const MileageScreen()),
   );
 
-  /// 캠퍼스 지도와 같은 화면을 열어 메뉴가 중복돼 전체·검색 목록에서 뺐다.
+  /// 캠퍼스 지도와 같은 화면을 열어 메뉴가 중복돼 나·검색 목록에서 뺐다.
   /// 검색어는 [campusMap]으로 옮겼다. 다시 쓸 일이 있을 때를 위해 정의만 남겨 둔다.
   static final consecutiveClasses = AppFeature(
     label: '연강',
@@ -194,13 +195,13 @@ abstract final class AppFeatures {
   );
 
   /// 파일공유를 보여 줄지. 완성되지 않은 기능이 메뉴에 있으면 앱스토어
-  /// 심사(2.1)에서 문제가 될 수 있어 전체·검색에서 숨긴다(2026-11-29).
+  /// 심사(2.1)에서 문제가 될 수 있어 나·검색에서 숨긴다(2026-11-29).
   /// 화면 코드는 지우지 않고 남겨 둔다. 다시 켤 때는 ios/Runner/Info.plist와
   /// AndroidManifest.xml에 주석으로 남겨 둔 권한·공유 설정도 되살려야 한다.
   static const bool fileShareReady = false;
 
   /// 지도교수 상담을 보여 줄지. 실제 신청이 꺼져 있으면 완성되지 않은 기능이므로
-  /// 전체·검색에서 숨긴다(2026-11-29). 화면 코드는 남겨 둔다.
+  /// 나·검색에서 숨긴다(2026-11-29). 화면 코드는 남겨 둔다.
   static const bool advisorReady = kAllowRealAdvisorSubmit;
 
   static final advisor = AppFeature(

@@ -296,6 +296,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
 
     // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
     return AppScaffold(
+      field: UiColors.lavender,
       body: SafeArea(
         bottom: false,
         child: Column(
