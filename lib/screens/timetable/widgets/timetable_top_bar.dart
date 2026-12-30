@@ -7,8 +7,8 @@ import '../../../widgets/pressable.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/field_row.dart';
 
-/// 시간표 상단 두 줄. 첫 줄은 큰 제목, "한 주/오늘" 전환, 연필(과목
-/// 추가), 햄버거 메뉴이고, 둘째 줄은 학기 칩과 오늘 수업이 언제 끝나는지다.
+/// 시간표 상단 두 줄. 첫 줄은 큰 제목, 학기 칩, 연필(과목 추가),
+/// 햄버거 메뉴이고, 둘째 줄은 "한 주/오늘" 전환과 오늘 수업 안내다.
 class TimetableTopBar extends StatelessWidget {
   const TimetableTopBar({
     super.key,
@@ -39,7 +39,7 @@ class TimetableTopBar extends StatelessWidget {
   /// "한 주/오늘"을 바꿨을 때. null이면 전환 버튼을 숨긴다.
   final ValueChanged<bool>? onTodayOnlyChanged;
 
-  /// 학기 칩 옆 안내("오늘은 2시 15분이면 끝나요"). null이면 없다.
+  /// 전환 버튼 옆 안내("오늘은 2시 15분이면 끝나요"). null이면 없다.
   final String? message;
 
   @override
@@ -48,26 +48,52 @@ class TimetableTopBar extends StatelessWidget {
     final onTodayOnly = onTodayOnlyChanged;
     final message = this.message;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 4, 10, 4),
+      padding: const EdgeInsets.fromLTRB(20, 4, 10, 4),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               const Text('시간표', style: tabTitleStyle),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
-                child: onTodayOnly == null
-                    ? const SizedBox(height: 44)
-                    : Align(
-                        alignment: Alignment.centerRight,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: _WeekTodaySwitch(
-                            todayOnly: todayOnly,
-                            onChanged: onTodayOnly,
-                          ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Pressable(
+                      key: semesterKey,
+                      onTap: onSemesterTap,
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+                        decoration: BoxDecoration(
+                          color: UiColors.chip,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              semesterLabel,
+                              style: const TextStyle(
+                                color: UiColors.ink,
+                                fontSize: 13,
+                                height: 1.35,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            const Icon(
+                              Icons.expand_more_rounded,
+                              size: 17,
+                              color: UiColors.ink,
+                            ),
+                          ],
                         ),
                       ),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(width: 4),
               if (onEdit != null)
@@ -109,58 +135,39 @@ class TimetableTopBar extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Pressable(
-                key: semesterKey,
-                onTap: onSemesterTap,
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
-                  decoration: BoxDecoration(
-                    color: UiColors.chip,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        semesterLabel,
-                        style: const TextStyle(
-                          color: UiColors.ink,
-                          fontSize: 13,
-                          height: 1.35,
-                          fontWeight: FontWeight.w600,
+          if (onTodayOnly != null || message != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, right: 10),
+              child: Row(
+                children: [
+                  if (onTodayOnly != null) ...[
+                    _WeekTodaySwitch(
+                      todayOnly: todayOnly,
+                      onChanged: onTodayOnly,
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  if (message != null)
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          message,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            color: UiColors.ink,
+                            fontSize: 15,
+                            height: 1.3,
+                            letterSpacing: -0.4,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 2),
-                      const Icon(
-                        Icons.expand_more_rounded,
-                        size: 17,
-                        color: UiColors.ink,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (message != null) ...[
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    message,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: UiColors.sub,
-                      fontSize: 14,
-                      letterSpacing: -0.2,
-                      fontWeight: FontWeight.w500,
                     ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+                ],
+              ),
+            ),
         ],
       ),
     );

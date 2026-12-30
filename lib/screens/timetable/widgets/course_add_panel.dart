@@ -91,7 +91,7 @@ class CourseAddPanel extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
           Expanded(child: results),
         ],
       ),

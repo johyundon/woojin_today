@@ -67,8 +67,8 @@ void main() {
 
     now = DateTime(2026, 11, 3, 11, 25);
     await tester.pump(const Duration(seconds: 61));
-    // 한 시간은 50.
-    expect(tester.getCenter(find.text('11:25')).dy, before + 50);
+    // 한 시간은 60.
+    expect(tester.getCenter(find.text('11:25')).dy, before + 60);
 
     now = DateTime(2026, 11, 3, 23);
     await tester.pump(const Duration(seconds: 61));

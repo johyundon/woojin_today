@@ -61,7 +61,7 @@ const List<Color> timetableBlockPalette = [
   Color(0xFFFFB700), // 노랑
   Color(0xFFD91E4A), // 빨강
   Color(0xFF007C94), // 청록
-  Color(0xFF16181D), // 검정
+  Color(0xFF17347A), // 남색
   Color(0xFFB81D8A), // 자주
 ];
 

@@ -8,8 +8,9 @@ import 'models/planned_course.dart';
 const int gridStartHour = 8;
 const int gridEndHour = 22;
 
-/// 그리드 한 시간(60분) 칸의 높이(px). v7 디자인 16의 줄 간격 50.
-const double gridHourRowHeight = 50;
+/// 그리드 한 시간(60분) 칸의 높이(px). 1시간 15분 수업에 과목명 두 줄과 강의실
+/// 두 줄이 들어가는 높이.
+const double gridHourRowHeight = 60;
 
 /// 글자 크기에 맞춘 한 시간 칸의 높이. 요일 칸 폭은 못 늘려서 글자가 커지면
 /// 과목명이 더 여러 줄로 접히므로, 글자보다 조금 더 많이 늘린다.

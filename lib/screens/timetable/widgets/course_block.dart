@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../utils/text_scale.dart';
+import '../../../utils/time_format.dart';
 import '../../../widgets/pressable.dart';
 import '../grid_layout.dart';
 import '../timetable_colors.dart';
@@ -36,39 +37,6 @@ class CourseBlock extends StatelessWidget {
   }
 
   Widget _block(BuildContext context, Size size, Color color, Color textColor) {
-    // 1시간 15분 수업은 과목명 두 줄과 강의실이, 50분 수업은 과목명과 강의실이
-    // 보통 줄 간격으로는 조금 모자라 글자가 잘린다. 모자란 만큼 줄 간격을 좁힌다.
-    final textHeight = size.height - 2 * (_margin + _padding);
-    final double lineHeight;
-    if (textGrowth(context) > 1 || textHeight >= 3 * 12 * 1.4) {
-      lineHeight = 1.4;
-    } else {
-      lineHeight = textHeight >= 2 * 12 * 1.25 ? 1.25 : 1.15;
-    }
-    final nameStyle = TextStyle(
-      color: textColor,
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-      letterSpacing: -0.36,
-      height: lineHeight,
-    );
-    // 과목명이 한 줄이고 세 줄이 들어가면 강의실을 두 줄까지 보여 준다.
-    final name = TextPainter(
-      text: TextSpan(
-        text: layout.course.courseName,
-        style: DefaultTextStyle.of(context).style.merge(nameStyle),
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout(maxWidth: math.max(0, size.width - 2 * (_margin + _padding)));
-    final roomLines =
-        textGrowth(context) <= 1 &&
-            !name.didExceedMaxLines &&
-            textHeight >= 3 * 12 * lineHeight
-        ? 2
-        : 1;
-    name.dispose();
     return Container(
       margin: const EdgeInsets.all(_margin),
       decoration: BoxDecoration(
@@ -82,37 +50,204 @@ class CourseBlock extends StatelessWidget {
           bottom: BorderSide(color: blockEdgeColor(color), width: 3),
         ),
       ),
-      child: Stack(
+      clipBehavior: Clip.hardEdge,
+      alignment: Alignment.topLeft,
+      child: size.width > 200
+          ? _wideText(context, size.height - 2 * _margin, textColor)
+          : _narrowText(context, size, textColor),
+    );
+  }
+
+  /// "오늘" 보기의 넓은 블록: 과목명, 시각과 강의실, 교수님.
+  Widget _wideText(BuildContext context, double height, Color textColor) {
+    final course = layout.course;
+    final growth = textGrowth(context);
+    final time =
+        '${formatMinutesAsTime(layout.startMinutes)}~'
+        '${formatMinutesAsTime(layout.endMinutes)}';
+    final sub = TextStyle(
+      color: textColor,
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.2,
+      height: 1.35,
+    );
+    Widget line(String text, TextStyle style) =>
+        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    final professor = course.professor.trim();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(14, height < 56 * growth ? 3 : 6, 14, 0),
+      // 아주 짧은 수업이면 넘친 줄은 잘라 보인다.
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            line(
+              course.courseName,
+              sub.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+                height: 1.3,
+              ),
+            ),
+            line(
+              course.room.trim().isEmpty ? time : '$time, ${course.room}',
+              sub,
+            ),
+            if (professor.isNotEmpty && height >= 70 * growth)
+              line('$professor 교수님', sub),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 한 주 보기의 좁은 블록. 과목명은 되도록 낱말에서 줄을 바꾸고, 강의실이 다
+  /// 안 들어가면 찾아가는 데 꼭 필요한 호수를 남긴다.
+  Widget _narrowText(BuildContext context, Size size, Color textColor) {
+    const inset = _margin + _padding;
+    final scaler = MediaQuery.textScalerOf(context);
+    final width = math.max(0.0, size.width - 2 * inset);
+    final height = math.max(0.0, size.height - 2 * inset);
+    final growth = scaler.scale(12) / 12;
+    // 50분 수업에도 두 줄이 들어가게, 모자라면 줄 간격을 좁힌다.
+    final lineHeight = height >= 2 * 12 * 1.25 * growth ? 1.25 : 1.15;
+    final lines = math.max(
+      1,
+      ((height + 0.5) / (12 * lineHeight * growth)).floor(),
+    );
+    final nameStyle = TextStyle(
+      color: textColor,
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.36,
+      height: lineHeight,
+    );
+    final roomStyle = nameStyle.copyWith(fontWeight: FontWeight.w600);
+    final base = DefaultTextStyle.of(context).style;
+    double measure(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final result = painter.width;
+      painter.dispose();
+      return result;
+    }
+
+    final course = layout.course;
+    final room = course.room.trim();
+    final nameRoom = room.isEmpty ? lines : math.max(1, lines - 1);
+    final name = _wrapWords(
+      course.courseName.split(' '),
+      width,
+      math.min(3, nameRoom),
+      (text) => measure(text, nameStyle),
+    );
+    // 낱말로 나눌 수 없으면 글자 단위로 접는다.
+    final int nameLines;
+    if (name == null) {
+      final painter = TextPainter(
+        text: TextSpan(text: course.courseName, style: base.merge(nameStyle)),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: math.min(3, nameRoom),
+      )..layout(maxWidth: width);
+      nameLines = math.max(1, painter.computeLineMetrics().length);
+      painter.dispose();
+    } else {
+      nameLines = name.length;
+    }
+    final left = lines - nameLines;
+    final number = _roomNumber.firstMatch(room)?.group(0);
+    final roomWords = [
+      ...(number == null
+              ? room
+              : room.substring(0, room.length - number.length))
+          .trim()
+          .split(' '),
+      ?number,
+    ];
+    List<String>? wrapRoom(double shrink) => _wrapWords(
+      roomWords,
+      width,
+      math.min(2, left),
+      (text) => measure(text, roomStyle) / shrink,
+    );
+    final roomLines = left <= 0 || room.isEmpty
+        ? null
+        : wrapRoom(1) ?? wrapRoom(1.2) ?? [number ?? roomWords.last];
+    return Padding(
+      padding: const EdgeInsets.all(_padding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // 과목명이 길면 2줄까지 보인다.
-          Padding(
-            padding: const EdgeInsets.all(_padding),
-            child: CourseBlockText(
-              name: layout.course.courseName,
-              nameMaxLines: roomLines == 2 ? 1 : 2,
-              nameStyle: nameStyle,
-              below: [
-                Opacity(
-                  opacity: 0.9,
-                  child: Text(
-                    layout.course.room,
-                    maxLines: roomLines,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.36,
-                      height: lineHeight,
-                    ),
-                  ),
-                ),
-              ],
+          Flexible(
+            child: Text(
+              name?.join('\n') ?? course.courseName,
+              semanticsLabel: course.courseName,
+              maxLines: nameLines,
+              overflow: TextOverflow.ellipsis,
+              style: nameStyle,
             ),
           ),
+          if (roomLines != null)
+            // 건물 이름이 칸보다 조금 길면("사회과학관") 살짝 줄여 다 보여 준다.
+            Semantics(
+              label: room,
+              excludeSemantics: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final line in roomLines)
+                    SizedBox(
+                      width: width,
+                      height: 12 * lineHeight * growth,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(line, maxLines: 1, style: roomStyle),
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );
+  }
+
+  /// 강의실 글자 끝의 호수("공대 다동 502"의 "502").
+  static final _roomNumber = RegExp(r'[A-Za-z]?\d[\dA-Za-z-]*$');
+
+  /// [words]를 [maxLines]줄 안에 낱말 단위로 나눈다. 한 낱말이 한 줄보다 길거나
+  /// 줄이 모자라면 null.
+  static List<String>? _wrapWords(
+    List<String> words,
+    double width,
+    int maxLines,
+    double Function(String) measure,
+  ) {
+    final lines = <String>[];
+    for (final word in words) {
+      if (word.isEmpty) continue;
+      final joined = lines.isEmpty ? word : '${lines.last} $word';
+      if (lines.isNotEmpty && measure(joined) <= width) {
+        lines.last = joined;
+      } else if (measure(word) <= width) {
+        lines.add(word);
+      } else {
+        return null;
+      }
+    }
+    return lines.isEmpty || lines.length > maxLines ? null : lines;
   }
 }
 

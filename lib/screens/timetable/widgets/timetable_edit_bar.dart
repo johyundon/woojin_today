@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../theme/ui_colors.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/pressable.dart';
 import 'timetable_header.dart';
 
@@ -41,37 +42,51 @@ class TimetableEditBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          const Text(
-            '시간표 만들기',
-            style: TextStyle(
-              color: AppColors.textStrong,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  children: [
+                    const Text(
+                      '시간표 만들기',
+                      style: TextStyle(
+                        color: AppColors.textStrong,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      creditsLabel,
+                      style: const TextStyle(
+                        color: AppColors.textSub,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            creditsLabel,
-            style: const TextStyle(
-              color: AppColors.textSub,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Spacer(),
+          const SizedBox(width: 10),
           Pressable(
             key: const ValueKey('timetable-edit-save'),
             pressedScale: 0.92,
             onTap: onSave,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text(
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
+              decoration: thickBox(UiColors.fieldBlue, radius: 13),
+              child: const Text(
                 '저장',
                 style: TextStyle(
-                  color: AppColors.blueText,
+                  color: Colors.white,
                   fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                  height: 1.3,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -83,7 +98,7 @@ class TimetableEditBar extends StatelessWidget {
 }
 
 /// 편집 화면 상단 아래 버튼 줄: "내 시간표 불러오기"(흰색) + "자동 생성"
-/// (그라데이션 테두리).
+/// (보라).
 class TimetableEditActions extends StatelessWidget {
   const TimetableEditActions({
     super.key,
@@ -100,44 +115,48 @@ class TimetableEditActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        if (showLoadMine) ...[
-          Pressable(
-            enabled: !loading,
-            pressedScale: 0.93,
-            onTap: loading ? null : onLoadMine,
-            child: Container(
-              height: 38,
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: UiColors.card,
-                borderRadius: BorderRadius.circular(19),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          children: [
+            if (showLoadMine) ...[
+              Pressable(
+                enabled: !loading,
+                pressedScale: 0.93,
+                onTap: loading ? null : onLoadMine,
+                child: Container(
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  alignment: Alignment.center,
+                  decoration: thickOutlineBox(radius: 13),
+                  child: loading
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.blue,
+                          ),
+                        )
+                      : const Text(
+                          '내 시간표 불러오기',
+                          style: TextStyle(
+                            color: UiColors.ink,
+                            fontSize: 14,
+                            letterSpacing: -0.3,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                ),
               ),
-              child: loading
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.blue,
-                      ),
-                    )
-                  : const Text(
-                      '내 시간표 불러오기',
-                      style: TextStyle(
-                        color: AppColors.blueText,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
-        TimetableAutoFillButton(onTap: onAutoFill),
-      ],
+              const SizedBox(width: 8),
+            ],
+            TimetableAutoFillButton(onTap: onAutoFill),
+          ],
+        ),
+      ),
     );
   }
 }

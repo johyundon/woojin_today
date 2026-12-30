@@ -116,9 +116,9 @@ void main() {
       onRemove: (c) => removed.add(c.courseName),
     );
 
-    expect(find.text('온라인 · 온라인과목'), findsOneWidget);
-    expect(find.text('시간 미정 · 미정과목'), findsOneWidget);
-    await tester.tap(find.text('온라인 · 온라인과목'));
+    expect(find.text('온라인, 온라인과목'), findsOneWidget);
+    expect(find.text('시간 미정, 미정과목'), findsOneWidget);
+    await tester.tap(find.text('온라인, 온라인과목'));
     final remove = find.byKey(ValueKey('course-remove-${_unknown.key}'));
     await tester.ensureVisible(remove); // 옆으로 넘기면 나온다.
     await tester.pump();

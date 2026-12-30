@@ -2,10 +2,30 @@ import 'package:flutter/material.dart';
 
 import '../../../services/course_catalog_service.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
+import '../../../services/class_schedule_parser.dart';
+import '../../../utils/time_format.dart';
+import '../../../utils/weekday_labels.dart';
+import '../../../widgets/app_card.dart';
 import '../../../utils/credit_format.dart';
 import '../../../widgets/pressable.dart';
 import '../timetable_colors.dart';
 import 'course_detail_dialog.dart' show CourseDetailDialog, enrollmentLabel;
+
+/// 학교가 준 시간 글자("화10:45-12:00,목10:45-12:00")를 읽기 쉽게 바꾼다
+/// ("화목 10:45~12:00"). 못 읽는 글자는 그대로 돌려준다.
+String scheduleLabel(String rawSchedule) {
+  final days = <(int, int), String>{};
+  for (final slot in parseRawSchedule(rawSchedule)) {
+    final time = (slot.startMinutes, slot.endMinutes);
+    days[time] = '${days[time] ?? ''}${weekdayLabelsMonFirst[slot.day.index]}';
+  }
+  if (days.isEmpty) return rawSchedule.trim();
+  return [
+    for (final MapEntry(key: (start, end), value: day) in days.entries)
+      '$day ${formatMinutesAsTime(start)}~${formatMinutesAsTime(end)}',
+  ].join(', ');
+}
 
 /// "시간표 만들기" 시트의 과목 한 줄(Figma 2272-19176, 2026-11-16).
 ///
@@ -53,9 +73,6 @@ class CourseResultTile extends StatelessWidget {
   /// 영역 목록으로 따로 찾아 넘긴다. null이면 이수구분만 보인다.
   final String? area;
 
-  static const _conflictRed = Color(0xFFE5484D);
-  static const _conflictBg = Color(0xFFFDECEC);
-
   /// 경쟁률(담은 인원 ÷ 정원). 정원을 모르면 null.
   String? get _competition {
     if (course.capacity <= 0) return null;
@@ -66,7 +83,7 @@ class CourseResultTile extends StatelessWidget {
   Widget build(BuildContext context) {
     const sub = TextStyle(
       color: AppColors.textSub,
-      fontSize: 12,
+      fontSize: 13,
       fontWeight: FontWeight.w600,
       height: 1.4,
     );
@@ -88,7 +105,7 @@ class CourseResultTile extends StatelessWidget {
               ),
             ),
       padding: highlighted
-          ? const EdgeInsets.all(14)
+          ? const EdgeInsets.fromLTRB(12, 10, 12, 10)
           : const EdgeInsets.symmetric(vertical: 14),
       margin: highlighted ? const EdgeInsets.only(top: 8) : EdgeInsets.zero,
       child: Column(
@@ -99,83 +116,94 @@ class CourseResultTile extends StatelessWidget {
             onTap: onTap,
             child: Container(
               color: Colors.transparent,
-              child: Row(
+              width: double.infinity,
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Flexible(
-                              child: Text(
-                                course.courseName,
-                                style: const TextStyle(
-                                  color: AppColors.textStrong,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
-                            if (hasConflict) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                key: const ValueKey('course-tile-conflict-tag'),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _conflictBg,
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                child: const Text(
-                                  '시간 겹침',
-                                  style: TextStyle(
-                                    color: _conflictRed,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.4,
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    course.courseName,
+                                    style: const TextStyle(
+                                      color: AppColors.textStrong,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.4,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                                if (hasConflict) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    key: const ValueKey(
+                                      'course-tile-conflict-tag',
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: UiColors.dueSoft,
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: const Text(
+                                      '시간 겹침',
+                                      style: TextStyle(
+                                        color: UiColors.dueText,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              '${course.professor} · '
+                              '${formatCredit(course.credit)}학점 · '
+                              '${course.courseType}'
+                              '${area == null ? '' : ' $area영역'}',
+                              style: sub,
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '${course.professor} · '
-                          '${formatCredit(course.credit)}학점 · '
-                          '${course.courseType}'
-                          '${area == null ? '' : ' $area영역'}',
-                          style: sub,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${course.rawSchedule} · ${course.room}',
-                          style: sub.copyWith(color: AppColors.textBody),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (enrollment != null)
-                        Text('담은 인원 $enrollment', style: sub),
-                      if (competition != null)
-                        Text('경쟁률 $competition', style: sub),
+                      ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          if (enrollment != null)
+                            Text('담은 인원 $enrollment', style: sub),
+                          if (competition != null)
+                            Text('경쟁률 $competition', style: sub),
+                        ],
+                      ),
                     ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    [
+                      scheduleLabel(course.rawSchedule),
+                      course.room.trim(),
+                    ].where((s) => s.isNotEmpty).join(', '),
+                    style: sub.copyWith(color: AppColors.textBody),
                   ),
                 ],
               ),
             ),
           ),
           if (expanded) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             // 담기·강의계획서·강의실 위치 보기를 한 줄에 둔다. 건물이 여럿이라
             // 자리가 모자라면 다음 줄로 넘긴다. 줄 바꿈 상자 안에서는
             // 가운데 맞춤(alignment)을 쓰면 버튼이 한 줄 너비로 늘어나서,
@@ -190,14 +218,21 @@ class CourseResultTile extends StatelessWidget {
                   pressedScale: 0.93,
                   onTap: alreadyAdded ? null : onAdd,
                   child: Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    decoration: BoxDecoration(
-                      color: alreadyAdded
-                          ? AppColors.fillDisabled
-                          : AppColors.blueSoft,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    height: 38,
+                    // 테두리가 있는 옆 버튼과 글자 높이를 맞춘다.
+                    padding: const EdgeInsets.fromLTRB(18, 2, 18, 0),
+                    decoration: alreadyAdded
+                        ? BoxDecoration(
+                            color: AppColors.fillDisabled,
+                            borderRadius: BorderRadius.circular(12),
+                            border: const Border(
+                              bottom: BorderSide(
+                                color: AppColors.fillDisabled,
+                                width: 4,
+                              ),
+                            ),
+                          )
+                        : thickBox(UiColors.fieldBlue, radius: 12),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -209,10 +244,10 @@ class CourseResultTile extends StatelessWidget {
                               : '담기',
                           style: TextStyle(
                             color: alreadyAdded
-                                ? AppColors.textMuted
-                                : AppColors.blueText,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                                ? AppColors.textSub
+                                : Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -224,13 +259,9 @@ class CourseResultTile extends StatelessWidget {
                   pressedScale: 0.93,
                   onTap: onViewSyllabus,
                   child: Container(
-                    height: 36,
+                    height: 38,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.checkLine),
-                    ),
+                    decoration: thickOutlineBox(radius: 12),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -238,8 +269,8 @@ class CourseResultTile extends StatelessWidget {
                           '강의계획서',
                           style: TextStyle(
                             color: AppColors.textBody,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -253,13 +284,9 @@ class CourseResultTile extends StatelessWidget {
                       pressedScale: 0.93,
                       onTap: () => showOnMap(building),
                       child: Container(
-                        height: 36,
+                        height: 38,
                         padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.checkLine),
-                        ),
+                        decoration: thickOutlineBox(radius: 12),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -276,8 +303,8 @@ class CourseResultTile extends StatelessWidget {
                                   : '$building 강의실 위치 보기',
                               style: const TextStyle(
                                 color: AppColors.textBody,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
