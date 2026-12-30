@@ -63,6 +63,16 @@ IconData weatherIconFor(int code) {
   return Icons.cloud_rounded;
 }
 
+/// 흰 바탕에 놓는 날씨 아이콘의 색. 맑으면 노랑, 비와 눈은 파랑, 흐리면 회색.
+Color weatherColorFor(int code) {
+  final icon = weatherIconFor(code);
+  if (icon == Icons.wb_sunny_rounded) return UiColors.yellow.color;
+  if (icon == Icons.cloud_rounded || icon == Icons.foggy) {
+    return UiColors.navOff;
+  }
+  return UiColors.blue;
+}
+
 /// "오늘 학교 날씨" 화면. 캠퍼스 좌표 고정 날씨([WeatherResponse])를
 /// 한눈에 보여준다. [now]는 "지금"을 정하는 기준으로, 테스트에서 고정하기 위해
 /// 주입할 수 있다.

@@ -701,63 +701,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   /// 오늘 하루의 자리들을 시각 순서로 만든다: 수업, 학식, 수업이 끝나는 때.
-  /// 수업이 없거나 시간표를 모르면 그 안내 한 장과 학식만 있다.
+  /// 오늘 수업이 있을 때만 쓴다.
   ({List<GuideStop> stops, int current}) _buildDay(DateTime now) {
     final nowMinutes = now.hour * 60 + now.minute;
     final next = _todayClasses
         .where((c) => c.slot.endMinutes > nowMinutes)
         .firstOrNull;
-    final hasClasses = _todayClasses.isNotEmpty;
     final lastEnd = _todayClasses.fold(
       0,
       (end, c) => c.slot.endMinutes > end ? c.slot.endMinutes : end,
     );
-    final classStops = [
-      for (final (i, item) in _todayClasses.indexed)
-        (at: item.slot.startMinutes, stop: _classStop(i, next, nowMinutes)),
-    ];
-    final noClass = GuideStop(
-      id: 'no-class',
-      title: hasClasses
-          ? '오늘 수업 끝'
-          : _todayClassesKnown
-          ? '쉬는 날'
-          : '시간표',
-      subtitle: hasClasses
-          ? next == null
-                ? '수고했어요'
-                : '${formatMinutesAsTime(lastEnd)}에 끝나요'
-          : _todayClassesKnown
-          ? '푹 쉬어도 돼요'
-          : '눌러서 확인해요',
-      icon: hasClasses
-          ? Icons.flag_rounded
-          : _todayClassesKnown
-          ? Icons.weekend_rounded
-          : Icons.view_week_rounded,
-      field: UiColors.pinkRed,
-      onTap: _openTimetable,
-      banner: _noClassBanner(now, allOver: next == null, endMinutes: lastEnd),
-    );
     final meal = MealBanner.stopAt(now);
-    final mealDate = now.hour >= MealBanner.dinnerEndHour
-        ? DateTime(now.year, now.month, now.day + 1)
-        : now;
-    final mealStop = GuideStop(
-      id: 'meal',
-      title: meal.time == '내일' ? '내일 학식 보기' : '${meal.label} 먹기',
-      subtitle: _mealText ?? '오늘 학식을 확인해요',
-      icon: Icons.restaurant_rounded,
-      field: UiColors.orange,
-      onTap: () => _openCafeteria(mealDate),
-      banner: MealBanner(
-        now: now,
-        onTap: _openCafeteria,
-        service: widget.cafeteriaMenuService,
-        onMenu: (text) => setState(() => _mealText = text),
-      ),
-    );
-
     // 12시를 걸친 수업이 있으면 그 수업이 끝난 뒤가 밥 먹을 때다.
     var mealAt = meal.minutes;
     for (final c in _todayClasses) {
@@ -765,9 +719,56 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         mealAt = c.slot.endMinutes;
       }
     }
+    // 지금 볼 차례: 다음 수업. 그 전에 밥 먹을 때가 먼저면 학식.
+    final nextAt = next?.slot.startMinutes ?? 0;
+    final eatFirst =
+        next != null &&
+        mealAt < nextAt &&
+        nowMinutes < nextAt &&
+        mealAt < 1080 &&
+        // 첫 수업 전이면 아직 두 시간 넘게 남았을 때만.
+        (_todayClasses.any((c) => c.slot.endMinutes <= mealAt) ||
+            nextAt - nowMinutes > 120) &&
+        !_todayClasses.any(
+          (c) =>
+              c.slot.startMinutes > nowMinutes && c.slot.startMinutes < mealAt,
+        ) &&
+        nextAt - nowMinutes > 30;
+    final classStops = [
+      for (final (i, item) in _todayClasses.indexed)
+        (
+          at: item.slot.startMinutes,
+          stop: _classStop(i, nowMinutes, isNow: !eatFirst && item == next),
+        ),
+    ];
+    final noClass = GuideStop(
+      id: 'no-class',
+      title: '오늘 수업 끝',
+      subtitle: next == null ? '수고했어요' : '${formatMinutesAsTime(lastEnd)}에 끝나요',
+      icon: Icons.flag_rounded,
+      doneIcon: Icons.celebration_rounded,
+      done: next == null,
+      field: UiColors.dark,
+      onTap: _openTimetable,
+      banner: _noClassBanner(now, allOver: next == null, endMinutes: lastEnd),
+    );
+    final mealDate = now.hour >= MealBanner.dinnerEndHour
+        ? DateTime(now.year, now.month, now.day + 1)
+        : now;
+    final mealStop = GuideStop(
+      id: 'meal',
+      title: meal.time == '내일' ? '내일 학식 보기' : '${meal.label} 먹기',
+      subtitle:
+          _mealText ?? (meal.time == '내일' ? '내일 학식을 확인해요' : '오늘 학식을 확인해요'),
+      icon: Icons.restaurant_rounded,
+      field: UiColors.orange,
+      onTap: () => _openCafeteria(mealDate),
+      banner: _mealBanner(now),
+    );
+
     final entries = [
       ...classStops,
-      (at: hasClasses ? lastEnd : 0, stop: noClass),
+      (at: lastEnd, stop: noClass),
       (at: mealAt, stop: mealStop),
     ];
     // 같은 시각이면 넣은 순서(수업 → 끝 → 학식)를 지킨다.
@@ -778,29 +779,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       });
     final stops = [for (final i in order) entries[i].stop];
 
-    // 지금 볼 차례: 다음 수업. 그 전에 밥 먹을 때가 먼저면 학식.
-    var current = noClass;
-    if (next != null) {
-      final nextStop = classStops[_todayClasses.indexOf(next)];
-      final eatFirst =
-          mealAt < nextStop.at &&
-          nowMinutes < nextStop.at &&
-          mealAt < 1080 &&
-          // 첫 수업 전이면 아직 두 시간 넘게 남았을 때만.
-          (_todayClasses.any((c) => c.slot.endMinutes <= mealAt) ||
-              nextStop.at - nowMinutes > 120) &&
-          !_todayClasses.any(
-            (c) =>
-                c.slot.startMinutes > nowMinutes &&
-                c.slot.startMinutes < mealAt,
-          ) &&
-          nextStop.at - nowMinutes > 30;
-      current = eatFirst ? mealStop : nextStop.stop;
-    }
+    final current = next == null
+        ? noClass
+        : eatFirst
+        ? mealStop
+        : classStops[_todayClasses.indexOf(next)].stop;
     return (stops: stops, current: stops.indexOf(current));
   }
 
-  GuideStop _classStop(int index, TodayClass? next, int nowMinutes) {
+  GuideStop _classStop(int index, int nowMinutes, {required bool isNow}) {
     final item = _todayClasses[index];
     final room = roomForSlot(item);
     final destination = buildingForRoom(room);
@@ -824,8 +811,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               formatMinutesAsTime(item.slot.startMinutes),
               if (room.isNotEmpty) room,
             ].join(', '),
-      icon: item == next ? Icons.place_rounded : Icons.school_rounded,
-      field: item == next ? UiColors.fieldBlue : UiColors.purple,
+      icon: !isNow
+          ? Icons.school_rounded
+          : nowMinutes < item.slot.startMinutes
+          ? Icons.place_rounded
+          : Icons.menu_book_rounded,
+      field: isNow ? UiColors.fieldBlue : UiColors.purple,
       done: done,
       onTap: () => showClassSheet(
         context,
@@ -848,6 +839,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
   }
+
+  /// 수업이 있는 날과 없는 날의 자리가 달라, 자리를 옮겨도 학식을 다시 받지 않게 한다.
+  final _mealKey = GlobalKey();
+
+  Widget _mealBanner(DateTime now, {bool card = false}) => MealBanner(
+    key: _mealKey,
+    now: now,
+    card: card,
+    onTap: _openCafeteria,
+    service: widget.cafeteriaMenuService,
+    onMenu: (text) => setState(() => _mealText = text),
+  );
+
+  /// 수업이 없는 날(방학, 주말, 시간표를 모를 때)에는 길 대신 안내와 학식을 둔다.
+  Widget _restDay(DateTime now) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+    child: Column(
+      children: [
+        _noClassBanner(now, allOver: true, endMinutes: 0),
+        const SizedBox(height: 14),
+        _mealBanner(now, card: true),
+      ],
+    ),
+  );
 
   /// 학식 줄에 적는 대표 메뉴. 아직 모르거나 없으면 null.
   String? _mealText;
@@ -874,7 +889,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       hasClassesToday: _todayClasses.isNotEmpty,
       allOver: allOver,
       endMinutes: endMinutes,
+      now: now,
       vacation: onVacation ? _break : null,
+      vacationDays: vacationOn(_schedule, now),
       upcoming: upcoming,
       upcomingDayLabel: day < 0
           ? ''
@@ -899,7 +916,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       fontWeight: FontWeight.w800,
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 2, 10, 0),
+      padding: const EdgeInsets.fromLTRB(20, 2, 8, 0),
       child: Row(
         children: [
           Expanded(
@@ -929,7 +946,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 ? Icons.wb_cloudy_rounded
                                 : weatherIconFor(weather.currentWeatherCode),
                             size: 20,
-                            color: color,
+                            color: weather == null
+                                ? UiColors.navOff
+                                : weatherColorFor(weather.currentWeatherCode),
                           ),
                           if (weather != null) ...[
                             const SizedBox(width: 5),
@@ -973,7 +992,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final now = _now();
-    final (:stops, :current) = _buildDay(now);
+    final day = _todayClasses.isEmpty ? null : _buildDay(now);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -991,9 +1010,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _header(now),
-              DayGuide(stops: stops, current: current),
+              if (day == null)
+                _restDay(now)
+              else
+                DayGuide(stops: day.stops, current: day.current),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1021,18 +1043,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ],
                     ),
                     // 챙길 것 화면에서 돌아오면 다시 읽는다.
-                    UpcomingEventCard(
-                      key: ValueKey(_eventRowVersion),
-                      now: now,
-                      onTap: _openCalendar,
-                      schedule: _scheduleService,
-                      onShown: (title) => setState(() => _shownEvent = title),
-                    ),
-                    HomeNoticeList(
-                      load: _loadBanner,
-                      onOpenCalendar: _openCalendar,
-                      now: _now,
-                      hiddenEvent: _shownEvent,
+                    AppCard(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Column(
+                        children: [
+                          UpcomingEventCard(
+                            key: ValueKey(_eventRowVersion),
+                            now: now,
+                            onTap: _openCalendar,
+                            schedule: _scheduleService,
+                            onShown: (title) =>
+                                setState(() => _shownEvent = title),
+                          ),
+                          HomeNoticeList(
+                            load: _loadBanner,
+                            onOpenCalendar: _openCalendar,
+                            now: _now,
+                            hiddenEvent: _shownEvent,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

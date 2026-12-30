@@ -90,7 +90,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('50분 뒤에 끝나요'), findsOneWidget);
+      expect(find.text('공학관201, 50분 뒤에 끝나요'), findsOneWidget);
       expect(find.text('10:00, 공학관201'), findsOneWidget);
       expect(find.text('시간표를\n불러오지 못했어요'), findsNothing);
     });
@@ -196,9 +196,11 @@ void main() {
 
       // 10시의 끼니는 점심이라 두 수업 사이에 온다.
       final labels = ['자료구조', '점심 먹기', '사회학개론', '오늘 수업 끝'];
-      final y = [for (final l in labels) tester.getCenter(find.text(l)).dy];
+      final y = [
+        for (final l in labels) tester.getCenter(find.text(l).last).dy,
+      ];
       expect(y, [...y]..sort());
-      expect(find.text('지금 수업 중이에요'), findsOneWidget);
+      expect(find.text('지금 수업 중'), findsOneWidget);
 
       await tester.tap(find.text('사회학개론'));
       await tester.pumpAndSettle();
@@ -213,7 +215,7 @@ void main() {
       now = DateTime(2026, 10, 6, 10, 55);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      expect(find.text('지금 수업 중이에요'), findsNothing);
+      expect(find.text('지금 수업 중'), findsNothing);
       expect(find.text('잘 다녀왔어요'), findsOneWidget);
     });
 
@@ -278,7 +280,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘은 수업이 없어요'), findsOneWidget);
+      expect(find.text('오늘은\n수업이 없어요'), findsOneWidget);
       expect(find.text('화요일 10:00에 자료구조 수업이 있어요'), findsOneWidget);
     });
 
@@ -337,7 +339,7 @@ void main() {
       now = DateTime(2026, 10, 6, 10, 1);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      expect(find.textContaining('지금 수업 중이에요'), findsOneWidget);
+      expect(find.text('지금 수업 중'), findsOneWidget);
     });
   });
 

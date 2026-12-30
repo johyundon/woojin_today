@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../services/academic_schedule_service.dart';
 import '../../../services/service_factory.dart';
 import '../../../theme/ui_colors.dart';
+import '../../../utils/school_break.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/field_row.dart';
@@ -105,19 +106,38 @@ UpcomingEvent? pickUpcomingEvent({
 }
 
 /// 카드 오른쪽 표시: "D-3", "오늘", 이미 시작한 여러 날 일정은 "진행 중".
-String upcomingEventDday(UpcomingEvent e, DateTime now) {
-  final today = DateTime(now.year, now.month, now.day);
-  if (e.start.isAfter(today)) {
-    // 서머타임이 있는 곳에서도 하루가 줄지 않게 시각 대신 날짜로 센다.
-    final days = DateTime.utc(
-      e.start.year,
-      e.start.month,
-      e.start.day,
-    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
-    return 'D-$days';
-  }
-  return e.start == today ? '오늘' : '진행 중';
+String upcomingEventDday(UpcomingEvent e, DateTime now) =>
+    ddayLabel(e.start, e.end, now);
+
+/// [start]부터 [end]까지인 일정의 표시. "D-3", "오늘", 이미 시작했으면 끝나는 날에
+/// 맞춰 "오늘까지", "내일까지", "진행 중".
+String ddayLabel(DateTime start, DateTime end, DateTime now) {
+  final days = _daysUntil(start, now);
+  if (days > 0) return 'D-$days';
+  if (days == 0) return '오늘';
+  return switch (_daysUntil(end, now)) {
+    0 => '오늘까지',
+    1 => '내일까지',
+    _ => '진행 중',
+  };
 }
+
+/// 빨갛게 알릴 만큼 가까운지: 시작이나 끝이 이틀 안으로 남았을 때.
+bool isDueSoon(DateTime start, DateTime end, DateTime now) {
+  final toStart = _daysUntil(start, now);
+  return (toStart >= 0 ? toStart : _daysUntil(end, now)) <= 2;
+}
+
+/// 색 칸에 적을 날짜. 진행 중이면 끝나는 날이다.
+DateTime shownDay(DateTime start, DateTime end, DateTime now) =>
+    _daysUntil(start, now) < 0 ? end : start;
+
+/// 서머타임이 있는 곳에서도 하루가 줄지 않게 시각 대신 날짜로 센다.
+int _daysUntil(DateTime day, DateTime now) => DateTime.utc(
+  day.year,
+  day.month,
+  day.day,
+).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
 
 /// 카드의 날짜 줄: "11월 11일 수요일", 오늘 시각이 있으면 "14:00", 진행 중이면
 /// "11월 12일까지".
@@ -128,9 +148,21 @@ String upcomingEventDate(UpcomingEvent e, DateTime now) {
     return '${t.hour.toString().padLeft(2, '0')}:'
         '${t.minute.toString().padLeft(2, '0')}';
   }
-  if (e.start.isBefore(today)) return '${e.end.month}월 ${e.end.day}일까지';
-  final weekday = weekdayLabelsMonFirst[e.start.weekday - 1];
-  return '${e.start.month}월 ${e.start.day}일 $weekday요일';
+  return periodText(e.start, e.end, now);
+}
+
+/// 날짜 줄: "11월 11일 수요일", 이미 시작했으면 "11월 12일까지", 여러 날이면
+/// "1월 6일부터 8일까지".
+String periodText(DateTime start, DateTime end, DateTime now) {
+  if (_daysUntil(start, now) < 0) return '${end.month}월 ${end.day}일까지';
+  if (_daysUntil(start, end) < 0) {
+    final last = start.month == end.month
+        ? '${end.day}일'
+        : '${end.month}월 ${end.day}일';
+    return '${start.month}월 ${start.day}일부터 $last까지';
+  }
+  final weekday = weekdayLabelsMonFirst[start.weekday - 1];
+  return '${start.month}월 ${start.day}일 $weekday요일';
 }
 
 /// "곧 챙길 것"의 다가오는 일정 한 줄. 내 일정 → 학사일정 순으로
@@ -233,10 +265,14 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
     if (!mounted) return;
     setState(() {
       _mine = mine;
-      _academic = academic;
+      _academic = [
+        // "겨울방학"처럼 이미 시작한 기간은 챙길 일이 아니라 뺀다.
+        for (final e in academic)
+          if (!isBreakPeriod(e.title) || e.start.isAfter(widget.now)) e,
+      ];
       _event = pickUpcomingEvent(
         mine: mine,
-        academic: academic,
+        academic: _academic,
         now: widget.now,
       );
     });
@@ -249,11 +285,7 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
     final now = widget.now;
     final more = event?.more ?? 0;
     final isAcademic = _mine.every((e) => !_isMineLeft(e, now));
-    // 이미 시작한 일정은 시작한 날 대신 오늘을 적는다.
-    final today = DateUtils.dateOnly(now);
-    final day = event == null || event.start.isBefore(today)
-        ? today
-        : event.start;
+    final day = event == null ? now : shownDay(event.start, event.end, now);
     return FieldRow(
       leading: event == null
           ? FieldBubble.icon(
@@ -270,15 +302,13 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
           ? '눌러서 추가해 보세요'
           : [
               upcomingEventDate(event, now),
-              if (more > 0) '일정 $more개 더 있어요',
+              if (more > 0 && !isAcademic) '일정 $more개 더 있어요',
             ].join(', '),
       trailing: event == null
           ? null
           : DdayTag(
               label: upcomingEventDday(event, now),
-              due:
-                  event.start.difference(now).inDays < 3 &&
-                  !event.start.isBefore(today),
+              due: isDueSoon(event.start, event.end, now),
             ),
       onTap: widget.onTap,
     );

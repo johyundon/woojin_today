@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../services/cafeteria_menu_service.dart';
 import '../../../services/service_factory.dart';
 import '../../../theme/ui_colors.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/dish_art.dart';
+import '../../../widgets/field_row.dart';
+import '../../../widgets/pressable.dart';
 import '../../cafeteria/models/cafeteria_menu.dart';
 import 'guide_banner.dart';
 
@@ -17,6 +21,7 @@ class MealBanner extends StatefulWidget {
     required this.onTap,
     this.onMenu,
     this.service,
+    this.card = false,
   });
 
   final DateTime now;
@@ -29,6 +34,9 @@ class MealBanner extends StatefulWidget {
 
   /// 학식을 조회하는 서비스. 테스트에서 가짜로 바꿔 끼우려고 주입할 수 있다.
   final CafeteriaMenuServiceBase? service;
+
+  /// 수업이 없는 날처럼 "지금 할 일"이 아닐 때, 그림이 있는 흰 카드로 보여 줄지.
+  final bool card;
 
   /// 저녁이 끝나는 시각. 이때부터 오늘 대신 내일 메뉴를 보여 준다.
   static const dinnerEndHour = 18;
@@ -264,8 +272,10 @@ class _MealBannerState extends State<MealBanner> {
     void open() => widget.onTap(tomorrow ? _tomorrow : widget.now);
     if (rows.isEmpty) {
       final (title, detail) = _emptyText;
+      if (widget.card) return _card(null, '학식', title, detail, open);
       return GuideBanner(
         field: UiColors.orange,
+        tag: '밥 먹을 시간',
         headline: title,
         detail: detail,
         buttonLabel: '학식 보기',
@@ -274,15 +284,82 @@ class _MealBannerState extends State<MealBanner> {
     }
     final item = rows.first.item;
     final dish = mainDishes(item.dishes).first;
+    final place = [
+      item.restaurant,
+      if (item.price != null) item.priceText,
+    ].join(' ');
+    if (widget.card) return _card(dish, label, dish, place, open);
     return GuideBanner(
       field: UiColors.orange,
+      tag: '밥 먹을 시간',
       headline: '$label은\n$dish 어때요?',
-      detail: [
-        item.restaurant,
-        if (item.price != null) item.priceText,
-      ].join(' '),
+      detail: place,
       buttonLabel: rows.length == 1 ? '메뉴 보기' : '메뉴 ${rows.length}개 보기',
       onTap: open,
     );
   }
+
+  /// 수업이 없는 날의 학식 카드. [dish]가 있으면 그 그림을, 없으면 아이콘을 둔다.
+  Widget _card(
+    String? dish,
+    String label,
+    String title,
+    String? detail,
+    VoidCallback open,
+  ) => Pressable(
+    onTap: open,
+    pressedScale: 0.98,
+    child: AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+      child: Row(
+        children: [
+          SizedBox(
+            width: dish == null ? 46 : 76,
+            height: 76,
+            child: Center(
+              child: dish == null
+                  ? FieldBubble.icon(
+                      field: UiColors.orange,
+                      icon: Icons.restaurant_rounded,
+                    )
+                  : DishArt(dish: dish, size: 76),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: rowSubStyle.copyWith(
+                    color: UiColors.orangeText,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: rowTitleStyle.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (detail != null)
+                  Text(
+                    detail,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: rowSubStyle,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          const Icon(Icons.chevron_right_rounded, color: UiColors.navOff),
+        ],
+      ),
+    ),
+  );
 }

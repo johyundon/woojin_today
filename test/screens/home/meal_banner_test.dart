@@ -220,6 +220,34 @@ void main() {
     });
   });
 
+  testWidgets('카드로 보여 줄 때도 메뉴와 가격이 나오고, 자리를 옮겨도 다시 받지 않는다', (tester) async {
+    final service = _CountingService(const [student]);
+    final key = GlobalKey();
+    Widget meal({required bool card}) => MealBanner(
+      key: key,
+      card: card,
+      now: DateTime(2026, 11, 16, 11),
+      onTap: (_) {},
+      service: service,
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: meal(card: true))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('오늘 점심'), findsOneWidget);
+    expect(find.text('김치찌개'), findsOneWidget);
+    expect(find.text('학생식당 5,000원'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: Column(children: [meal(card: false)])),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('오늘 점심은\n김치찌개 어때요?'), findsOneWidget);
+    expect(service.calls, 1);
+  });
+
   testWidgets('다 못 받았으면 없다고 하지 않는다', (tester) async {
     for (final service in [
       CombinedCafeteriaMenuService([_FakeService([], []), _FailingService()]),
@@ -326,5 +354,18 @@ class _RecordingService implements CafeteriaMenuServiceBase {
   Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async {
     dates.add(date);
     return const DailyCafeteriaMenu();
+  }
+}
+
+/// 몇 번 물었는지 센다.
+class _CountingService implements CafeteriaMenuServiceBase {
+  _CountingService(this.lunch);
+  final List<CafeteriaMenuItem> lunch;
+  int calls = 0;
+
+  @override
+  Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async {
+    calls++;
+    return DailyCafeteriaMenu(lunch: lunch);
   }
 }

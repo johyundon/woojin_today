@@ -190,6 +190,23 @@ void main() {
     });
   });
 
+  test('진행 중인 일정은 끝나는 날에 맞춰 알리고, 이틀 안이면 급하다고 본다', () {
+    final start = DateTime(2026, 11, 1);
+    (String, bool) at(DateTime end) =>
+        (ddayLabel(start, end, _now), isDueSoon(start, end, _now));
+    expect(at(DateTime(2026, 11, 8)), ('오늘까지', true));
+    expect(at(DateTime(2026, 11, 9)), ('내일까지', true));
+    expect(at(DateTime(2026, 11, 20)), ('진행 중', false));
+    expect(
+      isDueSoon(DateTime(2026, 11, 10), DateTime(2026, 11, 30), _now),
+      true,
+    );
+    expect(
+      periodText(DateTime(2026, 11, 28), DateTime(2026, 12, 2), _now),
+      '11월 28일부터 12월 2일까지',
+    );
+  });
+
   for (final scale in [1.0, 1.3]) {
     testWidgets('겹친 일정은 개수를 알려 주고, 이름이 길어도 넘치지 않는다(글자 $scale배)', (
       tester,

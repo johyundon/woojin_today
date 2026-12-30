@@ -136,6 +136,22 @@ void main() {
       expect(items.map((i) => i.event?.title), ['겨울방학']);
     });
 
+    test('이미 시작한 방학은 빼고, 진행 중인 일정은 끝나는 날이 가까운 순서로 담는다', () async {
+      final items = await loadHomeBannerItems(
+        notices: _FakeNotices({}),
+        schedule: _FakeSchedule({
+          (2026, 12): [
+            _event('겨울방학', DateTime(2026, 12, 21), DateTime(2027, 2, 28)),
+            _event('겨울 계절학기', DateTime(2026, 12, 21), DateTime(2027, 1, 12)),
+            _event('수업평가', DateTime(2026, 12, 1), DateTime(2027, 1, 9)),
+            _event('성적 이의신청', DateTime(2026, 12, 29), DateTime(2026, 12, 31)),
+          ],
+        }),
+        now: DateTime(2026, 12, 30),
+      );
+      expect(items.map((i) => i.event?.title), ['성적 이의신청', '수업평가']);
+    });
+
     test('공지를 못 읽어도 학사일정은 보여준다', () async {
       final items = await loadHomeBannerItems(
         notices: _FakeNotices(
@@ -197,7 +213,7 @@ void main() {
       expect(find.text('학사 공지, 11월 6일'), findsOneWidget);
       expect(find.text('기말고사'), findsOneWidget);
       expect(find.text('D-3'), findsOneWidget);
-      expect(find.text('학사일정'), findsOneWidget);
+      expect(find.text('11월 10일 화요일'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

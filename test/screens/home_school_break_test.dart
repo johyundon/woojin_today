@@ -161,8 +161,8 @@ void main() {
 
     expect(find.text('겨울방학'), findsWidgets);
     expect(_cardIcon(Icons.ac_unit_rounded), findsOneWidget);
-    expect(find.text('지금은 방학이에요'), findsOneWidget);
-    expect(find.text('푹 쉬고 새 학기에 만나요!'), findsOneWidget);
+    expect(find.textContaining('일 남았어요'), findsOneWidget);
+    expect(find.text('2월 28일까지예요'), findsOneWidget);
     expect(find.byType(ClassBanner), findsNothing);
     expect(find.textContaining('정규과목'), findsNothing);
     expect(SessionCache.breakCourses, isEmpty);
@@ -183,7 +183,7 @@ void main() {
     final timetable = _Timetable(seasonal: [_course('계절과목', '수10:00-12:00')]);
     await _pump(tester, DateTime(2027, 1, 13, 9), timetable: timetable);
 
-    expect(find.text('지금은 방학이에요'), findsOneWidget);
+    expect(find.textContaining('일 남았어요'), findsOneWidget);
     expect(timetable.requested, isEmpty);
   });
 
@@ -201,13 +201,13 @@ void main() {
     expect(timetable.requested, ['202611']);
     expect(find.text('여름방학'), findsWidgets);
     expect(_cardIcon(Icons.wb_sunny_rounded), findsOneWidget);
-    expect(find.text('지금은 방학이에요'), findsOneWidget);
+    expect(find.textContaining('일 남았어요'), findsOneWidget);
   });
 
   testWidgets('2월에는 다음 학기 시간표가 있어도 방학이다', (tester) async {
     await _pump(tester, DateTime(2027, 2, 3, 9));
 
-    expect(find.text('지금은 방학이에요'), findsOneWidget);
+    expect(find.textContaining('일 남았어요'), findsOneWidget);
     expect(find.textContaining('정규과목'), findsNothing);
   });
 
@@ -223,7 +223,7 @@ void main() {
   testWidgets('종강 직전에는 방학에 있는 다음 수업을 알려 주지 않는다', (tester) async {
     await _pump(tester, DateTime(2026, 12, 18, 9)); // 금요일, 다음 수업은 월요일
 
-    expect(find.text('오늘은 수업이 없어요'), findsOneWidget);
+    expect(find.text('오늘은\n수업이 없어요'), findsOneWidget);
     expect(find.textContaining('정규과목'), findsNothing);
   });
 
@@ -237,7 +237,7 @@ void main() {
     await _pump(tester, wed, timetable: _Timetable(failSeasonal: true));
 
     expect(find.text('시간표를\n불러오지 못했어요'), findsOneWidget);
-    expect(find.text('지금은 방학이에요'), findsNothing);
+    expect(find.textContaining('방학이\n'), findsNothing);
     expect(find.textContaining('정규과목'), findsNothing);
   });
 

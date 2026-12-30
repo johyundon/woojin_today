@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
@@ -125,9 +127,18 @@ class _ClassBannerState extends State<ClassBanner> {
     final inClass = left <= 0;
     // "인문학관 301"처럼 번호로 끝나면 "301호로"라고 읽는다.
     final place = RegExp(r'\d$').hasMatch(room) ? '$room호로' : null;
-    final headline = inClass
-        ? '지금 수업 중이에요'
-        : place != null
+    final name = widget.item.course.courseName;
+    if (inClass) {
+      final rest = durationLabel(slot.endMinutes - now);
+      return GuideBanner(
+        field: UiColors.fieldBlue,
+        tag: '지금 수업 중',
+        headline: name,
+        detail: room.isEmpty ? '$rest 뒤에 끝나요' : '$room, $rest 뒤에 끝나요',
+        progress: -left / (slot.endMinutes - slot.startMinutes),
+      );
+    }
+    final headline = place != null
         ? '$place\n가면 돼요'
         : '${durationLabel(left)} 뒤에\n수업이 시작돼요';
     String when() {
@@ -144,12 +155,11 @@ class _ClassBannerState extends State<ClassBanner> {
 
     return GuideBanner(
       field: UiColors.fieldBlue,
-      tag: widget.seasonal ? '계절학기' : null,
+      tag: widget.seasonal ? '계절학기' : '다음 수업, $name',
       headline: headline,
-      detail: inClass
-          ? '${durationLabel(slot.endMinutes - now)} 뒤에 끝나요'
-          : when(),
+      detail: when(),
       buttonLabel: '길찾기',
+      buttonIcon: Icons.near_me_rounded,
       onTap: widget.onDirectionsTap,
     );
   }
@@ -168,6 +178,8 @@ class NoClassBanner extends StatelessWidget {
     required this.upcomingDayLabel,
     required this.onTimetableTap,
     this.vacation,
+    this.vacationDays,
+    required this.now,
   });
 
   /// 시간표 조회가 끝났는지.
@@ -187,6 +199,10 @@ class NoClassBanner extends StatelessWidget {
   final UpcomingClass? upcoming;
   final String upcomingDayLabel;
   final SchoolBreak? vacation;
+
+  /// 방학 첫날과 마지막 날. 며칠 남았는지 알려 준다.
+  final ({DateTime start, DateTime end})? vacationDays;
+  final DateTime now;
   final VoidCallback onTimetableTap;
 
   @override
@@ -195,14 +211,18 @@ class NoClassBanner extends StatelessWidget {
     if (!loaded) {
       return GuideBanner(
         field: field,
+        tag: '잠시만요',
         headline: '수업 정보를\n불러오는 중이에요',
         loading: true,
+        mascot: true,
       );
     }
     if (!known) {
       return GuideBanner(
         field: field,
+        tag: '내 시간표',
         headline: '시간표를\n불러오지 못했어요',
+        mascot: true,
         detail: '시간표 화면에서 다시 확인해 주세요.',
         buttonLabel: '시간표 보기',
         onTap: onTimetableTap,
@@ -214,25 +234,43 @@ class NoClassBanner extends StatelessWidget {
         ? null
         : '$upcomingDayLabel ${formatMinutesAsTime(item.slot.startMinutes)}에 '
               '${item.course.courseName} 수업이 있어요';
-    final (headline, detail) = vacation != null
-        ? ('지금은 방학이에요', '푹 쉬고 새 학기에 만나요!')
-        : !hasClassesToday
-        ? ('오늘은 수업이 없어요', next ?? '오늘 하루 푹 쉬어요.')
+    final days = vacationDays;
+    if (vacation != null) {
+      int count(DateTime from, DateTime to) => DateTime.utc(
+        to.year,
+        to.month,
+        to.day,
+      ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+      final left = days == null ? null : count(now, days.end);
+      return GuideBanner(
+        field: field,
+        mascot: true,
+        tag: vacation.isSummer ? '여름방학' : '겨울방학',
+        tagIcon: vacation.isSummer
+            ? Icons.wb_sunny_rounded
+            : Icons.ac_unit_rounded,
+        headline: left == null
+            ? '지금은\n방학이에요'
+            : left == 0
+            ? '오늘이 방학\n마지막 날이에요'
+            : '방학이\n$left일 남았어요',
+        detail: days == null
+            ? '푹 쉬고 새 학기에 만나요!'
+            : '${days.end.month}월 ${days.end.day}일까지예요',
+        progress: days == null
+            ? null
+            : count(days.start, now) / math.max(1, count(days.start, days.end)),
+      );
+    }
+    final (headline, detail) = !hasClassesToday
+        ? ('오늘은\n수업이 없어요', next ?? '오늘 하루 푹 쉬어요.')
         : allOver
         ? ('오늘 수업 다 끝났어요!', next ?? '오늘 하루도 수고했어요!')
         : ('${clockLabel(endMinutes)}이면\n오늘 수업 끝!', next);
     return GuideBanner(
       field: field,
-      tag: vacation == null
-          ? null
-          : vacation.isSummer
-          ? '여름방학'
-          : '겨울방학',
-      tagIcon: vacation == null
-          ? null
-          : vacation.isSummer
-          ? Icons.wb_sunny_rounded
-          : Icons.ac_unit_rounded,
+      tag: hasClassesToday ? '오늘 하루' : '쉬는 날',
+      mascot: !hasClassesToday,
       headline: headline,
       detail: detail,
       buttonLabel: item == null ? null : '시간표 보기',

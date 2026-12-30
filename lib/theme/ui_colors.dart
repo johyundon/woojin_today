@@ -45,6 +45,9 @@ abstract final class UiColors {
   /// 흰 바탕 위의 파란 글자.
   static const Color blueText = Color(0xFF1159E8);
 
+  /// 흰 바탕 위의 주황 글자.
+  static const Color orangeText = Color(0xFFC93C08);
+
   /// 고른 항목의 바탕.
   static const Color blueSoft = Color(0xFFEFF1F4);
 

@@ -44,3 +44,22 @@ SchoolBreak? schoolBreakOn(List<AcademicScheduleItem> items, DateTime date) {
   }
   return vacation;
 }
+
+/// 학사일정의 "겨울방학"·"겨울 계절학기"처럼 기간 자체를 뜻하는 제목인지.
+bool isBreakPeriod(String title) =>
+    _breakTitle.hasMatch(title.replaceAll(RegExp(r'\s'), ''));
+
+/// [date]가 들어 있는 방학(계절학기 말고)의 첫날과 마지막 날. 없으면 null.
+({DateTime start, DateTime end})? vacationOn(
+  List<AcademicScheduleItem> items,
+  DateTime date,
+) {
+  final day = DateTime(date.year, date.month, date.day);
+  for (final item in items) {
+    final title = item.title.replaceAll(RegExp(r'\s'), '');
+    if (_breakTitle.firstMatch(title)?.group(2) != '방학') continue;
+    if (day.isBefore(item.start) || day.isAfter(item.end)) continue;
+    return (start: item.start, end: item.end);
+  }
+  return null;
+}
