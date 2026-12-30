@@ -97,7 +97,7 @@ bool isSideDish(String dish) {
 }
 
 /// 메뉴 대신 "*크리스마스*"처럼 쉬는 날 표시만 적힌 칸인지.
-bool _isNotice(CafeteriaMenuItem item) =>
+bool isHolidayNotice(CafeteriaMenuItem item) =>
     item.dishes.isNotEmpty &&
     item.dishes.every((d) => d.startsWith('*') && d.endsWith('*'));
 
@@ -135,7 +135,7 @@ class _MealBannerState extends State<MealBanner> {
     CafeteriaMeal meal,
   ) => [
     for (final item in menu?.itemsFor(meal) ?? const <CafeteriaMenuItem>[])
-      if (!_isNotice(item)) item,
+      if (!isHolidayNotice(item)) item,
   ];
 
   /// 다 받았는데 그날 세 끼 모두 메뉴가 없는지. 못 받은 식당이 있으면 false.

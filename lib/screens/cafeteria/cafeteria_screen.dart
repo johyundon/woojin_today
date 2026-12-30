@@ -4,14 +4,16 @@ import 'package:flutter/services.dart';
 import '../../services/cafeteria_menu_service.dart';
 import '../../services/service_factory.dart';
 import '../../theme/ui_colors.dart';
+import '../../utils/weekday_labels.dart';
 import '../../utils/wide_layout.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/dish_art.dart';
 import '../../widgets/field_row.dart';
 import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/woojin_notice.dart';
 import '../home/widgets/home_bottom_nav.dart';
-import '../home/widgets/meal_banner.dart' show mainDishes;
+import '../home/widgets/meal_banner.dart' show isHolidayNotice, mainDishes;
 import 'models/cafeteria_menu.dart';
 import 'widgets/cafeteria_venue_tabs.dart';
 import 'widgets/cafeteria_week_row.dart';
@@ -125,7 +127,10 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   List<CafeteriaMenuItem> _itemsFor(CafeteriaMeal meal) {
     final menu = _menu;
     if (menu == null) return const [];
-    final items = menu.itemsFor(meal);
+    final items = [
+      for (final item in menu.itemsFor(meal))
+        if (!isHolidayNotice(item)) item,
+    ];
     if (_venue == null) return items;
     return items.where((item) => item.venue == _venue).toList();
   }
@@ -134,6 +139,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   Widget build(BuildContext context) {
     final onTabTap = widget.onTabTap;
     final items = _itemsFor(_meal);
+    final noMenu = !_loading && items.isEmpty;
     final incomplete =
         !_loading && !_loadFailed && (_menu?.incomplete ?? false);
     // 흰 바탕이라 상태 표시줄 글자를 어둡게 한다.
@@ -164,17 +170,24 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
                 onDaySelected: _selectDate,
               ),
               const SizedBox(height: 12),
-              _banner(items),
+              if (!noMenu) _banner(items),
+              // 그날 어느 식당에도 메뉴가 없으면 고를 것이 없다.
+              if (_loading || _dayHasMenu)
+                Padding(
+                  padding: EdgeInsets.only(top: noMenu ? 0 : 8),
+                  child: CafeteriaVenueTabs(
+                    selected: _venue,
+                    onChanged: (v) => setState(() => _venue = v),
+                  ),
+                ),
               const SizedBox(height: 14),
-              CafeteriaVenueTabs(
-                selected: _venue,
-                onChanged: (v) => setState(() => _venue = v),
-              ),
-              const SizedBox(height: 14),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _menuCards(items),
-              ),
+              if (noMenu)
+                _notice()
+              else
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _menuCards(items),
+                ),
               if (incomplete)
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
@@ -222,12 +235,26 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
     );
   }
 
-  /// 우진이가 있는 주황 칸: 고른 끼니에 메뉴가 몇 가지인지, 없으면 없다는 안내.
+  /// 그날 어느 식당이든 메뉴가 있는지.
+  bool get _dayHasMenu {
+    final menu = _menu;
+    return menu != null &&
+        CafeteriaMeal.values.any(
+          (meal) => menu.itemsFor(meal).any((item) => !isHolidayNotice(item)),
+        );
+  }
+
+  /// 우진이가 있는 주황 칸: 고른 끼니에 메뉴가 몇 가지인지와 가장 싼 메뉴.
   Widget _banner(List<CafeteriaMenuItem> items) {
     const field = UiColors.orange;
     final day = _isToday
         ? '오늘'
         : '${_selectedDate.month}월 ${_selectedDate.day}일';
+    final cheapest = _cheapest(items);
+    final small = rowSubStyle.copyWith(
+      color: field.text,
+      fontWeight: FontWeight.w700,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
@@ -238,40 +265,32 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
           children: [
             const Positioned(
               right: 12,
-              top: 8,
+              top: 10,
               child: MascotFigure(height: 126),
             ),
             Container(
-              constraints: const BoxConstraints(minHeight: 88),
+              constraints: const BoxConstraints(minHeight: 100),
               padding: const EdgeInsets.fromLTRB(18, 14, 106, 14),
               alignment: Alignment.centerLeft,
-              child: _loading
-                  ? CircularProgressIndicator(color: field.text)
-                  : _loadFailed
-                  ? _loadError('학식을 불러오지 못했어요', onField: true)
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$day ${_meal.label}',
-                          style: rowSubStyle.copyWith(
-                            color: field.text,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          items.isEmpty
-                              ? _emptyText
-                              : '메뉴가 ${items.length}가지 있어요',
-                          style: headlineStyle.copyWith(
-                            color: field.text,
-                            fontSize: 21,
-                            letterSpacing: -0.9,
-                          ),
-                        ),
-                      ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_loading ? day : '$day ${_meal.label}', style: small),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _loading ? '메뉴를 불러오는 중이에요' : '메뉴가 ${items.length}가지 있어요',
+                      style: headlineStyle.copyWith(
+                        color: field.text,
+                        fontSize: 23,
+                        letterSpacing: -0.9,
+                      ),
                     ),
+                  ),
+                  if (cheapest != null) Text(cheapest, style: small),
+                ],
+              ),
             ),
           ],
         ),
@@ -279,18 +298,99 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
     );
   }
 
-  /// 메뉴가 없을 때. 못 받은 것과 정말 없는 것을 구분해 말한다.
-  String get _emptyText {
-    final hasOtherMeal = CafeteriaMeal.values.any(
-      (m) => _itemsFor(m).isNotEmpty,
-    );
+  /// "가장 싼 메뉴는 떡볶이, 4,500원". 메뉴가 하나면 그 메뉴와 가격.
+  /// 가격이 같거나 견줄 것이 없으면 null.
+  static String? _cheapest(List<CafeteriaMenuItem> items) {
+    final priced = [
+      for (final item in items)
+        if (item.price != null && item.dishes.isNotEmpty) item,
+    ]..sort((a, b) => a.price!.compareTo(b.price!));
+    if (items.length == 1 && priced.length == 1) {
+      return '${mainDishes(priced.first.dishes).first}, '
+          '${priced.first.priceText}';
+    }
+    if (priced.length < 2 || priced.first.price == priced[1].price) return null;
+    return '가장 싼 메뉴는 ${mainDishes(priced.first.dishes).first}, '
+        '${priced.first.priceText}';
+  }
+
+  /// 보여 줄 메뉴가 없을 때의 안내. 못 받은 것과 정말 없는 것을 구분해 말하고,
+  /// 메뉴가 있을 만한 곳으로 가는 버튼을 둔다.
+  Widget _notice() {
+    if (_loadFailed) {
+      return Center(
+        child: WoojinNotice(
+          title: '학식을 불러오지 못했어요',
+          detail: '잠시 뒤 다시 시도해 주세요.',
+          buttonLabel: '다시 시도',
+          onTap: _loadMenu,
+        ),
+      );
+    }
     final day = _isToday ? '오늘은' : '이 날은';
     // 못 받은 식당이 있으면 메뉴가 없는 날인지 알 수 없다(아래에 따로 알린다).
-    return (_menu?.incomplete ?? false)
-        ? '받은 메뉴가 없어요'
-        : hasOtherMeal
-        ? '$day ${_meal.label} 메뉴가 없어요'
-        : '$day 학식이 없어요!';
+    if (_menu?.incomplete ?? false) {
+      return const Center(child: WoojinNotice(title: '받은 메뉴가 없어요'));
+    }
+    for (final other in CafeteriaMeal.values) {
+      if (_itemsFor(other).isEmpty) continue;
+      return Center(
+        child: WoojinNotice(
+          title: '$day ${_meal.label} 메뉴가 없어요',
+          buttonLabel: '${other.label} 메뉴 보기',
+          onTap: () => setState(() => _pickedMeal = other),
+        ),
+      );
+    }
+    final venue = _venue;
+    if (venue != null && _dayHasMenu) {
+      return Center(
+        child: WoojinNotice(
+          title: '$day ${venue.label} 메뉴가 없어요',
+          detail: '다른 식당에는 메뉴가 있어요.',
+          buttonLabel: '전체 식당 보기',
+          onTap: () => setState(() => _venue = null),
+        ),
+      );
+    }
+    final next = _nextWeekday;
+    final last = DateUtils.addDaysToDate(_now, CafeteriaDateStrip.daysAfter);
+    final isTomorrow =
+        _isToday && DateUtils.isSameDay(next, DateUtils.addDaysToDate(_now, 1));
+    return Center(
+      child: WoojinNotice(
+        title: '$day 학식이 없어요!',
+        detail: _holidayName,
+        // 날짜 줄에 없는 날까지는 넘어가지 않는다.
+        buttonLabel: next.isAfter(last)
+            ? null
+            : isTomorrow
+            ? '내일 메뉴 보기'
+            : '${weekdayLabelsMonFirst[next.weekday - 1]}요일 메뉴 보기',
+        onTap: () => _selectDate(next),
+      ),
+    );
+  }
+
+  /// 고른 날짜 뒤에 처음 오는 평일. 주말에는 학식이 없어 건너뛴다.
+  DateTime get _nextWeekday {
+    var next = DateUtils.addDaysToDate(_selectedDate, 1);
+    while (next.weekday > DateTime.friday) {
+      next = DateUtils.addDaysToDate(next, 1);
+    }
+    return next;
+  }
+
+  /// 학교가 메뉴 대신 적어 둔 쉬는 까닭("*크리스마스*"의 "크리스마스"). 없으면 null.
+  String? get _holidayName {
+    for (final meal in CafeteriaMeal.values) {
+      for (final item in _menu?.itemsFor(meal) ?? const <CafeteriaMenuItem>[]) {
+        if (isHolidayNotice(item)) {
+          return item.dishes.first.replaceAll('*', '').trim();
+        }
+      }
+    }
+    return null;
   }
 
   /// "데일리밥, 학생식당". 코너 이름이 곧 식당 이름이면 한 번만 적는다.
@@ -313,12 +413,20 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var c = 0; c < columns; c++) ...[
-                    if (c > 0) const SizedBox(width: 12),
-                    Expanded(
-                      child: i + c < items.length
-                          ? _MenuCard(item: items[i + c])
-                          : const SizedBox.shrink(),
-                    ),
+                    // 두 칸 줄에 하나만 남으면 옆으로 넓은 카드로 채운다.
+                    if (columns == 2 && c == 1 && i + 1 == items.length)
+                      const SizedBox.shrink()
+                    else ...[
+                      if (c > 0) const SizedBox(width: 12),
+                      Expanded(
+                        child: i + c < items.length
+                            ? _MenuCard(
+                                item: items[i + c],
+                                wide: columns == 2 && i + 1 == items.length,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
                   ],
                 ],
               ),
@@ -329,25 +437,17 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   }
 
   /// "불러오지 못했어요" 한 줄과 다시 시도 버튼.
-  Widget _loadError(String message, {bool onField = false}) {
+  Widget _loadError(String message) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          message,
-          style: rowTitleStyle.copyWith(
-            color: onField ? UiColors.orange.text : UiColors.sub,
-          ),
-        ),
+        Text(message, style: rowTitleStyle.copyWith(color: UiColors.sub)),
         const SizedBox(height: 10),
         Pressable(
           onTap: _loadMenu,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: BoxDecoration(
-              color: UiColors.ink,
-              borderRadius: BorderRadius.circular(14),
-            ),
+            decoration: thickBox(UiColors.fieldBlue),
             child: const Text(
               '다시 시도',
               style: TextStyle(
@@ -367,9 +467,12 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
 /// 메뉴 카드: 접시 그림, 대표 메뉴와 식당, 나머지 반찬, 가격. 반찬은 자르지 않고
 /// 전부 보여준다.
 class _MenuCard extends StatelessWidget {
-  const _MenuCard({required this.item});
+  const _MenuCard({required this.item, this.wide = false});
 
   final CafeteriaMenuItem item;
+
+  /// 한 줄을 혼자 쓰는 카드. 그림을 왼쪽에 놓는다.
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -380,38 +483,79 @@ class _MenuCard extends StatelessWidget {
       for (final d in item.dishes)
         if (d != main) d,
     ];
-    return Container(
-      padding: const EdgeInsets.fromLTRB(13, 8, 13, 10),
-      decoration: appCardBox(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(child: DishArt(dish: main, size: 96)),
-          const SizedBox(height: 4),
-          Text(main, style: rowTitleStyle),
-          Text(
-            _CafeteriaScreenState._placeOf(item),
-            style: rowSubStyle.copyWith(
-              color: UiColors.ink,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          if (rest.isNotEmpty)
-            Text(rest.join(', '), style: rowSubStyle.copyWith(fontSize: 13)),
-          const Spacer(),
-          const SizedBox(height: 4),
-          Text(
-            item.price == null ? '가격 정보 없음' : item.priceText,
-            style: item.price == null
-                ? rowSubStyle
-                : rowTitleStyle.copyWith(
-                    color: UiColors.blueText,
-                    fontWeight: FontWeight.w800,
-                  ),
-          ),
-        ],
+    final side = rowSubStyle.copyWith(fontSize: 14);
+    final texts = [
+      _words(main.split(' '), main, rowTitleStyle.copyWith(fontSize: 17)),
+      Text(
+        _CafeteriaScreenState._placeOf(item),
+        style: side.copyWith(
+          color: UiColors.ink,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
       ),
+      if (rest.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: _words(
+            [
+              for (final (i, d) in rest.indexed)
+                i == rest.length - 1 ? d : '$d,',
+            ],
+            rest.join(', '),
+            side,
+          ),
+        ),
+    ];
+    final price = Text(
+      item.price == null ? '가격 정보 없음' : item.priceText,
+      style: item.price == null
+          ? rowSubStyle
+          : rowTitleStyle.copyWith(
+              color: UiColors.blueText,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+    );
+    return Container(
+      padding: EdgeInsets.fromLTRB(13, wide ? 12 : 10, 13, 10),
+      decoration: appCardBox(),
+      child: wide
+          ? Row(
+              children: [
+                DishArt(dish: main, size: 96),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [...texts, const SizedBox(height: 4), price],
+                  ),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(child: DishArt(dish: main, size: 96)),
+                const SizedBox(height: 6),
+                ...texts,
+                const Spacer(),
+                const SizedBox(height: 6),
+                price,
+              ],
+            ),
     );
   }
+
+  /// 낱말이 줄 끝에서 갈리지 않게 하나씩 놓은 글. 읽어 주는 기능은 [label]로 읽는다.
+  static Widget _words(List<String> words, String label, TextStyle style) =>
+      Semantics(
+        label: label,
+        excludeSemantics: true,
+        child: Wrap(
+          spacing: 4,
+          children: [for (final word in words) Text(word, style: style)],
+        ),
+      );
 }

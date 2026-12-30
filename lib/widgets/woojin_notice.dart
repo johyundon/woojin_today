@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/ui_colors.dart';
-import '../../../widgets/app_card.dart';
-import '../../../widgets/mascot_sticker.dart';
-import '../../../widgets/pressable.dart';
+import '../theme/ui_colors.dart';
+import 'app_card.dart';
+import 'mascot_sticker.dart';
+import 'pressable.dart';
 
-/// 시간표 자리 가운데에 우진이와 함께 띄우는 안내(비어 있음, 못 불러옴, 쉬는 날).
-class TimetableNotice extends StatelessWidget {
-  const TimetableNotice({
+/// 내용 자리 가운데에 우진이와 함께 띄우는 안내(비어 있음, 못 불러옴, 쉬는 날).
+class WoojinNotice extends StatelessWidget {
+  const WoojinNotice({
     super.key,
     required this.title,
     this.detail,

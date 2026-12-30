@@ -21,6 +21,7 @@ import '../../utils/time_format.dart';
 import '../../utils/weekday_labels.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
+import '../../widgets/woojin_notice.dart';
 import '../campus_map/campus_map_screen.dart';
 import '../home/widgets/home_bottom_nav.dart';
 import '../../widgets/app_card.dart';
@@ -49,7 +50,6 @@ import 'widgets/save_timetable_dialog.dart';
 import 'widgets/search_panel.dart';
 import 'widgets/timetable_grid.dart';
 import 'widgets/timetable_header.dart';
-import 'widgets/timetable_notice.dart';
 import 'widgets/timetable_notice_dialog.dart';
 import 'widgets/timetable_edit_bar.dart';
 import 'widgets/timetable_top_bar.dart';
@@ -272,10 +272,10 @@ class _TimetableScreenState extends State<TimetableScreen>
     if (!_useFigmaTopBar || _addPanelOpen || _pendingSlot != null) return null;
     if (_confirmedCourses.isEmpty) {
       if (_myTimetableLoading) {
-        return const TimetableNotice(title: '시간표를 불러오는 중이에요', loading: true);
+        return const WoojinNotice(title: '시간표를 불러오는 중이에요', loading: true);
       }
       if (_myTimetableStatus == MyTimetableStatus.failed) {
-        return TimetableNotice(
+        return WoojinNotice(
           title: '내 시간표를 불러오지 못했어요.',
           detail: '잠시 뒤 다시 시도해 주세요.',
           buttonLabel: '다시 시도',
@@ -285,7 +285,7 @@ class _TimetableScreenState extends State<TimetableScreen>
           onSecondTap: () => _setAddPanelOpen(true),
         );
       }
-      return TimetableNotice(
+      return WoojinNotice(
         title: _myTimetableStatus == MyTimetableStatus.empty
             ? '$_semesterWord에 수강신청한 과목이 없어요.'
             : '아직 시간표가 없어요',
@@ -296,7 +296,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       );
     }
     if (_showsTodayOnly && _slotsOn(now.weekday).isEmpty) {
-      return TimetableNotice(title: '오늘은 쉬는 날이에요', detail: _nextClassText(now));
+      return WoojinNotice(title: '오늘은 쉬는 날이에요', detail: _nextClassText(now));
     }
     return null;
   }

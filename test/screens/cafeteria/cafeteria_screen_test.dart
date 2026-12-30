@@ -41,6 +41,10 @@ Finder _tab(String label) => find.descendant(
   matching: find.text(label),
 );
 
+/// 반찬 줄. 반찬마다 따로 놓지만 읽어 줄 때는 한 줄이다.
+Finder _sides(String text) =>
+    find.byWidgetPredicate((w) => w is Semantics && w.properties.label == text);
+
 /// 메뉴 목록(세로 스크롤)에서 [finder]가 보일 때까지 내린다.
 Future<void> _scrollTo(WidgetTester tester, Finder finder) =>
     tester.scrollUntilVisible(
@@ -86,7 +90,7 @@ void main() {
     // 낮 12시라 점심이 먼저 나온다. 첫 메뉴는 크게, 나머지는 한 줄씩.
     expect(find.text('제육볶음'), findsOneWidget);
     expect(find.text('데일리밥, 학생식당'), findsOneWidget);
-    expect(find.text('된장찌개, 잡곡밥, 콩나물무침, 깍두기'), findsOneWidget);
+    expect(_sides('된장찌개, 잡곡밥, 콩나물무침, 깍두기'), findsOneWidget);
     expect(find.text('일품, 학생식당'), findsOneWidget);
 
     await tester.tap(find.text('아침'));
@@ -98,7 +102,7 @@ void main() {
     await tester.tap(find.text('저녁'));
     await tester.pump();
     expect(find.text('치킨가라아게'), findsOneWidget);
-    expect(find.text('쌀밥, 미소장국, 샐러드'), findsOneWidget);
+    expect(_sides('쌀밥, 미소장국, 샐러드'), findsOneWidget);
     expect(find.text('5,300원'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -127,7 +131,7 @@ void main() {
     await tester.tap(find.text('${tomorrow.day}'));
     await tester.pumpAndSettle();
     expect(find.text('치즈돈까스'), findsOneWidget);
-    expect(find.text('쌀밥, 우동국, 양배추샐러드'), findsOneWidget);
+    expect(_sides('쌀밥, 우동국, 양배추샐러드'), findsOneWidget);
 
     // 어제는 목데이터가 없어 "이 날은 학식이 없어요!"만 나온다.
     final yesterday = _today.subtract(const Duration(days: 1));
@@ -175,12 +179,16 @@ void main() {
     await tester.tap(find.text('저녁'));
     await tester.pumpAndSettle();
     expect(find.text('오늘은 저녁 메뉴가 없어요'), findsOneWidget);
+    expect(find.text('점심 메뉴 보기'), findsOneWidget);
 
     // 가짜 데이터에는 생활관식당 메뉴가 없다.
     await tester.ensureVisible(_tab('생활관식당'));
     await tester.tap(_tab('생활관식당'));
     await tester.pumpAndSettle();
-    expect(find.text('오늘은 학식이 없어요!'), findsOneWidget);
+    expect(find.text('오늘은 생활관식당 메뉴가 없어요'), findsOneWidget);
+    await tester.tap(find.text('전체 식당 보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('치킨가라아게'), findsOneWidget); // 저녁을 고른 채
     expect(tester.takeException(), isNull);
   });
 
@@ -204,11 +212,13 @@ void main() {
     // 좁은 화면이라 반찬이 여러 줄로 길어진다.
     await _pump(tester, w: 320);
 
-    final dishes = find.text('된장찌개, 잡곡밥, 콩나물무침, 깍두기');
+    final dishes = _sides('된장찌개, 잡곡밥, 콩나물무침, 깍두기');
     expect(dishes, findsOneWidget);
-    final text = tester.widget<Text>(dishes);
-    expect(text.maxLines, isNull);
-    expect(text.overflow, isNot(TextOverflow.ellipsis));
+    for (final dish in ['된장찌개,', '잡곡밥,', '콩나물무침,', '깍두기']) {
+      final text = find.descendant(of: dishes, matching: find.text(dish));
+      expect(text, findsOneWidget);
+      expect(tester.widget<Text>(text).maxLines, isNull);
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -242,4 +252,56 @@ void main() {
     expect(right.dx, greaterThan(left.dx + 200));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('쉬는 날 표시는 메뉴로 세지 않고, 버튼은 다음 평일로 간다', (tester) async {
+    final service = _RecordingService(
+      const DailyCafeteriaMenu(
+        lunch: [
+          CafeteriaMenuItem(
+            restaurant: '데일리밥',
+            dishes: ['*크리스마스*'],
+            price: null,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CafeteriaScreen(
+          now: DateTime(2026, 12, 25, 12),
+          service: service,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('오늘은 학식이 없어요!'), findsOneWidget);
+    expect(find.text('크리스마스'), findsOneWidget);
+    expect(find.byType(CafeteriaVenueTabs), findsNothing);
+
+    await tester.tap(find.text('월요일 메뉴 보기')); // 25일은 금요일
+    await tester.pumpAndSettle();
+    expect(service.dates, [DateTime(2026, 12, 25), DateTime(2026, 12, 28)]);
+  });
+
+  testWidgets('메뉴 가짓수와 가장 싼 메뉴를 알려 준다', (tester) async {
+    await _pump(tester);
+    expect(find.text('메뉴가 9가지 있어요'), findsOneWidget);
+    expect(find.text('가장 싼 메뉴는 떡볶이, 4,500원'), findsOneWidget);
+    await tester.tap(find.text('아침'));
+    await tester.pump();
+    expect(find.text('콩나물국, 1,000원'), findsOneWidget);
+  });
+}
+
+/// 어느 날짜를 물었는지 적어 둔다.
+class _RecordingService implements CafeteriaMenuServiceBase {
+  _RecordingService(this.menu);
+  final DailyCafeteriaMenu menu;
+  final dates = <DateTime>[];
+
+  @override
+  Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async {
+    dates.add(date);
+    return menu;
+  }
 }
