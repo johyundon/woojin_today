@@ -11,6 +11,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:daejin_app/screens/calendar/calendar_screen.dart';
+import 'package:daejin_app/screens/calendar/event_edit_screen.dart';
 import 'package:daejin_app/screens/calendar/models/calendar_event.dart';
 import 'package:daejin_app/screens/calendar/services/calendar_event_storage.dart';
 import 'package:daejin_app/screens/calendar/widgets/calendar_circle_grid.dart';
@@ -20,6 +21,7 @@ import 'package:daejin_app/screens/calendar/widgets/ringing_bell.dart';
 import 'package:daejin_app/screens/notice/models/notice_item.dart';
 import 'package:daejin_app/services/academic_schedule_service.dart';
 import 'package:daejin_app/services/notice_service.dart';
+import 'package:daejin_app/widgets/app_card.dart';
 
 /// 테스트에는 알림 플러그인이 없어서, 권한 요청이 "Android/iOS가 아닌 플랫폼"
 /// 분기(항상 허용)로 가도록 아무 구현도 없는 가짜 플랫폼을 꽂아 둔다.
@@ -248,7 +250,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('이 날은 일정이 없어요'), findsOneWidget);
-    expect(find.text('일정 0개'), findsOneWidget);
+    // 바로 적을 수 있게 추가 버튼을 함께 둔다.
+    await _tapInList(tester, find.text('일정 추가하기'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EventEditScreen), findsOneWidget);
   });
 
   testWidgets('월 이동 버튼으로 이전/다음 달로 넘어가고 그 달 일정이 보인다', (tester) async {
@@ -338,7 +343,7 @@ void main() {
     expect(find.text('곧 챙길 것'), findsOneWidget);
   });
 
-  testWidgets('다가오는 일정은 가까운 순서이고, 지난 일정은 빠지며, 첫 일정만 강조한다', (tester) async {
+  testWidgets('다가오는 일정은 가까운 순서이고, 지난 일정은 빠지며, 이틀 안의 일정만 강조한다', (tester) async {
     final now = DateTime.now();
     AcademicScheduleItem item(int from, int to, String title) =>
         AcademicScheduleItem(
@@ -372,7 +377,8 @@ void main() {
 
     final rows = tester.widgetList<EventRow>(find.byType(EventRow)).toList();
     expect([for (final r in rows) r.event.title], ['모레', '닷새 뒤', '긴 방학']);
-    expect([for (final r in rows) r.highlight], [true, false, false]);
+    final tags = tester.widgetList<DdayTag>(find.byType(DdayTag));
+    expect([for (final t in tags) t.due], [true, false, false]);
     expect(find.text('D-2'), findsOneWidget);
     expect(find.text('진행 중'), findsOneWidget);
   });
@@ -560,6 +566,81 @@ void main() {
   });
 
   group('학사일정 연결', () {
+    testWidgets('이번 달에 남은 일정이 적으면 다음 달까지 받고, 넉넉하면 더 묻지 않는다', (tester) async {
+      final now = DateTime.now();
+      final next = DateTime(now.year, now.month + 1);
+      final few = _FakeSchedule([
+        AcademicScheduleItem(
+          start: DateTime(next.year, next.month, 6),
+          end: DateTime(next.year, next.month, 8),
+          title: '성적 정정 기간',
+        ),
+      ]);
+      await _pump(tester, schedule: few);
+      expect(few.requested, [
+        '${now.year}-${now.month}',
+        '${next.year}-${next.month}',
+      ]);
+      expect(_card('성적 정정 기간'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      final today = DateTime(now.year, now.month, now.day);
+      final many = _FakeSchedule([
+        for (var i = 0; i < 3; i++)
+          AcademicScheduleItem(start: today, end: today, title: '일정 $i'),
+      ]);
+      await _pump(tester, schedule: many);
+      expect(many.requested, ['${now.year}-${now.month}']);
+    });
+
+    testWidgets('보여 줄 일정도 없이 못 받으면 목록 자리에서 다시 시도하게 한다', (tester) async {
+      final schedule = _FakeSchedule(const [], true);
+      await _pump(tester, schedule: schedule);
+      expect(find.text('학사일정을 불러오지 못했어요'), findsOneWidget);
+      expect(find.text('다가오는 일정이 없어요'), findsNothing);
+      expect(schedule.requested.length, 1);
+
+      await _tapInList(tester, find.text('다시 시도'));
+      await tester.pumpAndSettle();
+      expect(schedule.requested.length, 2);
+    });
+
+    testWidgets('이미 시작한 방학은 챙길 것으로 세지 않는다', (tester) async {
+      final now = DateTime.now();
+      DateTime day(int d) => DateTime(now.year, now.month, now.day + d);
+      await _pump(
+        tester,
+        schedule: _FakeSchedule([
+          AcademicScheduleItem(start: day(-3), end: day(1), title: '겨울방학'),
+          AcademicScheduleItem(start: day(0), end: day(0), title: '성적 확인'),
+        ]),
+      );
+      expect(find.text('챙길 것 1개'), findsOneWidget);
+      final tags = tester.widgetList<DdayTag>(find.byType(DdayTag));
+      expect(
+        [for (final t in tags) (t.label, t.due)],
+        [('오늘', true), ('내일까지', false)],
+      );
+    });
+  });
+
+  testWidgets('다른 달이나 고른 날에서 오늘 버튼으로 돌아온다', (tester) async {
+    await _pump(tester);
+    final back = find.byKey(const ValueKey('calendar-today'));
+    expect(back, findsNothing);
+
+    await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(_dayInMonth(9));
+    await tester.pumpAndSettle();
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(find.text(_monthTitle(DateTime.now())), findsOneWidget);
+    expect(find.text('곧 챙길 것'), findsOneWidget);
+    expect(back, findsNothing);
+  });
+
+  group('학사일정 저장', () {
     testWidgets('저장된 샘플 일정은 빠지고 받아온 학사일정이 저장된다', (tester) async {
       final now = DateTime.now();
       await CalendarEventStorage().saveAll([
@@ -575,7 +656,7 @@ void main() {
       final schedule = _FakeSchedule(_thisMonthSchedule());
       await _pump(tester, schedule: schedule);
 
-      expect(schedule.requested, ['${now.year}-${now.month}']);
+      expect(schedule.requested.first, '${now.year}-${now.month}');
       await tester.tap(find.text('12').first);
       await tester.pumpAndSettle();
       expect(_card('가짜 샘플 일정'), findsNothing);
@@ -1198,10 +1279,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(_card('스터디'), findsOneWidget);
-        expect(schedule.requested, [
+        expect(schedule.requested.toSet(), {
           '${now.year}-${now.month}',
           '${next.year}-${next.month}',
-        ]);
+        });
       });
     });
 

@@ -19,6 +19,8 @@ import '../../widgets/app_card.dart';
 import '../../widgets/field_row.dart';
 import '../../widgets/top_banner.dart';
 import 'event_edit_screen.dart';
+import '../../utils/school_break.dart';
+import '../../widgets/mascot_sticker.dart';
 import 'models/calendar_event.dart';
 import 'services/academic_schedule_merge.dart';
 import 'services/calendar_event_storage.dart';
@@ -192,19 +194,30 @@ class _CalendarScreenState extends State<CalendarScreen>
       await _persist();
     }
     await _syncMonth(_focusedMonth);
+    await _syncUpcoming();
   }
 
   /// [month]의 학사일정을 받아 저장된 일정에 합치고, 빠진 일정의 알림은 취소하고,
   /// 마감일이 바뀐 일정의 알림은 다시 건다. 실패하면 저장된 일정을 그대로 둔다.
   Future<void> _syncMonth(DateTime month) async {
+    if (!_syncing.add(month)) return;
+    if (mounted) setState(() => _failedMonths.remove(month));
     final List<AcademicScheduleItem> fetched;
     try {
       fetched = await _scheduleService.fetchMonth(month.year, month.month);
-    } on AcademicScheduleException {
-      if (mounted && month == _focusedMonth) {
+    } catch (e) {
+      // 저장소 오류 같은 다른 오류에서도 불러오는 표시가 남지 않게 모두 받는다.
+      debugPrint('[Calendar] 학사일정 조회 실패: $e');
+      if (mounted) setState(() => _failedMonths.add(month));
+      // 목록에 보여 줄 일정이 하나도 없으면 그 자리에서 바로 알린다.
+      if (mounted &&
+          month == _focusedMonth &&
+          (_isThisMonth ? _upcomingEvents : _eventsInFocusedMonth).isNotEmpty) {
         _showMessage('학사일정을 불러오지 못했어요. 저장된 일정만 보여드려요');
       }
       return;
+    } finally {
+      _syncing.remove(month);
     }
     if (!mounted) return;
     final merged = mergeAcademicSchedule(
@@ -222,6 +235,25 @@ class _CalendarScreenState extends State<CalendarScreen>
       if (result != _ReminderResult.ok) await _cancelReminders(event);
     }
     await _persist();
+  }
+
+  /// 학사일정을 받고 있는 달과 못 받은 달.
+  final _syncing = <DateTime>{};
+  final _failedMonths = <DateTime>{};
+
+  /// 이번 달에 남은 일정이 이보다 적으면 다음 달 학사일정도 받는다.
+  static const int _enoughUpcoming = 3;
+
+  /// 월말에는 이번 달 일정이 거의 안 남아 "곧 챙길 것"이 비므로 다음 달까지 본다.
+  /// 받은 달은 하루 동안 저장해 두어 학교에 다시 묻지 않는다.
+  Future<void> _syncUpcoming() async {
+    final now = DateTime.now();
+    if (!mounted || _failedMonths.isNotEmpty) return;
+    if (_upcomingEvents.where((e) => !_isOngoingBreak(e)).length >=
+        _enoughUpcoming) {
+      return;
+    }
+    await _syncMonth(DateTime(now.year, now.month + 1));
   }
 
   Future<void> _persist() => _storage.saveAll(_events);
@@ -271,6 +303,11 @@ class _CalendarScreenState extends State<CalendarScreen>
     return upcoming;
   }
 
+  /// 이미 시작한 "겨울방학" 같은 기간. 챙길 일이 아니라 개수에서 뺀다.
+  static bool _isOngoingBreak(CalendarEvent e) =>
+      isBreakPeriod(e.title) &&
+      e.startDate.isBefore(DateUtils.dateOnly(DateTime.now()));
+
   static DateTime _lastDay(CalendarEvent e) => DateUtils.dateOnly(e.endDate);
 
   /// 남은 날을 셀 날: 이미 시작했으면 끝나는 날, 아니면 시작하는 날.
@@ -284,6 +321,17 @@ class _CalendarScreenState extends State<CalendarScreen>
   bool get _isThisMonth {
     final now = DateTime.now();
     return _focusedMonth.year == now.year && _focusedMonth.month == now.month;
+  }
+
+  /// 이번 달로 돌아가 다가오는 일정을 보여 준다.
+  void _goToToday() {
+    final now = DateTime.now();
+    setState(() {
+      _focusedMonth = DateTime(now.year, now.month);
+      _selectedDate = DateUtils.dateOnly(now);
+      _dayPicked = false;
+    });
+    if (_failedMonths.contains(_focusedMonth)) _syncMonth(_focusedMonth);
   }
 
   void _goToPreviousMonth() => _moveMonth(-1);
@@ -759,12 +807,26 @@ class _CalendarScreenState extends State<CalendarScreen>
 
   @override
   Widget build(BuildContext context) {
+    // 다른 탭은 홈이 그 탭 화면으로 바꿔 준다(콜백이 없으면 이전 화면으로 돌아감).
+    final nav = HomeBottomNav(
+      selectedIndex: HomeTab.todo,
+      onTap: (index) {
+        if (index == HomeTab.todo) return;
+        final onTabTap = widget.onTabTap;
+        if (onTabTap != null) {
+          onTabTap(index);
+        } else {
+          Navigator.of(context).pop();
+        }
+      },
+    );
+    // 저장된 일정은 금방 읽으므로 그동안은 탭 바만 두고 비워 둔다.
     if (!_loaded) {
-      return const AnnotatedRegion<SystemUiOverlayStyle>(
+      return AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
         child: Scaffold(
           backgroundColor: UiColors.page,
-          body: Center(child: CircularProgressIndicator(color: AppColors.blue)),
+          bottomNavigationBar: nav,
         ),
       );
     }
@@ -781,19 +843,7 @@ class _CalendarScreenState extends State<CalendarScreen>
         extendBody: !_useScrollLayout,
         // 예전 화면에서만 "+"가 하단 탭 바 바로 위 오른쪽에 떠 있다.
         floatingActionButton: _useScrollLayout ? null : _addButton(),
-        // 다른 탭은 홈이 그 탭 화면으로 바꿔 준다(콜백이 없으면 이전 화면으로 돌아감).
-        bottomNavigationBar: HomeBottomNav(
-          selectedIndex: HomeTab.todo,
-          onTap: (index) {
-            if (index == HomeTab.todo) return;
-            final onTabTap = widget.onTabTap;
-            if (onTabTap != null) {
-              onTabTap(index);
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
-        ),
+        bottomNavigationBar: nav,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -1035,7 +1085,7 @@ class _CalendarScreenState extends State<CalendarScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _listSwitch(),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         if (_showNotices) _noticeList() else _eventList(dayEvents, upcoming),
       ],
     );
@@ -1057,7 +1107,7 @@ class _CalendarScreenState extends State<CalendarScreen>
           Expanded(
             flex: 2,
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(12, 16, 22, bottom),
+              padding: EdgeInsets.fromLTRB(12, 12, 16, bottom),
               child: list,
             ),
           ),
@@ -1074,7 +1124,7 @@ class _CalendarScreenState extends State<CalendarScreen>
           ),
           const SizedBox(height: 12),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: list,
           ),
         ],
@@ -1136,38 +1186,34 @@ class _CalendarScreenState extends State<CalendarScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('최근 공지', style: cardTitleStyle),
-        const SizedBox(height: 4),
-        if (_noticesFailed) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Text('공지를 불러오지 못했어요', style: rowSubStyle),
-          ),
-          PillButton(label: '다시 시도', selected: false, onTap: _loadNotices),
-        ] else if (notices == null)
-          const Padding(
-            padding: EdgeInsets.all(28),
-            child: Center(
-              child: CircularProgressIndicator(color: UiColors.blue),
-            ),
+        _listTitle('최근 공지'),
+        if (_noticesFailed)
+          _emptyCard(
+            title: '공지를 불러오지 못했어요',
+            button: '다시 시도',
+            onTap: _loadNotices,
           )
+        else if (notices == null)
+          _emptyCard(title: '공지를 불러오고 있어요', loading: true)
         else ...[
           if (notices.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Text('최근 공지가 없어요', style: rowSubStyle),
-            ),
-          for (final notice in notices.take(_maxNotices))
-            NoticeRow(
-              notice: notice,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  settings: const RouteSettings(name: ScreenNames.noticeDetail),
-                  builder: (_) => NoticeDetailScreen(notice: notice),
+            _emptyCard(title: '최근 공지가 없어요')
+          else
+            _rowsCard([
+              for (final notice in notices.take(_maxNotices))
+                NoticeRow(
+                  notice: notice,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      settings: const RouteSettings(
+                        name: ScreenNames.noticeDetail,
+                      ),
+                      builder: (_) => NoticeDetailScreen(notice: notice),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          const SizedBox(height: 10),
+            ]),
+          const SizedBox(height: 14),
           Center(
             child: PillButton(
               label: '공지 모두 보기',
@@ -1179,6 +1225,87 @@ class _CalendarScreenState extends State<CalendarScreen>
       ],
     );
   }
+
+  /// 목록 위의 제목과 그 오른쪽의 개수.
+  Widget _listTitle(String title, {String? count}) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+    child: Row(
+      children: [
+        Expanded(child: Text(title, style: cardTitleStyle)),
+        if (count != null) Text(count, style: rowSubStyle),
+      ],
+    ),
+  );
+
+  /// 줄 사이에 구분선을 넣은 카드.
+  Widget _rowsCard(List<Widget> rows, {double right = 14}) => AppCard(
+    child: Column(
+      children: [
+        for (final (i, row) in rows.indexed)
+          Container(
+            padding: EdgeInsets.fromLTRB(14, 0, right, 0),
+            decoration: i == 0
+                ? null
+                : const BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: UiColors.line, width: 2),
+                    ),
+                  ),
+            child: row,
+          ),
+      ],
+    ),
+  );
+
+  /// 보여 줄 것이 없을 때 목록 자리에 두는 우진이 카드.
+  Widget _emptyCard({
+    required String title,
+    String? detail,
+    String? button,
+    VoidCallback? onTap,
+    bool loading = false,
+  }) => AppCard(
+    padding: const EdgeInsets.fromLTRB(18, 14, 14, 12),
+    child: Row(
+      children: [
+        const MascotFigure(height: 84),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: rowTitleStyle),
+              if (detail != null)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(detail, style: rowSubStyle),
+                ),
+              if (loading)
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      color: UiColors.blue,
+                    ),
+                  ),
+                ),
+              if (button != null) ...[
+                const SizedBox(height: 10),
+                PillButton(
+                  label: button,
+                  selected: true,
+                  onTap: onTap ?? () {},
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 
   /// 달력 아래 목록. 날짜를 골랐으면 그날 일정, 이번 달이면 다가오는 일정, 다른
   /// 달을 보고 있으면 그 달 일정을 보여 준다.
@@ -1207,40 +1334,39 @@ class _CalendarScreenState extends State<CalendarScreen>
         ..sort((a, b) => a.startDate.compareTo(b.startDate));
     }
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(title, style: cardTitleStyle)),
-            if (_dayPicked) Text('일정 ${events.length}개', style: rowSubStyle),
-          ],
+        _listTitle(
+          title,
+          count: _dayPicked && events.isNotEmpty
+              ? '일정 ${events.length}개'
+              : null,
         ),
-        const SizedBox(height: 4),
-        if (events.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Text(emptyText, style: rowSubStyle),
+        if (events.isNotEmpty)
+          _rowsCard(right: 4, [
+            for (final event in events)
+              EventRow(
+                event: event,
+                // 종 버튼은 바로 켜고 끄지 않고 알림 설정 창을 연다
+                // (사용자 결정, 2026-11-13).
+                onReminderToggled: (_) => _openReminderSettings(event),
+                onTap: () => _openEventDetail(event),
+              ),
+          ])
+        else if (_syncing.contains(_focusedMonth))
+          _emptyCard(title: '학사일정을 불러오고 있어요', loading: true)
+        else if (_failedMonths.contains(_focusedMonth))
+          _emptyCard(
+            title: '학사일정을 불러오지 못했어요',
+            button: '다시 시도',
+            onTap: () => _syncMonth(_focusedMonth),
           )
         else
-          AppCard(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
-              child: Column(
-                children: [
-                  for (final event in events)
-                    EventRow(
-                      event: event,
-                      highlight:
-                          upcoming.isNotEmpty &&
-                          identical(event, upcoming.first),
-                      // 종 버튼은 바로 켜고 끄지 않고 알림 설정 창을 연다
-                      // (사용자 결정, 2026-11-13).
-                      onReminderToggled: (_) => _openReminderSettings(event),
-                      onTap: () => _openEventDetail(event),
-                    ),
-                ],
-              ),
-            ),
+          _emptyCard(
+            title: emptyText,
+            detail: '과제나 약속을 적어 두세요',
+            button: '일정 추가하기',
+            onTap: _onAddPressed,
           ),
       ],
     );
@@ -1253,7 +1379,9 @@ class _CalendarScreenState extends State<CalendarScreen>
     final isPast = _focusedMonth.isBefore(DateTime(today.year, today.month));
     return isPast
         ? events.length
-        : events.where((e) => !_lastDay(e).isBefore(today)).length;
+        : events
+              .where((e) => !_lastDay(e).isBefore(today) && !_isOngoingBreak(e))
+              .length;
   }
 
   /// 맨 위: 큰 달 이름("11월", 올해가 아니면 "2027년 1월")과 달 이동 화살표, 그
@@ -1275,36 +1403,69 @@ class _CalendarScreenState extends State<CalendarScreen>
     final count = _monthCount;
     final today = DateTime.now();
     final isPast = _focusedMonth.isBefore(DateTime(today.year, today.month));
+    final countText = count == 0
+        ? (isPast ? '일정이 없었어요' : '챙길 것이 없어요')
+        : (isPast ? '일정이 $count개 있었어요' : '챙길 것 $count개');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 0, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(6, 0, 0, 8),
+      child: Row(
         children: [
-          Row(
-            children: [
-              // 해가 붙은 긴 제목은 좁은 화면에서 줄 안에 맞게 줄인다.
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
+          // 글자를 키우거나 해가 붙어 길어지면 줄 안에 맞게 줄인다.
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
                     _focusedMonth.year == today.year
                         ? month
                         : '${_focusedMonth.year}년 $month',
                     style: tabTitleStyle,
                   ),
+                  // 해가 붙으면 자리가 모자라 개수는 뺀다(아래 목록에 나온다).
+                  if (_focusedMonth.year == today.year) ...[
+                    const SizedBox(width: 9),
+                    Text(
+                      countText,
+                      style: rowSubStyle.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          if (!_isThisMonth || _dayPicked)
+            Semantics(
+              button: true,
+              label: '오늘로 돌아가기',
+              excludeSemantics: true,
+              child: Pressable(
+                key: const ValueKey('calendar-today'),
+                onTap: _goToToday,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 5),
+                  decoration: thickOutlineBox(radius: 12),
+                  child: const Text(
+                    '오늘',
+                    style: TextStyle(
+                      color: UiColors.blueText,
+                      fontSize: 14,
+                      height: 1.3,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
-              arrow(Icons.chevron_left_rounded, '이전 달', _goToPreviousMonth),
-              arrow(Icons.chevron_right_rounded, '다음 달', _goToNextMonth),
-            ],
-          ),
-          Text(
-            count == 0
-                ? (isPast ? '일정이 없었어요' : '챙길 것이 없어요')
-                : (isPast ? '일정이 $count개 있었어요' : '챙길 것 $count개'),
-            style: tabTitleStyle,
-          ),
+            ),
+          arrow(Icons.chevron_left_rounded, '이전 달', _goToPreviousMonth),
+          arrow(Icons.chevron_right_rounded, '다음 달', _goToNextMonth),
         ],
       ),
     );

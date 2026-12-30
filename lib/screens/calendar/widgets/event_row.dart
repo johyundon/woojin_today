@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../theme/ui_colors.dart';
+import '../../../utils/school_break.dart';
+import '../../home/widgets/upcoming_event_card.dart';
 import '../../timetable/timetable_colors.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
@@ -19,7 +21,6 @@ class EventRow extends StatelessWidget {
     required this.event,
     required this.onReminderToggled,
     required this.onTap,
-    this.highlight = false,
     this.now,
     super.key,
   });
@@ -32,9 +33,6 @@ class EventRow extends StatelessWidget {
   /// 카드를 눌렀을 때(상세 팝업 열기).
   final VoidCallback onTap;
 
-  /// 가장 가까운 일정이면 true. 남은 날을 빨갛게 적는다.
-  final bool highlight;
-
   /// "지금"(테스트에서 고정할 수 있게). null이면 실제 현재 시각.
   final DateTime? now;
 
@@ -44,23 +42,21 @@ class EventRow extends StatelessWidget {
     return event.reminderAts.where((t) => t.isAfter(current)).toList()..sort();
   }
 
-  /// "D-2", "오늘", 이미 시작했으면 "진행 중", 다 끝났으면 "끝남".
-  String get _dday {
-    DateTime utc(DateTime d) => DateTime.utc(d.year, d.month, d.day);
-    final today = utc(now ?? DateTime.now());
-    final start = utc(event.startDate);
-    if (start.isAfter(today)) return 'D-${start.difference(today).inDays}';
-    if (start == today) return '오늘';
-    return utc(event.endDate).isBefore(today) ? '끝남' : '진행 중';
-  }
+  bool _isOver(DateTime today) =>
+      DateTime(
+        event.endDate.year,
+        event.endDate.month,
+        event.endDate.day + 1,
+      ).compareTo(today) <=
+      0;
 
-  String get _periodText {
-    String md(DateTime d) => '${d.month}월 ${d.day}일';
-    final start = event.startDate;
-    return DateUtils.isSameDay(start, event.endDate)
-        ? '${md(start)} ${weekdayLabelsMonFirst[start.weekday - 1]}요일'
-        : '${md(start)} ~ ${md(event.endDate)}';
-  }
+  /// 끝난 일정이면 기간 그대로("12월 11일부터 17일까지"), 아니면 홈과 같은 말로
+  /// 적는다(진행 중이면 "12월 17일까지").
+  String get _periodText => periodText(
+    event.startDate,
+    event.endDate,
+    _isOver(now ?? DateTime.now()) ? event.startDate : now ?? DateTime.now(),
+  );
 
   /// 장소가 있으면 장소, 없으면 기간.
   String get _subtitle {
@@ -71,6 +67,17 @@ class EventRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final upcoming = _upcomingReminders;
+    final current = now ?? DateTime.now();
+    final start = event.startDate;
+    final end = event.endDate;
+    final over = _isOver(current);
+    // 색 칸의 날짜: 진행 중이면 끝나는 날, 끝난 일정은 시작한 날.
+    final day = over ? start : shownDay(start, end, current);
+    // 이미 시작한 방학은 서두를 일이 아니라 빨갛게 알리지 않는다.
+    final due =
+        !over &&
+        isDueSoon(start, end, current) &&
+        !(isBreakPeriod(event.title) && start.isBefore(current));
     return Pressable(
       onTap: onTap,
       pressedOpacity: 0.75,
@@ -86,8 +93,8 @@ class EventRow extends StatelessWidget {
                 onEventColor(event.color),
                 blockEdgeColor(event.color),
               ),
-              day: event.startDate.day,
-              weekday: weekdayLabelsMonFirst[event.startDate.weekday - 1],
+              day: day.day,
+              weekday: weekdayLabelsMonFirst[day.weekday - 1],
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -103,7 +110,7 @@ class EventRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     _subtitle,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: rowSubStyle,
                   ),
@@ -118,7 +125,10 @@ class EventRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            DdayTag(label: _dday, due: highlight),
+            DdayTag(
+              label: over ? '끝남' : ddayLabel(start, end, current),
+              due: due,
+            ),
             Pressable(
               onTap: () => onReminderToggled(!event.hasReminder),
               pressedScale: 0.88,

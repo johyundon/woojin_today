@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -16,6 +17,8 @@ import 'package:daejin_app/services/fakes/fake_cafeteria_menu_service.dart';
 import 'package:daejin_app/widgets/app_card.dart';
 
 Future<void> _openHome(WidgetTester tester) async {
+  // 없으면 학사일정 저장분을 읽다가 끝나지 않아 불러오는 표시가 계속 돈다.
+  SharedPreferences.setMockInitialValues({});
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);

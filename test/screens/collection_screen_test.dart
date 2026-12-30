@@ -119,6 +119,23 @@ void main() {
     expect(find.text('주전공'), findsOneWidget);
     expect(find.text('6 / 60'), findsOneWidget);
     expect(find.text('11 / 45'), findsOneWidget);
+    expect(find.text('54학점 남음'), findsOneWidget);
+    expect(find.text('34학점 남음'), findsOneWidget);
+  });
+
+  testWidgets('총 학점이 찼어도 전공이 모자라면 다 채웠다고 하지 않는다', (tester) async {
+    Future<void> open(int major) => _pump(
+      tester,
+      CollectionScreen(
+        key: UniqueKey(),
+        userId2: 'u3',
+        creditService: _Credit(total: 127, major: major),
+      ),
+    );
+    await open(51);
+    expect(find.text('주전공에서'), findsOneWidget);
+    expect(find.text('9학점 남았어요'), findsOneWidget);
+    expect(find.text('모두 채웠어요'), findsNothing);
   });
 
   testWidgets('졸업학점을 못 받으면 값을 지어내지 않고, 바로 다시 열어도 또 묻지 않는다', (tester) async {
@@ -140,8 +157,10 @@ void main() {
 }
 
 class _Credit implements GraduationCreditServiceBase {
-  _Credit({this.fail = false});
+  _Credit({this.fail = false, this.total = 17, this.major = 6});
 
+  final int total;
+  final int major;
   final bool fail;
   int calls = 0;
 
@@ -154,12 +173,20 @@ class _Credit implements GraduationCreditServiceBase {
     if (fail) throw const GraduationCreditNetworkException('x');
     return GraduationCreditSummary(
       totalRequired: 126,
-      totalEarned: 17,
+      totalEarned: total,
       fetchedAt: DateTime(2026),
-      categories: const [
-        GraduationCreditCategory(label: '교필', earned: 9, required: 15),
-        GraduationCreditCategory(label: '교선', earned: 2, required: 30),
-        GraduationCreditCategory(label: '전선', earned: 6, required: 60),
+      categories: [
+        GraduationCreditCategory(
+          label: '교필',
+          earned: total > 17 ? 15 : 9,
+          required: 15,
+        ),
+        GraduationCreditCategory(
+          label: '교선',
+          earned: total > 17 ? 32 : 2,
+          required: 30,
+        ),
+        GraduationCreditCategory(label: '전선', earned: major, required: 60),
       ],
     );
   }
