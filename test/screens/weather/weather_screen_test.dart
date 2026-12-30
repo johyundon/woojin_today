@@ -324,4 +324,10 @@ void main() {
       expect(find.text('지금 눈이 와요, 미끄럼 조심하세요!'), findsOneWidget);
     });
   });
+
+  test('맑은 밤에는 해 대신 달을 그리고, 흐린 밤은 그대로다', () {
+    expect(weatherIconFor(0), Icons.wb_sunny_rounded);
+    expect(weatherIconFor(0, isDay: false), Icons.nightlight_round);
+    expect(weatherIconFor(3, isDay: false), weatherIconFor(3));
+  });
 }

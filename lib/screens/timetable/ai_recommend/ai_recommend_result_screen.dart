@@ -7,6 +7,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/time_format.dart';
+import '../../campus_map/models/room_building.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 import '../grid_layout.dart';
@@ -661,7 +662,7 @@ class _LockedCourseBlock extends StatelessWidget {
         ),
         below: [
           Text(
-            layout.course.room,
+            shortRoom(layout.course.room),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: subStyle,

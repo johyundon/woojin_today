@@ -31,9 +31,9 @@ import 'class_banner.dart';
   };
 }
 
-/// "인문학관 301"의 층. 세 자리 번호로 끝날 때만 안다.
+/// "인문학관 301", "공다A 411"의 층. 세 자리 번호로 끝날 때만 안다.
 String? floorOf(String room) {
-  final match = RegExp(r'(?:^|[\s가-힣])([1-9])\d\d$').firstMatch(room);
+  final match = RegExp(r'(?:^|[\s가-힣])[A-Za-z]?([1-9])\d\d$').firstMatch(room);
   return match == null ? null : '${match.group(1)}층';
 }
 
@@ -126,7 +126,14 @@ class _ClassSheetState extends State<_ClassSheet> {
         : '${durationLabel(slot.startMinutes - now)} 뒤 시작';
     final floor = floorOf(widget.room);
     final placeNote = [
-      if (floor != null) '$floor에 있어요',
+      // "공다A 411"처럼 줄여 적힌 강의실은 건물 이름을 함께 알려 준다.
+      if (roomNeedsBuilding(widget.room, widget.destination)) ...[
+        if (floor != null)
+          '${widget.destination!.name} $floor에 있어요'
+        else
+          '${widget.destination!.name}에 있어요',
+      ] else if (floor != null)
+        '$floor에 있어요',
       if (walk != null) '앞 수업에서 걸어서 $walk분',
     ].join(', ');
     return SafeArea(

@@ -83,6 +83,36 @@ void main() {
     expect(find.text('오늘은 학식이 없어요!'), findsOneWidget);
   });
 
+  testWidgets('저녁이 끝난 뒤에 열면 홈과 같이 내일 첫 끼니가 나온다', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CafeteriaScreen(
+          now: _today.add(const Duration(hours: 20)),
+          service: _IncompleteService()
+            ..next = const DailyCafeteriaMenu(
+              breakfast: [
+                CafeteriaMenuItem(
+                  restaurant: '천원의밥상',
+                  dishes: ['콩나물국'],
+                  price: 1000,
+                ),
+              ],
+              lunch: [
+                CafeteriaMenuItem(
+                  restaurant: '일품',
+                  dishes: ['돈까스'],
+                  price: 5500,
+                ),
+              ],
+            ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final next = DateTime(_today.year, _today.month, _today.day + 1);
+    expect(find.text('${next.month}월 ${next.day}일 아침'), findsOneWidget);
+  });
+
   testWidgets('끼니를 고르면 그 끼니의 메뉴가 보인다', (tester) async {
     await _pump(tester);
     expect(find.text('카페'), findsNothing); // 데이터가 없어 숨긴 탭

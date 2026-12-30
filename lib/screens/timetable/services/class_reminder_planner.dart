@@ -1,3 +1,4 @@
+import '../../campus_map/models/room_building.dart';
 import '../../../services/class_schedule_parser.dart';
 import '../../../services/notification_service.dart';
 import '../../../utils/time_format.dart';
@@ -40,7 +41,16 @@ List<ClassReminder> buildClassReminders(
       final minutes = slot.startMinutes - leadMinutes;
       if (minutes < 0) continue;
 
-      final room = course.room.isEmpty ? '' : ' · ${course.room}';
+      final place = shortRoom(
+        roomAtTime(
+          course.room,
+          course.rawSchedule,
+          day: slot.day,
+          startMinutes: slot.startMinutes,
+          endMinutes: slot.endMinutes,
+        ),
+      );
+      final room = place.isEmpty ? '' : ' · $place';
       reminders.add(
         ClassReminder(
           id: '${course.key}-${slot.day.index + 1}-${slot.startMinutes}',

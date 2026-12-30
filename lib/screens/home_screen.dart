@@ -789,7 +789,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   GuideStop _classStop(int index, int nowMinutes, {required bool isNow}) {
     final item = _todayClasses[index];
-    final room = roomForSlot(item);
+    final room = shortRoom(roomForSlot(item));
     final destination = buildingForRoom(room);
     // 걷는 거리: 오늘 바로 앞 수업 강의실 건물 → 이 수업 강의실 건물.
     final before = index > 0 ? _todayClasses[index - 1] : null;
@@ -944,7 +944,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           Icon(
                             weather == null
                                 ? Icons.wb_cloudy_rounded
-                                : weatherIconFor(weather.currentWeatherCode),
+                                : weatherIconFor(
+                                    weather.currentWeatherCode,
+                                    isDay: weather.isDay,
+                                  ),
                             size: 20,
                             color: weather == null
                                 ? UiColors.navOff

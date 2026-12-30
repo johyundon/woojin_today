@@ -11,6 +11,13 @@ import '../../campus_map/models/geo_point.dart';
 import '../../campus_map/services/campus_route_service.dart';
 import 'guide_banner.dart';
 
+/// [room]이 "공다A 411"처럼 줄여 적혀 있어 건물 이름([building])을 함께 알려 줘야
+/// 하는지. "인문학관 301"처럼 이름이 이미 있으면 false.
+bool roomNeedsBuilding(String room, CampusBuilding? building) =>
+    building != null &&
+    room.isNotEmpty &&
+    !room.replaceAll(' ', '').contains(building.name.replaceAll(' ', ''));
+
 /// 캠퍼스 길 데이터는 한 번만 읽도록 앱 전체에서 같이 쓴다.
 final _routeService = CampusRouteService();
 
@@ -139,7 +146,9 @@ class _ClassBannerState extends State<ClassBanner> {
       );
     }
     final headline = place != null
-        ? '$place\n가면 돼요'
+        ? roomNeedsBuilding(room, widget.destination)
+              ? '${widget.destination!.name}\n$place 가요'
+              : '$place\n가면 돼요'
         : '${durationLabel(left)} 뒤에\n수업이 시작돼요';
     String when() {
       final walk = route?.walkMinutes;

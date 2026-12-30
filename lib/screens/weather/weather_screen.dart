@@ -28,9 +28,9 @@ const _sunIcon = Color(0xFFF2A81D); // 맑음 아이콘 rgb(242, 168, 29)
 
 /// 시간대 줄 아이콘과 색. Flutter 기본 아이콘에는 디자인의 partly_cloudy_day·
 /// rainy가 없어 wb_cloudy·umbrella로 대신한다.
-({IconData icon, Color color}) _hourIconStyle(int code) {
+({IconData icon, Color color}) _hourIconStyle(int code, {required bool isDay}) {
   if (code == 0 || code == 1) {
-    return (icon: Icons.wb_sunny_rounded, color: _sunIcon);
+    return (icon: weatherIconFor(code, isDay: isDay), color: _sunIcon);
   }
   if (code == 2) {
     return (icon: Icons.wb_cloudy_rounded, color: _partlyIcon);
@@ -51,9 +51,12 @@ bool _isSnow(int code) =>
 /// 비 예보 코드인지(이슬비·비·소나기·뇌우).
 bool _isRain(int code) => code >= 51 && !_isSnow(code);
 
-/// 날씨 코드에 맞는 아이콘(기존 [weatherDisplay] 구분을 둥근 아이콘으로).
-IconData weatherIconFor(int code) {
-  if (code == 0 || code == 1) return Icons.wb_sunny_rounded;
+/// 날씨 코드에 맞는 아이콘(기존 [weatherDisplay] 구분을 둥근 아이콘으로). 맑은
+/// 밤에는 해 대신 달을 쓴다.
+IconData weatherIconFor(int code, {bool isDay = true}) {
+  if (code == 0 || code == 1) {
+    return isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round;
+  }
   if (code == 45 || code == 48) return Icons.foggy;
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
     return Icons.umbrella_rounded;
@@ -63,7 +66,7 @@ IconData weatherIconFor(int code) {
   return Icons.cloud_rounded;
 }
 
-/// 흰 바탕에 놓는 날씨 아이콘의 색. 맑으면 노랑, 비와 눈은 파랑, 흐리면 회색.
+/// 흰 바탕에 놓는 날씨 아이콘의 색. 맑으면(해와 달) 노랑, 비와 눈은 파랑, 흐리면 회색.
 Color weatherColorFor(int code) {
   final icon = weatherIconFor(code);
   if (icon == Icons.wb_sunny_rounded) return UiColors.yellow.color;
@@ -114,7 +117,10 @@ class WeatherScreen extends StatelessWidget {
                 ),
                 children: [
                   _CurrentCard(
-                    style: _hourIconStyle(weather.currentWeatherCode),
+                    style: _hourIconStyle(
+                      weather.currentWeatherCode,
+                      isDay: weather.isDay,
+                    ),
                     conditionLabel: _conditionLabel(weather.currentWeatherCode),
                     temp: weather.currentTemp,
                     tempMax: today.tempMax,
@@ -126,7 +132,10 @@ class WeatherScreen extends StatelessWidget {
                   const SizedBox(height: 11),
                   _HourlyStrip(
                     nowTemp: weather.currentTemp,
-                    nowIcon: weatherIconFor(weather.currentWeatherCode),
+                    nowIcon: weatherIconFor(
+                      weather.currentWeatherCode,
+                      isDay: weather.isDay,
+                    ),
                     slots: slots,
                   ),
                   const SizedBox(height: 13),
@@ -199,7 +208,7 @@ class WeatherScreen extends StatelessWidget {
       slots.add(
         _HourSlot(
           label: '${t.hour}시',
-          style: _hourIconStyle(hour.weatherCode),
+          style: _hourIconStyle(hour.weatherCode, isDay: hour.isDay),
           temp: hour.temperature,
         ),
       );
@@ -462,7 +471,7 @@ class _WeeklyCard extends StatelessWidget {
         TextStyle(color: color, fontSize: 14, fontWeight: weight, height: 1.4);
     final weekday = weekdayLabelsMonFirst[DateTime.parse(day.date).weekday - 1];
     final code = day.weatherCode;
-    final icon = code == null ? null : _hourIconStyle(code);
+    final icon = code == null ? null : _hourIconStyle(code, isDay: true);
     final rain = index == 0 ? todayRain : day.precipitationProbabilityMax;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),

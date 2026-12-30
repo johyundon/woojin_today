@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/time_format.dart';
 import '../../../widgets/pressable.dart';
+import '../../campus_map/models/room_building.dart';
 import '../grid_layout.dart';
 import '../timetable_colors.dart';
 
@@ -20,6 +21,17 @@ class CourseBlock extends StatelessWidget {
   final CourseBlockLayout layout;
   final Color color;
   final VoidCallback onTap;
+
+  /// 이 시간에 가는 강의실의 번호("공다A 411").
+  String get _room => shortRoom(
+    roomAtTime(
+      layout.course.room,
+      layout.course.rawSchedule,
+      day: layout.day,
+      startMinutes: layout.startMinutes,
+      endMinutes: layout.endMinutes,
+    ),
+  );
 
   static const double _margin = 2;
   static const double _padding = 5;
@@ -93,10 +105,7 @@ class CourseBlock extends StatelessWidget {
                 height: 1.3,
               ),
             ),
-            line(
-              course.room.trim().isEmpty ? time : '$time, ${course.room}',
-              sub,
-            ),
+            line(_room.isEmpty ? time : '$time, $_room', sub),
             if (professor.isNotEmpty && height >= 70 * growth)
               line('$professor 교수님', sub),
           ],
@@ -141,7 +150,7 @@ class CourseBlock extends StatelessWidget {
     }
 
     final course = layout.course;
-    final room = course.room.trim();
+    final room = _room;
     final nameRoom = room.isEmpty ? lines : math.max(1, lines - 1);
     final name = _wrapWords(
       course.courseName.split(' '),
@@ -173,15 +182,18 @@ class CourseBlock extends StatelessWidget {
           .split(' '),
       ?number,
     ];
-    List<String>? wrapRoom(double shrink) => _wrapWords(
-      roomWords,
+    List<String>? wrapRoom(double shrink, [List<String>? words]) => _wrapWords(
+      words ?? roomWords,
       width,
       math.min(2, left),
       (text) => measure(text, roomStyle) / shrink,
     );
     final roomLines = left <= 0 || room.isEmpty
         ? null
-        : wrapRoom(1) ?? wrapRoom(1.2) ?? [number ?? roomWords.last];
+        : wrapRoom(1, room.split(' ')) ??
+              wrapRoom(1) ??
+              wrapRoom(1.2) ??
+              [number ?? roomWords.last];
     return Padding(
       padding: const EdgeInsets.all(_padding),
       child: Column(

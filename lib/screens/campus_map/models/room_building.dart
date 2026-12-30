@@ -58,23 +58,46 @@ const Map<String, String> _roomPrefixAliases = {
 /// 같은 과목이 시간대마다 강의실이 다르면 `강의실1/강의실2`처럼 `/`로 나뉘어
 /// 오고, 순서는 강의시간 순서와 같다. [item]의 시간대에 해당하는 강의실을
 /// 돌려준다. 개수가 맞지 않으면 원문 그대로 돌려준다.
-String roomForSlot(TodayClass item) {
-  final rooms = item.course.room
+String roomForSlot(TodayClass item) => roomAtTime(
+  item.course.room,
+  item.course.rawSchedule,
+  day: item.slot.day,
+  startMinutes: item.slot.startMinutes,
+  endMinutes: item.slot.endMinutes,
+);
+
+/// [roomForSlot]과 같지만 강의실 글자와 시간표 원문으로 찾는다.
+String roomAtTime(
+  String room,
+  String rawSchedule, {
+  required Weekday day,
+  required int startMinutes,
+  required int endMinutes,
+}) {
+  final rooms = room
       .split('/')
       .map((r) => r.trim())
       .where((r) => r.isNotEmpty)
       .toList();
-  if (rooms.length <= 1) return item.course.room.trim();
-  final slots = parseRawSchedule(item.course.rawSchedule);
+  if (rooms.length <= 1) return room.trim();
+  final slots = parseRawSchedule(rawSchedule);
   final index = slots.indexWhere(
     (s) =>
-        s.day == item.slot.day &&
-        s.startMinutes == item.slot.startMinutes &&
-        s.endMinutes == item.slot.endMinutes,
+        s.day == day &&
+        s.startMinutes == startMinutes &&
+        s.endMinutes == endMinutes,
   );
-  if (rooms.length != slots.length || index < 0) return item.course.room.trim();
+  if (rooms.length != slots.length || index < 0) return room.trim();
   return rooms[index];
 }
+
+/// 강의실 글자에서 찾아가는 데 필요한 번호만 남긴다. 실제 시간표는 "공다A 411 -
+/// 강의실(공용)"처럼 방 이름을 붙여 보내 좁은 칸에서는 번호가 밀려난다.
+String shortRoom(String room) => room
+    .split('/')
+    .map((r) => r.split(RegExp(r'\s+-\s+')).first.trim())
+    .where((r) => r.isNotEmpty)
+    .join(', ');
 
 /// 강의실 글자("인문학관 302", "인문관302호" 등)에서 숫자 앞 건물 이름을 떼어
 /// 캠퍼스 건물을 찾는다. 못 찾으면 null.

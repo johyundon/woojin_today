@@ -13,7 +13,8 @@ import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/woojin_notice.dart';
 import '../home/widgets/home_bottom_nav.dart';
-import '../home/widgets/meal_banner.dart' show isHolidayNotice, mainDishes;
+import '../home/widgets/meal_banner.dart'
+    show MealBanner, isHolidayNotice, mainDishes;
 import 'models/cafeteria_menu.dart';
 import 'widgets/cafeteria_venue_tabs.dart';
 import 'widgets/cafeteria_week_row.dart';
@@ -52,7 +53,13 @@ class CafeteriaScreen extends StatefulWidget {
 
 class _CafeteriaScreenState extends State<CafeteriaScreen> {
   late final DateTime _now = widget.now ?? DateTime.now();
-  late DateTime _selectedDate = DateUtils.dateOnly(widget.initialDate ?? _now);
+
+  /// 저녁이 끝났으면 홈의 학식 칸과 같이 내일부터 보여 준다.
+  late final bool _dinnerOver = _now.hour >= MealBanner.dinnerEndHour;
+  late final DateTime _tomorrow = DateTime(_now.year, _now.month, _now.day + 1);
+  late DateTime _selectedDate = DateUtils.dateOnly(
+    widget.initialDate ?? (_dinnerOver ? _tomorrow : _now),
+  );
 
   /// 고른 식당 탭. null이면 "전체".
   CafeteriaVenue? _venue;
@@ -110,12 +117,17 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
 
   bool get _isToday => DateUtils.isSameDay(_selectedDate, _now);
 
-  /// 보여 줄 끼니. 고르지 않았으면 오늘은 지금 시각의 끼니, 다른 날은 점심이고,
-  /// 그 끼니에 메뉴가 없으면 메뉴가 있는 첫 끼니다.
+  /// 보여 줄 끼니. 고르지 않았으면 오늘은 지금 시각의 끼니, 저녁이 끝난 뒤의 내일은
+  /// 첫 끼니(홈과 같게), 다른 날은 점심이고, 그 끼니에 메뉴가 없으면 메뉴가 있는 첫
+  /// 끼니다.
   CafeteriaMeal get _meal {
     final picked = _pickedMeal;
     if (picked != null) return picked;
-    final usual = _isToday ? mealAt(_now) : CafeteriaMeal.lunch;
+    final usual = _isToday
+        ? mealAt(_now)
+        : _dinnerOver && DateUtils.isSameDay(_selectedDate, _tomorrow)
+        ? CafeteriaMeal.breakfast
+        : CafeteriaMeal.lunch;
     if (_itemsFor(usual).isNotEmpty) return usual;
     for (final meal in CafeteriaMeal.values) {
       if (_itemsFor(meal).isNotEmpty) return meal;
