@@ -7,17 +7,17 @@ import '../../../utils/school_break.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../calendar/models/calendar_event.dart';
 import '../../calendar/services/calendar_event_storage.dart';
+import '../../../widgets/pressable.dart';
 import '../../../widgets/word_text.dart';
-import 'home_card.dart';
+import 'today_row.dart';
 
-/// 홈 카드에 보여줄 일정 하나.
+/// 홈의 "챙길 것"에 보여줄 일정 하나.
 class UpcomingEvent {
   const UpcomingEvent({
     required this.title,
     required this.start,
     required this.end,
     this.startTime,
-    this.more = 0,
   });
 
   final String title;
@@ -26,9 +26,6 @@ class UpcomingEvent {
   final DateTime start;
   final DateTime end;
   final TimeOfDay? startTime;
-
-  /// 이 일정을 보여 주는 날에 함께 있는 다른 일정 수.
-  final int more;
 }
 
 /// 내가 만든 일정이고 아직 안 끝났는지. 끝나는 시각은 넣는 칸이 없어, 하루짜리
@@ -45,11 +42,14 @@ bool _isMineLeft(CalendarEvent e, DateTime now) {
   return DateTime(d.year, d.month, d.day, hour, end.minute).isAfter(now);
 }
 
-/// 가장 급한 일정을 고른다. 이미 시작한 일정은 끝나는 날, 아직인 일정은 시작하는
-/// 날이 오늘과 가까운 순서라, 먼저 시작한 긴 일정이 오늘 약속을 가리지 않는다.
-/// 내가 만든 일정이 있으면 그중에서, 없으면 학사일정 중에서 고른다(학사일정은 위쪽 배너에도 나오므로 내 일정이 먼저).
-/// 이미 끝난 일정은 빼고, 진행 중인 일정도 고를 수 있다.
-UpcomingEvent? pickUpcomingEvent({
+/// 보여 줄 일정은 가까운 것부터 이만큼. 이틀 안에 챙길 일정은 더 있어도 모두 보여
+/// 준다(마감을 놓치지 않게).
+const int _minEvents = 2;
+
+/// 내 일정과 학사일정에서 챙길 것을 급한 순서로 고른다. 이미 시작한 일정은 끝나는
+/// 날, 아직인 일정은 시작하는 날이 가까운 순서라, 먼저 시작한 긴 일정이 오늘 약속을
+/// 가리지 않는다. 끝난 일정과 이미 시작한 방학은 뺀다.
+List<UpcomingEvent> pickUpcomingEvents({
   required List<CalendarEvent> mine,
   required List<AcademicScheduleItem> academic,
   required DateTime now,
@@ -57,7 +57,7 @@ UpcomingEvent? pickUpcomingEvent({
   final today = DateTime(now.year, now.month, now.day);
   DateTime day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  final myUpcoming = [
+  final events = [
     for (final e in mine)
       if (_isMineLeft(e, now))
         UpcomingEvent(
@@ -66,46 +66,30 @@ UpcomingEvent? pickUpcomingEvent({
           end: day(e.endDate),
           startTime: e.startTime,
         ),
+    // 달을 넘는 일정은 두 달에서 모두 오므로 한 번만 남긴다.
+    for (final e in {for (final e in academic) e.id: e}.values)
+      if (!day(e.end).isBefore(today) &&
+          !(isBreakPeriod(e.title) && !day(e.start).isAfter(today)))
+        UpcomingEvent(title: e.title, start: day(e.start), end: day(e.end)),
   ];
-  final pool = myUpcoming.isNotEmpty
-      ? myUpcoming
-      : [
-          // 달을 넘는 일정은 두 달에서 모두 오므로 한 번만 남긴다.
-          for (final e in {for (final e in academic) e.id: e}.values)
-            if (!day(e.end).isBefore(today))
-              UpcomingEvent(
-                title: e.title,
-                start: day(e.start),
-                end: day(e.end),
-              ),
-        ];
-  if (pool.isEmpty) return null;
 
   int minutes(UpcomingEvent e) =>
       (e.startTime?.hour ?? 0) * 60 + (e.startTime?.minute ?? 0);
   DateTime dueDay(UpcomingEvent e) => e.start.isBefore(today) ? e.end : e.start;
-  pool.sort((a, b) {
+  events.sort((a, b) {
     final byDue = dueDay(a).compareTo(dueDay(b));
     if (byDue != 0) return byDue;
     // 둘 다 오늘이면 오늘 끝나는 일정보다 오늘 시작하는 일정이 먼저다.
     final byStart = b.start.compareTo(a.start);
     return byStart != 0 ? byStart : minutes(a).compareTo(minutes(b));
   });
-  final first = pool.first;
-  final shownDay = first.start.isBefore(today) ? today : first.start;
-  return UpcomingEvent(
-    title: first.title,
-    start: first.start,
-    end: first.end,
-    startTime: first.startTime,
-    more: pool
-        .skip(1)
-        .where((e) => !e.start.isAfter(shownDay) && !e.end.isBefore(shownDay))
-        .length,
-  );
+  return [
+    for (final (i, e) in events.indexed)
+      if (i < _minEvents || isDueSoon(e.start, e.end, now)) e,
+  ];
 }
 
-/// 카드 오른쪽 표시: "D-3", "오늘", 이미 시작한 여러 날 일정은 "진행 중".
+/// 왼쪽에 적는 때: "D-3", "오늘", 이미 시작한 여러 날 일정은 "진행 중".
 String upcomingEventDday(UpcomingEvent e, DateTime now) =>
     ddayLabel(e.start, e.end, now);
 
@@ -139,7 +123,7 @@ int _daysUntil(DateTime day, DateTime now) => DateTime.utc(
   day.day,
 ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
 
-/// 카드의 날짜 줄: "11월 11일 수요일", 오늘 시각이 있으면 "14:00", 진행 중이면
+/// 제목 아래 날짜 줄: "11월 11일 수요일", 오늘 시각이 있으면 "14:00", 진행 중이면
 /// "11월 12일까지".
 String upcomingEventDate(UpcomingEvent e, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
@@ -165,19 +149,18 @@ String periodText(DateTime start, DateTime end, DateTime now) {
   return '${start.month}월 ${start.day}일 $weekday요일';
 }
 
-/// 홈의 다가오는 일정 카드. 내 일정 → 학사일정 순으로
-/// 가장 가까운 일정을 보여주고, 없으면 일정을 추가해 보라고 안내한다.
+/// 홈의 "챙길 것". 내 일정과 학사일정을 급한 순서로 보여 준다. 다 불러왔는데 없으면
+/// 일정을 추가해 보라고 안내하고, 불러오는 중에는 그리지 않는다.
 ///
-/// 학사일정은 이번 달·다음 달을 읽는다. 학사일정 서비스는 받은 목록을 하루 동안
-/// 기기에 저장하므로, 옆의 학사일정 카드가 이미 받았으면 학교에 다시 묻지 않는다.
-class UpcomingEventCard extends StatefulWidget {
-  const UpcomingEventCard({
+/// 학사일정은 이번 달·다음 달을 읽는다. 학사일정 서비스가 받은 목록을 하루 동안
+/// 기기에 저장하므로 보통 학교에 다시 묻지 않는다.
+class UpcomingEventList extends StatefulWidget {
+  const UpcomingEventList({
     super.key,
     required this.now,
     required this.onTap,
     this.storage,
     this.schedule,
-    this.onShown,
   });
 
   final DateTime now;
@@ -187,26 +170,22 @@ class UpcomingEventCard extends StatefulWidget {
   final CalendarEventStorage? storage;
   final AcademicScheduleServiceBase? schedule;
 
-  /// 보여 주는 일정의 제목이 바뀔 때. 옆 카드가 같은 일정을 또 보여 주지 않게
-  /// 홈이 쓴다.
-  final ValueChanged<String?>? onShown;
-
   /// 학사일정을 못 받았을 때 다시 받아 보기까지의 간격.
   static const retryAfter = Duration(minutes: 10);
 
   @override
-  State<UpcomingEventCard> createState() => _UpcomingEventCardState();
+  State<UpcomingEventList> createState() => _UpcomingEventListState();
 }
 
-class _UpcomingEventCardState extends State<UpcomingEventCard> {
-  UpcomingEvent? _event;
+class _UpcomingEventListState extends State<UpcomingEventList> {
+  bool _loaded = false;
 
   /// 처음 불러온 내 일정·학사일정. 시각이 바뀔 때마다 이 안에서 다시 고른다
   /// (서버에 다시 요청하지 않는다).
   List<CalendarEvent> _mine = const [];
   List<AcademicScheduleItem> _academic = const [];
 
-  /// 학사일정을 못 받은 시각. [retryAfter]가 지나면 다시 받는다.
+  /// 학사일정을 못 받은 시각. [UpcomingEventList.retryAfter]가 지나면 다시 받는다.
   DateTime? _failedAt;
 
   @override
@@ -215,26 +194,18 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
     _load();
   }
 
-  /// 홈은 매 분 새 시각을 넘겨준다. 일정이 끝나면 다음 일정이 보이도록 받아 둔
-  /// 목록에서 다시 고르고, 달이 바뀌었거나 내 일정이 방금 다 끝났으면 학사일정까지
-  /// 다시 불러온다.
+  /// 홈은 매 분 새 시각을 넘겨준다. 달이 바뀌었거나 지난번에 못 받았으면 다시 불러온다.
   @override
-  void didUpdateWidget(UpcomingEventCard oldWidget) {
+  void didUpdateWidget(UpcomingEventList oldWidget) {
     super.didUpdateWidget(oldWidget);
     final before = oldWidget.now;
     final now = widget.now;
     final failedAt = _failedAt;
-    bool mineLeft(DateTime at) => _mine.any((e) => _isMineLeft(e, at));
     if (before.year != now.year ||
         before.month != now.month ||
-        (mineLeft(before) && !mineLeft(now)) ||
         (failedAt != null &&
-            now.difference(failedAt) >= UpcomingEventCard.retryAfter)) {
+            now.difference(failedAt) >= UpcomingEventList.retryAfter)) {
       _load();
-    } else if (before != now) {
-      setState(() {
-        _event = pickUpcomingEvent(mine: _mine, academic: _academic, now: now);
-      });
     }
   }
 
@@ -246,116 +217,75 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
     } catch (e) {
       debugPrint('[Home] 내 일정 읽기 실패: $e');
     }
+    // 학사일정이 늦게 와도 내 일정은 먼저 보여 준다.
+    if (mounted) setState(() => _mine = mine);
 
     final academic = <AcademicScheduleItem>[];
-    if (!mine.any((e) => _isMineLeft(e, widget.now))) {
-      final schedule = widget.schedule ?? ServiceFactory.academicSchedule();
-      final now = widget.now;
-      final next = DateTime(now.year, now.month + 1);
-      for (final (y, m) in [(now.year, now.month), (next.year, next.month)]) {
-        try {
-          academic.addAll(await schedule.fetchMonth(y, m));
-        } catch (e) {
-          debugPrint('[Home] $y-$m 학사일정 읽기 실패: $e');
-          _failedAt = now;
-        }
+    final schedule = widget.schedule ?? ServiceFactory.academicSchedule();
+    final now = widget.now;
+    final next = DateTime(now.year, now.month + 1);
+    for (final (y, m) in [(now.year, now.month), (next.year, next.month)]) {
+      try {
+        academic.addAll(await schedule.fetchMonth(y, m));
+      } catch (e) {
+        debugPrint('[Home] $y-$m 학사일정 읽기 실패: $e');
+        _failedAt = now;
       }
     }
 
     if (!mounted) return;
     setState(() {
-      _mine = mine;
-      _academic = [
-        // "겨울방학"처럼 이미 시작한 기간은 챙길 일이 아니라 뺀다.
-        for (final e in academic)
-          if (!isBreakPeriod(e.title) || e.start.isAfter(widget.now)) e,
-      ];
-      _event = pickUpcomingEvent(
-        mine: mine,
-        academic: _academic,
-        now: widget.now,
-      );
+      _academic = academic;
+      _loaded = true;
     });
-    widget.onShown?.call(_event?.title);
   }
 
   @override
   Widget build(BuildContext context) {
-    final event = _event;
     final now = widget.now;
-    if (event == null) {
-      return HomeCard(
-        onTap: widget.onTap,
-        top: const Text('예정된 일정이 없어요', style: homeSmallTitleStyle),
-        bottom: const Text('눌러서 추가해 보세요', style: homeSubStyle),
-      );
-    }
-    final isAcademic = _mine.every((e) => !_isMineLeft(e, now));
-    return EventCard(
+    final events = pickUpcomingEvents(
+      mine: _mine,
+      academic: _academic,
+      now: now,
+    );
+    if (events.isEmpty && !_loaded) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const TodayHeading('챙길 것'),
+        if (events.isEmpty)
+          Pressable(
+            onTap: widget.onTap,
+            pressedScale: 0.98,
+            child: Container(
+              color: Colors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 9),
+              child: WordText(
+                _failedAt == null ? '예정된 일정이 없어요' : '학사일정을 불러오지 못했어요',
+                style: todayTitleStyle,
+              ),
+            ),
+          ),
+        for (final event in events) _row(event, now),
+      ],
+    );
+  }
+
+  Widget _row(UpcomingEvent event, DateTime now) {
+    final due = isDueSoon(event.start, event.end, now);
+    final when = upcomingEventDday(event, now);
+    return TodayRow(
+      when: when,
+      whenColor: due ? UiColors.dueSoft : UiColors.ink,
+      color: due ? UiColors.dueSoft : UiColors.ink,
       title: event.title,
-      date: [
-        upcomingEventDate(event, now),
-        if (event.more > 0 && !isAcademic) '일정 ${event.more}개 더 있어요',
-      ].join(', '),
-      dday: upcomingEventDday(event, now),
-      due: isDueSoon(event.start, event.end, now),
+      // 이틀 안이면 왼쪽만 봐도 알 수 있어, 시각이나 기간이 있을 때만 더 적는다.
+      detail:
+          when == '오늘까지' ||
+              due && event.start == event.end && event.startTime == null
+          ? null
+          : upcomingEventDate(event, now),
       onTap: widget.onTap,
     );
   }
-}
-
-/// 다가오는 일정 하나. 며칠 남았는지를 크게 적는다.
-class EventCard extends StatelessWidget {
-  const EventCard({
-    super.key,
-    required this.title,
-    required this.date,
-    required this.dday,
-    required this.due,
-    required this.onTap,
-  });
-
-  final String title;
-  final String date;
-  final String dday;
-
-  /// 이틀 안으로 가까운 일정인지. 빨갛게 알린다.
-  final bool due;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => HomeCard(
-    onTap: onTap,
-    top: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        WordText(
-          title,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: homeSmallTitleStyle,
-        ),
-        const SizedBox(height: 2),
-        WordText(
-          date,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: homeSubStyle,
-        ),
-      ],
-    ),
-    bottom: Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Text(
-        dday,
-        style: TextStyle(
-          color: due ? UiColors.dueSoft : UiColors.ink,
-          fontSize: 27,
-          height: 1.2,
-          letterSpacing: -1,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    ),
-  );
 }

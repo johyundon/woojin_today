@@ -15,6 +15,7 @@ import 'package:http/testing.dart';
 import 'package:daejin_app/screens/home/widgets/home_top_icon_button.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/notice/models/notice_item.dart';
+import 'package:daejin_app/services/academic_schedule_service.dart';
 import 'package:daejin_app/services/notice_service.dart';
 import 'package:daejin_app/services/notice_watcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -166,7 +167,7 @@ void main() {
       expect(find.textContaining(RegExp(r'걸어서 \d+분, ')), findsOneWidget);
     });
 
-    testWidgets('남은 수업을 차례대로 카드로 놓고, 누르면 쉬운 설명이 뜬다', (tester) async {
+    testWidgets('남은 수업을 차례대로 놓고, 누르면 쉬운 설명이 뜬다', (tester) async {
       const rows =
           '<tr><td>SOC201</td><td>사회학개론</td><td>01</td><td>전선</td>'
           '<td>3</td><td>이교수</td><td>화13:00-14:15</td><td>사회과학관202</td>'
@@ -195,8 +196,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        tester.getCenter(find.text('자료구조')).dx,
-        lessThan(tester.getCenter(find.text('사회학개론')).dx),
+        tester.getCenter(find.text('자료구조')).dy,
+        lessThan(tester.getCenter(find.text('사회학개론')).dy),
       );
       expect(find.text('지금 수업 중'), findsOneWidget);
 
@@ -209,7 +210,7 @@ void main() {
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
-      // 첫 수업이 끝나면 그 카드는 빠지고 다음 수업이 맨 앞에 온다.
+      // 첫 수업이 끝나면 그 수업은 빠지고 다음 수업이 맨 앞에 온다.
       now = DateTime(2026, 10, 6, 10, 55);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
@@ -218,12 +219,23 @@ void main() {
       expect(find.text('2시간 5분 뒤 시작'), findsOneWidget);
     });
 
-    testWidgets('일정이 없으면 추가해 보라고 안내하고, 셔틀버스는 없다', (tester) async {
-      await tester.pumpWidget(MaterialApp(home: HomeScreen()));
+    testWidgets('일정이 없으면 없다고, 학사일정을 못 받았으면 못 받았다고 알려 준다', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(home: HomeScreen(scheduleService: _NoSchedule())),
+      );
       await tester.pumpAndSettle();
-
       expect(find.text('예정된 일정이 없어요'), findsOneWidget);
-      expect(find.text('셔틀버스'), findsNothing);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HomeScreen(
+            key: const ValueKey('failing'),
+            scheduleService: _NoSchedule(failing: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('학사일정을 불러오지 못했어요'), findsOneWidget);
     });
 
     testWidgets(
@@ -550,6 +562,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(bellDot(), isTrue, reason: '아직 그 글을 열어 보지 않았다');
   });
+}
+
+class _NoSchedule implements AcademicScheduleServiceBase {
+  _NoSchedule({this.failing = false});
+  final bool failing;
+
+  @override
+  Future<List<AcademicScheduleItem>> fetchMonth(
+    int year,
+    int month, {
+    bool forceRefresh = false,
+  }) async => failing ? throw const AcademicScheduleException('실패') : const [];
 }
 
 NoticeItem _notice(String title) => NoticeItem(

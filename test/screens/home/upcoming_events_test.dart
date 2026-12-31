@@ -1,9 +1,9 @@
-// 홈 "다가오는 일정" 카드(셔틀버스 카드 자리): 내 일정 → 학사일정 순으로 가장
-// 가까운 일정을 고르고, 남은 날을 "D-3"처럼 보여준다.
+// 홈의 "챙길 것": 내 일정과 학사일정을 급한 순서로 모으고, 이틀 안에 챙길 일정은
+// 모두 보여 준다.
 
 import 'package:daejin_app/screens/calendar/models/calendar_event.dart';
 import 'package:daejin_app/screens/calendar/services/calendar_event_storage.dart';
-import 'package:daejin_app/screens/home/widgets/upcoming_event_card.dart';
+import 'package:daejin_app/screens/home/widgets/upcoming_events.dart';
 import 'package:daejin_app/services/academic_schedule_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,104 +32,99 @@ AcademicScheduleItem _academic(String title, DateTime start, [DateTime? end]) =>
     AcademicScheduleItem(start: start, end: end ?? start, title: title);
 
 void main() {
-  group('pickUpcomingEvent', () {
-    test('내 일정이 있으면 학사일정보다 내 일정 중 가장 가까운 것을 고른다', () {
-      final e = pickUpcomingEvent(
-        mine: [
-          _mine('스터디', DateTime(2026, 11, 12), id: 'local-a'),
-          _mine('팀플 회의', DateTime(2026, 11, 10), id: 'local-b'),
-        ],
-        academic: [_academic('중간고사', DateTime(2026, 11, 9))],
-        now: _now,
+  group('pickUpcomingEvents', () {
+    List<String> titles(
+      List<CalendarEvent> mine,
+      List<AcademicScheduleItem> academic, [
+      DateTime? now,
+    ]) => [
+      for (final e in pickUpcomingEvents(
+        mine: mine,
+        academic: academic,
+        now: now ?? _now,
+      ))
+        e.title,
+    ];
+
+    test('내 일정과 학사일정을 섞어 가까운 2개를 고르고, 지난 일정은 뺀다', () {
+      expect(
+        titles(
+          [
+            _mine('지난 약속', DateTime(2026, 11, 1)),
+            _mine('스터디', DateTime(2026, 11, 12), id: 'local-a'),
+            _mine('팀플', DateTime(2026, 11, 20), id: 'local-b'),
+          ],
+          [
+            _academic('지난 학사일정', DateTime(2026, 11, 2)),
+            _academic('수강정정', DateTime(2026, 11, 11)),
+          ],
+        ),
+        ['수강정정', '스터디'],
       );
-      expect(e?.title, '팀플 회의');
     });
 
-    test('지난 일정은 빼고, 내 일정이 없으면 학사일정에서 고른다', () {
-      final e = pickUpcomingEvent(
-        mine: [_mine('지난 약속', DateTime(2026, 11, 1))],
-        academic: [
-          _academic('지난 학사일정', DateTime(2026, 11, 2)),
-          _academic('수강정정', DateTime(2026, 11, 11)),
-        ],
-        now: _now,
+    test('이틀 안에 챙길 일정은 2개를 넘어도 모두 보여 준다', () {
+      final last = DateTime(2026, 12, 31);
+      expect(
+        titles(const [], [
+          _academic('겨울방학', DateTime(2026, 12, 21), DateTime(2027, 2, 28)),
+          _academic('성적 이의신청', DateTime(2026, 12, 29), last),
+          _academic('조기졸업 신청', DateTime(2026, 12, 28), last),
+          _academic('복수전공 인정신청', DateTime(2026, 12, 28), last),
+          _academic('수업평가', DateTime(2026, 12, 1), DateTime(2027, 1, 9)),
+        ], DateTime(2026, 12, 31, 14)),
+        ['성적 이의신청', '조기졸업 신청', '복수전공 인정신청'],
       );
-      expect(e?.title, '수강정정');
+    });
+
+    test('이미 시작한 방학은 빼고, 진행 중인 일정은 끝나는 날이 가까운 순서', () {
+      expect(
+        titles(const [], [
+          _academic('겨울방학', DateTime(2026, 11, 2), DateTime(2027, 2, 28)),
+          _academic('수업평가', DateTime(2026, 11, 3), DateTime(2026, 11, 20)),
+          _academic('이의신청', DateTime(2026, 11, 5), DateTime(2026, 11, 12)),
+        ]),
+        ['이의신청', '수업평가'],
+      );
+    });
+
+    test('달을 넘는 학사일정은 두 달에서 와도 한 번만 담는다', () {
+      final long = _academic(
+        '계절학기 신청',
+        DateTime(2026, 11, 30),
+        DateTime(2026, 12, 3),
+      );
+      expect(titles(const [], [long, long]), ['계절학기 신청']);
     });
 
     test('학교 학사일정(id가 local-로 시작하지 않음)은 내 일정으로 치지 않는다', () {
-      final e = pickUpcomingEvent(
-        mine: [_mine('학교 일정', DateTime(2026, 11, 9), id: 'academic-x')],
-        academic: const [],
-        now: _now,
+      expect(
+        titles([
+          _mine('학교 일정', DateTime(2026, 11, 9), id: 'academic-x'),
+        ], const []),
+        isEmpty,
       );
-      expect(e, isNull);
     });
 
-    test('같은 날이면 시작 시각이 빠른 것을 고른다', () {
-      final e = pickUpcomingEvent(
-        mine: [
+    test('같은 날이면 시작 시각이 빠른 것이, 긴 일정보다 오늘 약속이 먼저다', () {
+      expect(
+        titles([
+          _mine('긴 일정', DateTime(2026, 11, 1), end: _now, id: 'local-a'),
           _mine(
             '저녁',
-            DateTime(2026, 11, 9),
+            _now,
             time: const TimeOfDay(hour: 18, minute: 0),
-            id: 'local-a',
-          ),
-          _mine(
-            '아침',
-            DateTime(2026, 11, 9),
-            time: const TimeOfDay(hour: 8, minute: 0),
             id: 'local-b',
           ),
-        ],
-        academic: const [],
-        now: _now,
-      );
-      expect(e?.title, '아침');
-    });
-
-    test('먼저 시작한 긴 일정보다 오늘 약속을 먼저 고르고, 겹친 일정을 센다', () {
-      final e = pickUpcomingEvent(
-        mine: [
           _mine(
-            '긴 일정',
-            DateTime(2026, 11, 1),
-            end: DateTime(2026, 11, 30),
-            id: 'local-a',
-          ),
-          _mine('오늘 끝남', DateTime(2026, 11, 5), end: _now, id: 'local-b'),
-          _mine(
-            '오늘 약속',
-            DateTime(2026, 11, 8),
-            time: const TimeOfDay(hour: 14, minute: 0),
+            '점심',
+            _now,
+            time: const TimeOfDay(hour: 12, minute: 0),
             id: 'local-c',
           ),
-          _mine('다음 주', DateTime(2026, 11, 16), id: 'local-d'),
-        ],
-        academic: const [],
-        now: _now,
+        ], const []),
+        ['점심', '저녁', '긴 일정'],
       );
-      expect(e?.title, '오늘 약속');
-      expect(e?.more, 2); // 다음 주 일정은 겹치지 않아 세지 않는다.
-    });
-
-    test('진행 중인 일정끼리는 먼저 끝나는 것을 고르고, 두 달에서 온 같은 일정은 한 번만 센다', () {
-      final vacation = _academic(
-        '겨울방학',
-        DateTime(2026, 11, 2),
-        DateTime(2027, 2, 28),
-      );
-      final e = pickUpcomingEvent(
-        mine: const [],
-        academic: [
-          vacation,
-          _academic('수업평가', DateTime(2026, 11, 3), DateTime(2026, 11, 12)),
-          vacation,
-        ],
-        now: _now,
-      );
-      expect(e?.title, '수업평가');
-      expect(e?.more, 1);
     });
   });
 
@@ -148,14 +143,13 @@ void main() {
         id: 'local-b',
       ),
     ];
-    UpcomingEvent? at(int hour, int minute) => pickUpcomingEvent(
+    UpcomingEvent? at(int hour, int minute) => pickUpcomingEvents(
       mine: mine,
       academic: const [],
       now: DateTime(2026, 11, 8, hour, minute),
-    );
+    ).firstOrNull;
     expect(at(9, 59)?.title, '아침 스터디');
     expect(at(10, 0)?.title, '저녁 약속');
-    expect(at(10, 0)?.more, 0);
     expect(at(19, 0), isNull);
   });
 
@@ -208,7 +202,7 @@ void main() {
   });
 
   for (final scale in [1.0, 1.3]) {
-    testWidgets('겹친 일정은 개수를 알려 주고, 이름이 길어도 넘치지 않는다(글자 $scale배)', (
+    testWidgets('일정이 겹쳐도 모두 보여 주고, 이름이 길어도 넘치지 않는다(글자 $scale배)', (
       tester,
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
@@ -232,11 +226,11 @@ void main() {
             body: Center(
               child: SizedBox(
                 width: 330,
-                child: UpcomingEventCard(
+                child: UpcomingEventList(
                   now: _now,
                   onTap: () {},
                   storage: storage,
-                  schedule: _CountingSchedule(),
+                  schedule: _EmptySchedule(),
                 ),
               ),
             ),
@@ -246,7 +240,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(long), findsOneWidget);
       expect(find.text('오늘'), findsOneWidget);
-      expect(find.textContaining('일정 1개 더 있어요'), findsOneWidget);
+      expect(find.text('긴 일정'), findsOneWidget);
+      expect(find.text('11월 30일까지'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -259,11 +254,11 @@ void main() {
       _mine('오늘 일정', DateTime(2026, 11, 8)),
       _mine('다음 일정', DateTime(2026, 11, 10), id: 'local-2'),
     ]);
-    final schedule = _CountingSchedule();
+    final schedule = _EmptySchedule();
 
     Widget card(DateTime now) => MaterialApp(
       home: Scaffold(
-        body: UpcomingEventCard(
+        body: UpcomingEventList(
           now: now,
           onTap: () {},
           storage: storage,
@@ -297,7 +292,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: UpcomingEventCard(
+              body: UpcomingEventList(
                 now: now,
                 onTap: () {},
                 storage: storage,
@@ -318,29 +313,24 @@ void main() {
       expect(find.text('수강정정'), findsOneWidget);
     });
 
-    testWidgets('켜 둔 채 마지막 내 일정이 끝나도 학사일정을 한 번 불러온다', (tester) async {
+    testWidgets('학사일정은 이번 달과 다음 달을 한 번씩만 묻고, 시각이 흘러도 다시 묻지 않는다', (
+      tester,
+    ) async {
       final schedule = _FlakySchedule();
-      final show = await open(tester, [
-        _mine(
-          '아침 약속',
-          DateTime(2026, 11, 8),
-          time: const TimeOfDay(hour: 9, minute: 0),
-        ),
-      ], schedule);
+      final show = await open(tester, const [], schedule);
       await show(DateTime(2026, 11, 8, 9, 59));
-      expect(find.text('아침 약속'), findsOneWidget);
-      expect(schedule.calls, 0);
-
       await show(DateTime(2026, 11, 8, 10));
-      expect(find.text('수강정정'), findsOneWidget);
-      await show(DateTime(2026, 11, 8, 10, 1));
-      expect(schedule.calls, 2); // 이번 달과 다음 달 한 번씩.
+      await show(DateTime(2026, 11, 9));
+      expect(schedule.calls, 2);
+      await show(DateTime(2026, 12, 1));
+      expect(schedule.calls, 4); // 달이 바뀌면 그달을 새로 읽는다.
     });
 
     testWidgets('못 받았으면 10분 뒤에 다시 받는다', (tester) async {
       final schedule = _FlakySchedule(failing: true);
       final show = await open(tester, const [], schedule);
       await show(DateTime(2026, 11, 8, 9));
+      expect(find.text('학사일정을 불러오지 못했어요'), findsOneWidget);
       schedule.failing = false;
       await show(DateTime(2026, 11, 8, 9, 9));
       expect(schedule.calls, 2);
@@ -370,17 +360,14 @@ class _FlakySchedule implements AcademicScheduleServiceBase {
   }
 }
 
-/// 내 일정이 있으면 학사일정은 부르지 않는다. 불렸는지만 센다.
-class _CountingSchedule implements AcademicScheduleServiceBase {
-  int calls = 0;
-
+/// 학사일정이 하나도 없다.
+class _EmptySchedule implements AcademicScheduleServiceBase {
   @override
   Future<List<AcademicScheduleItem>> fetchMonth(
     int year,
     int month, {
     bool forceRefresh = false,
   }) async {
-    calls++;
     return const [];
   }
 }

@@ -9,43 +9,34 @@ import '../services/class_schedule_parser.dart';
 import '../services/course_catalog_service.dart';
 import '../services/logout_cleaner.dart';
 import '../services/my_timetable_service.dart';
-import '../services/notice_service.dart';
 import '../services/notice_watcher.dart';
 import '../services/notification_service.dart';
 import '../services/screen_view_observer.dart';
 import '../services/service_factory.dart';
 import '../services/session_cache.dart';
 import '../services/student_info_service.dart';
-import '../services/weather_service.dart';
 import '../utils/current_semester.dart';
 import '../utils/school_break.dart';
+import '../utils/time_format.dart';
 import '../utils/weekday_labels.dart';
 import 'cafeteria/cafeteria_screen.dart';
 import 'calendar/calendar_screen.dart';
 import 'collection_screen.dart';
 import 'home/home_colors.dart';
 import 'home/home_enums.dart';
-import 'home/widgets/class_card.dart';
+import 'home/widgets/now_panel.dart';
 import 'home/widgets/class_sheet.dart';
 import 'home/widgets/home_bottom_nav.dart';
-import 'home/widgets/home_card.dart';
-import 'home/widgets/home_shortcuts.dart';
-import 'home/widgets/upcoming_event_card.dart';
+import 'home/widgets/upcoming_events.dart';
+import 'home/widgets/today_row.dart';
 import 'home/widgets/home_top_icon_button.dart';
-import 'home/services/home_banner_items.dart';
-import 'home/widgets/home_notice_list.dart';
-import 'home/widgets/meal_section.dart';
 import 'home/widgets/my_info_dialog.dart';
 import '../theme/ui_colors.dart';
-import '../widgets/mascot_sticker.dart';
-import '../widgets/pressable.dart';
 import 'campus_map/campus_map_screen.dart';
 import 'campus_map/models/route_classes.dart';
 import 'campus_map/models/room_building.dart';
 import 'login_screen.dart';
-import 'notice/models/notice_item.dart';
 import 'notice/notice_screen.dart';
-import 'notice/services/notice_read_storage.dart';
 import 'search/app_features.dart';
 import 'search/search_screen.dart';
 import 'terms_detail_screen.dart';
@@ -53,15 +44,14 @@ import 'timetable/models/planned_course.dart';
 import 'timetable/services/class_reminder_planner.dart';
 import 'timetable/services/class_reminder_settings.dart';
 import 'timetable/syllabus_screen.dart';
+import 'timetable/timetable_colors.dart';
 import 'timetable/timetable_screen.dart';
 import 'timetable/widgets/course_remove_dialog.dart';
-import 'weather/weather_page.dart';
-import 'weather/weather_screen.dart';
 
 /// "우진이의 하루" 홈 화면.
 ///
-/// 맨 위 카드에서 다음 수업과 다가오는 일정을 옆으로 넘겨 보고, 그 아래에 자주 쓰는
-/// 기능의 그림 단추, 오늘 학식, 학교 공지를 둔다.
+/// 지금 가장 필요한 것 하나(다음 수업)를 맨 위에 두고, 그 아래에 오늘 남은 수업과
+/// 챙길 일정만 짧은 목록으로 보여 준다. 나머지 기능은 다른 탭에 있다.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -73,10 +63,8 @@ class HomeScreen extends StatefulWidget {
     this.cafeteriaMenuService,
     this.now,
     this.noticeWatcher,
-    this.noticeService,
     this.scheduleService,
     this.notificationService,
-    this.weatherService,
   });
 
   /// 포털 로그인으로 얻은 세션 쿠키 값. 로그인 화면/스플래시 화면에서 로그인
@@ -107,15 +95,9 @@ class HomeScreen extends StatefulWidget {
   /// 테스트용. 새 공지 확인([NoticeWatcher])을 가짜로 바꾼다.
   final NoticeWatcher? noticeWatcher;
 
-  /// 테스트용. "학교 공지"가 읽는 공지 서비스를 가짜로 바꾼다.
-  final NoticeServiceBase? noticeService;
-
   /// 테스트용. 방학·계절학기 기간을 읽는 학사일정과 강의시간 알림을 가짜로 바꾼다.
   final AcademicScheduleServiceBase? scheduleService;
   final NotificationService? notificationService;
-
-  /// 테스트용. 날짜 옆 기온을 읽는 날씨 서비스를 가짜로 바꾼다.
-  final WeatherService? weatherService;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -126,10 +108,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// 공지사항 화면에서 아직 보지 않은 새 공지가 있으면 종 아이콘에 점을 띄운다.
   bool _hasNewNotice = false;
-
-  /// 앱을 열 때의 새 공지 확인. 공지 목록은 이게 끝난 뒤 공지를 읽어, 같은 목록을
-  /// 학교에 두 번 묻지 않고 방금 저장된 것을 쓴다.
-  Future<void>? _firstNoticeCheck;
 
   late final MyTimetableServiceBase _myTimetableService;
   late final DateTime Function() _now;
@@ -176,11 +154,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _now = widget.now ?? DateTime.now;
     _noticeWatcher = widget.noticeWatcher ?? NoticeWatcher();
     WidgetsBinding.instance.addObserver(this);
-    _firstNoticeCheck = _checkNotices();
-    _loadBanner();
+    _checkNotices();
     _loadTodayClasses();
     _loadStudentInfo();
-    _loadWeather();
     _scheduleClockTick();
   }
 
@@ -199,25 +175,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _checkNotices();
       _onClockTick();
-      final at = _weatherAt;
-      if (at != null && _now().difference(at) >= WeatherPage.refreshAfter) {
-        _loadWeather();
-      }
-    }
-  }
-
-  /// 날짜 옆에 적는 지금 기온. 못 받으면 날씨 아이콘만 보인다.
-  WeatherResponse? _weather;
-  DateTime? _weatherAt;
-
-  Future<void> _loadWeather() async {
-    _weatherAt = _now();
-    try {
-      final weather = await (widget.weatherService ?? WeatherService())
-          .fetchWeather();
-      if (mounted) setState(() => _weather = weather);
-    } catch (e) {
-      debugPrint('[Home] 날씨 조회 실패: $e');
     }
   }
 
@@ -249,8 +206,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     final now = _now();
     final today = DateTime(now.year, now.month, now.day);
-    // 켜 둔 채 날짜가 바뀌면 끝난 일정이 남지 않게 다시 불러온다.
-    if (!DateUtils.isSameDay(_bannerDate, now)) _loadBanner();
     setState(() {
       // 시간표를 받은 뒤 날짜가 바뀌었으면(자정을 넘김) 오늘 수업을 새로 만든다.
       if (_todayDate != null && _todayDate != today) {
@@ -281,9 +236,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   /// "내 정보" 다이얼로그에 쓸 학생 정보를 홈 화면 진입 시 한 번만 불러와
-  /// 캐싱한다(날씨 조회와 동일한 패턴). 다이얼로그를 열 때마다 다시
+  /// 캐싱한다. 다이얼로그를 열 때마다 다시
   /// 불러오지 않는 이유는, 이 정보가 세션 동안 바뀌지 않는 정적인 값이고
-  /// (날씨처럼 "계속 바뀌는" 데이터가 아니다), 아바타 메뉴를 여러 번 열어도
+  /// (계속 바뀌는 데이터가 아니다), 아바타 메뉴를 여러 번 열어도
   /// 매번 네트워크 호출을 하는 건 불필요하기 때문이다.
   ///
   /// userId2가 없으면(세션 정보 없음) 네트워크 호출 자체를 하지 않고 바로
@@ -514,15 +469,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     Navigator.of(context).push(_cafeteriaRoute(date));
   }
 
-  void _openWeather() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        settings: const RouteSettings(name: ScreenNames.weather),
-        builder: (_) => const WeatherPage(),
-      ),
-    );
-  }
-
   void _openTimetable() {
     Navigator.of(context).push(_timetableRoute());
   }
@@ -555,8 +501,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         builder: (_) => NoticeScreen(watcher: _noticeWatcher),
       ),
     );
-    final read = await _readStorage.load();
-    if (mounted) setState(() => _readNotices = read);
     // 공지사항 화면에서 다 읽지 않았으면 점을 다시 켠다.
     await _refreshNoticeDot();
   }
@@ -579,7 +523,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 일정 카드를 다시 읽게 할 때 올린다(그 카드의 key로 쓴다).
+  /// 챙길 것을 다시 읽게 할 때 올린다(그 목록의 key로 쓴다).
   int _eventRowVersion = 0;
 
   /// [route]가 닫히면 캘린더에서 추가·수정한 일정이 보이게 다시 읽는다.
@@ -593,46 +537,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _openCalendar() {
     Navigator.of(context).push(_calendarRoute());
-  }
-
-  /// 일정 카드의 학사일정과 "학교 공지". 못 받았으면 비어 있다.
-  List<HomeBannerItem> _banner = const [];
-  bool _bannerLoaded = false;
-
-  /// 읽은 공지. 공지사항 화면과 같은 저장소를 쓴다.
-  late final _readStorage = NoticeReadStorage();
-  Set<String> _readNotices = const {};
-
-  /// [_banner]를 불러온 날.
-  late DateTime _bannerDate;
-
-  /// 새 공지 확인이 끝난 뒤 저장된 공지를 쓴다.
-  Future<void> _loadBanner() async {
-    _bannerDate = _now();
-    try {
-      await _firstNoticeCheck;
-      final items = await loadHomeBannerItems(
-        notices: widget.noticeService ?? ServiceFactory.notice(),
-        schedule: _scheduleService,
-        now: _now(),
-      );
-      final read = await _readStorage.load();
-      if (!mounted) return;
-      setState(() {
-        _readNotices = read;
-        _banner = items;
-        _bannerLoaded = true;
-      });
-    } catch (e) {
-      debugPrint('[Home] 공지·학사일정 불러오기 실패: $e');
-    }
-  }
-
-  Future<void> _markNoticeRead(NoticeItem notice) async {
-    final read = {...await _readStorage.load(), notice.key};
-    if (mounted) setState(() => _readNotices = read);
-    await _readStorage.save(read);
-    await _refreshNoticeDot();
   }
 
   void _openTerms() {
@@ -747,37 +651,38 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _myInfoDialogRefresh = null;
   }
 
-  /// 위쪽 카드들: 오늘 남은 수업(없으면 우진이 카드), 그 뒤에 다가오는 일정.
-  List<Widget> _cards(DateTime now) {
+  static String _courseKey(CourseCatalogItem course) =>
+      PlannedCourse.fromCatalogItem(course).key;
+
+  /// 오늘 남은 수업. 첫 수업은 맨 위 칸에, 나머지는 그 아래 목록에 둔다.
+  List<Widget> _classes(DateTime now) {
     final nowMinutes = now.hour * 60 + now.minute;
     final left = [
       for (final (i, item) in _todayClasses.indexed)
         if (item.slot.endMinutes > nowMinutes) i,
     ];
+    if (left.isEmpty) return [_dayPanel(now)];
+    // 시간표 화면과 같은 과목은 같은 색으로 보이게 한다.
+    final colors = assignCourseColors(_enrolledCourses.map(_courseKey));
     return [
-      if (left.isEmpty) _dayCard(now),
-      for (final i in left) _classCard(i, nowMinutes, main: i == left.first),
-      // 챙길 것 화면에서 돌아오면 다시 읽는다.
-      UpcomingEventCard(
-        key: ValueKey(_eventRowVersion),
-        now: now,
-        onTap: _openCalendar,
-        schedule: _scheduleService,
-        onShown: (title) => setState(() => _shownEvent = title),
-      ),
-      for (final item in _banner)
-        if (item.event case final event? when event.title != _shownEvent)
-          EventCard(
-            title: event.title,
-            date: periodText(event.start, event.end, now),
-            dday: ddayLabel(event.start, event.end, now),
-            due: isDueSoon(event.start, event.end, now),
-            onTap: _openCalendar,
-          ),
+      for (final (n, i) in left.indexed) ...[
+        if (n == 1) const TodayHeading('이어지는 수업'),
+        _class(
+          i,
+          nowMinutes,
+          first: n == 0,
+          color: colors[_courseKey(_todayClasses[i].course)] ?? UiColors.blue,
+        ),
+      ],
     ];
   }
 
-  Widget _classCard(int index, int nowMinutes, {required bool main}) {
+  Widget _class(
+    int index,
+    int nowMinutes, {
+    required bool first,
+    required Color color,
+  }) {
     final item = _todayClasses[index];
     final room = shortRoom(roomForSlot(item));
     final destination = buildingForRoom(room);
@@ -791,27 +696,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ? RouteClasses(from: before, to: item)
           : null,
     );
-    return ClassCard(
+    void explain() => showClassSheet(
+      context,
+      item: item,
+      room: room,
+      nowMinutes: nowMinutes,
+      origin: origin,
+      destination: destination,
+      onDirectionsTap: directions,
+      onTimetableTap: _openTimetable,
+      onSyllabusTap: () => _openSyllabus(item.course),
+    );
+    if (!first) {
+      return TodayRow(
+        when: formatMinutesAsTime(item.slot.startMinutes),
+        color: color,
+        title: item.course.courseName,
+        detail: placeLabel(room, destination),
+        onTap: explain,
+      );
+    }
+    return NextClassPanel(
       key: ValueKey('${item.course.courseCode}-${item.slot.startMinutes}'),
       item: item,
       room: room,
       nowMinutes: nowMinutes,
-      main: main,
+      color: color,
       seasonal: _break != null,
       origin: origin,
       destination: destination,
       onDirectionsTap: directions,
-      onSyllabusTap: () => _openSyllabus(item.course),
-      onTap: () => showClassSheet(
-        context,
-        item: item,
-        room: room,
-        nowMinutes: nowMinutes,
-        origin: origin,
-        destination: destination,
-        onDirectionsTap: directions,
-        onTimetableTap: _openTimetable,
-      ),
+      onTap: explain,
     );
   }
 
@@ -832,7 +747,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _dayCard(DateTime now) {
+  Widget _dayPanel(DateTime now) {
     var upcoming = nextClassAfterToday(courses: _enrolledCourses, now: now);
     if (upcoming != null) {
       // 종강 직전이면 그 요일은 이미 방학이라 알려 주지 않는다.
@@ -844,7 +759,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final day = upcoming == null ? -1 : Weekday.values.indexOf(upcoming.day);
     final onVacation =
         _break != null && _todayClassesKnown && _enrolledCourses.isEmpty;
-    return DayCard(
+    return DayPanel(
       loaded: _timetableLoaded,
       known: _todayClassesKnown,
       hadClassesToday: _todayClasses.isNotEmpty,
@@ -862,111 +777,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 맨 위 줄: 우진이, 오늘 날짜, 학교 이름, 날씨, 검색, 알림.
-  Widget _header(DateTime now) {
-    const color = UiColors.ink;
-    final weather = _weather;
-    final dateLabel =
-        '${now.month}월 ${now.day}일 ${weekdayLabelsMonFirst[now.weekday - 1]}요일';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 4, 8, 12),
-      child: Row(
-        children: [
-          const MascotFace(size: 40),
-          const SizedBox(width: 10),
-          Expanded(
-            // 좁은 화면에서 글자가 잘리지 않게 줄인다.
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    dateLabel,
-                    style: const TextStyle(
-                      color: UiColors.blueText,
-                      fontSize: 13,
-                      height: 1.3,
-                      letterSpacing: -0.3,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Text(
-                    '대진대학교',
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 19,
-                      height: 1.25,
-                      letterSpacing: -0.8,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+  /// 맨 위 줄: 오늘 날짜와 알림.
+  Widget _header(DateTime now) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 8, 12, 0),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            '${now.month}월 ${now.day}일 '
+            '${weekdayLabelsMonFirst[now.weekday - 1]}요일',
+            style: nowTitleStyle.copyWith(fontSize: 24),
           ),
-          Semantics(
-            button: true,
-            label: '날씨',
-            child: Pressable(
-              onTap: _openWeather,
-              child: Container(
-                height: 44,
-                color: Colors.transparent,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      weather == null
-                          ? Icons.wb_cloudy_rounded
-                          : weatherIconFor(
-                              weather.currentWeatherCode,
-                              isDay: weather.isDay,
-                            ),
-                      size: 20,
-                      color: weather == null
-                          ? UiColors.navOff
-                          : weatherColorFor(weather.currentWeatherCode),
-                    ),
-                    if (weather != null) ...[
-                      const SizedBox(width: 5),
-                      Text(
-                        '${weather.currentTemp.round()}도',
-                        style: const TextStyle(
-                          color: color,
-                          fontSize: 15,
-                          letterSpacing: -0.4,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-          HomeV7IconButton(
-            icon: HomeV7IconButton.searchIcon,
-            semanticLabel: '검색',
-            color: color,
-            onTap: _openSearch,
-          ),
-          HomeV7IconButton(
-            icon: HomeV7IconButton.notificationsIcon,
-            semanticLabel: '알림',
-            color: color,
-            onTap: _openNotice,
-            dot: _hasNewNotice,
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 첫 일정 카드가 보여 주는 제목. 뒤의 학사일정 카드에서는 뺀다.
-  String? _shownEvent;
+        ),
+        HomeV7IconButton(
+          icon: HomeV7IconButton.notificationsIcon,
+          semanticLabel: '알림',
+          color: UiColors.ink,
+          onTap: _openNotice,
+          dot: _hasNewNotice,
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -988,28 +820,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _header(now),
-              HomeCardRow(children: _cards(now)),
-              const SizedBox(height: 8),
-              HomeShortcuts(
-                links: FeatureLinks(userId2: widget.userId2),
-                onNotice: _openNotice,
-              ),
-              const SizedBox(height: 8),
-              MealSection(
+              ..._classes(now),
+              // 일정 화면에서 돌아오면 다시 읽는다.
+              UpcomingEventList(
+                key: ValueKey(_eventRowVersion),
                 now: now,
-                onTap: _openCafeteria,
-                service: widget.cafeteriaMenuService,
-              ),
-              HomeNoticeList(
-                loaded: _bannerLoaded,
-                now: now,
-                read: _readNotices,
-                onOpened: _markNoticeRead,
-                notices: [
-                  for (final item in _banner)
-                    if (item.notice case final notice?) notice,
-                ],
-                onMore: _openNotice,
+                onTap: _openCalendar,
+                schedule: _scheduleService,
               ),
             ],
           ),

@@ -2,7 +2,7 @@
 // 방학에 쉬고 개강하면 다시 예약되는지 확인한다. 기간은 학교 학사일정의
 // "겨울방학"(2026.12.21~2027.02.28)·"겨울 계절학기"(2026.12.21~2027.01.12)를 쓴다.
 
-import 'package:daejin_app/screens/home/widgets/class_card.dart';
+import 'package:daejin_app/screens/home/widgets/now_panel.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/timetable/services/class_reminder_settings.dart';
 import 'package:daejin_app/services/academic_schedule_service.dart';
@@ -156,7 +156,7 @@ void main() {
     expect(find.textContaining('겨울방학이'), findsWidgets);
     expect(find.textContaining('일 남았어요'), findsOneWidget);
     expect(find.text('2월 28일까지예요'), findsOneWidget);
-    expect(find.byType(ClassCard), findsNothing);
+    expect(find.byType(NextClassPanel), findsNothing);
     expect(find.textContaining('정규과목'), findsNothing);
     expect(SessionCache.breakCourses, isEmpty);
   });

@@ -124,7 +124,6 @@ flutter:
   assets:
     - assets/images/
     - assets/images/dishes/
-    - assets/images/shortcuts/
     - assets/campus/
     - assets/icons/
     - assets/fonts/SUIT-LICENSE.txt

@@ -1,18 +1,16 @@
-// 홈 위쪽 카드: 긴 과목명과 강의실이 작은 폰과 큰 글자에서도 넘치지 않고, 줄여 적힌
-// 강의실은 건물 이름으로 풀어 쓴다. 그림 단추는 앱에 있는 기능만 둔다.
+// 홈 맨 위 수업 칸과 목록: 긴 과목명과 강의실이 작은 폰과 큰 글자에서도 넘치지 않고,
+// 줄여 적힌 강의실은 건물 이름으로 풀어 쓴다.
 
 import 'package:daejin_app/screens/campus_map/models/room_building.dart';
-import 'package:daejin_app/screens/home/widgets/class_card.dart';
-import 'package:daejin_app/screens/home/widgets/home_card.dart';
-import 'package:daejin_app/screens/home/widgets/home_shortcuts.dart';
-import 'package:daejin_app/screens/search/app_features.dart';
+import 'package:daejin_app/screens/home/widgets/now_panel.dart';
+import 'package:daejin_app/screens/home/widgets/today_row.dart';
 import 'package:daejin_app/services/class_schedule_parser.dart';
 import 'package:daejin_app/services/course_catalog_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-ClassCard _card(String name, String room, {required bool main, int now = 600}) {
+NextClassPanel _panel(String name, String room, {int now = 600}) {
   final course = CourseCatalogItem(
     seq: 1,
     courseCode: name,
@@ -29,18 +27,17 @@ ClassCard _card(String name, String room, {required bool main, int now = 600}) {
     waitlistCount: 0,
     enrollmentRatio: '0',
   );
-  return ClassCard(
+  return NextClassPanel(
     item: todayClasses(
       courses: [course],
       now: DateTime(2026, 11, 3, 10),
     ).single,
     room: room,
     nowMinutes: now,
-    main: main,
+    color: Colors.blue,
     destination: buildingForRoom(room),
     onTap: () {},
     onDirectionsTap: () {},
-    onSyllabusTap: () {},
   );
 }
 
@@ -76,18 +73,14 @@ void main() {
             tester,
             Column(
               children: [
-                HomeCardRow(
-                  children: [
-                    for (final main in [true, false])
-                      _card(
-                        '마이크로임베디드프로그래밍및실습',
-                        '산학협력관및창업보육센터 1301',
-                        main: main,
-                        now: now,
-                      ),
-                  ],
+                _panel('마이크로임베디드프로그래밍및실습', '산학협력관및창업보육센터 1301', now: now),
+                TodayRow(
+                  when: '오늘까지',
+                  color: Colors.red,
+                  title: '마이크로임베디드프로그래밍및실습',
+                  detail: '산학협력관및창업보육센터 1301호',
+                  onTap: () {},
                 ),
-                HomeShortcuts(links: const FeatureLinks(), onNotice: () {}),
               ],
             ),
           );
@@ -98,27 +91,10 @@ void main() {
   }
 
   testWidgets('줄여 적힌 강의실은 건물 이름을 알려 준다', (tester) async {
-    await _pump(
-      tester,
-      HomeCardRow(
-        children: [
-          _card('글쓰기', '인102', main: true),
-          _card('진로설계', '공다A 414', main: false),
-        ],
-      ),
-    );
+    await _pump(tester, _panel('글쓰기', '인102'));
     expect(find.text('10:45, 인문학관 102호'), findsOneWidget);
-    expect(find.textContaining('공다A 414호\n'), findsOneWidget);
-  });
-
-  testWidgets('공지 단추는 홈이 넘긴 동작을 한다', (tester) async {
-    var opened = 0;
-    await _pump(
-      tester,
-      HomeShortcuts(links: const FeatureLinks(), onNotice: () => opened++),
-    );
-    await tester.tap(find.text('공지'));
-    await tester.pumpAndSettle();
-    expect(opened, 1);
+    final short = placeLabel('공다A 414', buildingForRoom('공다A 414'));
+    expect(short, startsWith('공다A 414호, '));
+    expect(placeLabel('', null), isNull);
   });
 }

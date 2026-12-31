@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../theme/ui_colors.dart';
 import '../../../utils/school_break.dart';
-import '../../home/widgets/upcoming_event_card.dart';
+import '../../home/widgets/upcoming_events.dart';
 import '../../timetable/timetable_colors.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';

@@ -9,7 +9,7 @@ import '../../../widgets/primary_button.dart';
 import '../../../widgets/pressable.dart';
 import '../../campus_map/models/campus_building.dart';
 import '../../campus_map/services/campus_route_service.dart';
-import 'class_card.dart';
+import 'now_panel.dart';
 
 /// 이수구분 줄임말을 새내기도 알 수 있게 풀어 쓴 설명. 모르는 구분이면 null.
 ({String title, String meaning})? courseTypeMeaning(String courseType) {
@@ -37,7 +37,7 @@ String? floorOf(String room) {
   return match == null ? null : '${match.group(1)}층';
 }
 
-/// 홈의 수업 카드를 누르면 뜨는 창. 어디서, 언제, 어떤 수업인지 쉬운 말로 알려 준다.
+/// 홈의 수업을 누르면 뜨는 창. 어디서, 언제, 어떤 수업인지 쉬운 말로 알려 준다.
 Future<void> showClassSheet(
   BuildContext context, {
   required TodayClass item,
@@ -45,6 +45,7 @@ Future<void> showClassSheet(
   required int nowMinutes,
   required VoidCallback onDirectionsTap,
   required VoidCallback onTimetableTap,
+  required VoidCallback onSyllabusTap,
   CampusBuilding? origin,
   CampusBuilding? destination,
 }) => showModalBottomSheet<void>(
@@ -72,6 +73,7 @@ Future<void> showClassSheet(
         destination: destination,
         onDirections: () => go(onDirectionsTap),
         onTimetable: () => go(onTimetableTap),
+        onSyllabus: () => go(onSyllabusTap),
       ),
     );
   },
@@ -86,6 +88,7 @@ class _ClassSheet extends StatefulWidget {
     required this.destination,
     required this.onDirections,
     required this.onTimetable,
+    required this.onSyllabus,
   });
 
   final TodayClass item;
@@ -95,6 +98,7 @@ class _ClassSheet extends StatefulWidget {
   final CampusBuilding? destination;
   final VoidCallback onDirections;
   final VoidCallback onTimetable;
+  final VoidCallback onSyllabus;
 
   @override
   State<_ClassSheet> createState() => _ClassSheetState();
@@ -192,23 +196,29 @@ class _ClassSheetState extends State<_ClassSheet> {
               enabled: true,
               onPressed: widget.onDirections,
             ),
-            Pressable(
-              onTap: widget.onTimetable,
-              child: Container(
-                color: Colors.transparent,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                alignment: Alignment.center,
-                child: Text(
-                  '시간표에서 보기',
-                  style: rowTitleStyle.copyWith(color: UiColors.sub),
-                ),
-              ),
+            Row(
+              children: [
+                _more('강의계획서', widget.onSyllabus),
+                _more('시간표에서 보기', widget.onTimetable),
+              ],
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _more(String label, VoidCallback onTap) => Expanded(
+    child: Pressable(
+      onTap: onTap,
+      child: Container(
+        color: Colors.transparent,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        alignment: Alignment.center,
+        child: Text(label, style: rowTitleStyle.copyWith(color: UiColors.sub)),
+      ),
+    ),
+  );
 
   Widget _line(UiField field, IconData icon, String title, String note) =>
       Container(
