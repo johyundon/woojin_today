@@ -62,7 +62,7 @@ void main() {
     expect(find.text('이름 (선택)'), findsOneWidget);
     expect(find.text("비워 두면 '시간표3'으로 저장돼요"), findsOneWidget);
 
-    await tester.tap(find.text('확인'));
+    await tester.tap(find.text('저장'));
     await tester.pumpAndSettle();
     expect(result, '시간표3');
   });
@@ -72,7 +72,7 @@ void main() {
     await _open(tester, defaultName: '시간표1', onResult: (r) => result = r);
 
     await tester.enterText(find.byType(TextField), '  2학기 계획  ');
-    await tester.tap(find.text('확인'));
+    await tester.tap(find.text('저장'));
     await tester.pumpAndSettle();
     expect(result, '2학기 계획');
   });

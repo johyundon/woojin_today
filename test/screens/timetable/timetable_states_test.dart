@@ -105,7 +105,7 @@ void main() {
     await tester.tap(find.text('오늘'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('오늘은 쉬는 날이에요'), findsOneWidget);
-    expect(find.text('월요일 10:00에 가상자료구조 수업이 있어요'), findsOneWidget);
+    expect(find.text('월요일 오전 10시에 가상자료구조 수업이 있어요'), findsOneWidget);
   });
 
   testWidgets('못 불러오면 다시 시도할 수 있고, 되면 시간표가 나온다', (tester) async {

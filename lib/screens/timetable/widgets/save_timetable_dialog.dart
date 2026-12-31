@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/direction_particle.dart';
 import '../../../widgets/pressable.dart';
 
@@ -90,7 +91,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
             TextField(
               controller: _controller,
               autofocus: true,
-              cursorColor: AppColors.blue,
+              cursorColor: UiColors.ink,
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
@@ -115,7 +116,7 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.blue, width: 2),
+                  borderSide: const BorderSide(color: UiColors.ink, width: 2),
                 ),
               ),
               onSubmitted: (_) => _confirm(),
@@ -149,8 +150,8 @@ class _SaveTimetableDialogState extends State<SaveTimetableDialog> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _button(
-                    label: '확인',
-                    background: AppColors.blue,
+                    label: '저장',
+                    background: UiColors.ink,
                     textStyle: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,

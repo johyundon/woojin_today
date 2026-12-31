@@ -56,10 +56,10 @@ void main() {
     expect(shown, ['공대 다동']);
   });
 
-  testWidgets('담음·강의계획서·강의실 위치 보기가 한 줄에 나란히 있다', (tester) async {
+  testWidgets('담은 과목·강의계획서·강의실 위치 보기가 한 줄에 나란히 있다', (tester) async {
     await _pump(tester, '공다B 410', expanded: true, onShowOnMap: (_) {});
 
-    final y = tester.getCenter(find.text('담음')).dy;
+    final y = tester.getCenter(find.text('담은 과목')).dy;
     expect(tester.getCenter(find.text('강의계획서')).dy, y);
     expect(tester.getCenter(find.text('강의실 위치 보기')).dy, y);
     // 버튼이 한 줄 너비로 늘어나지 않는다.

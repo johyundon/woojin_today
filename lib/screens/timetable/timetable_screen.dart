@@ -20,6 +20,7 @@ import '../../services/student_info_service.dart';
 import '../../services/syllabus_service.dart';
 import '../../utils/time_format.dart';
 import '../../utils/weekday_labels.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
 import '../../widgets/woojin_notice.dart';
@@ -311,7 +312,7 @@ class _TimetableScreenState extends State<TimetableScreen>
         if (slot.day == Weekday.values[weekday - 1]) (course, slot),
   ]..sort((a, b) => a.$2.startMinutes.compareTo(b.$2.startMinutes));
 
-  /// 다음에 수업이 있는 날의 첫 수업: "월요일 15:00에 데이터 이해 수업이 있어요".
+  /// 다음에 수업이 있는 날의 첫 수업: "월요일 오후 3시에 데이터 이해 수업이 있어요".
   String? _nextClassText(DateTime now) {
     for (var ahead = 1; ahead <= 7; ahead++) {
       final weekday = (now.weekday - 1 + ahead) % 7 + 1;
@@ -319,7 +320,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       if (slots.isEmpty) continue;
       final (course, slot) = slots.first;
       final day = ahead == 1 ? '내일' : '${weekdayLabelsMonFirst[weekday - 1]}요일';
-      return '$day ${formatMinutesAsTime(slot.startMinutes)}에 '
+      return '$day ${koreanTime(slot.startMinutes)}에 '
           '${course.courseName} 수업이 있어요';
     }
     return null;
@@ -379,7 +380,7 @@ class _TimetableScreenState extends State<TimetableScreen>
   bool get _showsNow =>
       _isViewingCurrentSemester && SessionCache.breakCourses == null;
 
-  /// 학기 칩 옆 안내: "오늘은 2시 15분이면 끝나요". 보여 줄 때가 아니면 null.
+  /// 전환 버튼 옆 안내: "다음 수업은 오후 1시 30분이에요". 보여 줄 때가 아니면 null.
   String? _todayMessage(DateTime now) {
     if (_isViewingCurrentSemester &&
         !_showsNow &&
@@ -387,18 +388,18 @@ class _TimetableScreenState extends State<TimetableScreen>
       return '지금은 방학이에요';
     }
     if (!_showsNow || _confirmedCourses.isEmpty) return null;
-    final today = Weekday.values[now.weekday - 1];
-    final ends = [
-      for (final course in _confirmedCourses)
-        for (final slot in parseRawSchedule(course.rawSchedule))
-          if (slot.day == today) slot.endMinutes,
-    ];
-    if (ends.isEmpty) return '오늘은 수업이 없어요';
-    final end = ends.reduce(math.max);
-    if (end <= now.hour * 60 + now.minute) return '오늘 수업은 다 끝났어요';
-    final hour = end ~/ 60 > 12 ? end ~/ 60 - 12 : end ~/ 60;
-    final minute = end % 60 == 0 ? '' : ' ${end % 60}분';
-    return '오늘은 $hour시$minute이면 끝나요';
+    final slots = _slotsOn(now.weekday);
+    if (slots.isEmpty) return '오늘은 수업이 없어요';
+    final minutes = now.hour * 60 + now.minute;
+    for (final (_, slot) in slots) {
+      if (minutes < slot.startMinutes) {
+        return '다음 수업은 ${koreanTime(slot.startMinutes)}이에요';
+      }
+      if (minutes < slot.endMinutes) {
+        return '지금 수업은 ${koreanTime(slot.endMinutes)}에 끝나요';
+      }
+    }
+    return '오늘 수업은 다 끝났어요';
   }
 
   /// 시간표 격자. 보여 줄 시간표가 없으면 같은 자리에 [_gridNotice]를 띄운다.
@@ -558,9 +559,15 @@ class _TimetableScreenState extends State<TimetableScreen>
 
   Future<void> _showCourseDetail(CourseCatalogItem item) async {
     item = _withCatalogEnrollment(item);
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
       barrierColor: TimetableColors.barrier,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
       builder: (_) => CourseDetailDialog(
         course: item,
         onViewSyllabus: () {
@@ -765,16 +772,14 @@ class _TimetableScreenState extends State<TimetableScreen>
     (c) => c.courseCode == item.courseCode && c.section == item.section,
   );
 
-  /// 시간표 격자의 과목을 눌렀을 때. 팝업 대신 "시간표 만들기"(편집 화면)를
-  /// 열고 아래 시트 맨 위에 그 과목을 펼쳐 보여 준다(일반 화면에서 눌러도 같음,
-  /// 사용자 요청 2026-11-16). 예전 화면([_useFigmaTopBar]가 false)은 팝업 그대로.
+  /// 시간표 격자의 과목을 눌렀을 때. 보통은 수업 정보 창을 띄우고(사용자 결정
+  /// 2026-12-31), "시간표 만들기"에서는 아래 시트 맨 위에 그 과목을 펼친다.
   void _onGridCourseTap(CourseCatalogItem item) {
-    if (!_useFigmaTopBar) {
+    if (!_useFigmaTopBar || !_addPanelOpen) {
       _showCourseDetail(item);
       return;
     }
     item = _withCatalogEnrollment(item);
-    if (!_addPanelOpen) _setAddPanelOpen(true);
     setState(() {
       _pinnedCourse = item;
       _expandedCourseKey = _courseKey(item);
@@ -1164,6 +1169,17 @@ class _TimetableScreenState extends State<TimetableScreen>
   String? _areaOf(CourseCatalogItem item) =>
       _filters.areaByCourse['${item.courseCode}-${item.section}'];
 
+  /// 검색어와 필터, 고른 빈 시간을 모두 지워 전체 과목을 다시 보여 준다.
+  void _resetSearch() {
+    _searchController.clear();
+    _searchFocusNode.unfocus();
+    setState(() {
+      _query = '';
+      _filters.clear();
+      _pendingSlot = null;
+    });
+  }
+
   /// 과목 목록 대신 보여 줄 것(불러오는 중·실패·결과 없음). 목록을 보여 줄 수
   /// 있으면 null.
   Widget? _buildResultsStatus() {
@@ -1218,10 +1234,41 @@ class _TimetableScreenState extends State<TimetableScreen>
     }
 
     if (_filteredResults.isEmpty) {
-      return const Center(
-        child: Text(
-          '검색 결과가 없어요',
-          style: TextStyle(color: TimetableColors.textSecondary),
+      return Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                '조건에 맞는 과목이 없어요',
+                style: TextStyle(
+                  color: UiColors.ink,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Pressable(
+                key: const ValueKey('timetable-search-reset'),
+                onTap: _resetSearch,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  decoration: quietBox(radius: 13),
+                  child: const Text(
+                    '전체 과목 보기',
+                    style: TextStyle(
+                      color: UiColors.ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

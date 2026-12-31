@@ -4,6 +4,7 @@ import '../../../theme/ui_colors.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/primary_button.dart';
+import '../../../widgets/word_text.dart';
 import '../services/class_reminder_planner.dart';
 import '../timetable_colors.dart';
 
@@ -72,12 +73,12 @@ class _ClassReminderSheet extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            const WordText(
                               '수업 $classReminderLeadMinutes분 전에 알려드려요',
                               style: rowTitleStyle,
                             ),
                             const SizedBox(height: 2),
-                            Text(state.detail, style: rowSubStyle),
+                            WordText(state.detail, style: rowSubStyle),
                           ],
                         ),
                       ),

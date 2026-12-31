@@ -187,7 +187,7 @@ void main() {
     expect(find.textContaining('본 교과목은'), findsOneWidget);
     // 강의계획서 값으로 채운 위쪽 정보. 정원(0)과 연구실은 보여주지 않는다.
     expect(find.text('가상관 310 강의실'), findsOneWidget);
-    expect(find.text('2.0학점 · 1학년'), findsOneWidget);
+    expect(find.text('1학년, 2학점'), findsOneWidget);
     expect(find.text('정원'), findsNothing);
     expect(find.text('연구실'), findsNothing);
     expect(find.text('가상관 101 호'), findsNothing);

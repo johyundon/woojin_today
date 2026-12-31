@@ -111,7 +111,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(syllabus.areaCalls, 1);
-    expect(find.text('김가상 · 2학점 · 교선 1영역'), findsOneWidget);
+    expect(find.text('김가상 교수님, 2학점, 교선 1영역'), findsOneWidget);
 
     // 닫았다 다시 열어도 같은 학기라 또 받지 않는다.
     await tester.tap(find.byKey(const ValueKey('timetable-edit-back')));

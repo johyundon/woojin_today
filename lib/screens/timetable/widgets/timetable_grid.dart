@@ -15,7 +15,7 @@ import '../models/planned_course.dart';
 import '../timetable_colors.dart';
 import 'course_block.dart';
 
-const double _hourLabelColumnWidth = 26;
+const double _hourLabelColumnWidth = 32;
 
 /// 요일·시각이 없는 과목 줄의 높이(보통 글자 크기). 누르기 쉬운 44.
 const double _untimedRowHeight = 44;
@@ -155,6 +155,17 @@ class TimetableGrid extends StatelessWidget {
     double rowHeight,
     double gridHeight,
   ) {
+    // 처음 보이는 시각(9시나 이번 주 첫 수업)과 낮 12시.
+    final starts = [
+      for (final l in buildBlockLayouts(courses, weekdays: Weekday.values))
+        l.startMinutes ~/ 60,
+    ];
+    final halfDayHours = {
+      gridStartHour,
+      9,
+      if (starts.isNotEmpty) starts.reduce(math.min),
+      12,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -192,7 +203,7 @@ class TimetableGrid extends StatelessWidget {
                         weekdays.length;
                     return Stack(
                       children: [
-                        _buildHourLabelsAndLines(rowHeight),
+                        _buildHourLabelsAndLines(rowHeight, halfDayHours),
                         Positioned(
                           left: _hourLabelColumnWidth,
                           top: 0,
@@ -259,6 +270,7 @@ class TimetableGrid extends StatelessWidget {
                               child: _NowLine(
                                 now: now,
                                 rowHeight: rowHeight,
+                                halfDayHours: halfDayHours,
                                 dotX: switch (today) {
                                   final day? when weekdays.contains(day) =>
                                     _hourLabelColumnWidth +
@@ -280,7 +292,7 @@ class TimetableGrid extends StatelessWidget {
     );
   }
 
-  Widget _buildHourLabelsAndLines(double rowHeight) {
+  Widget _buildHourLabelsAndLines(double rowHeight, Set<int> halfDayHours) {
     return Column(
       children: [
         for (var hour = gridStartHour; hour < gridEndHour; hour++)
@@ -291,14 +303,25 @@ class TimetableGrid extends StatelessWidget {
               children: [
                 SizedBox(
                   width: _hourLabelColumnWidth,
-                  child: Text(
-                    // 13시부터는 1, 2, 3…으로 적는다.
-                    '${hour > 12 ? hour - 12 : hour}',
+                  child: Text.rich(
+                    // 13시부터는 1, 2, 3…으로 적고, 오전과 오후가 시작하는
+                    // 자리에 "오전", "오후"를 붙인다.
+                    TextSpan(
+                      text: '${hour > 12 ? hour - 12 : hour}시',
+                      children: [
+                        if (halfDayHours.contains(hour))
+                          TextSpan(
+                            text: '\n${hour < 12 ? '오전' : '오후'}',
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                      ],
+                    ),
                     style: const TextStyle(
                       color: UiColors.sub,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      height: 1.4,
+                      letterSpacing: -0.3,
+                      height: 1.35,
                     ),
                   ),
                 ),
@@ -338,6 +361,7 @@ class TimetableGrid extends StatelessWidget {
       child: CourseBlock(
         layout: layout,
         color: color,
+        removable: onCourseRemove != null,
         onTap: () => onCourseTap(layout.course),
       ),
     );
@@ -585,6 +609,7 @@ class _NowLine extends StatefulWidget {
     required this.rowHeight,
     this.behind = false,
     this.dotX,
+    this.halfDayHours = const {},
   });
 
   final DateTime Function() now;
@@ -595,6 +620,9 @@ class _NowLine extends StatefulWidget {
 
   /// 오늘 칸의 왼쪽 끝. 여기에 점을 찍는다. 오늘 칸이 없으면 null.
   final double? dotX;
+
+  /// "오전", "오후"가 함께 적힌 시각들.
+  final Set<int> halfDayHours;
 
   @override
   State<_NowLine> createState() => _NowLineState();
@@ -645,16 +673,17 @@ class _NowLineState extends State<_NowLine> {
     }
     final labelHeight = 18 * textGrowth(context);
     final dotX = widget.dotX;
+    final tagged = widget.halfDayHours.contains(minutes ~/ 60);
     return Stack(
       key: const ValueKey('timetable-now-line'),
       children: [
         // 정각 무렵에는 옆의 시각 글자가 반쯤 삐져나와 가려 준다.
-        if (minutes % 60 < 20)
+        if (minutes % 60 < (tagged ? 40 : 25))
           Positioned(
             left: 0,
-            top: y,
+            top: y - minutes % 60 / 60 * widget.rowHeight,
             width: _hourLabelColumnWidth - 2,
-            height: labelHeight,
+            height: (tagged ? 34 : 18) * textGrowth(context),
             child: const ColoredBox(color: UiColors.page),
           ),
         if (dotX != null)
@@ -673,22 +702,28 @@ class _NowLineState extends State<_NowLine> {
           ),
         Positioned(
           left: 0,
+          // 월요일 수업 글자를 가리지 않게 시각 칸 안에 머문다.
+          width: _hourLabelColumnWidth - 1,
           top: math.max(0, y - labelHeight / 2),
           height: labelHeight,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 2),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: UiColors.red,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Text(
-              formatMinutesAsTime(minutes),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                height: 1.2,
-                fontWeight: FontWeight.w700,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                shortTime(minutes),
+                semanticsLabel: '지금 ${koreanTime(minutes)}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
