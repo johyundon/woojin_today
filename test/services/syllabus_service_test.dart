@@ -427,6 +427,88 @@ void main() {
       expect(weeks.first.method, '강의,실습');
     });
 
+    test('고르는 표는 ●가 있는 것만 읽는다', () {
+      expect(detail.section('4.')!.bodyText, '이론수업\n강의실수업');
+      expect(
+        detail.section('5.')!.bodyText,
+        '강의(lecture)\n교수자가 학습자들에게 다양한 언어적, 비언어적 수단을 통해 '
+        '가르칠 내용을 전달하는 방법',
+      );
+    });
+
+    group('표 모양이 다른 가상 강의계획서', () {
+      final tables = SyllabusService.parseDetail(
+        File('$_dir/syllabus_detail_tables.html').readAsStringSync(),
+      );
+      String body(String prefix) => tables.section(prefix)!.bodyText;
+
+      test('본문에 굵게 쓴 번호는 절 제목이 아니고, 문단마다 줄이 나뉜다', () {
+        expect(tables.sections.map((s) => s.title.split('.').first), [
+          '1', '4', '5', '6', '7', '8', '9', '10', //
+        ]);
+        expect(body('1.'), '1. 이 과목은\n자바의 기초를 배운다.\n2. 준비물\n• 노트북');
+      });
+
+      test('수업형태·수업방법·수업매체는 고른 것만', () {
+        expect(body('4.'), '이론수업+실습\n강의실수업');
+        expect(body('5.'), '강의(lecture)\n말로 가르치는 방법');
+        expect(body('6.'), '컴퓨터\n빔프로젝터\n전자칠판\n유인물\n가상 태블릿');
+      });
+
+      test('교재와 과제는 한 건씩 묶고 번호와 빈칸은 뺀다', () {
+        expect(
+          body('8.'),
+          '주교재 · 가상 자바 프로그래밍 · 김가상 · 가상출판 · 2025\n\n'
+          '부교재 · 가상 자바 문제집',
+        );
+        expect(
+          body('9.'),
+          '기본 과제(중간 과제) · 리포트 온라인 제출\n'
+          '제출일자: 10월 19일\n피드백일자: 10월 26일\n\n'
+          '심화 과제 · 리포트 온라인 제출\n'
+          '제출일자: 9월 1일\n피드백일자: 9월 1일',
+        );
+      });
+
+      test('평가 비율과 주차를 다르게 적어도 읽는다', () {
+        expect(
+          tables.section('7.')!.evaluations!.map((e) => '${e.name}=${e.ratio}'),
+          ['출석=30%', '과제=70%'],
+        );
+        final weeks = tables.section('10.')!.weeks!;
+        expect(weeks.map((w) => w.week), ['1', '2~3', '5']);
+        expect(weeks[1].content, '필드\n메서드');
+        // 학교 자료에 두 번 적힌 말은 한 번만 남긴다.
+        expect(weeks.last.content, '오버라이딩 / 다형성');
+      });
+    });
+
+    test('읽을 수 없는 글자가 섞여도 나머지 글은 깨지지 않는다', () async {
+      final bytes = File('$_dir/syllabus_detail_anonymized.html')
+          .readAsBytesSync()
+          .toList();
+      final at = bytes.length - 40;
+      bytes.insertAll(at, [0x80, 0x20]);
+      final service = SyllabusService(
+        client: MockClient(
+          (request) async => request.url.path.endsWith('Blsn020302.jsp')
+              ? _euckr('syllabus_list_anonymized.html')
+              : http.Response.bytes(bytes, 200),
+        ),
+      );
+      SyllabusService.clearCache();
+      SharedPreferences.setMockInitialValues({});
+      final broken = await service.fetchSyllabus(
+        course: _course(),
+        year: 2026,
+        semester: 2,
+        jsessionId: 'J',
+        wmonid: 'W',
+        userId2: 'U',
+      );
+      expect(broken.info('담당교수'), '김가상');
+    });
+
     test('table1이 없으면 ParseException', () {
       expect(
         () => SyllabusService.parseDetail('<html><body>없음</body></html>'),

@@ -145,9 +145,11 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
 
   /// 학년은 개설과목의 대상학년, 없으면 강의계획서의 수강대상을 쓴다.
   String _creditAndGrade(CourseCatalogItem course) {
-    final grade = course.targetGrade.isNotEmpty
+    final raw = course.targetGrade.isNotEmpty
         ? course.targetGrade
         : _detail?.info('수강대상');
+    // 개설과목 자료의 학년은 숫자만 온다("3" → "3학년").
+    final grade = raw != null && int.tryParse(raw) != null ? '$raw학년' : raw;
     final credit = '${_formatCredit(course.credit)}학점';
     return grade == null ? credit : '$credit · $grade';
   }
@@ -202,7 +204,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         _AccordionSection(
           number: i + 1,
           title: sections[i].$1,
-          body: sections[i].$2,
+          entries: sections[i].$2,
           expanded: _expandedIndex == i,
           onTap: () => setState(() {
             _expandedIndex = _expandedIndex == i ? null : i;
@@ -226,7 +228,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       _MetaCell('수업시간', _detail?.info('수업시간') ?? course.rawSchedule),
       _MetaCell('강의실', _detail?.info('수업장소') ?? course.room),
       if (course.capacity > 0) _MetaCell('정원', '${course.capacity}명'),
-    ];
+    ].where((cell) => cell.value.trim().isNotEmpty).toList();
     return [
       for (var i = 0; i < cells.length; i += 2)
         Padding(
@@ -312,49 +314,52 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   }
 }
 
-/// 강의계획서에 있는 절을 순서대로 모두(최대 [_maxSections]개) 글로 옮긴다.
+/// 펼친 칸 안의 한 줄 묶음. 주별 수업계획이면 [label]이 "1주차", 평가방법이면
+/// [trailing]이 "20%"다.
+class _Entry {
+  const _Entry({this.label, this.title, this.trailing, this.text});
+
+  final String? label;
+  final String? title;
+  final String? trailing;
+  final String? text;
+}
+
+/// 강의계획서에 있는 절을 순서대로 모두(최대 [_maxSections]개) 옮긴다.
 /// 과목마다 절 개수가 다르다(예: 6·8·9번이 없는 과목). 같은 번호의 세부 절
 /// ("3-1) 핵심역량", "3-2) 전공역량")은 한 칸으로 합쳐 학교 번호(1~11번)와 칸
 /// 개수를 맞춘다. 제목은 실제 절 제목에서 번호를 뺀 것이고(가장 긴 것이 "교재
 /// 및 참고자료(독서물 포함)" 17자), 번호는 화면에서 1부터 다시 매긴다. 내용이
 /// 없으면 "내용 없음".
-List<(String, String)> _syllabusSections(SyllabusDetail detail) {
+List<(String, List<_Entry>)> _syllabusSections(SyllabusDetail detail) {
   String titleOf(SyllabusSection s) =>
       s.title.replaceFirst(RegExp(r'^\d+(-\d+\))?[.)]?\s*'), '');
 
-  String orEmpty(String text) => text.trim().isEmpty ? '내용 없음' : text;
+  String? orNull(String text) => text.trim().isEmpty ? null : text;
 
-  String bodyOf(SyllabusSection s) {
-    final competencies = s.competencies;
-    if (competencies != null) {
-      return competencies
-          .map((c) => '${c.name} · ${c.ratio}\n${c.goal}')
-          .join('\n\n');
-    }
-    final weeks = s.weeks;
-    if (weeks != null) {
-      return weeks
-          .map(
-            (w) => [
-              '${w.week}주차 · ${w.topic}',
-              if (w.content.isNotEmpty) w.content,
-            ].join('\n'),
-          )
-          .join('\n\n');
-    }
-    final evaluations = s.evaluations;
-    if (evaluations != null) {
-      // 반영비율 0%인 평가요소는 실제로 쓰지 않으므로 뺀다.
-      return evaluations
-          .where((e) => e.ratio != '0%')
-          .map(
-            (e) => e.detail.isEmpty
-                ? '${e.name} ${e.ratio}'
-                : '${e.name} ${e.ratio} — ${e.detail}',
-          )
-          .join('\n');
-    }
-    return s.bodyText;
+  List<_Entry> entriesOf(SyllabusSection s) {
+    final entries = [
+      for (final c in s.competencies ?? const <SyllabusCompetency>[])
+        _Entry(title: c.name, trailing: c.ratio, text: orNull(c.goal)),
+      for (final w in s.weeks ?? const <SyllabusWeek>[])
+        _Entry(
+          label: '${w.week}주차',
+          title: orNull(w.topic),
+          // 주제와 내용을 똑같이 적은 강의계획서는 한 번만 보여준다.
+          text: w.content.trim() == w.topic.trim() ? null : orNull(w.content),
+        ),
+      for (final e in s.evaluations ?? const <SyllabusEvaluation>[])
+        // 반영비율 0%인 평가요소는 실제로 쓰지 않으므로 뺀다.
+        if ((double.tryParse(e.ratio.replaceAll('%', '')) ?? 1) != 0)
+          _Entry(
+            title: e.name.replaceAll(RegExp(r'\s*\(루브릭\s*평가 포함\)'), ''),
+            trailing: e.ratio,
+            text: orNull(e.detail),
+          ),
+    ];
+    if (entries.isNotEmpty) return entries;
+    final hasTable = s.evaluations != null;
+    return [_Entry(text: (hasTable ? null : orNull(s.bodyText)) ?? '내용 없음')];
   }
 
   // 맨 앞 번호("3-1)"이면 3)가 같은 절끼리 묶는다.
@@ -372,16 +377,16 @@ List<(String, String)> _syllabusSections(SyllabusDetail detail) {
 
   return [
     for (final group in groups.take(_maxSections))
-      if (group.length == 1)
-        (titleOf(group.single), orEmpty(bodyOf(group.single)))
-      else
-        (
-          titleOf(group.first),
-          // 세부 절이 여럿이면 세부 제목을 붙여 이어 쓴다.
-          group
-              .map((s) => '[${titleOf(s)}]\n${orEmpty(bodyOf(s))}')
-              .join('\n\n'),
-        ),
+      (
+        titleOf(group.first),
+        [
+          for (final (i, s) in group.indexed) ...[
+            // 세부 절이 여럿이면 둘째부터 세부 제목을 붙여 이어 쓴다.
+            if (i > 0) _Entry(label: titleOf(s)),
+            ...entriesOf(s),
+          ],
+        ],
+      ),
   ];
 }
 
@@ -433,14 +438,14 @@ class _AccordionSection extends StatelessWidget {
   const _AccordionSection({
     required this.number,
     required this.title,
-    required this.body,
+    required this.entries,
     required this.expanded,
     required this.onTap,
   });
 
   final int number;
   final String title;
-  final String body;
+  final List<_Entry> entries;
   final bool expanded;
   final VoidCallback onTap;
 
@@ -453,7 +458,7 @@ class _AccordionSection extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(
-          color: expanded ? Colors.white : UiColors.card,
+          color: UiColors.card,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -503,22 +508,71 @@ class _AccordionSection extends StatelessWidget {
               ],
             ),
             if (expanded) ...[
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.only(left: 36),
-                child: Text(
-                  body,
-                  style: const TextStyle(
-                    color: SyllabusColors.bodyText,
-                    fontSize: 14.5,
-                    height: 1.4,
-                  ),
-                ),
-              ),
+              const SizedBox(height: 14),
+              for (final (i, entry) in entries.indexed) ...[
+                if (i > 0) SizedBox(height: entry.label == null ? 14 : 20),
+                _EntryView(entry),
+              ],
             ],
           ],
         ),
       ),
+    );
+  }
+}
+
+class _EntryView extends StatelessWidget {
+  const _EntryView(this.entry);
+
+  final _Entry entry;
+
+  static const _titleStyle = TextStyle(
+    color: UiColors.ink,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    height: 1.45,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final label = entry.label;
+    final title = entry.title;
+    final trailing = entry.trailing;
+    final text = entry.text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (label != null)
+          Text(
+            label,
+            style: const TextStyle(
+              color: UiColors.blueText,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              height: 1.45,
+            ),
+          ),
+        if (title != null)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Text(title, style: _titleStyle)),
+              if (trailing != null) ...[
+                const SizedBox(width: 12),
+                Text(trailing, style: _titleStyle),
+              ],
+            ],
+          ),
+        if (text != null)
+          Text(
+            text,
+            style: const TextStyle(
+              color: SyllabusColors.bodyText,
+              fontSize: 14.5,
+              height: 1.55,
+            ),
+          ),
+      ],
     );
   }
 }

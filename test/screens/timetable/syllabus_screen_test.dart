@@ -18,6 +18,12 @@ final _detail = SyllabusService.parseDetail(
   ),
 );
 
+/// 표로 된 절이 있는 가상 강의계획서.
+final _tables = SyllabusService.parseDetail(
+  File('test/services/fixtures/syllabus/syllabus_detail_tables.html')
+      .readAsStringSync(),
+);
+
 /// 호출될 때마다 [results]를 앞에서부터 꺼낸다. Exception이면 던진다.
 class _FakeService implements SyllabusServiceBase {
   @override
@@ -202,10 +208,29 @@ void main() {
     await tester.scrollUntilVisible(find.text('학습 평가방법'), -200);
     await tester.tap(find.text('학습 평가방법'));
     await tester.pumpAndSettle();
-    final evaluation = find.textContaining('출석 20%');
-    expect(evaluation, findsOneWidget);
+    expect(find.text('출석'), findsOneWidget);
+    expect(find.text('20%'), findsNWidgets(5));
+    expect(find.text('학습태도 · 발표'), findsOneWidget);
     // 0% 항목은 빠진다.
     expect(find.textContaining('토의/토론'), findsNothing);
+  });
+
+  testWidgets('표로 된 절은 고른 것과 한 건씩만 보여준다', (tester) async {
+    await _pump(tester, _FakeService([_tables]));
+    await tester.pumpAndSettle();
+    Future<void> open(String title) async {
+      await tester.scrollUntilVisible(find.text(title), 200);
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+    }
+
+    await open('수업매체');
+    expect(find.text('컴퓨터\n빔프로젝터\n전자칠판\n유인물\n가상 태블릿'), findsOneWidget);
+    await open('주별 수업계획');
+    expect(find.text('1주차'), findsOneWidget);
+    // 주제와 내용이 같으면 한 번만 나온다.
+    expect(find.text('반복문과 배열'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('절이 11개를 넘게 와도 11개까지만 보여준다', (tester) async {
@@ -246,7 +271,7 @@ void main() {
     expect(find.text('전공역량 및 수업목표'), findsNothing); // 3번 칸 안으로 합침
     await tester.tap(find.text('핵심역량 및 수업목표'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('[전공역량 및 수업목표]'), findsOneWidget);
+    expect(find.text('전공역량 및 수업목표'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('연계 비교과 프로그램'), 200);
     expect(find.text('연계 비교과 프로그램'), findsOneWidget);
