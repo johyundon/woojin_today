@@ -7,13 +7,14 @@ import '../../../utils/school_break.dart';
 
 /// 홈과 다른 탭의 칸에 놓는 입체 그림(assets/images/objects).
 ///
-/// Microsoft Fluent Emoji 3D를 키운 것이다(MIT, objects/LICENSE.txt).
+/// Microsoft Fluent Emoji 3D를 키운 것이다(MIT, objects/LICENSE.txt). 책 읽는 우진이
+/// ([woojinReading])만 앱 캐릭터를 따로 그린 것이다.
 enum HomeObject {
   school,
   backpack,
   coffee,
   couch,
-  laptop,
+  woojinReading,
   calendar,
   pencil,
   mic,
@@ -101,7 +102,12 @@ enum HomeObject {
     _ => RegExp('도시락|정식').hasMatch(dish) ? bento : rice,
   };
 
-  String get _asset => this == idCard ? 'id_card' : name;
+  /// assets/images/objects 안의 파일 이름.
+  String get asset => switch (this) {
+    idCard => 'id_card',
+    woojinReading => 'woojin_reading',
+    _ => name,
+  };
 }
 
 /// [HomeObject] 그림과 바닥에 지는 그림자.
@@ -114,7 +120,7 @@ class HomeObjectImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = Image.asset(
-      'assets/images/objects/${object._asset}.webp',
+      'assets/images/objects/${object.asset}.webp',
       width: size,
       height: size,
       filterQuality: FilterQuality.medium,

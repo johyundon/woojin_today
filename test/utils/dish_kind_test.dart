@@ -54,7 +54,7 @@ void main() {
 
   test('고를 수 있는 그림은 모두 파일이 있다', () {
     for (final object in HomeObject.values) {
-      final name = object == HomeObject.idCard ? 'id_card' : object.name;
+      final name = object.asset;
       expect(
         File('assets/images/objects/$name.webp').existsSync(),
         isTrue,

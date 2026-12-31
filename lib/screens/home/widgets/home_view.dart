@@ -764,7 +764,7 @@ HomeHero _inClassHero({
       start: '${clockLabel(slot.startMinutes)} 시작',
       end: '${clockLabel(slot.endMinutes)} 끝',
     ),
-    object: HomeObject.laptop,
+    object: HomeObject.woojinReading,
     onTap: onTap,
   );
 }
