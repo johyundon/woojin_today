@@ -8,6 +8,7 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/dish_art.dart';
 import '../../../widgets/field_row.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/word_text.dart';
 import '../../cafeteria/models/cafeteria_menu.dart';
 import 'home_section.dart';
 
@@ -279,8 +280,8 @@ class _MealSectionState extends State<MealSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: rowTitleStyle.copyWith(fontSize: 17)),
-              if (detail != null) Text(detail, style: rowSubStyle),
+              WordText(title, style: rowTitleStyle.copyWith(fontSize: 17)),
+              if (detail != null) WordText(detail, style: rowSubStyle),
             ],
           ),
         ),
@@ -304,7 +305,7 @@ class _MealSectionState extends State<MealSection> {
               children: [
                 DishArt(dish: mainDishes(row.item.dishes).first, size: 94),
                 const SizedBox(height: 5),
-                Text(
+                WordText(
                   mainDishes(row.item.dishes).first,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

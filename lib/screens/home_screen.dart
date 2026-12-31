@@ -43,7 +43,9 @@ import 'campus_map/campus_map_screen.dart';
 import 'campus_map/models/route_classes.dart';
 import 'campus_map/models/room_building.dart';
 import 'login_screen.dart';
+import 'notice/models/notice_item.dart';
 import 'notice/notice_screen.dart';
+import 'notice/services/notice_read_storage.dart';
 import 'search/app_features.dart';
 import 'search/search_screen.dart';
 import 'terms_detail_screen.dart';
@@ -553,6 +555,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         builder: (_) => NoticeScreen(watcher: _noticeWatcher),
       ),
     );
+    final read = await _readStorage.load();
+    if (mounted) setState(() => _readNotices = read);
     // 공지사항 화면에서 다 읽지 않았으면 점을 다시 켠다.
     await _refreshNoticeDot();
   }
@@ -595,6 +599,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   List<HomeBannerItem> _banner = const [];
   bool _bannerLoaded = false;
 
+  /// 읽은 공지. 공지사항 화면과 같은 저장소를 쓴다.
+  late final _readStorage = NoticeReadStorage();
+  Set<String> _readNotices = const {};
+
   /// [_banner]를 불러온 날.
   late DateTime _bannerDate;
 
@@ -608,14 +616,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         schedule: _scheduleService,
         now: _now(),
       );
+      final read = await _readStorage.load();
       if (!mounted) return;
       setState(() {
+        _readNotices = read;
         _banner = items;
         _bannerLoaded = true;
       });
     } catch (e) {
       debugPrint('[Home] 공지·학사일정 불러오기 실패: $e');
     }
+  }
+
+  Future<void> _markNoticeRead(NoticeItem notice) async {
+    final read = {...await _readStorage.load(), notice.key};
+    if (mounted) setState(() => _readNotices = read);
+    await _readStorage.save(read);
+    await _refreshNoticeDot();
   }
 
   void _openTerms() {
@@ -985,6 +1002,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
               HomeNoticeList(
                 loaded: _bannerLoaded,
+                now: now,
+                read: _readNotices,
+                onOpened: _markNoticeRead,
                 notices: [
                   for (final item in _banner)
                     if (item.notice case final notice?) notice,

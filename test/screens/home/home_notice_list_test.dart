@@ -153,6 +153,27 @@ void main() {
       expect(items.map((i) => i.event?.title), ['성적 이의신청', '수업평가']);
     });
 
+    test('이틀 안에 챙길 일정은 2개를 넘어도 모두 담는다', () async {
+      final last = DateTime(2026, 12, 31);
+      final items = await loadHomeBannerItems(
+        notices: _FakeNotices({}),
+        schedule: _FakeSchedule({
+          (2026, 12): [
+            _event('성적 이의신청', DateTime(2026, 12, 29), last),
+            _event('조기졸업 신청', DateTime(2026, 12, 28), last),
+            _event('졸업예정자 복수전공 인정신청', DateTime(2026, 12, 28), last),
+            _event('수업평가', DateTime(2026, 12, 1), DateTime(2027, 1, 9)),
+          ],
+        }),
+        now: DateTime(2026, 12, 31, 14),
+      );
+      expect(items.map((i) => i.event?.title), [
+        '성적 이의신청',
+        '조기졸업 신청',
+        '졸업예정자 복수전공 인정신청',
+      ]);
+    });
+
     test('공지를 못 읽어도 학사일정은 보여준다', () async {
       final items = await loadHomeBannerItems(
         notices: _FakeNotices(
@@ -173,6 +194,7 @@ void main() {
       WidgetTester tester,
       List<NoticeItem> notices, {
       bool loaded = true,
+      Set<String> read = const {},
       VoidCallback? onMore,
     }) async {
       await tester.pumpWidget(
@@ -181,6 +203,8 @@ void main() {
             body: HomeNoticeList(
               notices: notices,
               loaded: loaded,
+              now: DateTime(2026, 11, 7, 9),
+              read: read,
               onMore: onMore ?? () {},
             ),
           ),
@@ -210,6 +234,22 @@ void main() {
       await tester.tap(find.text('도서관 안내'));
       await tester.pumpAndSettle();
       expect(find.byType(NoticeDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('새 글 표시는 오늘·어제 올라온 안 읽은 공지에만 붙인다', (tester) async {
+      final read = _notice('읽은 글', '2026.11.07', isNew: true);
+      await pump(
+        tester,
+        [
+          _notice('어제 글', '2026.11.06', isNew: true),
+          _notice('지난 글', '2026.11.05', isNew: true),
+          read,
+        ],
+        read: {read.key},
+      );
+      expect(find.text('어제 글 새 글'), findsOneWidget);
+      expect(find.text('지난 글'), findsOneWidget);
+      expect(find.text('읽은 글'), findsOneWidget);
     });
   });
 }

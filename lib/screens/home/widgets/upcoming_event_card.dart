@@ -7,6 +7,7 @@ import '../../../utils/school_break.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../calendar/models/calendar_event.dart';
 import '../../calendar/services/calendar_event_storage.dart';
+import '../../../widgets/word_text.dart';
 import 'home_card.dart';
 
 /// 홈 카드에 보여줄 일정 하나.
@@ -328,14 +329,14 @@ class EventCard extends StatelessWidget {
     top: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        WordText(
           title,
-          maxLines: 2,
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
           style: homeSmallTitleStyle,
         ),
         const SizedBox(height: 2),
-        Text(
+        WordText(
           date,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,

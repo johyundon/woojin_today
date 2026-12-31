@@ -6,6 +6,7 @@ import '../../../utils/school_break.dart';
 import '../../../utils/time_format.dart';
 import '../../../widgets/mascot_sticker.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/word_text.dart';
 import '../../campus_map/models/campus_building.dart';
 import '../../campus_map/models/geo_point.dart';
 import '../../campus_map/services/campus_route_service.dart';
@@ -182,7 +183,7 @@ class _ClassCardState extends State<ClassCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(start, style: homeSubStyle),
-            Text(
+            WordText(
               name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -190,7 +191,7 @@ class _ClassCardState extends State<ClassCard> {
             ),
           ],
         ),
-        bottom: Text(
+        bottom: WordText(
           [if (widget.room.isNotEmpty) _place, ?_building].join('\n'),
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
@@ -218,13 +219,13 @@ class _ClassCardState extends State<ClassCard> {
               color: inClass || left > 60 ? UiColors.blueText : null,
             ),
           ),
-          Text(
+          WordText(
             name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: homeCardTitleStyle,
           ),
-          Text(
+          WordText(
             [
               if (!inClass) start,
               if (widget.room.isNotEmpty) _place,
@@ -232,7 +233,7 @@ class _ClassCardState extends State<ClassCard> {
             ].join(', '),
             style: homeSubStyle,
           ),
-          if (way != null) Text(way, style: homeSubStyle),
+          if (way != null) WordText(way, style: homeSubStyle),
           if (inClass) ...[
             const SizedBox(height: 8),
             LinearProgressIndicator(
@@ -357,12 +358,15 @@ class DayCard extends StatelessWidget {
       top: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: homeCardTitleStyle.copyWith(color: Colors.white)),
+          WordText(
+            title,
+            style: homeCardTitleStyle.copyWith(color: Colors.white),
+          ),
           if (detail != null)
             Padding(
               // 오른쪽 아래의 우진이와 겹치지 않게 비워 둔다.
               padding: const EdgeInsets.only(top: 3, right: 64),
-              child: Text(
+              child: WordText(
                 detail,
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,

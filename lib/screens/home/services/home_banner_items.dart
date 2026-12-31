@@ -4,6 +4,7 @@ import '../../../services/academic_schedule_service.dart';
 import '../../../services/notice_service.dart';
 import '../../../utils/school_break.dart';
 import '../../notice/models/notice_item.dart';
+import '../widgets/upcoming_event_card.dart' show isDueSoon;
 
 /// 홈에 보여 줄 것 하나. 공지([notice]) 또는 학사일정([event]) 중 하나.
 class HomeBannerItem {
@@ -20,8 +21,9 @@ const int _maxNotices = 5;
 /// 앞으로 이 기간 안에 시작하는(또는 진행 중인) 학사일정을 보여준다.
 const Duration _eventWindow = Duration(days: 14);
 
-/// 보여줄 학사일정은 가까운 것부터 이만큼.
-const int _maxEvents = 2;
+/// 보여줄 학사일정은 가까운 것부터 이만큼. 이틀 안에 챙길 일정은 더 있어도 모두
+/// 보여 준다(마감을 놓치지 않게).
+const int _minEvents = 2;
 
 /// 로그인 없이 볼 수 있는 게시판(학사·마일리지장학)의 공지를 최근 것부터 모은다.
 /// 못 받은 게시판은 건너뛰고, 하나도 못 받았으면 그 오류를 던진다([orThrow]일 때).
@@ -86,6 +88,8 @@ Future<List<HomeBannerItem>> loadHomeBannerItems({
 
   return [
     for (final n in noticeItems.take(_maxNotices)) HomeBannerItem.notice(n),
-    for (final e in upcoming.take(_maxEvents)) HomeBannerItem.event(e),
+    for (final (i, e) in upcoming.indexed)
+      if (i < _minEvents || isDueSoon(e.start, e.end, now))
+        HomeBannerItem.event(e),
   ];
 }

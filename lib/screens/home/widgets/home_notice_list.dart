@@ -5,6 +5,7 @@ import '../../../theme/ui_colors.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/field_row.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/word_text.dart';
 import '../../notice/models/notice_item.dart';
 import '../../notice/notice_detail_screen.dart';
 import 'home_section.dart';
@@ -16,11 +17,22 @@ class HomeNoticeList extends StatelessWidget {
     super.key,
     required this.notices,
     required this.loaded,
+    required this.now,
+    this.read = const {},
+    this.onOpened,
     required this.onMore,
   });
 
   final List<NoticeItem> notices;
   final bool loaded;
+
+  final DateTime now;
+
+  /// 이미 읽은 공지의 키([NoticeItem.key]).
+  final Set<String> read;
+
+  /// 공지 하나를 열 때.
+  final ValueChanged<NoticeItem>? onOpened;
 
   /// 공지사항 화면을 연다.
   final VoidCallback onMore;
@@ -42,7 +54,7 @@ class HomeNoticeList extends StatelessWidget {
                 width: double.infinity,
                 color: UiColors.card,
                 padding: const EdgeInsets.only(top: 2, bottom: 12),
-                child: const Text(
+                child: const WordText(
                   '공지를 불러오지 못했어요. 눌러서 다시 확인해 주세요.',
                   style: rowSubStyle,
                 ),
@@ -50,12 +62,17 @@ class HomeNoticeList extends StatelessWidget {
             ),
           for (final (i, notice) in notices.indexed)
             Pressable(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  settings: const RouteSettings(name: ScreenNames.noticeDetail),
-                  builder: (_) => NoticeDetailScreen(notice: notice),
-                ),
-              ),
+              onTap: () {
+                onOpened?.call(notice);
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    settings: const RouteSettings(
+                      name: ScreenNames.noticeDetail,
+                    ),
+                    builder: (_) => NoticeDetailScreen(notice: notice),
+                  ),
+                );
+              },
               pressedScale: 0.98,
               child: Container(
                 width: double.infinity,
@@ -71,9 +88,11 @@ class HomeNoticeList extends StatelessWidget {
                   children: [
                     Text.rich(
                       TextSpan(
-                        text: notice.title,
+                        text: keepWords(notice.title),
+                        semanticsLabel: notice.title,
                         children: [
-                          if (notice.isNew)
+                          if (isFreshNotice(notice, now) &&
+                              !read.contains(notice.key))
                             const TextSpan(
                               text: ' N',
                               semanticsLabel: ' 새 글',
@@ -102,6 +121,15 @@ class HomeNoticeList extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 게시판이 새 글이라고 했고 오늘이나 어제 올라온 공지인지. 게시판의 표시만으로는
+/// 며칠 지난 글까지 모두 새 글이 되어 홈에서 구분되지 않는다.
+bool isFreshNotice(NoticeItem notice, DateTime now) {
+  final parts = notice.date.split('.').map(int.tryParse).nonNulls.toList();
+  if (!notice.isNew || parts.length != 3) return false;
+  final yesterday = DateTime(now.year, now.month, now.day - 1);
+  return !DateTime(parts[0], parts[1], parts[2]).isBefore(yesterday);
 }
 
 /// "2026.11.06" → "11월 6일".
