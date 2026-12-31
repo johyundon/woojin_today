@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart' show Geolocator;
 
 import '../../services/screen_view_observer.dart';
 import '../../theme/app_colors.dart';
@@ -23,6 +24,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
 import '../../widgets/woojin_notice.dart';
 import '../campus_map/campus_map_screen.dart';
+import '../graduation/graduation_credit_screen.dart';
 import '../home/widgets/home_bottom_nav.dart';
 import 'ai_recommend/ai_recommend_result_screen.dart';
 import 'ai_recommend/ai_recommend_wizard_screen.dart';
@@ -352,7 +354,8 @@ class _TimetableScreenState extends State<TimetableScreen>
       double y(num hour) => (hour - gridStartHour) * row;
       final position = _gridScroll.position;
       final morning = y(math.min(first, 9));
-      final evening = y(end / 60) - position.viewportDimension;
+      final evening =
+          y(end / 60) - position.viewportDimension + _gridFadeHeight;
       position.jumpTo(
         math
             .max(morning, math.min(y(first), evening))
@@ -389,6 +392,38 @@ class _TimetableScreenState extends State<TimetableScreen>
     return '오늘은 $hour시$minute이면 끝나요';
   }
 
+  /// 격자 아래 끝을 흐리는 높이.
+  static const double _gridFadeHeight = 22;
+
+  /// 격자 아래 끝을 흰색으로 흐려, 다음 시각 숫자나 과목이 뚝 잘려 보이지 않고 더
+  /// 내릴 수 있다는 것이 보이게 한다.
+  Widget _fadedBottom(Widget grid, {required bool fade}) {
+    if (!fade) return grid;
+    return Stack(
+      children: [
+        grid,
+        const Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: _gridFadeHeight,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00FFFFFF), UiColors.page],
+                  stops: [0, 0.8],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   /// 시간표 격자. 보여 줄 시간표가 없으면 같은 자리에 [_gridNotice]를 띄운다.
   Widget _gridOrNotice(DateTime now, double viewportHeight) {
     final notice = _gridNotice(now);
@@ -416,14 +451,32 @@ class _TimetableScreenState extends State<TimetableScreen>
     );
   }
 
+  /// 맨 아래 줄. 왼쪽은 학점(누르면 졸업 학점 화면), 오른쪽은 수업 알림
+  /// 스위치(이번 학기에만).
   Widget _bottomBar() {
+    final userId2 = widget.userId2;
+    // 방학이나 다른 학기를 볼 때는 "이번 학기" 대신 몇 학기인지 적는다.
+    final semester = _showsNow ? '이번 학기' : '$_semester학기';
     return TimetableFooter(
-      semesterWord: _semesterWord,
-      credits: _confirmedCourses.isEmpty ? null : _creditsText,
+      semesterCredits: _confirmedCourses.isEmpty
+          ? null
+          : '$semester $_creditsText학점',
       earned: _earnedTotalCredits,
       required: _requiredTotalCredits,
-      reminderOn: _isViewingCurrentSemester ? _notificationsEnabled : null,
-      onReminder: _onNotificationsToggled,
+      onCreditsTap: userId2 == null
+          ? null
+          : () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                settings: const RouteSettings(name: ScreenNames.graduation),
+                builder: (_) => GraduationCreditScreen(
+                  userId2: userId2,
+                  service: widget.graduationCreditService,
+                ),
+              ),
+            ),
+      reminderOn: _isViewingCurrentSemester ? _remindersActive : null,
+      reminderStatus: _reminderStatus,
+      onReminderChanged: _onNotificationsToggled,
     );
   }
 
@@ -507,6 +560,7 @@ class _TimetableScreenState extends State<TimetableScreen>
     _addPanelController.dispose();
     _resultsScroll.dispose();
     _gridScroll.dispose();
+    _disposeReminder();
     _sheetFractionNotifier.dispose();
     super.dispose();
   }
@@ -885,6 +939,7 @@ class _TimetableScreenState extends State<TimetableScreen>
                     final displayedGridHeight = _computedMaxGridViewportHeight(
                       filterPanelOpen: false,
                       extraReserve: _addPanelOpen ? reserveHeight : navReserve,
+                      minHeight: _addPanelOpen ? null : 120,
                     );
                     _scheduleChromeMeasurement(displayedGridHeight);
 
@@ -968,9 +1023,9 @@ class _TimetableScreenState extends State<TimetableScreen>
                                         6,
                                         0,
                                       ),
-                                      child: _gridOrNotice(
-                                        now,
-                                        displayedGridHeight,
+                                      child: _fadedBottom(
+                                        _gridOrNotice(now, displayedGridHeight),
+                                        fade: _gridNotice(now) == null,
                                       ),
                                     ),
                                     Column(

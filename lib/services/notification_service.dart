@@ -89,6 +89,25 @@ class NotificationService {
     return true;
   }
 
+  /// 지금 알림이 허용돼 있는지. [requestPermission]과 달리 묻는 창을 띄우지 않는다.
+  Future<bool> hasPermission() async {
+    final androidImpl = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (androidImpl != null) {
+      return await androidImpl.areNotificationsEnabled() ?? true;
+    }
+    final iosImpl = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    if (iosImpl != null) {
+      return (await iosImpl.checkPermissions())?.isEnabled ?? true;
+    }
+    return true;
+  }
+
   /// [scheduledAt]에 일정 제목으로 알림을 한 번 울리도록 예약한다.
   /// 이미 같은 [eventId]로 걸린 예약이 있으면 먼저 취소하고 다시 건다.
   Future<void> scheduleReminder({
