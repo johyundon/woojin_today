@@ -102,19 +102,10 @@ class EventRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  WordText(
-                    event.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: rowTitleStyle,
-                  ),
+                  // 길어도 자르지 않고 끝까지 보여 준다.
+                  WordText(event.title, style: rowTitleStyle),
                   const SizedBox(height: 2),
-                  Text(
-                    _subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: rowSubStyle,
-                  ),
+                  WordText(_subtitle, style: rowSubStyle),
                   if (upcoming.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     _NextReminderChip(

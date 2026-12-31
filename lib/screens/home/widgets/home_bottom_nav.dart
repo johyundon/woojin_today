@@ -25,15 +25,15 @@ class HomeBottomNav extends StatelessWidget {
     super.key,
     required this.selectedIndex,
     this.onTap,
-    this.background,
+    this.line = true,
   });
 
   /// 지금 선택된 탭 번호.
   final int selectedIndex;
   final ValueChanged<int>? onTap;
 
-  /// 홈처럼 짙은 그림 아래에 놓을 때의 바탕색. 이때 글자는 희게 바뀐다.
-  final Color? background;
+  /// 위쪽에 구분선을 그릴지. 홈은 칸이 바와 떨어져 있어 그리지 않는다.
+  final bool line;
 
   // 보이는 순서대로 나열한다.
   static const _items = [
@@ -52,12 +52,12 @@ class HomeBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      decoration: background != null
-          ? BoxDecoration(color: background)
-          : const BoxDecoration(
-              color: UiColors.page,
-              border: Border(top: BorderSide(color: UiColors.line, width: 1.5)),
-            ),
+      decoration: BoxDecoration(
+        color: UiColors.page,
+        border: line
+            ? const Border(top: BorderSide(color: UiColors.line, width: 1.5))
+            : null,
+      ),
       child: SizedBox(
         height: 64 + extraTextHeight(context, 16),
         child: Center(
@@ -74,7 +74,6 @@ class HomeBottomNav extends StatelessWidget {
                           : 'assets/icons/${item.icon}_outline.svg',
                       label: item.label,
                       selected: item.index == selectedIndex,
-                      dark: background != null,
                       onTap: () => onTap?.call(item.index),
                     ),
                   ),
@@ -92,7 +91,6 @@ class _NavItem extends StatelessWidget {
     required this.asset,
     required this.label,
     required this.selected,
-    required this.dark,
     required this.onTap,
   });
 
@@ -100,16 +98,11 @@ class _NavItem extends StatelessWidget {
   final String label;
 
   final bool selected;
-  final bool dark;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final ink = dark
-        ? Colors.white.withValues(alpha: selected ? 1 : 0.68)
-        : selected
-        ? UiColors.ink
-        : UiColors.navOff;
+    final ink = selected ? UiColors.ink : UiColors.navOff;
     return Semantics(
       button: true,
       selected: selected,

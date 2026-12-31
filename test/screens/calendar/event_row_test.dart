@@ -2,6 +2,7 @@ import 'package:daejin_app/screens/calendar/models/calendar_event.dart';
 import 'package:daejin_app/screens/calendar/widgets/event_row.dart';
 import 'package:daejin_app/screens/calendar/widgets/ringing_bell.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -128,5 +129,38 @@ void main() {
     // 알림이 꺼져 있으면 칩이 없다.
     await pump(event(), DateTime(2026, 10, 29));
     expect(find.byIcon(Icons.notifications_rounded), findsNothing);
+  });
+
+  testWidgets('긴 제목도 자르지 않고 끝까지 보여 준다', (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const title = '졸업예정자 복수전공 인정신청 및 자격증 발급 신청과 졸업앨범 촬영 안내';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: EventRow(
+              event: CalendarEvent(
+                id: 'x',
+                startDate: DateTime(2026, 12, 28),
+                endDate: DateTime(2026, 12, 31),
+                label: '학사일정',
+                title: title,
+                color: calendarEventPalette.first,
+              ),
+              onReminderToggled: (_) {},
+              onTap: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final text = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(title), matching: find.byType(RichText)),
+    );
+    expect(text.didExceedMaxLines, isFalse);
+    expect(text.maxLines, isNull);
+    expect(tester.takeException(), isNull);
   });
 }

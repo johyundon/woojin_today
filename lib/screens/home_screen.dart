@@ -15,19 +15,22 @@ import '../services/screen_view_observer.dart';
 import '../services/service_factory.dart';
 import '../services/session_cache.dart';
 import '../services/student_info_service.dart';
+import '../theme/ui_colors.dart';
 import '../utils/current_semester.dart';
 import '../utils/school_break.dart';
-import '../utils/time_format.dart';
 import '../utils/weekday_labels.dart';
 import 'cafeteria/cafeteria_screen.dart';
+import 'cafeteria/models/cafeteria_menu.dart';
+import 'cafeteria/models/dishes.dart';
 import 'calendar/calendar_screen.dart';
 import 'collection_screen.dart';
 import 'home/home_colors.dart';
 import 'home/home_enums.dart';
-import 'home/widgets/campus_scene.dart';
 import 'home/widgets/class_sheet.dart';
+import 'home/widgets/class_text.dart';
 import 'home/widgets/home_bottom_nav.dart';
 import 'home/widgets/upcoming_events.dart';
+import 'home/widgets/home_object.dart';
 import 'home/widgets/home_view.dart';
 import 'home/widgets/my_info_dialog.dart';
 import 'campus_map/campus_map_screen.dart';
@@ -47,8 +50,8 @@ import 'timetable/widgets/course_remove_dialog.dart';
 
 /// "우진이의 하루" 홈 화면.
 ///
-/// 캠퍼스 그림 위에 지금 가장 필요한 것 하나(다음 수업, 방학에는 남은 날과 챙길
-/// 일정)만 크게 알려 준다. 나머지 기능은 다른 탭에 있다.
+/// 이번 주 날짜 아래에 큰 칸 하나(다음 수업, 방학에는 남은 날)와 작은 칸 두 개(오늘
+/// 학식, 챙길 일정)만 둔다. 나머지 기능은 다른 탭에 있다.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -208,6 +211,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (_todayDate != null && _todayDate != today) {
         _todayClasses = todayClasses(courses: _enrolledCourses, now: now);
         _todayDate = today;
+        _meal = null;
         // 오늘부터 방학이거나 개강했을 수 있어 과목도 다시 정한다.
         _loadTodayClasses();
       }
@@ -328,6 +332,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _showTodayClasses(const []);
       return;
     }
+    _loadMeal();
 
     try {
       final semester = _semester;
@@ -358,6 +363,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           _todayClassesKnown = false;
         }
       });
+    }
+  }
+
+  /// 오늘 학생식당 메뉴. 아직 모르거나 쉬는 날이면 null.
+  DailyCafeteriaMenu? _meal;
+
+  /// 학생식당 한 곳만 읽는다. 한 주치를 기기에 저장해 두므로 보통 한 주에 한 번만
+  /// 학교에 묻는다. 식당이 쉬는 주말에는 묻지 않는다.
+  Future<void> _loadMeal() async {
+    final today = _now();
+    if (today.weekday > DateTime.friday) return;
+    try {
+      final menu = await (widget.cafeteriaMenuService ?? CafeteriaMenuService())
+          .fetchMenu(today);
+      if (mounted && DateUtils.isSameDay(today, _now())) {
+        setState(() => _meal = menu);
+      }
+    } catch (e) {
+      debugPrint('[Home] 오늘 학식 조회 실패: $e');
     }
   }
 
@@ -653,7 +677,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     (c) => c.slot.endMinutes > now.hour * 60 + now.minute,
   );
 
-  /// 다음 수업과, 이틀 안에 챙길 일정 한 줄.
+  /// 지금 듣거나 다음에 들을 수업.
   Widget _classView(int index, DateTime now, List<UpcomingEvent> events) {
     final item = _todayClasses[index];
     final nowMinutes = now.hour * 60 + now.minute;
@@ -674,7 +698,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       destination: destination,
       builder: (context, walk) => _view(
         now,
-        classMessage(
+        classHero(
           item: item,
           room: room,
           nowMinutes: nowMinutes,
@@ -694,26 +718,76 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             onSyllabusTap: () => _openSyllabus(item.course),
           ),
         ),
-        due: _dueText(events, now),
+        events,
       ),
     );
   }
 
-  /// 이틀 안에 챙길 일정 한 줄. 없으면 null.
-  String? _dueText(List<UpcomingEvent> events, DateTime now) =>
-      upcomingSummary([
-        for (final e in events)
-          if (isDueSoon(e.start, e.end, now)) e,
-      ], now);
+  Widget _view(DateTime now, HomeHero hero, List<UpcomingEvent> events) =>
+      HomeView(
+        now: now,
+        hero: hero,
+        tiles: _tiles(now, events),
+        onDateTap: _openCalendar,
+        hasNewNotice: _hasNewNotice,
+        onNoticeTap: _openNotice,
+      );
 
-  Widget _view(DateTime now, HomeMessage message, {String? due}) => HomeView(
-    now: now,
-    message: message,
-    due: due,
-    onDueTap: _openCalendar,
-    hasNewNotice: _hasNewNotice,
-    onNoticeTap: _openNotice,
-  );
+  /// 작은 칸 두 개. 오늘 먹을 학식이 있으면 왼쪽에 놓고, 나머지는 챙길 일정으로
+  /// 채운다.
+  (HomeTile, HomeTile) _tiles(DateTime now, List<UpcomingEvent> events) {
+    final meal = _mealTile(now);
+    final tiles = [
+      ?meal,
+      for (final g in groupUpcoming(events, now, slots: meal == null ? 2 : 1))
+        HomeTile(
+          label: g.label,
+          title: g.title,
+          more: g.more,
+          object: HomeObject.forEvent(g.title),
+          onTap: _openCalendar,
+        ),
+    ];
+    if (tiles.length < 2) {
+      tiles.add(
+        HomeTile(
+          label: '챙길 일정',
+          title: '지금은 없어요',
+          object: HomeObject.party,
+          onTap: _openCalendar,
+        ),
+      );
+    }
+    if (tiles.length < 2) {
+      tiles.insert(
+        0,
+        HomeTile(
+          label: '학식',
+          title: '메뉴 보기',
+          object: HomeObject.rice,
+          onTap: _openCafeteria,
+        ),
+      );
+    }
+    return (tiles[0], tiles[1]);
+  }
+
+  /// 오늘 점심, 점심때가 지나면 저녁의 대표 메뉴. 먹을 것이 없으면 null.
+  HomeTile? _mealTile(DateTime now) {
+    if (now.hour >= dinnerEndHour) return null;
+    final meal = mealAt(now) == CafeteriaMeal.dinner
+        ? CafeteriaMeal.dinner
+        : CafeteriaMeal.lunch;
+    final items = _meal?.itemsFor(meal).where((i) => !isHolidayNotice(i));
+    if (items == null || items.isEmpty) return null;
+    final dish = mainDishes(items.first.dishes).first;
+    return HomeTile(
+      label: '오늘 ${meal.label}',
+      title: dish,
+      object: HomeObject.forDish(dish),
+      onTap: _openCafeteria,
+    );
+  }
 
   void _openSyllabus(CourseCatalogItem course) {
     final semester = _semester;
@@ -736,28 +810,38 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget _dayView(DateTime now, List<UpcomingEvent> events) {
     final vacation =
         _break != null && _todayClassesKnown && _enrolledCourses.isEmpty;
-    if (vacation) return _view(now, _vacationMessage(now, events));
-    final (title, detail) = !_timetableLoaded
-        ? (('수업을', '불러오고 있어요'), null)
-        : !_todayClassesKnown
-        ? (('시간표를', '못 불러왔어요'), null)
-        : (
-            _todayClasses.isNotEmpty ? ('오늘 수업', '다 끝났어요') : ('오늘은', '수업이 없어요'),
-            _nextDayText(now),
-          );
+    if (vacation) return _view(now, _vacationHero(now), events);
+    if (!_timetableLoaded || !_todayClassesKnown) {
+      return _view(
+        now,
+        HomeHero(
+          title: _timetableLoaded ? '시간표를 못 불러왔어요' : '시간표를 불러오고 있어요',
+          object: HomeObject.calendar,
+          onTap: _openTimetable,
+        ),
+        events,
+      );
+    }
+    final next = _nextDay(now);
+    final done = _todayClasses.isNotEmpty;
     return _view(
       now,
-      HomeMessage(
-        title: title,
-        detail: detail,
-        action: '시간표 보기',
-        onAction: _openTimetable,
+      HomeHero(
+        label: next == null
+            ? null
+            : done
+            ? '오늘 수업은 끝났어요'
+            : '오늘은 수업이 없어요',
+        title: next?.when ?? (done ? '오늘 수업 끝' : '오늘은 쉬는 날'),
+        detail: next?.course,
+        object: done ? HomeObject.backpack : HomeObject.headphone,
+        onTap: _openTimetable,
       ),
-      due: _dueText(events, now),
+      events,
     );
   }
 
-  HomeMessage _vacationMessage(DateTime now, List<UpcomingEvent> events) {
+  HomeHero _vacationHero(DateTime now) {
     final season = _break!.isSummer ? '여름방학' : '겨울방학';
     final end = vacationOn(_schedule, now)?.end;
     final left = end == null
@@ -767,21 +851,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             end.month,
             end.day,
           ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
-    final summary = upcomingSummary(events, now);
-    return HomeMessage(
+    return HomeHero(
+      label: left == null ? null : season,
       title: switch (left) {
-        null => ('지금은', '$season이에요'),
-        0 => ('오늘이 방학', '마지막 날이에요'),
-        _ => ('$season이', '$left일 남았어요'),
+        null => season,
+        0 => '오늘이 마지막 날',
+        _ => '$left일 남았어요',
       },
-      detail: summary ?? (end == null ? null : '${end.month}월 ${end.day}일까지예요'),
-      action: summary == null ? '일정 보기' : '챙길 것 보기',
-      onAction: _openCalendar,
+      detail: end == null ? null : '${end.month}월 ${end.day}일까지예요',
+      object: HomeObject.backpack,
+      onTap: _openCalendar,
     );
   }
 
-  /// "내일 10:45, 경제학 원론"처럼 다음 수업일의 첫 수업. 모르면 null.
-  String? _nextDayText(DateTime now) {
+  /// 다음 수업일의 첫 수업("내일 10시 45분", "경제학 원론"). 모르면 null.
+  ({String when, String course})? _nextDay(DateTime now) {
     final next = nextClassAfterToday(courses: _enrolledCourses, now: now);
     if (next == null) return null;
     final day = Weekday.values.indexOf(next.day);
@@ -790,21 +874,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final date = DateTime(now.year, now.month, now.day + daysAhead);
     if (schoolBreakOn(_schedule, date)?.kind != _break?.kind) return null;
     final label = daysAhead == 1 ? '내일' : '${weekdayLabelsMonFirst[day]}요일';
-    return '$label ${formatMinutesAsTime(next.slot.startMinutes)}, '
-        '${next.course.courseName}';
+    return (
+      when: '$label ${clockLabel(next.slot.startMinutes)}',
+      course: next.course.courseName,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final now = _now();
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: CampusSceneTone.at(now).ground,
+        backgroundColor: UiColors.page,
         bottomNavigationBar: HomeBottomNav(
           selectedIndex: HomeTab.today,
           onTap: _onTabTap,
-          background: CampusSceneTone.at(now).ground,
+          line: false,
         ),
         // 일정 화면에서 돌아오면 다시 읽는다.
         body: UpcomingEvents(

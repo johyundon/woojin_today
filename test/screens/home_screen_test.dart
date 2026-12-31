@@ -15,6 +15,8 @@ import 'package:http/testing.dart';
 import 'package:daejin_app/screens/home/widgets/home_top_icon_button.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/notice/models/notice_item.dart';
+import 'package:daejin_app/screens/cafeteria/models/cafeteria_menu.dart';
+import 'package:daejin_app/services/cafeteria_menu_service.dart';
 import 'package:daejin_app/services/notice_service.dart';
 import 'package:daejin_app/services/notice_watcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -90,9 +92,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('지금 수업 중'), findsOneWidget);
-      expect(find.text('50분 뒤에 끝나요'), findsOneWidget);
-      expect(find.text('못 불러왔어요'), findsNothing);
+      expect(find.text('지금 수업 중, 50분 남음'), findsOneWidget);
+      expect(find.text('시간표를 못 불러왔어요'), findsNothing);
     });
 
     testWidgets('다음 수업 강의실 건물을 못 찾으면 걷는 시간을 보여주지 않는다', (tester) async {
@@ -163,7 +164,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('사회과학관202호'), findsOneWidget);
-      expect(find.textContaining(RegExp(r'걸어서 \d+분, ')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'걸어서 \d+분')), findsOneWidget);
     });
 
     testWidgets('지금 수업 하나만 보여 주고, 누르면 쉬운 설명이 뜬다', (tester) async {
@@ -194,18 +195,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('자료구조'), findsOneWidget);
-      expect(find.text('사회학개론'), findsNothing);
-      expect(find.text('지금 수업 중'), findsOneWidget);
+      expect(find.textContaining('자료구조'), findsOneWidget);
+      expect(find.textContaining('사회학개론'), findsNothing);
+      expect(find.textContaining('지금 수업 중'), findsOneWidget);
 
       // 첫 수업이 끝나면 다음 수업으로 바뀐다.
       now = DateTime(2026, 10, 6, 10, 55);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      expect(find.text('자료구조'), findsNothing);
+      expect(find.textContaining('자료구조'), findsNothing);
       expect(find.text('2시간 5분 뒤 시작'), findsOneWidget);
 
-      await tester.tap(find.text('사회학개론'));
+      await tester.tap(find.textContaining('사회학개론'));
       await tester.pumpAndSettle();
       expect(find.text('2층에 있어요'), findsOneWidget);
       expect(find.text('전선 과목이에요'), findsOneWidget);
@@ -218,7 +219,7 @@ void main() {
         await tester.pumpWidget(MaterialApp(home: HomeScreen()));
         await tester.pumpAndSettle();
 
-        expect(find.text('못 불러왔어요'), findsOneWidget);
+        expect(find.text('시간표를 못 불러왔어요'), findsOneWidget);
       },
     );
 
@@ -241,7 +242,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('다 끝났어요'), findsOneWidget);
+      expect(find.text('오늘 수업은 끝났어요'), findsOneWidget);
+      expect(find.text('화요일 10시'), findsOneWidget);
     });
 
     testWidgets('시간표를 받았는데 오늘 수업이 없으면 수업이 없다고 알려 준다', (tester) async {
@@ -265,8 +267,48 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('수업이 없어요'), findsOneWidget);
-      expect(find.text('화요일 10:00, 자료구조'), findsOneWidget);
+      expect(find.text('오늘은 수업이 없어요'), findsOneWidget);
+      expect(find.text('화요일 10시'), findsOneWidget);
+      expect(find.text('자료구조'), findsOneWidget);
+    });
+
+    testWidgets('학식은 평일에만 묻고, 없거나 못 받으면 챙길 일정으로 채운다', (tester) async {
+      Future<int> pump(DateTime now, {bool fail = false}) async {
+        final menu = _Menu(fail: fail);
+        SessionCache.clear();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: HomeScreen(
+              key: UniqueKey(),
+              jsessionId: 'JSESSION123',
+              wmonid: 'WMONID123',
+              userId2: 'REAL_USER_UID',
+              myTimetableService: MyTimetableService(
+                client: MockClient(
+                  (_) async =>
+                      http.Response.bytes(timetableFixtureBytes(), 200),
+                ),
+              ),
+              studentInfoService: fakeStudentInfoService(),
+              cafeteriaMenuService: menu,
+              now: () => now,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return menu.asked;
+      }
+
+      expect(await pump(matchingNow), 1);
+      expect(find.text('오늘 점심'), findsOneWidget);
+      expect(find.text('카레라이스'), findsOneWidget);
+      // 저녁 메뉴가 없으면 점심때가 지난 뒤 학식 칸이 사라진다.
+      expect(await pump(DateTime(2026, 10, 6, 15)), 1);
+      expect(find.text('카레라이스'), findsNothing);
+      expect(await pump(DateTime(2026, 10, 11, 11)), 0);
+      expect(await pump(matchingNow, fail: true), 1);
+      expect(find.text('오늘 점심'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('서비스 호출 중 예외가 발생해도 앱이 죽지 않고 못 받았다고 알려 준다', (tester) async {
@@ -288,7 +330,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('못 불러왔어요'), findsOneWidget);
+      expect(find.text('시간표를 못 불러왔어요'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -324,7 +366,7 @@ void main() {
       now = DateTime(2026, 10, 6, 10, 1);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      expect(find.text('지금 수업 중'), findsOneWidget);
+      expect(find.textContaining('지금 수업 중'), findsOneWidget);
     });
   });
 
@@ -545,6 +587,28 @@ NoticeItem _notice(String title) => NoticeItem(
   viewCount: 0,
   tag: NoticeTag.academic,
 );
+
+class _Menu implements CafeteriaMenuServiceBase {
+  _Menu({required this.fail});
+
+  final bool fail;
+  int asked = 0;
+
+  @override
+  Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async {
+    asked++;
+    if (fail) throw const CafeteriaMenuException('x');
+    return const DailyCafeteriaMenu(
+      lunch: [
+        CafeteriaMenuItem(
+          restaurant: '데일리밥',
+          dishes: ['배추김치', '카레라이스'],
+          price: 5000,
+        ),
+      ],
+    );
+  }
+}
 
 class _FakeNotices implements NoticeServiceBase {
   List<NoticeItem> items = [_notice('기존 공지')];

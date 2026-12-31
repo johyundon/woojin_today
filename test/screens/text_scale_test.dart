@@ -307,6 +307,11 @@ void main() {
       loader.addFont(rootBundle.load('assets/fonts/SUIT-$w.otf'));
     }
     await loader.load();
+    final home = FontLoader('Pretendard');
+    for (final w in ['Medium', 'SemiBold', 'Bold']) {
+      home.addFont(rootBundle.load('assets/fonts/Pretendard-$w.otf'));
+    }
+    await home.load();
   });
 
   setUp(() {

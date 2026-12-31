@@ -170,28 +170,40 @@ void main() {
     );
     final today = DateTime(2026, 11, 8);
     final before = DateTime(2026, 11, 1);
-    expect(upcomingSummary(const [], _now), isNull);
-    expect(
-      upcomingSummary([
-        event('이의신청', before, end: today),
-        event('졸업 신청', DateTime(2026, 11, 2), end: today),
-        event('수업평가', before, end: DateTime(2026, 11, 20)),
-      ], _now),
-      '이의신청 외 1개, 오늘까지예요',
-    );
+    List<(String, String, int)> groups(List<UpcomingEvent> events, int slots) =>
+        [
+          for (final g in groupUpcoming(events, _now, slots: slots))
+            (g.label, g.title, g.more),
+        ];
+    expect(groups(const [], 2), isEmpty);
+    final due = [
+      event('이의신청', before, end: today),
+      event('졸업 신청', DateTime(2026, 11, 2), end: today),
+      event('휴학 신청', before, end: today),
+      event('신정', DateTime(2026, 11, 9)),
+      event('성적 정정', DateTime(2026, 11, 9)),
+    ];
+    // 칸이 둘이면 때마다 한 칸, 하나면 급한 일정을 모두 센다.
+    expect(groups(due, 2), [('오늘까지', '이의신청', 2), ('내일', '성적 정정', 1)]);
+    expect(groups(due, 1), [('오늘까지', '이의신청', 4)]);
+    // 때가 하나뿐이면 다음 일정을 옆 칸에 보여 준다.
+    expect(groups(due.sublist(0, 3), 2), [
+      ('오늘까지', '이의신청', 0),
+      ('오늘까지', '졸업 신청', 1),
+    ]);
     for (final (e, text) in [
-      (event('a', today), 'a, 오늘이에요'),
+      (event('a', today), '오늘'),
       (
         event('a', today, time: const TimeOfDay(hour: 14, minute: 0)),
-        'a, 오늘 14:00이에요',
+        '오늘 14:00',
       ),
-      (event('a', DateTime(2026, 11, 9)), 'a, 내일이에요'),
-      (event('a', DateTime(2026, 11, 10)), 'a, 모레예요'),
-      (event('a', DateTime(2026, 11, 15)), 'a, 7일 뒤예요'),
-      (event('a', before, end: DateTime(2026, 11, 9)), 'a, 내일까지예요'),
-      (event('a', before, end: DateTime(2026, 11, 12)), 'a, 11월 12일까지예요'),
+      (event('a', DateTime(2026, 11, 9)), '내일'),
+      (event('a', DateTime(2026, 11, 10)), '모레'),
+      (event('a', DateTime(2026, 11, 15)), '7일 뒤'),
+      (event('a', before, end: DateTime(2026, 11, 9)), '내일까지'),
+      (event('a', before, end: DateTime(2026, 11, 12)), '11월 12일까지'),
     ]) {
-      expect(upcomingSummary([e], _now), text);
+      expect(whenLabel(e, _now), text);
     }
   });
 

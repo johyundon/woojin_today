@@ -129,35 +129,73 @@ String periodText(DateTime start, DateTime end, DateTime now) {
   return '${start.month}월 ${start.day}일 $weekday요일';
 }
 
-/// 가장 급한 일정을 한 줄로: "성적 이의신청 외 2개, 오늘까지예요". 같은 날 챙길
-/// 일정이 더 있으면 몇 개인지 붙인다. 없으면 null.
-String? upcomingSummary(List<UpcomingEvent> events, DateTime now) {
-  if (events.isEmpty) return null;
-  final first = events.first;
-  final when = _whenText(first, now);
-  final more = events.where((e) => _whenText(e, now) == when).length - 1;
-  return '${first.title}${more > 0 ? ' 외 $more개' : ''}, $when';
+/// 챙길 것이 없는 공휴일인지. 같은 날 다른 일정이 있으면 그것을 먼저 보여 준다.
+bool isHoliday(String title) =>
+    RegExp('^(신정|설날|추석|성탄절|크리스마스|.*공휴일|(삼일|광복|개천|현충|한글|근로자|어린이|석가탄신).*)')
+        .hasMatch(title);
+
+/// 홈의 작은 칸 하나에 담을 일정. [more]는 같은 칸에 다 못 적은 일정의 수.
+typedef UpcomingGroup = ({String label, String title, int more});
+
+/// [events]를 같은 때끼리 묶어 칸 [slots]개에 나눠 담는다. 칸이 남으면 같은 때의 다음
+/// 일정을 따로 보여 주고, 모자라면 이틀 안에 챙길 나머지를 마지막 칸의 수에 더해
+/// 마감을 놓치지 않게 한다. 같은 때라면 공휴일은 뒤로 미룬다.
+List<UpcomingGroup> groupUpcoming(
+  List<UpcomingEvent> events,
+  DateTime now, {
+  required int slots,
+}) {
+  final groups = <String, List<UpcomingEvent>>{};
+  for (final holiday in [false, true]) {
+    for (final e in events) {
+      final group = groups.putIfAbsent(whenLabel(e, now), () => []);
+      if (isHoliday(e.title) == holiday) group.add(e);
+    }
+  }
+  final shown = [
+    for (final g in groups.entries.take(slots)) (label: g.key, events: g.value),
+  ];
+  while (shown.isNotEmpty && shown.length < slots) {
+    final last = shown.last;
+    if (last.events.length < 2) break;
+    shown.last = (label: last.label, events: [last.events.first]);
+    shown.add((label: last.label, events: last.events.sublist(1)));
+  }
+  final hidden = [
+    for (final g in groups.values.skip(slots))
+      for (final e in g)
+        if (isDueSoon(e.start, e.end, now)) e,
+  ].length;
+  return [
+    for (final (i, g) in shown.indexed)
+      (
+        label: g.label,
+        title: g.events.first.title,
+        more: g.events.length - 1 + (i == slots - 1 ? hidden : 0),
+      ),
+  ];
 }
 
-String _whenText(UpcomingEvent e, DateTime now) {
+/// "내일", "9일 뒤", "오늘 14:00", 이미 시작했으면 "오늘까지"처럼 끝나는 때.
+String whenLabel(UpcomingEvent e, DateTime now) {
   final days = _daysUntil(e.start, now);
   if (days == 0 && e.start == e.end) {
     final t = e.startTime;
     return t == null
-        ? '오늘이에요'
-        : '오늘 ${t.hour}:${t.minute.toString().padLeft(2, '0')}이에요';
+        ? '오늘'
+        : '오늘 ${t.hour}:${t.minute.toString().padLeft(2, '0')}';
   }
   if (days > 0) {
     return switch (days) {
-      1 => '내일이에요',
-      2 => '모레예요',
-      _ => '$days일 뒤예요',
+      1 => '내일',
+      2 => '모레',
+      _ => '$days일 뒤',
     };
   }
   return switch (_daysUntil(e.end, now)) {
-    0 => '오늘까지예요',
-    1 => '내일까지예요',
-    _ => '${e.end.month}월 ${e.end.day}일까지예요',
+    0 => '오늘까지',
+    1 => '내일까지',
+    _ => '${e.end.month}월 ${e.end.day}일까지',
   };
 }
 
