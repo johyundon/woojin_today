@@ -220,7 +220,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final department = course.department?.trim() ?? '';
     final cells = [
       _MetaCell('교수', _detail?.info('담당교수') ?? course.professor),
-      _MetaCell('이수구분', course.courseType),
+      _MetaCell('과목 종류', course.courseType),
       if (department.isNotEmpty) _MetaCell('학과', department),
       _MetaCell('학점 · 학년', _creditAndGrade(course)),
       _MetaCell('수업시간', _detail?.info('수업시간') ?? course.rawSchedule),

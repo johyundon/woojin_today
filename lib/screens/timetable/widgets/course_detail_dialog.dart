@@ -14,9 +14,10 @@ import '../timetable_colors.dart';
 /// 원본 디자인(상태 6)의 "학과" 행은 개설학과([CourseCatalogItem.department])가
 /// 있을 때만 보여준다. 내 시간표에서 불러온 과목에만 있고, 개설과목 검색 결과나
 /// 예전에 저장한 시간표에는 없다 — 없는 데이터를 지어내지 않기 위함.
-/// 담은 인원을 "14/15명"처럼(담은 사람/정원). 정원을 모르면 "-".
-String enrollmentLabel(CourseCatalogItem course) =>
-    course.capacity > 0 ? '${course.waitlistCount}/${course.capacity}명' : '-';
+/// 담은 인원을 "14명 / 정원 15명"처럼. 정원을 모르면 "-".
+String enrollmentLabel(CourseCatalogItem course) => course.capacity > 0
+    ? '${course.waitlistCount}명 / 정원 ${course.capacity}명'
+    : '-';
 
 /// 학년을 "3학년"처럼(학교 데이터는 숫자 하나). 이미 "3학년"이면 그대로,
 /// 모르면 "-".
@@ -98,7 +99,7 @@ class CourseDetailDialog extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _Row('교수', course.professor),
-            _Row('이수구분', course.courseType),
+            _Row('과목 종류', course.courseType),
             if (course.department case final department?
                 when department.isNotEmpty)
               _Row('학과', department),
@@ -109,8 +110,8 @@ class CourseDetailDialog extends StatelessWidget {
             if (onShowOnMap case final show?)
               for (final name in buildingsForRooms(course.room))
                 _MapLink(buildingName: name, onTap: () => show(name)),
-            _Row('담은 인원', enrollmentLabel(course)),
-            _Row('비고', course.note ?? '-'),
+            _Row('담은 학생', enrollmentLabel(course)),
+            _Row('참고 사항', course.note ?? '-'),
             const SizedBox(height: 13),
             _DialogButton(
               label: '닫기',

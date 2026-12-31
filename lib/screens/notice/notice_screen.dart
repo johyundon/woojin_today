@@ -698,7 +698,7 @@ class _SearchStatus extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             const Text(
-              '본문 확인 중',
+              '공지 내용에서 찾는 중',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
           ],

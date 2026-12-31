@@ -42,7 +42,7 @@ class GraduationCourseRecord {
   final String grade;
 }
 
-/// "영역별 이수현황"에 쓰이는 작은 항목(예: 교양 1영역) 하나.
+/// "영역별로 들은 학점"에 쓰이는 작은 항목(예: 교양 1영역) 하나.
 class GraduationAreaProgress {
   const GraduationAreaProgress({
     required this.label,

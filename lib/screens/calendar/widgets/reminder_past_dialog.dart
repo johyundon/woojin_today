@@ -52,7 +52,7 @@ Future<void> showReminderPastDialog(
             ),
             const SizedBox(height: 8),
             Text(
-              '알림 시각($when)이 이미 지나서\n알림은 걸리지 않았어요. 일정 시간이나\n알림 시점을 바꿔보세요.',
+              '알림 시각($when)이 이미 지나서\n알림을 설정하지 못했어요. 일정 시간이나\n알림 시점을 바꿔보세요.',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.textBody,

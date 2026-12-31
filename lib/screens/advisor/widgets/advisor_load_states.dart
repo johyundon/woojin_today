@@ -8,7 +8,7 @@ import '../../../widgets/pressable.dart';
 String advisorErrorMessage(Object error) {
   if (error is TwinException) {
     return switch (error.failure) {
-      TwinFailure.loginFailed => 'T-WIN 로그인에 실패했어요. 다시 로그인해 주세요.',
+      TwinFailure.loginFailed => '학교 사이트(T-WIN) 로그인에 실패했어요. 다시 로그인해 주세요.',
       TwinFailure.noData => '상담 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.',
       TwinFailure.network => '네트워크 연결을 확인해 주세요.',
     };

@@ -10,7 +10,7 @@ const _mutedText = Color(0xFF6B6B70);
 /// 처음에 보여주는 과목 수. 더 있으면 "전체 ›"로 펼친다.
 const _previewCount = 3;
 
-/// "과목별 석차" 카드: 과목명 · 등급 배지 · 석차 막대 · "3/84". 과목이
+/// "과목별 등수" 카드: 과목명 · 등급 배지 · 석차 막대 · "3/84". 과목이
 /// [_previewCount]개를 넘으면 오른쪽 위 "전체 ›"를 눌러 전부 펼치고 "접기 ‹"로 다시
 /// 줄인다.
 class SubjectRankCard extends StatefulWidget {
@@ -45,7 +45,7 @@ class _SubjectRankCardState extends State<SubjectRankCard> {
           Row(
             children: [
               const Text(
-                '과목별 석차',
+                '과목별 등수',
                 style: TextStyle(
                   color: AppColors.ink,
                   fontSize: 15,

@@ -244,7 +244,7 @@ class _CalendarScreenState extends State<CalendarScreen>
   /// 이번 달에 남은 일정이 이보다 적으면 다음 달 학사일정도 받는다.
   static const int _enoughUpcoming = 3;
 
-  /// 월말에는 이번 달 일정이 거의 안 남아 "곧 챙길 것"이 비므로 다음 달까지 본다.
+  /// 월말에는 이번 달 일정이 거의 안 남아 "다가오는 일정"이 비므로 다음 달까지 본다.
   /// 받은 달은 하루 동안 저장해 두어 학교에 다시 묻지 않는다.
   Future<void> _syncUpcoming() async {
     final now = DateTime.now();
@@ -631,7 +631,7 @@ class _CalendarScreenState extends State<CalendarScreen>
     } else if (outcome.skipped > 0) {
       showTopBanner(
         context,
-        title: '지난 알림은 빼고 걸었어요',
+        title: '이미 지난 알림은 빼고 설정했어요',
         message: '이미 지난 날짜 ${outcome.skipped}개는 울리지 않아요',
         icon: Icons.notifications_paused_rounded,
       );
@@ -1346,7 +1346,7 @@ class _CalendarScreenState extends State<CalendarScreen>
       emptyText = '이 날은 일정이 없어요';
       events = dayEvents;
     } else if (_isThisMonth) {
-      title = '곧 챙길 것';
+      title = '다가오는 일정';
       emptyText = '다가오는 일정이 없어요';
       events = upcoming;
     } else {
@@ -1416,9 +1416,11 @@ class _CalendarScreenState extends State<CalendarScreen>
     final count = _monthCount;
     final today = DateTime.now();
     final isPast = _focusedMonth.isBefore(DateTime(today.year, today.month));
+    // 아래 목록은 다음 달 일정까지 보여 주므로 이 수가 이번 달 것임을 밝힌다.
+    final thisMonth = _isThisMonth ? '이번 달 ' : '';
     final countText = count == 0
-        ? (isPast ? '일정이 없었어요' : '챙길 것이 없어요')
-        : (isPast ? '일정이 $count개 있었어요' : '챙길 것 $count개');
+        ? (isPast ? '일정이 없었어요' : '${thisMonth}남은 일정이 없어요')
+        : (isPast ? '일정이 $count개 있었어요' : '${thisMonth}남은 일정 $count개');
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 0, 8),
       child: Row(

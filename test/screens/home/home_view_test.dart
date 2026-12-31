@@ -116,7 +116,7 @@ void main() {
         more: 2,
       );
       expect(tester.takeException(), isNull);
-      final action = find.text('걸어서 9분');
+      final action = find.text('길찾기, 걸어서 9분');
       await tester.ensureVisible(action);
       await tester.pumpAndSettle();
       final box = tester.getRect(action);
@@ -164,7 +164,7 @@ void main() {
       ),
       onTile: () => taps.add('일정'),
     );
-    for (final text in ['인문학관 102호', '걸어서 9분', '오늘까지']) {
+    for (final text in ['인문학관 102호', '길찾기, 걸어서 9분', '오늘까지']) {
       await tester.tap(find.text(text));
       await tester.pumpAndSettle();
     }
@@ -173,16 +173,16 @@ void main() {
 
   test('수업 전에는 시작까지, 수업 중에는 끝날 때까지 남은 시간을 알린다', () {
     final before = _hero('글쓰기', '인102', now: 625, walk: 9);
-    expect(before.label, '20분 뒤 시작');
+    expect(before.label, '다음 수업 20분 뒤 시작');
     expect(before.title, '인문학관 102호');
-    expect(before.detail, '10시 45분 글쓰기');
-    expect(before.action, '걸어서 9분');
+    expect(before.detail, '오전 10시 45분 글쓰기');
+    expect(before.action, '길찾기, 걸어서 9분');
     final inClass = _hero('글쓰기', '인102', now: 670, walk: 9);
-    expect(inClass.label, '수업 끝날 때까지');
+    expect(inClass.label, '지금 수업 중, 남은 시간');
     expect(inClass.count, (50, '분'));
     expect(inClass.detail, '글쓰기\n인문학관 102호');
     expect(inClass.period!.passed, closeTo(25 / 75, 0.001));
-    expect(inClass.period!.end, '12시 끝');
+    expect(inClass.period!.end, '오후 12시 끝');
     // 강의실을 모르면 과목 이름을 크게 적는다.
     expect(_hero('글쓰기', '').title, '글쓰기');
   });

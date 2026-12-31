@@ -77,7 +77,7 @@ void main() {
 
     expect(find.text('오늘 수업 길찾기'), findsOneWidget);
     expect(find.text('진로설계 → 컴퓨터개론'), findsOneWidget);
-    expect(find.text('인문학관302 → 공대가동105 · 여유 15분'), findsOneWidget);
+    expect(find.text('인문학관302 → 공대가동105 · 쉬는 시간 15분'), findsOneWidget);
     expect(find.text('진로설계 · 12:15 끝'), findsOneWidget);
     expect(find.text('컴퓨터개론 · 12:30 시작'), findsOneWidget);
   });
@@ -94,7 +94,7 @@ void main() {
     await _open(tester, classes: classes, now: early);
 
     expect(find.text('진로설계 → 컴퓨터개론'), findsOneWidget);
-    expect(find.text('공다A 407 → 인문관302 · 여유 15분'), findsOneWidget);
+    expect(find.text('공다A 407 → 인문관302 · 쉬는 시간 15분'), findsOneWidget);
   });
 
   testWidgets('검색해서 고르면 최근 검색에 남고 지울 수 있다', (tester) async {

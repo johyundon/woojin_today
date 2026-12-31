@@ -150,7 +150,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
         _loading = false;
         _error = department == null
             ? '학과 정보를 불러오지 못했어요. 학과를 직접 골라 주세요.'
-            : '"$department"의 학과코드를 몰라요. 학과를 직접 골라 주세요.';
+            : '"$department"의 등수를 바로 찾을 수 없어요. 학과를 직접 골라 주세요.';
       });
       return;
     }
@@ -180,7 +180,8 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
     } on TwinRankException catch (e) {
       if (!mounted) return;
       final message = switch (e.failure) {
-        TwinRankFailure.loginFailed => 'T-WIN 로그인에 실패했어요. 학번·비밀번호를 확인해 주세요.',
+        TwinRankFailure.loginFailed =>
+          '학교 사이트(T-WIN) 로그인에 실패했어요. 학번·비밀번호를 확인해 주세요.',
         TwinRankFailure.noData => '성적 정보를 찾지 못했어요. 잠시 후 다시 시도해 주세요.',
         TwinRankFailure.network => '네트워크 연결을 확인해 주세요.',
       };
@@ -189,7 +190,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
         setState(() => _loading = false);
         showTopBanner(
           context,
-          title: '새로 불러오지 못했어요',
+          title: '최신 정보를 불러오지 못했어요',
           message: message,
           icon: Icons.error_outline_rounded,
         );
@@ -342,7 +343,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
           idController: _idController,
           pwController: _pwController,
           error: _error,
-          description: '등수는 T-WIN에 따로 로그인해서 가져와요. 입력한 값은 저장하지 않아요.',
+          description: '등수는 학교 사이트(T-WIN)에 따로 로그인해서 가져와요. 입력한 값은 저장하지 않아요.',
           buttonLabel: '등수 보기',
           onSubmit: _submitCredentials,
         ),
@@ -367,7 +368,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
     return [
       RankHeroCard(data: data),
       const SizedBox(height: 10),
-      // 장학 카드(RankSummaryCards.showScholarship)와 과목별 석차 카드
+      // 장학 카드(RankSummaryCards.showScholarship)와 과목별 등수 카드
       // (SubjectRankCard)는 실제 데이터가 없어 숨겨 둔다. 코드는 남겨 두었다.
       RankSummaryCards(data: data),
       const SizedBox(height: 10),

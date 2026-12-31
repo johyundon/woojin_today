@@ -282,7 +282,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
     final day = _isToday ? '오늘은' : '이 날은';
     // 못 받은 식당이 있으면 메뉴가 없는 날인지 알 수 없다(아래에 따로 알린다).
     if (_menu?.incomplete ?? false) {
-      return const Center(child: WoojinNotice(title: '받은 메뉴가 없어요'));
+      return const Center(child: WoojinNotice(title: '메뉴를 다 불러오지 못했어요'));
     }
     for (final other in CafeteriaMeal.values) {
       if (_itemsFor(other).isEmpty) continue;

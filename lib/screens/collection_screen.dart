@@ -372,7 +372,7 @@ class _CreditHero extends StatelessWidget {
     final areaLeft = left.fold<int>(0, (sum, a) => sum + a.remaining);
     final (label, headline) = switch (credit) {
       null when loading => ('졸업 학점', '불러오고 있어요'),
-      null => ('졸업까지', '몇 학점 남았을까요?'),
+      null => ('졸업까지', '남은 학점 확인하기'),
       _ when !hasTotal => ('지금까지', '$earned학점 들었어요'),
       _ when earned < required => ('졸업까지', '${required - earned}학점 남았어요'),
       _ when areaLeft > 0 => (

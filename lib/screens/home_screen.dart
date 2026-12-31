@@ -725,6 +725,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           building: destination,
           walk: walk,
           seasonal: _break != null,
+          first: index == 0,
           // 한 시간 넘게 비었고 아직 여유가 있으면 공강이라고 알려 준다.
           freePeriod:
               before != null &&
@@ -793,8 +794,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (tiles.length < 2) {
       tiles.add(
         HomeTile(
-          label: '챙길 일정',
-          title: '지금은 없어요',
+          label: '다가오는 일정',
+          title: '일정이 없어요',
           object: HomeObject.party,
           onTap: _openCalendar,
         ),
@@ -824,7 +825,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (items == null || items.isEmpty) return null;
     final dish = mainDishes(items.first.dishes).first;
     return HomeTile(
-      label: '오늘 ${meal.label}',
+      label: '오늘 ${meal.label} 학식',
       title: dish,
       object: HomeObject.forDish(dish),
       onTap: _openCafeteria,
@@ -888,8 +889,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   HomeHero _restHero(DateTime now) {
     if (_enrolledCourses.isEmpty) {
       return HomeHero(
-        title: '시간표가 비어 있어요',
-        detail: '수강 신청한 과목이 여기에 나와요',
+        title: '수강신청한 과목이 없어요',
+        detail: '수강신청을 하면 여기에 다음 수업이 나와요',
         object: HomeObject.calendar,
         onTap: _openTimetable,
         action: '시간표 보기',
@@ -906,10 +907,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (nextVacation(_schedule, now) case final vacation?) {
         final left = _daysTo(vacation.start, now);
         return HomeHero(
-          label: '${vacation.summer ? '여름방학' : '겨울방학'}까지',
+          label: '${vacation.summer ? '여름방학' : '겨울방학'}까지 남은 날',
           title: '$left일 남았어요',
           count: (left, '일'),
-          detail: done ? '오늘 수업은 끝났어요' : '오늘은 수업이 없어요',
+          detail: '${vacation.start.month}월 ${vacation.start.day}일에 시작해요',
           object: vacation.summer ? HomeObject.beach : HomeObject.snowman,
           onTap: _openCalendar,
         );
@@ -919,16 +920,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       label: next == null
           ? holiday
           : holiday != null
-          ? '오늘은 쉬어요, $holiday'
+          ? '오늘은 휴일($holiday)이에요. 다음 수업은'
           : done
-          ? '오늘 수업은 끝났어요'
-          : '오늘은 수업이 없어요',
-      title: next?.when ?? (done ? '오늘 수업 끝' : '오늘은 쉬는 날'),
-      detail: next?.course,
+          ? '오늘 수업은 끝났어요. 다음 수업은'
+          : '오늘은 수업이 없어요. 다음 수업은',
+      title: next?.when ?? (done ? '오늘 수업은 끝났어요' : '오늘은 수업이 없어요'),
+      detail: [?next?.course, ?next?.place].join(', '),
       object: object,
       onTap: _openTimetable,
-      action: next == null ? '시간표 보기' : next.place,
-      actionIcon: next == null
+      action: next?.building == null ? '시간표 보기' : '강의실 길찾기',
+      actionIcon: next?.building == null
           ? Icons.calendar_today_rounded
           : Icons.near_me_rounded,
       onAction: next?.building == null
@@ -957,15 +958,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       count: left == null || left == 0 ? null : (left, '일'),
       title: switch (left) {
         null => season,
-        0 => '오늘이 마지막 날',
+        0 => '오늘이 방학 마지막 날',
         _ => '$left일 남았어요',
       },
       period: vacation == null || left == null
           ? null
           : (
               passed: 1 - left / (left - _daysTo(vacation.start, now) + 1),
-              start: '${vacation.start.month}월 ${vacation.start.day}일',
-              end: '${vacation.end.month}월 ${vacation.end.day}일',
+              start: '${vacation.start.month}월 ${vacation.start.day}일 시작',
+              end: '${vacation.end.month}월 ${vacation.end.day}일 끝',
             ),
       object: summer ? HomeObject.beach : HomeObject.snowman,
       onTap: _openCalendar,

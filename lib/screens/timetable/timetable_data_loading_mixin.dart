@@ -46,7 +46,7 @@ mixin TimetableDataLoadingMixin on TimetableSessionMixin {
       if (stale()) return;
       setState(() {
         _catalogLoading = false;
-        _catalogError = '개설과목을 불러오지 못했어요.';
+        _catalogError = '학교 과목 목록을 불러오지 못했어요.';
       });
     }
   }

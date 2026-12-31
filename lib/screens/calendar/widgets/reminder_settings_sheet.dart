@@ -156,7 +156,7 @@ class _ReminderSettingsBodyState extends State<_ReminderSettingsBody> {
             .difference(DateTime(date.year, date.month, date.day))
             .inDays;
         if (_isPast(d)) {
-          _error = '오늘 알림 시각이 이미 지난 날은 뺐어요';
+          _error = '알림 시간이 이미 지난 날짜는 뺐어요';
           continue;
         }
         _days.add(d);

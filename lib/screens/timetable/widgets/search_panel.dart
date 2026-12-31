@@ -282,7 +282,7 @@ class SearchFilterBar extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           _FilterDropdownChip<String?>(
-            label: '이수구분',
+            label: '과목 종류',
             selectedLabel: filters.courseType,
             options: [
               const _DropdownOption(null, '전체'),

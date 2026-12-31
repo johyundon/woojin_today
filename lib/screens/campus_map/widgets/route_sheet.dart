@@ -82,7 +82,7 @@ class RouteSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    '여유 시간 $spare분',
+                    '도착 후 남는 시간 $spare분',
                     style: const TextStyle(
                       color: AppColors.blueText,
                       fontSize: 13,

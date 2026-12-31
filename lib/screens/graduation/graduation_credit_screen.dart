@@ -133,7 +133,7 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
         GraduationCreditNetworkException() => '인터넷 연결을 확인해 주세요.',
         GraduationCreditServerException() =>
           '학교 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.',
-        GraduationCreditParseException() => '학교 이수구분표를 읽지 못했어요.',
+        GraduationCreditParseException() => '학교에서 받은 학점 기록을 읽지 못했어요.',
       };
       setState(() {
         _loading = false;
@@ -203,7 +203,7 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
                                       _error ??
                                       (summary == null
                                           ? null
-                                          : '이수구분표에 표시할 학점이 아직 없어요.'),
+                                          : '학교에 등록된 학점이 아직 없어요.'),
                                   onRetry: () => _load(forceRefresh: true),
                                 ),
                               ]
@@ -295,9 +295,9 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
       const SizedBox(height: 12),
       if (kinds.isNotEmpty || summary.areas.isNotEmpty) ...[
         _AreaProgressCard(
-          title: '영역별 이수현황',
+          title: '영역별로 들은 학점',
           rows: [
-            if (kinds.isNotEmpty) ('이수구분', kinds),
+            if (kinds.isNotEmpty) ('과목 종류', kinds),
             if (summary.areas.isNotEmpty) ('교양 영역', summary.areas),
           ],
         ),
@@ -335,7 +335,7 @@ class _StatusCard extends StatelessWidget {
                 CircularProgressIndicator(color: AppColors.blue),
                 SizedBox(height: 16),
                 Text(
-                  '학교에서 이수구분표를 불러오고 있어요',
+                  '학교에서 학점 기록을 불러오고 있어요',
                   style: TextStyle(color: AppColors.textSub, fontSize: 13),
                 ),
               ],
@@ -459,7 +459,7 @@ class _SummaryCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
-                      '총 이수학점',
+                      '지금까지 들은 학점',
                       style: TextStyle(
                         color: AppColors.textSub,
                         fontSize: 13,
@@ -529,7 +529,7 @@ class _SummaryCard extends StatelessWidget {
               spacing: 8,
               children: [
                 const Text(
-                  '졸업평점',
+                  '내 평점',
                   style: TextStyle(
                     color: AppColors.textBody,
                     fontSize: 13,
@@ -547,7 +547,7 @@ class _SummaryCard extends StatelessWidget {
                 ),
                 if (gpaMinimum != null) ...[
                   Text(
-                    '/ ${gpaMinimum.toStringAsFixed(2)}',
+                    '졸업 기준 ${gpaMinimum.toStringAsFixed(2)}',
                     style: const TextStyle(
                       color: AppColors.textSub,
                       fontSize: 13,
@@ -564,7 +564,7 @@ class _SummaryCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      gpa >= gpaMinimum ? '충족' : '미충족',
+                      gpa >= gpaMinimum ? '기준을 넘었어요' : '기준보다 낮아요',
                       style: const TextStyle(
                         color: AppColors.inkDark,
                         fontSize: 13,
@@ -941,7 +941,7 @@ class _FilterRow extends StatelessWidget {
   }
 }
 
-/// "영역별 이수현황" — 이수구분(교필·교선·전필·전선) 줄과 교양영역 줄에 칸을
+/// "영역별로 들은 학점" — 이수구분(교필·교선·전필·전선) 줄과 교양영역 줄에 칸을
 /// 늘어놓고, 넘치면 줄마다 옆으로 민다. 칸에는 "들은/기준" 학점만 보여주고, 기준을 채우면
 /// 회색, 모자라면 진한 글자로 쓴다.
 class _AreaProgressCard extends StatelessWidget {
@@ -1088,8 +1088,8 @@ class _GraduationRuleNotice extends StatelessWidget {
             const SizedBox(height: 10),
           ],
           const Text(
-            '학교 이수구분표 기준이며, 취득 학점에는 이번 학기 수강 중인 과목도 '
-            '들어 있어요. 정확한 사정 결과는 학사정보시스템에서 확인해 주세요.',
+            '학교의 학점 기록(이수구분표) 기준이에요. 들은 학점에는 이번 학기 수강 중인 과목도 '
+            '들어 있어요. 졸업할 수 있는지는 학사정보시스템에서 확인해 주세요.',
             style: TextStyle(
               color: AppColors.textSub,
               fontSize: 13,

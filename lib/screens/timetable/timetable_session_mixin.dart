@@ -39,7 +39,7 @@ mixin TimetableSessionMixin on State<TimetableScreen> {
   bool _catalogLoading = false;
   String? _catalogError;
 
-  /// 지금 학기 개설과목을 불러오기까지 끝냈는지(성공한 경우만 true).
+  /// 지금 학기 학교 과목 목록을 불러오기까지 끝냈는지(성공한 경우만 true).
   bool _catalogLoaded = false;
 
   /// 개설과목을 불러왔는데 비어 있다 = 학교가 그 학기 시간표를 아직 올리지

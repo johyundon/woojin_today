@@ -183,7 +183,7 @@ class CourseResultTile extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           if (enrollment != null)
-                            Text('담은 인원 $enrollment', style: sub),
+                            Text('담은 학생 $enrollment', style: sub),
                           if (competition != null)
                             Text('경쟁률 $competition', style: sub),
                         ],

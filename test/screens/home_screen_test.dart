@@ -197,14 +197,14 @@ void main() {
 
       expect(find.textContaining('자료구조'), findsOneWidget);
       expect(find.textContaining('사회학개론'), findsNothing);
-      expect(find.text('수업 끝날 때까지'), findsOneWidget);
+      expect(find.text('지금 수업 중, 남은 시간'), findsOneWidget);
 
       // 첫 수업이 끝나면 다음 수업으로 바뀐다.
       now = DateTime(2026, 10, 6, 10, 55);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
       expect(find.textContaining('자료구조'), findsNothing);
-      expect(find.text('공강, 2시간 5분 뒤 시작'), findsOneWidget);
+      expect(find.text('지금은 공강, 다음 수업 2시간 5분 뒤 시작'), findsOneWidget);
 
       await tester.tap(find.textContaining('사회학개론'));
       await tester.pumpAndSettle();
@@ -242,8 +242,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘 수업은 끝났어요'), findsOneWidget);
-      expect(find.text('화요일 10시'), findsOneWidget);
+      expect(find.text('오늘 수업은 끝났어요. 다음 수업은'), findsOneWidget);
+      expect(find.text('화요일 오전 10시'), findsOneWidget);
     });
 
     testWidgets('시간표를 받았는데 오늘 수업이 없으면 수업이 없다고 알려 준다', (tester) async {
@@ -267,9 +267,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘은 수업이 없어요'), findsOneWidget);
-      expect(find.text('화요일 10시'), findsOneWidget);
-      expect(find.text('자료구조'), findsOneWidget);
+      expect(find.text('오늘은 수업이 없어요. 다음 수업은'), findsOneWidget);
+      expect(find.text('화요일 오전 10시'), findsOneWidget);
+      expect(find.textContaining('자료구조'), findsOneWidget);
     });
 
     testWidgets('학식은 평일에만 묻고, 없거나 못 받으면 챙길 일정으로 채운다', (tester) async {
@@ -300,14 +300,14 @@ void main() {
       }
 
       expect(await pump(matchingNow), 1);
-      expect(find.text('오늘 점심'), findsOneWidget);
+      expect(find.text('오늘 점심 학식'), findsOneWidget);
       expect(find.text('카레라이스'), findsOneWidget);
       // 저녁 메뉴가 없으면 점심때가 지난 뒤 학식 칸이 사라진다.
       expect(await pump(DateTime(2026, 10, 6, 15)), 1);
       expect(find.text('카레라이스'), findsNothing);
       expect(await pump(DateTime(2026, 10, 11, 11)), 0);
       expect(await pump(matchingNow, fail: true), 1);
-      expect(find.text('오늘 점심'), findsNothing);
+      expect(find.text('오늘 점심 학식'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -355,18 +355,18 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('20분 뒤 시작'), findsOneWidget);
+      expect(find.text('첫 수업 20분 뒤 시작'), findsOneWidget);
 
       // 시각이 흐르고 다음 "분"이 되면 앱을 다시 열지 않아도 화면이 바뀐다.
       now = DateTime(2026, 10, 6, 9, 50);
       await tester.pump(const Duration(seconds: 61));
-      expect(find.text('10분 뒤 시작'), findsOneWidget);
-      expect(find.text('20분 뒤 시작'), findsNothing);
+      expect(find.text('첫 수업 10분 뒤 시작'), findsOneWidget);
+      expect(find.text('첫 수업 20분 뒤 시작'), findsNothing);
 
       now = DateTime(2026, 10, 6, 10, 1);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      expect(find.text('수업 끝날 때까지'), findsOneWidget);
+      expect(find.text('지금 수업 중, 남은 시간'), findsOneWidget);
     });
   });
 

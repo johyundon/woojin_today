@@ -162,7 +162,7 @@ class _AdvisorConsultationScreenState extends State<AdvisorConsultationScreen> {
       if (_overview != null) {
         showTopBanner(
           context,
-          title: '새로 불러오지 못했어요',
+          title: '최신 정보를 불러오지 못했어요',
           message: advisorErrorMessage(e),
           icon: Icons.error_outline_rounded,
         );

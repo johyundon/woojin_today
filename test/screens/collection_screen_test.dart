@@ -149,7 +149,7 @@ void main() {
           creditService: service,
         ),
       );
-      expect(find.text('몇 학점 남았을까요?'), findsOneWidget);
+      expect(find.text('남은 학점 확인하기'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
     }
     expect(service.calls, 1);

@@ -119,7 +119,8 @@ class _MileageScreenState extends State<MileageScreen> {
     } on TwinException catch (e) {
       if (!mounted) return;
       final message = switch (e.failure) {
-        TwinFailure.loginFailed => 'T-WIN 로그인에 실패했어요. 학번·비밀번호를 확인해 주세요.',
+        TwinFailure.loginFailed =>
+          '학교 사이트(T-WIN) 로그인에 실패했어요. 학번·비밀번호를 확인해 주세요.',
         TwinFailure.noData => '마일리지 정보를 찾지 못했어요. 잠시 후 다시 시도해 주세요.',
         TwinFailure.network => '네트워크 연결을 확인해 주세요.',
       };
@@ -128,7 +129,7 @@ class _MileageScreenState extends State<MileageScreen> {
         setState(() => _loading = false);
         showTopBanner(
           context,
-          title: '새로 불러오지 못했어요',
+          title: '최신 정보를 불러오지 못했어요',
           message: message,
           icon: Icons.error_outline_rounded,
         );
@@ -230,7 +231,7 @@ class _MileageScreenState extends State<MileageScreen> {
           idController: _idController,
           pwController: _pwController,
           error: _error,
-          description: '마일리지는 T-WIN에 따로 로그인해서 가져와요. 입력한 값은 저장하지 않아요.',
+          description: '마일리지는 학교 사이트(T-WIN)에 따로 로그인해서 가져와요. 입력한 값은 저장하지 않아요.',
           buttonLabel: '마일리지 보기',
           onSubmit: _submitCredentials,
         ),

@@ -598,7 +598,7 @@ class _Tile extends StatelessWidget {
                   left: 20,
                   bottom: 18,
                   child: Text(
-                    '외 ${tile.more}개',
+                    '${tile.more}개 더',
                     style: _tileLabel.copyWith(
                       color: ink,
                       fontWeight: FontWeight.w600,
@@ -701,6 +701,7 @@ HomeHero classHero({
   required int? walk,
   required bool seasonal,
   bool freePeriod = false,
+  bool first = false,
   required VoidCallback onTap,
   required VoidCallback onDirections,
 }) {
@@ -718,12 +719,18 @@ HomeHero classHero({
       onTap: onTap,
     );
   }
-  final when = '${freePeriod ? '공강, ' : ''}${durationLabel(left)} 뒤 시작';
+  final when =
+      '${freePeriod
+          ? '지금은 공강, 다음'
+          : first
+          ? '첫'
+          : '다음'}'
+      ' 수업 ${durationLabel(left)} 뒤 시작';
   final what = '${clockLabel(slot.startMinutes)} $name';
   // "공다A 414호, 공대 다동"은 건물 이름을 아래 줄로 내린다.
   final place = placeLabel(room, building)?.split(', ');
   return HomeHero(
-    label: seasonal ? '계절학기, $when' : when,
+    label: seasonal ? '계절학기 $when' : when,
     title: place?.first ?? name,
     detail: place == null
         ? '${clockLabel(slot.startMinutes)} 시작'
@@ -731,7 +738,7 @@ HomeHero classHero({
     object: freePeriod ? HomeObject.coffee : HomeObject.school,
     onTap: onTap,
     // 한참 남았으면 걷는 시간은 아직 필요 없다.
-    action: walk != null && left <= 120 ? '걸어서 $walk분' : '길찾기',
+    action: walk != null && left <= 120 ? '길찾기, 걸어서 $walk분' : '길찾기',
     onAction: onDirections,
   );
 }
@@ -750,13 +757,13 @@ HomeHero _inClassHero({
   // 세 자리가 되면 그림과 겹쳐 "2시간 30분"으로 적는다.
   final short = left < 100;
   return HomeHero(
-    label: '${seasonal ? '계절학기 ' : ''}수업 끝날 때까지',
+    label: '지금 ${seasonal ? '계절학기 ' : ''}수업 중, 남은 시간',
     title: short ? '$left분 남았어요' : '${durationLabel(left)} 남음',
     count: short ? (left, '분') : null,
     detail: [name, ?place].join(short ? '\n' : ', '),
     period: (
       passed: 1 - left / (slot.endMinutes - slot.startMinutes),
-      start: clockLabel(slot.startMinutes),
+      start: '${clockLabel(slot.startMinutes)} 시작',
       end: '${clockLabel(slot.endMinutes)} 끝',
     ),
     object: HomeObject.books,

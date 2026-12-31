@@ -149,7 +149,7 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
       showTopBanner(
         context,
         title: '건물을 찾지 못했어요',
-        message: '"$room" 강의실이 지도의 어느 건물인지 아직 몰라요.',
+        message: '"$room" 강의실이 있는 건물이 지도에 없어요.',
         icon: Icons.help_outline_rounded,
       );
       return;
@@ -399,7 +399,7 @@ class _CampusMapSearchScreenState extends State<CampusMapSearchScreen> {
             title:
                 '${hop.from.course.courseName} → ${hop.to.course.courseName}',
             subtitle:
-                '${roomForSlot(hop.from)} → ${roomForSlot(hop.to)} · 여유 '
+                '${roomForSlot(hop.from)} → ${roomForSlot(hop.to)} · 쉬는 시간 '
                 '${hop.to.slot.startMinutes - hop.from.slot.endMinutes}분',
             onTap: () => _pick(
               hop.b,

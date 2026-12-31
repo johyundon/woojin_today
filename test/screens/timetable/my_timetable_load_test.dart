@@ -442,7 +442,7 @@ void main() {
     await tester.tap(find.text('자료구조').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('담은 인원 2/40명'), findsOneWidget);
+    expect(find.text('담은 학생 2명 / 정원 40명'), findsOneWidget);
   });
 
   test('학년은 "3학년"처럼, 모르면 "-"', () {

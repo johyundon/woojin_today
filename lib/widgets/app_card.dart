@@ -53,7 +53,7 @@ const TextStyle tabTitleStyle = TextStyle(
   letterSpacing: -0.66,
 );
 
-/// 카드 안의 제목 글자("곧 챙길 것", "다가오는 일정").
+/// 카드 안의 제목 글자("다가오는 일정", "다가오는 일정").
 const TextStyle cardTitleStyle = TextStyle(
   color: UiColors.ink,
   fontSize: 19,

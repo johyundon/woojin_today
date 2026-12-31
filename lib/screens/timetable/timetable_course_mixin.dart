@@ -58,7 +58,7 @@ mixin TimetableCourseMixin on TimetableSessionMixin {
       await showTimetableNoticeDialog(
         stepContext,
         icon: Icons.hourglass_top_rounded,
-        title: '개설과목을 불러오는 중이에요',
+        title: '학교 과목 목록을 불러오는 중이에요',
         message: '잠시 후 다시\n시간표 만들기를 눌러 주세요.',
       );
       return;
@@ -67,7 +67,7 @@ mixin TimetableCourseMixin on TimetableSessionMixin {
       await showTimetableNoticeDialog(
         stepContext,
         icon: Icons.error_outline_rounded,
-        title: '개설과목을 불러오지 못했어요',
+        title: '학교 과목 목록을 불러오지 못했어요',
         message: '인터넷 연결을 확인한 뒤\n다시 시도해 주세요.',
       );
       return;
