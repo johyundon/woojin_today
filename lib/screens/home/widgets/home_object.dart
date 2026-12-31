@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../../../utils/dish_kind.dart';
-import 'upcoming_events.dart';
+import '../../../utils/school_break.dart';
 
 /// 홈과 다른 탭의 칸에 놓는 입체 그림(assets/images/objects).
 ///
@@ -11,7 +11,8 @@ import 'upcoming_events.dart';
 enum HomeObject {
   school,
   backpack,
-  headphone,
+  coffee,
+  couch,
   calendar,
   pencil,
   mic,

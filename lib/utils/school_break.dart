@@ -45,6 +45,41 @@ SchoolBreak? schoolBreakOn(List<AcademicScheduleItem> items, DateTime date) {
   return vacation;
 }
 
+/// [date]가 수업을 쉬는 공휴일이면 그 이름. 근로자의 날은 수업이 있을 수 있어 뺀다.
+String? holidayOn(List<AcademicScheduleItem> items, DateTime date) {
+  final day = DateTime(date.year, date.month, date.day);
+  for (final item in items) {
+    if (day.isBefore(item.start) || day.isAfter(item.end)) continue;
+    if (isHoliday(item.title) && !item.title.startsWith('근로자')) {
+      return item.title;
+    }
+  }
+  return null;
+}
+
+/// 공휴일 이름인지.
+bool isHoliday(String title) =>
+    RegExp('^(신정|설날|추석|성탄절|크리스마스|.*공휴일|(삼일|광복|개천|현충|한글|근로자|어린이|석가탄신).*)')
+        .hasMatch(title);
+
+/// [date] 뒤에 시작하는 가장 가까운 방학의 첫날. 모르면 null.
+({DateTime start, bool summer})? nextVacation(
+  List<AcademicScheduleItem> items,
+  DateTime date,
+) {
+  ({DateTime start, bool summer})? found;
+  for (final item in items) {
+    final match = _breakTitle.firstMatch(
+      item.title.replaceAll(RegExp(r'\s'), ''),
+    );
+    if (match?.group(2) != '방학' || !item.start.isAfter(date)) continue;
+    if (found != null && !item.start.isBefore(found.start)) continue;
+    final season = match!.group(1);
+    found = (start: item.start, summer: season == '여름' || season == '하계');
+  }
+  return found;
+}
+
 /// 학사일정의 "겨울방학"·"겨울 계절학기"처럼 기간 자체를 뜻하는 제목인지.
 bool isBreakPeriod(String title) =>
     _breakTitle.hasMatch(title.replaceAll(RegExp(r'\s'), ''));

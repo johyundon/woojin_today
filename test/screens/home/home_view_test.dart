@@ -130,7 +130,7 @@ void main() {
       HomeHero(
         label: '겨울방학 남은 날',
         title: '35일 남았어요',
-        days: 35,
+        count: (35, '일'),
         period: (passed: 0.5, start: '12월 21일', end: '2월 28일'),
         object: HomeObject.snowman,
         onTap: () {},
@@ -178,9 +178,11 @@ void main() {
     expect(before.detail, '10시 45분 글쓰기');
     expect(before.action, '걸어서 9분');
     final inClass = _hero('글쓰기', '인102', now: 670, walk: 9);
-    expect(inClass.label, '지금 수업 중, 50분 남음');
-    expect(inClass.detail, '글쓰기');
-    expect(inClass.action, '길찾기');
+    expect(inClass.label, '수업 끝날 때까지');
+    expect(inClass.count, (50, '분'));
+    expect(inClass.detail, '글쓰기\n인문학관 102호');
+    expect(inClass.period!.passed, closeTo(25 / 75, 0.001));
+    expect(inClass.period!.end, '12시 끝');
     // 강의실을 모르면 과목 이름을 크게 적는다.
     expect(_hero('글쓰기', '').title, '글쓰기');
   });

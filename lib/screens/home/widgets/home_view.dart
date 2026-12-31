@@ -23,7 +23,8 @@ class HomeHero {
     this.detail,
     this.action,
     this.onAction,
-    this.days,
+    this.actionIcon = Icons.near_me_rounded,
+    this.count,
     this.period,
   });
 
@@ -37,9 +38,10 @@ class HomeHero {
   /// 왼쪽 아래 버튼. 없으면 버튼을 그리지 않는다.
   final String? action;
   final VoidCallback? onAction;
+  final IconData actionIcon;
 
   /// 있으면 [title] 대신 숫자를 아주 크게 적는다("59일"). [title]은 읽어 주는 말.
-  final int? days;
+  final (int, String)? count;
 
   /// 있으면 아래에 얼마나 지났는지 막대로 그린다.
   final HeroPeriod? period;
@@ -290,9 +292,19 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final long = hero.title.length > 11;
     // 글자를 키우면 글이 아래로 길어져 그림을 줄인다.
-    final object =
-        min(min(204.0, width * 0.55), minHeight * 0.62) /
-        max(1, MediaQuery.textScalerOf(context).scale(10) / 10);
+    final scaler = MediaQuery.textScalerOf(context);
+    final scale = max(1.0, scaler.scale(10) / 10);
+    // 왼쪽 버튼이나 큰 숫자 옆에 남는 폭 안에서 그린다.
+    final beside = switch (hero) {
+      HomeHero(:final action?) =>
+        width - 24 - _HeroButton.widthOf(action, scaler) - 20,
+      HomeHero(count: _?) => width - 24 - 150 * min(scale, 1.1) - 12,
+      _ => width,
+    };
+    final object = max(
+      84.0,
+      min(min(min(204.0, width * 0.55), minHeight * 0.62) / scale, beside),
+    );
     final period = hero.period;
     // 막대가 있으면 그림을 그 위에 세운다.
     final floor = period == null
@@ -337,9 +349,9 @@ class _Hero extends StatelessWidget {
                         children: [
                           if (hero.label case final label?)
                             WordText(label, style: _heroLabel),
-                          SizedBox(height: hero.days == null ? 2 : 12),
-                          if (hero.days case final days?)
-                            _Days(days, label: hero.title)
+                          SizedBox(height: hero.count == null ? 2 : 12),
+                          if (hero.count case final count?)
+                            _Count(count, label: hero.title)
                           else
                             WordText(
                               hero.title,
@@ -352,19 +364,33 @@ class _Hero extends StatelessWidget {
                             ),
                           if (hero.detail case final detail?) ...[
                             const SizedBox(height: 4),
-                            WordText(detail, style: _heroDetail),
+                            // 숫자 칸은 그림이 바로 옆까지 올라와 글 폭을 줄인다.
+                            SizedBox(
+                              width: hero.count == null
+                                  ? null
+                                  : max(96, width - object - 40),
+                              child: WordText(
+                                detail,
+                                style: _heroDetail,
+                                maxLines: hero.count == null ? null : 3,
+                              ),
+                            ),
                           ],
                         ],
                       ),
                       // 버튼이 없으면 글이 그림에 닿지 않게 자리만 비운다.
                       SizedBox(
-                        height: hero.action != null || hero.days != null
+                        height: hero.action != null || hero.count != null
                             ? 20
                             : object * 0.8,
                       ),
                       if (period != null) _Period(period),
                       if (hero.action case final action?)
-                        _HeroButton(action, onTap: hero.onAction ?? hero.onTap),
+                        _HeroButton(
+                          action,
+                          icon: hero.actionIcon,
+                          onTap: hero.onAction ?? hero.onTap,
+                        ),
                     ],
                   ),
                 ),
@@ -378,10 +404,10 @@ class _Hero extends StatelessWidget {
 }
 
 /// "59일"처럼 남은 날을 아주 크게 적은 숫자. [label]은 화면 읽기용 문장.
-class _Days extends StatelessWidget {
-  const _Days(this.days, {required this.label});
+class _Count extends StatelessWidget {
+  const _Count(this.count, {required this.label});
 
-  final int days;
+  final (int, String) count;
   final String label;
 
   @override
@@ -389,11 +415,11 @@ class _Days extends StatelessWidget {
     maxScaleFactor: 1.1,
     child: Text.rich(
       TextSpan(
-        text: '$days',
-        children: const [
+        text: '${count.$1}',
+        children: [
           TextSpan(
-            text: '일',
-            style: TextStyle(fontSize: 33, letterSpacing: -1),
+            text: count.$2,
+            style: const TextStyle(fontSize: 33, letterSpacing: -1),
           ),
         ],
       ),
@@ -458,10 +484,34 @@ double _periodHeight(BuildContext context) =>
         _periodText.height!;
 
 class _HeroButton extends StatelessWidget {
-  const _HeroButton(this.text, {required this.onTap});
+  const _HeroButton(this.text, {required this.icon, required this.onTap});
 
   final String text;
+  final IconData icon;
   final VoidCallback onTap;
+
+  static const TextStyle _style = TextStyle(
+    color: Colors.white,
+    fontSize: 16.5,
+    height: 1.3,
+    letterSpacing: -0.33,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// 버튼이 차지할 폭. 옆에 놓을 그림의 크기를 정할 때 쓴다.
+  static double widthOf(String text, TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: _style.copyWith(fontFamily: 'Pretendard'),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout();
+    final width = painter.width + 17 + 21 + 27;
+    painter.dispose();
+    return width;
+  }
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -478,20 +528,9 @@ class _HeroButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.near_me_rounded, size: 21, color: Colors.white),
+            Icon(icon, size: 21, color: Colors.white),
             const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                text,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16.5,
-                  height: 1.3,
-                  letterSpacing: -0.33,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
+            Flexible(child: Text(text, style: _style)),
           ],
         ),
       ),
@@ -661,32 +700,67 @@ HomeHero classHero({
   required CampusBuilding? building,
   required int? walk,
   required bool seasonal,
+  bool freePeriod = false,
   required VoidCallback onTap,
   required VoidCallback onDirections,
 }) {
   final slot = item.slot;
   final left = slot.startMinutes - nowMinutes;
   final inClass = left <= 0;
-  final when = inClass
-      ? '지금 수업 중, ${durationLabel(slot.endMinutes - nowMinutes)} 남음'
-      : '${durationLabel(left)} 뒤 시작';
   final name = item.course.courseName;
-  final what = inClass ? name : '${clockLabel(slot.startMinutes)} $name';
+  if (inClass) {
+    return _inClassHero(
+      slot: slot,
+      name: name,
+      seasonal: seasonal,
+      nowMinutes: nowMinutes,
+      place: placeLabel(room, building)?.split(', ').first,
+      onTap: onTap,
+    );
+  }
+  final when = '${freePeriod ? '공강, ' : ''}${durationLabel(left)} 뒤 시작';
+  final what = '${clockLabel(slot.startMinutes)} $name';
   // "공다A 414호, 공대 다동"은 건물 이름을 아래 줄로 내린다.
   final place = placeLabel(room, building)?.split(', ');
   return HomeHero(
     label: seasonal ? '계절학기, $when' : when,
     title: place?.first ?? name,
     detail: place == null
-        ? inClass
-              ? null
-              : '${clockLabel(slot.startMinutes)} 시작'
+        ? '${clockLabel(slot.startMinutes)} 시작'
         : [...place.skip(1), what].join(', '),
-    object: HomeObject.school,
+    object: freePeriod ? HomeObject.coffee : HomeObject.school,
     onTap: onTap,
-    // 한참 남았거나 이미 수업 중이면 걷는 시간은 아직 필요 없다.
-    action: walk != null && left > 0 && left <= 120 ? '걸어서 $walk분' : '길찾기',
+    // 한참 남았으면 걷는 시간은 아직 필요 없다.
+    action: walk != null && left <= 120 ? '걸어서 $walk분' : '길찾기',
     onAction: onDirections,
+  );
+}
+
+/// 수업 중인 칸. 끝날 때까지 남은 시간을 크게, 수업이 얼마나 지났는지 막대로 보여 준다.
+/// 길찾기는 칸을 누르면 뜨는 수업 창에 있다.
+HomeHero _inClassHero({
+  required ClassTimeSlot slot,
+  required String name,
+  required bool seasonal,
+  required int nowMinutes,
+  required String? place,
+  required VoidCallback onTap,
+}) {
+  final left = slot.endMinutes - nowMinutes;
+  // 세 자리가 되면 그림과 겹쳐 "2시간 30분"으로 적는다.
+  final short = left < 100;
+  return HomeHero(
+    label: '${seasonal ? '계절학기 ' : ''}수업 끝날 때까지',
+    title: short ? '$left분 남았어요' : '${durationLabel(left)} 남음',
+    count: short ? (left, '분') : null,
+    detail: [name, ?place].join(short ? '\n' : ', '),
+    period: (
+      passed: 1 - left / (slot.endMinutes - slot.startMinutes),
+      start: clockLabel(slot.startMinutes),
+      end: '${clockLabel(slot.endMinutes)} 끝',
+    ),
+    object: HomeObject.books,
+    onTap: onTap,
   );
 }
 

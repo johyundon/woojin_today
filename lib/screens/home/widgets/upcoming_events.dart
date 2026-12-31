@@ -129,17 +129,12 @@ String periodText(DateTime start, DateTime end, DateTime now) {
   return '${start.month}월 ${start.day}일 $weekday요일';
 }
 
-/// 챙길 것이 없는 공휴일인지. 같은 날 다른 일정이 있으면 그것을 먼저 보여 준다.
-bool isHoliday(String title) =>
-    RegExp('^(신정|설날|추석|성탄절|크리스마스|.*공휴일|(삼일|광복|개천|현충|한글|근로자|어린이|석가탄신).*)')
-        .hasMatch(title);
-
 /// 홈의 작은 칸 하나에 담을 일정. [more]는 같은 칸에 다 못 적은 일정의 수.
 typedef UpcomingGroup = ({String label, String title, int more});
 
 /// [events]를 같은 때끼리 묶어 칸 [slots]개에 나눠 담는다. 칸이 남으면 같은 때의 다음
 /// 일정을 따로 보여 주고, 모자라면 이틀 안에 챙길 나머지를 마지막 칸의 수에 더해
-/// 마감을 놓치지 않게 한다. 같은 때라면 공휴일은 뒤로 미룬다.
+/// 마감을 놓치지 않게 한다. 같은 때라면 챙길 것이 없는 공휴일은 뒤로 미룬다.
 List<UpcomingGroup> groupUpcoming(
   List<UpcomingEvent> events,
   DateTime now, {

@@ -92,7 +92,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('지금 수업 중, 50분 남음'), findsOneWidget);
+      expect(find.text('50분', findRichText: true), findsOneWidget);
       expect(find.text('시간표를 못 불러왔어요'), findsNothing);
     });
 
@@ -197,14 +197,14 @@ void main() {
 
       expect(find.textContaining('자료구조'), findsOneWidget);
       expect(find.textContaining('사회학개론'), findsNothing);
-      expect(find.textContaining('지금 수업 중'), findsOneWidget);
+      expect(find.text('수업 끝날 때까지'), findsOneWidget);
 
       // 첫 수업이 끝나면 다음 수업으로 바뀐다.
       now = DateTime(2026, 10, 6, 10, 55);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
       expect(find.textContaining('자료구조'), findsNothing);
-      expect(find.text('2시간 5분 뒤 시작'), findsOneWidget);
+      expect(find.text('공강, 2시간 5분 뒤 시작'), findsOneWidget);
 
       await tester.tap(find.textContaining('사회학개론'));
       await tester.pumpAndSettle();
@@ -366,7 +366,7 @@ void main() {
       now = DateTime(2026, 10, 6, 10, 1);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      expect(find.textContaining('지금 수업 중'), findsOneWidget);
+      expect(find.text('수업 끝날 때까지'), findsOneWidget);
     });
   });
 
