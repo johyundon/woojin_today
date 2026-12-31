@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../theme/ui_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/field_row.dart';
@@ -20,7 +21,13 @@ class TimetableTopBar extends StatelessWidget {
     this.todayOnly = false,
     this.onTodayOnlyChanged,
     this.message,
+    this.reminderOn,
+    this.onReminderTap,
   });
+
+  /// 수업 알림이 켜져 있는지. null이면(이번 학기가 아니면) 종 버튼을 숨긴다.
+  final bool? reminderOn;
+  final VoidCallback? onReminderTap;
 
   final String semesterLabel;
 
@@ -58,38 +65,43 @@ class TimetableTopBar extends StatelessWidget {
               const Text('시간표', style: tabTitleStyle),
               const SizedBox(width: 10),
               Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Pressable(
-                      key: semesterKey,
-                      onTap: onSemesterTap,
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
-                        decoration: BoxDecoration(
-                          color: UiColors.card,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              semesterLabel,
-                              style: const TextStyle(
-                                color: UiColors.ink,
-                                fontSize: 13,
-                                height: 1.35,
-                                fontWeight: FontWeight.w600,
+                child: LayoutBuilder(
+                  builder: (context, box) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Pressable(
+                        key: semesterKey,
+                        onTap: onSemesterTap,
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+                          decoration: BoxDecoration(
+                            color: UiColors.card,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                // 자리가 좁으면 글자를 줄이기 전에 "26년 2학기"로 적는다.
+                                box.maxWidth < 122 * textGrowth(context)
+                                    ? semesterLabel.replaceFirst('20', '')
+                                    : semesterLabel,
+                                style: const TextStyle(
+                                  color: UiColors.ink,
+                                  fontSize: 13,
+                                  height: 1.35,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 2),
-                            const Icon(
-                              Icons.expand_more_rounded,
-                              size: 17,
-                              color: UiColors.ink,
-                            ),
-                          ],
+                              const SizedBox(width: 2),
+                              const Icon(
+                                Icons.expand_more_rounded,
+                                size: 17,
+                                color: UiColors.ink,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -97,6 +109,28 @@ class TimetableTopBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
+              // 홈의 종(공지)과 헷갈리지 않게, 꺼지면 빗금 친 종, 켜지면 울리는 색
+              // 종으로 보여 준다.
+              if (reminderOn case final on?)
+                Semantics(
+                  button: true,
+                  label: on ? '수업 알림 켜짐' : '수업 알림 꺼짐',
+                  child: Pressable.icon(
+                    key: const ValueKey('timetable-reminder'),
+                    onTap: onReminderTap,
+                    child: SizedBox(
+                      width: 40,
+                      height: 44,
+                      child: Icon(
+                        on
+                            ? Icons.notifications_active_rounded
+                            : Icons.notifications_off_outlined,
+                        size: 24,
+                        color: on ? UiColors.blue : UiColors.ink,
+                      ),
+                    ),
+                  ),
+                ),
               if (onEdit != null)
                 Pressable.icon(
                   key: const ValueKey('timetable-edit'),

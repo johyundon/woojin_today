@@ -16,8 +16,16 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
 
   bool _notificationsEnabled = false;
 
-  /// 앱에서는 켜 두었는데 휴대폰 설정에서 알림을 막아 둔 상태인지.
+  /// 휴대폰 설정에서 이 앱의 알림을 막아 둔 것을 확인했는지.
   bool _reminderBlocked = false;
+
+  /// 상태가 바뀌면 열려 있는 알림 창도 다시 그린다.
+  final _reminderChanged = ValueNotifier<int>(0);
+
+  void _setReminder(VoidCallback change) {
+    setState(change);
+    _reminderChanged.value++;
+  }
 
   /// "설정 열기"로 나갔는지. 알림을 허용하고 돌아오면 바로 켠다.
   bool _openedSettings = false;
@@ -26,22 +34,52 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
     onResume: _onReturnToApp,
   );
 
-  void _disposeReminder() => _lifecycle.dispose();
+  void _disposeReminder() {
+    _lifecycle.dispose();
+    _reminderChanged.dispose();
+  }
 
   /// 알림이 실제로 울리는 상태인지. 휴대폰 설정에서 막혔으면 꺼진 것으로 보여 준다.
   bool get _remindersActive => _notificationsEnabled && !_reminderBlocked;
 
-  /// 스위치 옆에 적는 지금 상태.
-  String get _reminderStatus {
-    if (_notificationsEnabled && _reminderBlocked) return '폰 설정에서 막혔어요';
-    if (!_notificationsEnabled) return '꺼짐';
+  /// 알림 창에 적는 설명: 막혔으면 이유를, 켜졌으면 다음에 언제 울리는지.
+  String get _reminderDetail {
+    if (_reminderBlocked) return '폰 설정에서 이 앱의 알림이 막혀 있어요.';
+    if (!_notificationsEnabled) return '지금은 꺼져 있어요.';
     final breakCourses = SessionCache.breakCourses;
-    if (breakCourses != null && breakCourses.isEmpty) return '개강하면 울려요';
-    if (breakCourses == null && _confirmedCourses.isEmpty) {
-      return '과목을 넣으면 울려요';
+    if (breakCourses != null && breakCourses.isEmpty) {
+      return '지금은 방학이라 쉬고, 개강하면 다시 울려요.';
     }
-    return '켜짐';
+    final reminders = buildClassReminders(
+      breakCourses?.map(PlannedCourse.fromCatalogItem).toList() ??
+          _confirmedCourses,
+    );
+    if (reminders.isEmpty) return '시간표에 과목을 넣으면 그때부터 울려요.';
+    final now = _now();
+    DateTime at(ClassReminder r) =>
+        nextWeeklyOccurrence(now, r.weekday, r.minutesOfDay);
+    final next = reminders.reduce((a, b) => at(b).isBefore(at(a)) ? b : a);
+    final time = at(next);
+    final day = DateUtils.isSameDay(time, now)
+        ? '오늘'
+        : '${weekdayLabelsMonFirst[next.weekday - 1]}요일';
+    return '다음 알림은 $day ${koreanTime(next.minutesOfDay)}에 울려요.';
   }
+
+  void _openReminderSheet() => showClassReminderSheet(
+    context,
+    refresh: _reminderChanged,
+    state: () => (
+      on: _remindersActive,
+      blocked: _reminderBlocked,
+      detail: _reminderDetail,
+    ),
+    onChanged: _onNotificationsToggled,
+    onOpenSettings: () {
+      _openedSettings = true;
+      Geolocator.openAppSettings();
+    },
+  );
 
   Future<bool> _hasPermission() async {
     try {
@@ -55,13 +93,13 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
   Future<void> _onReturnToApp() async {
     final openedSettings = _openedSettings;
     _openedSettings = false;
-    if (!openedSettings && !_notificationsEnabled) return;
+    if (!openedSettings && !_notificationsEnabled && !_reminderBlocked) return;
     final granted = await _hasPermission();
     if (!mounted) return;
     if (openedSettings && granted) {
       await _turnOnReminders();
     } else if (_reminderBlocked == granted) {
-      setState(() => _reminderBlocked = !granted);
+      _setReminder(() => _reminderBlocked = !granted);
     }
   }
 
@@ -75,7 +113,7 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
     if (!mounted || !enabled) return;
     final granted = await _hasPermission();
     if (!mounted) return;
-    setState(() {
+    _setReminder(() {
       _notificationsEnabled = true;
       _reminderBlocked = !granted;
     });
@@ -94,56 +132,28 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
 
   Future<void> _onNotificationsToggled(bool turnOn) async {
     if (!turnOn) {
-      setState(() => _notificationsEnabled = false);
+      _setReminder(() => _notificationsEnabled = false);
       _syncClassReminders();
       await _reminderSettings.setEnabled(false);
-      if (!mounted) return;
-      showTopBanner(
-        context,
-        icon: Icons.notifications_off_rounded,
-        title: '수업 알림을 껐어요',
-        message: '예약해 둔 수업 알림을 모두 지웠어요.',
-      );
       return;
     }
 
     final granted = await _notificationService.requestPermission();
     if (!mounted) return;
     if (!granted) {
-      final open = await showAppConfirmModal(
-        context,
-        icon: Icons.notifications_off_rounded,
-        title: '폰에서 알림이 막혔어요',
-        message: '설정에서 이 앱의 알림을 켜면\n수업 $classReminderLeadMinutes분 전에 알려드려요.',
-        cancelLabel: '닫기',
-        confirmLabel: '설정 열기',
-      );
-      if (!open) return;
-      _openedSettings = true;
-      await Geolocator.openAppSettings();
+      _setReminder(() => _reminderBlocked = true);
       return;
     }
     await _turnOnReminders();
   }
 
   Future<void> _turnOnReminders() async {
-    setState(() {
+    _setReminder(() {
       _notificationsEnabled = true;
       _reminderBlocked = false;
     });
     _syncClassReminders();
     await _reminderSettings.setEnabled(true);
-    if (!mounted) return;
-    showTopBanner(
-      context,
-      icon: Icons.notifications_active_rounded,
-      title: '수업 알림을 켰어요',
-      message: SessionCache.breakCourses?.isEmpty ?? false
-          ? '방학에는 쉬고, 개강하면 다시 알려드릴게요.'
-          : _confirmedCourses.isEmpty
-          ? '시간표에 과목을 넣으면 수업 $classReminderLeadMinutes분 전에 알려드릴게요.'
-          : '수업 시작 $classReminderLeadMinutes분 전에 알려드릴게요.',
-    );
   }
 
   /// 강의시간 알림을 전부 취소하고, 켜져 있으면 지금 과목으로 다시 예약한다.

@@ -38,8 +38,7 @@ Future<bool> showCourseConflictDialog(
 
 /// 시안의 "AppConfirmModal": 연분홍 원 안의 빨간 "!", 제목, (있으면) 회색 설명,
 /// 아래 두 버튼(왼쪽 연한 버튼·오른쪽 빨간 버튼). 오른쪽을 누르면 true,
-/// 왼쪽을 누르거나 바깥을 눌러 닫으면 false. 지우거나 잃는 일이 아니면 [icon]을 준다.
-/// 빨간 "!" 대신 그 아이콘이 나오고 오른쪽 버튼은 검정이 된다.
+/// 왼쪽을 누르거나 바깥을 눌러 닫으면 false.
 Future<bool> showAppConfirmModal(
   BuildContext context, {
   required String title,
@@ -48,7 +47,6 @@ Future<bool> showAppConfirmModal(
   required String confirmLabel,
   Key? cancelKey,
   Key? confirmKey,
-  IconData? icon,
 }) async {
   final result = await showDialog<bool>(
     context: context,
@@ -68,23 +66,19 @@ Future<bool> showAppConfirmModal(
               width: 54,
               height: 54,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: icon == null
-                    ? _RemoveDialogColors.alertSoft
-                    : AppColors.fill,
+              decoration: const BoxDecoration(
+                color: _RemoveDialogColors.alertSoft,
                 shape: BoxShape.circle,
               ),
-              child: icon != null
-                  ? Icon(icon, size: 26, color: AppColors.textStrong)
-                  : const Text(
-                      '!',
-                      style: TextStyle(
-                        color: _RemoveDialogColors.alertRed,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
-                        height: 1,
-                      ),
-                    ),
+              child: const Text(
+                '!',
+                style: TextStyle(
+                  color: _RemoveDialogColors.alertRed,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  height: 1,
+                ),
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -126,9 +120,7 @@ Future<bool> showAppConfirmModal(
                   child: _RemoveDialogButton(
                     key: confirmKey,
                     label: confirmLabel,
-                    background: icon == null
-                        ? _RemoveDialogColors.alertRed
-                        : AppColors.inkDark,
+                    background: _RemoveDialogColors.alertRed,
                     foreground: Colors.white,
                     onTap: () => Navigator.of(dialogContext).pop(true),
                   ),

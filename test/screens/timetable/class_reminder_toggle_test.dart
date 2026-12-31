@@ -115,22 +115,31 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-/// 토글을 누르고 위쪽 안내 배너가 사라질 때까지 기다린다.
-Future<void> _tapToggle(WidgetTester tester) async {
-  await tester.tap(find.byType(Switch));
-  await _waitBanner(tester);
-}
+const _bell = ValueKey('timetable-reminder');
 
-/// 배너는 내려오는 애니메이션이 끝난 뒤 2.6초를 기다렸다 올라간다.
-Future<void> _waitBanner(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
-  await tester.pump(const Duration(seconds: 3));
+/// 맨 위 종 버튼을 눌러 알림 창을 연다.
+Future<void> _openSheet(WidgetTester tester) async {
+  await tester.tap(find.byKey(_bell));
   await tester.pumpAndSettle();
 }
 
-bool _switchValue(WidgetTester tester) =>
-    tester.widget<Switch>(find.byType(Switch)).value;
+/// 알림 창을 열고 스위치를 누른 뒤 닫는다.
+Future<void> _tapToggle(WidgetTester tester) async {
+  await _openSheet(tester);
+  await tester.tap(find.byType(Switch));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('닫기'));
+  await tester.pumpAndSettle();
+}
+
+/// 종 버튼이 켜진 모양인지.
+bool _isOn(WidgetTester tester) => find
+    .descendant(
+      of: find.byKey(_bell),
+      matching: find.byIcon(Icons.notifications_active_rounded),
+    )
+    .evaluate()
+    .isNotEmpty;
 
 void main() {
   setUp(() {
@@ -145,7 +154,7 @@ void main() {
     final notifications = _FakeNotifications();
     await _pump(tester, notifications);
 
-    expect(_switchValue(tester), isFalse);
+    expect(_isOn(tester), isFalse);
     expect(notifications.calls, isEmpty);
   });
 
@@ -155,7 +164,7 @@ void main() {
 
     await _tapToggle(tester);
 
-    expect(_switchValue(tester), isTrue);
+    expect(_isOn(tester), isTrue);
     expect(notifications.calls, [
       'permission',
       'cancelAll',
@@ -174,14 +183,12 @@ void main() {
     final notifications = _FakeNotifications(granted: false);
     await _pump(tester, notifications);
 
+    await _openSheet(tester);
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
-    expect(find.text('폰에서 알림이 막혔어요'), findsOneWidget);
+    expect(find.text('폰 설정에서 이 앱의 알림이 막혀 있어요.'), findsOneWidget);
     expect(find.text('설정 열기'), findsOneWidget);
-    await tester.tap(find.text('닫기'));
-    await tester.pumpAndSettle();
-
-    expect(_switchValue(tester), isFalse);
+    expect(_isOn(tester), isFalse);
     expect(notifications.calls, ['permission']);
     expect(await ClassReminderSettings().isEnabled(), isFalse);
   });
@@ -194,7 +201,7 @@ void main() {
 
     await _tapToggle(tester);
 
-    expect(_switchValue(tester), isFalse);
+    expect(_isOn(tester), isFalse);
     expect(notifications.calls, ['cancelAll']);
     expect(await ClassReminderSettings().isEnabled(), isFalse);
   });
@@ -204,12 +211,10 @@ void main() {
     final notifications = _FakeNotifications();
     await _pump(tester, notifications);
 
+    await _openSheet(tester);
     await tester.tap(find.byType(Switch));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('방학에는 쉬고, 개강하면 다시 알려드릴게요.'), findsOneWidget);
-    await _waitBanner(tester);
-
+    await tester.pumpAndSettle();
+    expect(find.text('지금은 방학이라 쉬고, 개강하면 다시 울려요.'), findsOneWidget);
     expect(notifications.calls, ['permission', 'cancelAll']);
     expect(await ClassReminderSettings().isPaused(), isTrue);
   });
@@ -220,27 +225,28 @@ void main() {
     await _pump(tester, notifications);
 
     // 앱을 다시 연 것과 같다: 권한을 다시 묻지 않고, 불러온 시간표로 맞춘다.
-    expect(_switchValue(tester), isTrue);
+    expect(_isOn(tester), isTrue);
     expect(notifications.calls, ['cancelAll', 'schedule', 'schedule']);
   });
 }
 
 void _otherSemesterTests() {
-  testWidgets('글자를 눌러도 켜지고, 지금 상태를 글로 적는다', (tester) async {
+  testWidgets('종을 누르면 언제 울리는지 알려 주고, 켜면 다음 알림 시각을 적는다', (tester) async {
     await _pump(tester, _FakeNotifications());
-    expect(find.text('꺼짐'), findsOneWidget);
-    await tester.tap(find.text('수업 10분 전 알림'));
-    await _waitBanner(tester);
-    expect(_switchValue(tester), isTrue);
-    expect(find.text('켜짐'), findsOneWidget);
+    await _openSheet(tester);
+    expect(find.text('수업 10분 전에 알려드려요'), findsOneWidget);
+    expect(find.text('지금은 꺼져 있어요.'), findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text('다음 알림은 오늘 오전 9시 50분에 울려요.'), findsOneWidget);
+    expect(_isOn(tester), isTrue);
   });
 
   testWidgets('켜 둔 뒤 휴대폰 설정에서 막으면 꺼진 것으로 보이고, 풀면 다시 켜진다', (tester) async {
     await ClassReminderSettings().setEnabled(true);
     final notifications = _FakeNotifications(granted: false);
     await _pump(tester, notifications);
-    expect(_switchValue(tester), isFalse);
-    expect(find.text('폰 설정에서 막혔어요'), findsOneWidget);
+    expect(_isOn(tester), isFalse);
 
     notifications.granted = true;
     for (final state in [
@@ -254,8 +260,7 @@ void _otherSemesterTests() {
       tester.binding.handleAppLifecycleStateChanged(state);
     }
     await tester.pumpAndSettle();
-    expect(_switchValue(tester), isTrue);
-    expect(find.text('켜짐'), findsOneWidget);
+    expect(_isOn(tester), isTrue);
   });
 
   testWidgets('설정을 열어 알림을 허용하고 돌아오면 바로 켜진다', (tester) async {
@@ -269,6 +274,7 @@ void _otherSemesterTests() {
     });
     final notifications = _FakeNotifications(granted: false);
     await _pump(tester, notifications);
+    await _openSheet(tester);
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     await tester.tap(find.text('설정 열기'));
@@ -279,8 +285,7 @@ void _otherSemesterTests() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
-    await _waitBanner(tester);
-    expect(_switchValue(tester), isTrue);
+    expect(_isOn(tester), isTrue);
     expect(await ClassReminderSettings().isEnabled(), isTrue);
   });
 
@@ -306,8 +311,7 @@ void _otherSemesterTests() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
-    expect(find.byType(Switch), findsNothing);
-    expect(find.text('수업 10분 전 알림'), findsNothing);
+    expect(find.byKey(_bell), findsNothing);
     // 지난 학기를 보는 동안 예약을 지우거나 다시 하지 않았다.
     expect(notifications.calls, before);
   });

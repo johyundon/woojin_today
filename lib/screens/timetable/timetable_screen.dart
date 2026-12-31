@@ -40,6 +40,7 @@ import 'services/saved_timetable_storage.dart';
 import 'syllabus_screen.dart';
 import 'saved_timetables_screen.dart';
 import 'timetable_colors.dart';
+import 'widgets/class_reminder_sheet.dart';
 import 'widgets/course_add_panel.dart';
 import 'widgets/course_detail_dialog.dart';
 import 'widgets/course_remove_dialog.dart';
@@ -333,6 +334,7 @@ class _TimetableScreenState extends State<TimetableScreen>
   /// 처음 한 번, 수업이 없는 이른 시각을 건너뛴 자리에서 보여 주려고 기억해 둔
   /// 과목 목록. 같은 목록이면 다시 옮기지 않는다.
   List<PlannedCourse>? _scrolledFor;
+  double _scrolledHeight = 0;
 
   /// 첫 수업이 9시 뒤면 8시 칸을 건너뛰고, 그래도 늦은 수업이 화면 밖이면 첫
   /// 수업 시각까지 내린다.
@@ -340,22 +342,29 @@ class _TimetableScreenState extends State<TimetableScreen>
     final courses = _confirmedCourses;
     // 편집 중에 과목을 담거나 뺄 때는 보던 자리를 그대로 둔다.
     bool done() =>
-        identical(_scrolledFor, courses) ||
+        (identical(_scrolledFor, courses) &&
+            (_scrolledHeight - viewportHeight).abs() < 1) ||
         (_addPanelOpen && _scrolledFor != null);
     if (done()) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_gridScroll.hasClients || done()) return;
       _scrolledFor = courses;
+      _scrolledHeight = viewportHeight;
       final layouts = buildBlockLayouts(courses, weekdays: Weekday.values);
       if (layouts.isEmpty) return;
       final first = layouts.map((l) => l.startMinutes).reduce(math.min) ~/ 60;
       final end = layouts.map((l) => l.endMinutes).reduce(math.max);
-      final row = gridHourRowHeightOf(context);
+      final row = _addPanelOpen
+          ? gridHourRowHeightOf(context)
+          : fittedHourRowHeight(
+              context,
+              courses,
+              _gridScroll.position.viewportDimension,
+            );
       double y(num hour) => (hour - gridStartHour) * row;
       final position = _gridScroll.position;
       final morning = y(math.min(first, 9));
-      final evening =
-          y(end / 60) - position.viewportDimension + _gridFadeHeight;
+      final evening = y(end / 60) - position.viewportDimension + gridEndGap;
       position.jumpTo(
         math
             .max(morning, math.min(y(first), evening))
@@ -392,38 +401,6 @@ class _TimetableScreenState extends State<TimetableScreen>
     return '오늘은 $hour시$minute이면 끝나요';
   }
 
-  /// 격자 아래 끝을 흐리는 높이.
-  static const double _gridFadeHeight = 22;
-
-  /// 격자 아래 끝을 흰색으로 흐려, 다음 시각 숫자나 과목이 뚝 잘려 보이지 않고 더
-  /// 내릴 수 있다는 것이 보이게 한다.
-  Widget _fadedBottom(Widget grid, {required bool fade}) {
-    if (!fade) return grid;
-    return Stack(
-      children: [
-        grid,
-        const Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: _gridFadeHeight,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00FFFFFF), UiColors.page],
-                  stops: [0, 0.8],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   /// 시간표 격자. 보여 줄 시간표가 없으면 같은 자리에 [_gridNotice]를 띄운다.
   Widget _gridOrNotice(DateTime now, double viewportHeight) {
     final notice = _gridNotice(now);
@@ -446,13 +423,13 @@ class _TimetableScreenState extends State<TimetableScreen>
       previewCourse: _gridPreviewCourse,
       previewConflicts: _gridPreviewConflicts,
       scrollController: _gridScroll,
+      fitClasses: _useFigmaTopBar && !_addPanelOpen,
       onlyDay: _showsTodayOnly ? Weekday.values[now.weekday - 1] : null,
       now: _showsNow && !_editMode ? _now : null,
     );
   }
 
-  /// 맨 아래 줄. 왼쪽은 학점(누르면 졸업 학점 화면), 오른쪽은 수업 알림
-  /// 스위치(이번 학기에만).
+  /// 맨 아래 학점 줄. 누르면 졸업 학점 화면이 열린다.
   Widget _bottomBar() {
     final userId2 = widget.userId2;
     // 방학이나 다른 학기를 볼 때는 "이번 학기" 대신 몇 학기인지 적는다.
@@ -463,7 +440,7 @@ class _TimetableScreenState extends State<TimetableScreen>
           : '$semester $_creditsText학점',
       earned: _earnedTotalCredits,
       required: _requiredTotalCredits,
-      onCreditsTap: userId2 == null
+      onTap: userId2 == null
           ? null
           : () => Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -474,9 +451,6 @@ class _TimetableScreenState extends State<TimetableScreen>
                 ),
               ),
             ),
-      reminderOn: _isViewingCurrentSemester ? _remindersActive : null,
-      reminderStatus: _reminderStatus,
-      onReminderChanged: _onNotificationsToggled,
     );
   }
 
@@ -895,6 +869,10 @@ class _TimetableScreenState extends State<TimetableScreen>
                       ? (value) => setState(() => _todayOnly = value)
                       : null,
                   message: _todayMessage(now),
+                  reminderOn: _isViewingCurrentSemester
+                      ? _remindersActive
+                      : null,
+                  onReminderTap: _openReminderSheet,
                 )
               else
                 TimetableHeader(
@@ -1023,9 +1001,9 @@ class _TimetableScreenState extends State<TimetableScreen>
                                         6,
                                         0,
                                       ),
-                                      child: _fadedBottom(
-                                        _gridOrNotice(now, displayedGridHeight),
-                                        fade: _gridNotice(now) == null,
+                                      child: _gridOrNotice(
+                                        now,
+                                        displayedGridHeight,
                                       ),
                                     ),
                                     Column(
@@ -1033,7 +1011,7 @@ class _TimetableScreenState extends State<TimetableScreen>
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         if (!_addPanelOpen) _bottomBar(),
-                                        const SizedBox(height: 14),
+                                        const SizedBox(height: 2),
                                       ],
                                     ),
                                   ],

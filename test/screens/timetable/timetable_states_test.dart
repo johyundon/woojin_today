@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:daejin_app/screens/timetable/timetable_screen.dart';
+import 'package:daejin_app/screens/timetable/widgets/course_block.dart';
 import 'package:daejin_app/screens/timetable/widgets/timetable_grid.dart';
 import 'package:daejin_app/services/course_catalog_service.dart';
 import 'package:daejin_app/services/fakes/fake_course_catalog_service.dart';
@@ -121,6 +122,55 @@ void main() {
     }
     expect(find.text('내 시간표를 불러오지 못했어요.'), findsNothing);
     expect(find.byType(TimetableGrid), findsOneWidget);
+  });
+
+  testWidgets('저녁 수업이 화면 아래에 있으면 몇 시까지인지 알리고, 누르면 끝까지 보인다', (tester) async {
+    Future<MyTimetableResponse> two(String last) async => MyTimetableResponse(
+      courses: [
+        _course,
+        CourseCatalogItem(
+          seq: 2,
+          courseCode: 'L',
+          section: '01',
+          courseName: '저녁 수업',
+          courseType: '전선',
+          credit: 3,
+          targetGrade: '',
+          professor: '',
+          rawSchedule: last,
+          room: '가상관 102',
+          isClosed: false,
+          capacity: 0,
+          waitlistCount: 0,
+          enrollmentRatio: '',
+        ),
+      ],
+    );
+    const more = ValueKey('timetable-more-below');
+    Rect block() => tester.getRect(find.byType(CourseBlock).last);
+    double gridBottom() => tester.getRect(find.byType(TimetableGrid)).bottom;
+
+    // 저녁 6시 45분까지면 내리지 않아도 다 보인다.
+    await _pump(
+      tester,
+      _FakeMyTimetable(() => two('월15:30-18:45')),
+      now: DateTime(2026, 11, 3, 11),
+    );
+    expect(find.byKey(more), findsNothing);
+    expect(block().bottom, lessThanOrEqualTo(gridBottom() - 20));
+
+    await tester.pumpWidget(const SizedBox());
+    SessionCache.clear();
+    await _pump(
+      tester,
+      _FakeMyTimetable(() => two('월19:00-21:50')),
+      now: DateTime(2026, 11, 3, 11),
+    );
+    expect(find.text('오후 9시 50분까지 수업이 있어요'), findsOneWidget);
+    await tester.tap(find.byKey(more));
+    await tester.pumpAndSettle();
+    expect(find.byKey(more), findsNothing);
+    expect(block().bottom, lessThanOrEqualTo(gridBottom() - 20));
   });
 
   testWidgets('불러오는 중에는 시간표가 없다고 하지 않는다', (tester) async {

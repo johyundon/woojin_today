@@ -50,7 +50,12 @@ class TimetableGrid extends StatelessWidget {
     this.scrollController,
     this.onlyDay,
     this.now,
+    this.fitClasses = false,
   });
+
+  /// true면 모든 수업이 보이게 칸을 조금 줄이고, 그래도 아래에 수업이 남으면
+  /// 몇 시까지 있는지 알려 준다. [scrollController]가 있어야 한다.
+  final bool fitClasses;
 
   final List<PlannedCourse> courses;
   final PendingSlot? pendingSlot;
@@ -129,7 +134,13 @@ class TimetableGrid extends StatelessWidget {
             layouts,
             weekdays,
             colors,
-            gridHourRowHeightOf(context),
+            fitClasses
+                ? fittedHourRowHeight(
+                    context,
+                    courses,
+                    viewportHeight - untimedHeight,
+                  )
+                : gridHourRowHeightOf(context),
             math.max(0, viewportHeight - untimedHeight),
           ),
         ],
@@ -162,96 +173,105 @@ class TimetableGrid extends StatelessWidget {
         const SizedBox(height: 6),
         SizedBox(
           height: gridHeight,
-          child: SingleChildScrollView(
-            controller: scrollController,
-            child: SizedBox(
-              height: _hourCount * rowHeight,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final columnWidth =
-                      (constraints.maxWidth - _hourLabelColumnWidth) /
-                      weekdays.length;
-                  return Stack(
-                    children: [
-                      _buildHourLabelsAndLines(rowHeight),
-                      Positioned(
-                        left: _hourLabelColumnWidth,
-                        top: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.translucent,
-                          onTapUp: (details) => _handleTap(
-                            details.localPosition,
-                            columnWidth,
-                            rowHeight,
-                            layouts,
-                            weekdays,
-                          ),
-                        ),
-                      ),
-                      // 줄은 과목 뒤로 지나가게 해 글자를 가리지 않는다.
-                      if (now case final now?)
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: _NowLine(
-                              now: now,
-                              rowHeight: rowHeight,
-                              behind: true,
+          child: _MoreClassesBelow(
+            controller: fitClasses ? scrollController : null,
+            lastEndMinutes: layouts.fold(
+              0,
+              (end, l) => math.max(end, l.endMinutes),
+            ),
+            rowHeight: rowHeight,
+            child: SingleChildScrollView(
+              controller: scrollController,
+              padding: EdgeInsets.only(bottom: fitClasses ? gridEndGap : 0),
+              child: SizedBox(
+                height: _hourCount * rowHeight,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columnWidth =
+                        (constraints.maxWidth - _hourLabelColumnWidth) /
+                        weekdays.length;
+                    return Stack(
+                      children: [
+                        _buildHourLabelsAndLines(rowHeight),
+                        Positioned(
+                          left: _hourLabelColumnWidth,
+                          top: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            onTapUp: (details) => _handleTap(
+                              details.localPosition,
+                              columnWidth,
+                              rowHeight,
+                              layouts,
+                              weekdays,
                             ),
                           ),
                         ),
-                      for (final layout in layouts)
-                        _positionedBlock(
-                          layout,
-                          weekdays,
-                          colors[layout.course.key]!,
-                          columnWidth,
-                          rowHeight,
-                        ),
-                      if (onCourseRemove != null)
+                        // 줄은 과목 뒤로 지나가게 해 글자를 가리지 않는다.
+                        if (now case final now?)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: _NowLine(
+                                now: now,
+                                rowHeight: rowHeight,
+                                behind: true,
+                              ),
+                            ),
+                          ),
                         for (final layout in layouts)
-                          _positionedRemoveButton(
+                          _positionedBlock(
                             layout,
+                            weekdays,
+                            colors[layout.course.key]!,
+                            columnWidth,
+                            rowHeight,
+                          ),
+                        if (onCourseRemove != null)
+                          for (final layout in layouts)
+                            _positionedRemoveButton(
+                              layout,
+                              weekdays,
+                              columnWidth,
+                              rowHeight,
+                            ),
+                        if (pendingSlot != null)
+                          _positionedPreview(
+                            pendingSlot!,
                             weekdays,
                             columnWidth,
                             rowHeight,
                           ),
-                      if (pendingSlot != null)
-                        _positionedPreview(
-                          pendingSlot!,
-                          weekdays,
-                          columnWidth,
-                          rowHeight,
-                        ),
-                      if (previewCourse != null)
-                        for (final layout in buildBlockLayouts([
-                          previewCourse!,
-                        ], weekdays: weekdays))
-                          _positionedCoursePreview(
-                            layout,
-                            weekdays,
-                            columnWidth,
-                            rowHeight,
-                          ),
-                      if (now case final now?)
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: _NowLine(
-                              now: now,
-                              rowHeight: rowHeight,
-                              dotX: switch (today) {
-                                final day? when weekdays.contains(day) =>
-                                  _hourLabelColumnWidth +
-                                      weekdays.indexOf(day) * columnWidth,
-                                _ => null,
-                              },
+                        if (previewCourse != null)
+                          for (final layout in buildBlockLayouts([
+                            previewCourse!,
+                          ], weekdays: weekdays))
+                            _positionedCoursePreview(
+                              layout,
+                              weekdays,
+                              columnWidth,
+                              rowHeight,
+                            ),
+                        if (now case final now?)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: _NowLine(
+                                now: now,
+                                rowHeight: rowHeight,
+                                dotX: switch (today) {
+                                  final day? when weekdays.contains(day) =>
+                                    _hourLabelColumnWidth +
+                                        weekdays.indexOf(day) * columnWidth,
+                                  _ => null,
+                                },
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -674,6 +694,125 @@ class _NowLineState extends State<_NowLine> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 격자 아래 끝을 흐려 시각 숫자가 뚝 잘려 보이지 않게 하고, 화면 아래에 수업이 더
+/// 있으면 몇 시까지인지 알려 준다. 누르면 마지막 수업까지 내려간다.
+class _MoreClassesBelow extends StatefulWidget {
+  const _MoreClassesBelow({
+    required this.controller,
+    required this.lastEndMinutes,
+    required this.rowHeight,
+    required this.child,
+  });
+
+  /// null이면 아무것도 덧붙이지 않는다.
+  final ScrollController? controller;
+  final int lastEndMinutes;
+  final double rowHeight;
+  final Widget child;
+
+  @override
+  State<_MoreClassesBelow> createState() => _MoreClassesBelowState();
+}
+
+class _MoreClassesBelowState extends State<_MoreClassesBelow> {
+  bool _more = false;
+
+  double get _lastEnd =>
+      (widget.lastEndMinutes / 60 - gridStartHour) * widget.rowHeight;
+
+  void _update() {
+    final controller = widget.controller;
+    if (!mounted || controller == null || !controller.hasClients) return;
+    final position = controller.position;
+    final more = _lastEnd > position.pixels + position.viewportDimension + 0.5;
+    if (more != _more) setState(() => _more = more);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller;
+    if (controller == null) return widget.child;
+    // 칸 높이나 과목이 바뀌었을 수 있으니 그린 뒤에 다시 잰다.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+    return NotificationListener<ScrollNotification>(
+      onNotification: (_) {
+        _update();
+        return false;
+      },
+      child: Stack(
+        children: [
+          widget.child,
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: gridEndGap,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00FFFFFF), UiColors.page],
+                    stops: [0, 0.8],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (_more)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 6,
+              child: Center(
+                child: Pressable(
+                  key: const ValueKey('timetable-more-below'),
+                  onTap: () => controller.animateTo(
+                    (_lastEnd -
+                            controller.position.viewportDimension +
+                            gridEndGap)
+                        .clamp(0, controller.position.maxScrollExtent)
+                        .toDouble(),
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOut,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
+                    decoration: BoxDecoration(
+                      color: UiColors.ink,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${koreanTime(widget.lastEndMinutes)}까지 수업이 있어요',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            height: 1.35,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 18,
+                          color: Colors.white,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
