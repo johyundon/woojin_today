@@ -84,10 +84,15 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
         for (final option in options)
           PopupMenuItem(
             value: option,
-            height: 44,
+            height: 48,
             padding: EdgeInsets.zero,
             child: _semesterMenuRow(
               '${option.year}년 ${option.semester}학기',
+              note: switch (options.indexOf(option)) {
+                0 => '다음 학기',
+                1 => '이번 학기',
+                _ => null,
+              },
               selected: option.year == _year && option.semester == _semester,
             ),
           ),
@@ -133,9 +138,13 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
     _loadInitialTimetable();
   }
 
-  Widget _semesterMenuRow(String label, {required bool selected}) {
+  Widget _semesterMenuRow(
+    String label, {
+    required bool selected,
+    String? note,
+  }) {
     return Container(
-      height: 44,
+      height: 48,
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.centerLeft,
@@ -143,13 +152,32 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
         color: selected ? AppColors.blueSoft : null,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: selected ? AppColors.blueText : AppColors.textStrong,
-          fontSize: 14,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-          height: 1.4,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                color: selected ? AppColors.blueText : AppColors.textStrong,
+                fontSize: 15,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                height: 1.4,
+              ),
+            ),
+            if (note != null) ...[
+              const SizedBox(width: 8),
+              Text(
+                note,
+                style: const TextStyle(
+                  color: UiColors.sub,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

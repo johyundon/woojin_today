@@ -140,6 +140,8 @@ void main() {
   testWidgets('개설과목을 못 받아도 격자에서 누른 과목은 펼쳐 보인다', (tester) async {
     _setPhone(tester);
     await _openTimetable(tester);
+    await tester.tap(find.byKey(const ValueKey('timetable-edit')));
+    await _settle(tester);
     await tester.tap(find.byType(CourseBlock));
     await _settle(tester);
     expect(find.byType(CourseResultTile), findsOneWidget);
@@ -147,5 +149,34 @@ void main() {
     await tester.drag(find.byType(CourseResultTile), const Offset(0, -400));
     await _settle(tester);
     expect(find.text('다시 시도'), findsOneWidget);
+  });
+
+  testWidgets('저장한 시간표는 삭제를 누르고 확인해야 지워진다', (tester) async {
+    _setPhone(tester);
+    final storage = SavedTimetableStorage();
+    await storage.save(_saved('1', 2));
+    await tester.pumpWidget(
+      MaterialApp(home: SavedTimetablesScreen(storage: storage)),
+    );
+    await _settle(tester);
+
+    // 길게 눌러도 말없이 지워지지 않는다.
+    await tester.longPress(find.text('시간표1'));
+    await _settle(tester);
+    expect(find.text('시간표1'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('saved-delete-1')));
+    await _settle(tester);
+    expect(find.text('저장한 시간표를 삭제할까요?'), findsOneWidget);
+    await tester.tap(find.text('취소'));
+    await _settle(tester);
+    expect(await storage.loadAll(), hasLength(1));
+
+    await tester.tap(find.byKey(const ValueKey('saved-delete-1')));
+    await _settle(tester);
+    await tester.tap(find.text('삭제').last);
+    await _settle(tester);
+    expect(await storage.loadAll(), isEmpty);
+    expect(find.text('아직 저장한 시간표가 없어요.'), findsOneWidget);
   });
 }

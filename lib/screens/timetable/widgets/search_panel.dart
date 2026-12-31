@@ -4,6 +4,8 @@ import '../../../services/class_schedule_parser.dart';
 import '../../../utils/time_format.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
+import '../../../utils/credit_format.dart';
 import '../../../widgets/pressable.dart';
 import '../course_filters.dart';
 import '../timetable_colors.dart';
@@ -103,7 +105,7 @@ class SearchFilterBar extends StatelessWidget {
                         ),
                         decoration: const InputDecoration(
                           isDense: true,
-                          hintText: '과목코드, 교수명, 과목명 검색',
+                          hintText: '과목이나 교수님 검색',
                           hintStyle: TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 13,
@@ -122,17 +124,30 @@ class SearchFilterBar extends StatelessWidget {
             Pressable.icon(
               onTap: onToggleFilterPanel,
               child: Container(
-                width: 48,
                 height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 13),
+                // 펼쳐져 있으면 검게 채워 구분한다.
                 decoration: BoxDecoration(
-                  // 디자인은 늘 파랑. 필터가 펼쳐져 있으면 조금 진한 파랑으로 구분한다.
-                  color: filterPanelOpen ? AppColors.blueDeep : AppColors.blue,
+                  color: filterPanelOpen ? UiColors.ink : AppColors.fill,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
-                  Icons.tune_rounded,
-                  color: Colors.white,
-                  size: 19,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.tune_rounded,
+                      color: filterPanelOpen ? Colors.white : UiColors.ink,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      '필터',
+                      style: TextStyle(
+                        color: filterPanelOpen ? Colors.white : UiColors.ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -171,8 +186,8 @@ class SearchFilterBar extends StatelessWidget {
       chips.add(
         _ActiveChip(
           label:
-              '$label ${formatMinutesAsTime(pendingSlot!.startMinutes)}'
-              '~${formatMinutesAsTime(pendingSlot!.endMinutes)}',
+              '$label요일 '
+              '${koreanTimeRange(pendingSlot!.startMinutes, pendingSlot!.endMinutes)}',
           onClear: onClearPendingSlot,
         ),
       );
@@ -225,7 +240,7 @@ class SearchFilterBar extends StatelessWidget {
     if (filters.credit != null) {
       chips.add(
         _ActiveChip(
-          label: '${filters.credit}학점',
+          label: '${formatCredit(filters.credit!)}학점',
           onClear: () {
             filters.credit = null;
             onFiltersChanged();
@@ -329,10 +344,13 @@ class SearchFilterBar extends StatelessWidget {
           const SizedBox(width: 8),
           _FilterDropdownChip<double?>(
             label: '학점',
-            selectedLabel: filters.credit == null ? null : '${filters.credit}',
+            selectedLabel: filters.credit == null
+                ? null
+                : '${formatCredit(filters.credit!)}학점',
             options: [
               const _DropdownOption(null, '전체'),
-              for (final c in availableCredits) _DropdownOption(c, '$c'),
+              for (final c in availableCredits)
+                _DropdownOption(c, '${formatCredit(c)}학점'),
             ],
             onSelected: (value) {
               filters.credit = value;
@@ -384,11 +402,13 @@ class SearchFilterBar extends StatelessWidget {
           ),
         ),
         Text(
-          '${formatMinutesAsTime(filters.timeRange.start.toInt())}~'
-          '${formatMinutesAsTime(filters.timeRange.end.toInt())}',
+          koreanTimeRange(
+            filters.timeRange.start.toInt(),
+            filters.timeRange.end.toInt(),
+          ),
           style: const TextStyle(
             color: TimetableColors.textSecondary,
-            fontSize: 11,
+            fontSize: 13,
           ),
         ),
       ],
@@ -520,7 +540,7 @@ class _AreaFilterChip extends StatelessWidget {
                         title: Text(
                           kElectiveAreaNames[area] == null
                               ? '$area영역'
-                              : '$area영역 · ${kElectiveAreaNames[area]}',
+                              : '$area영역 ${kElectiveAreaNames[area]}',
                           style: const TextStyle(
                             color: TimetableColors.textPrimary,
                           ),

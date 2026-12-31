@@ -46,7 +46,7 @@ class TimetableTopBar extends StatelessWidget {
   /// "한 주/오늘"을 바꿨을 때. null이면 전환 버튼을 숨긴다.
   final ValueChanged<bool>? onTodayOnlyChanged;
 
-  /// 전환 버튼 옆 안내("오늘은 2시 15분이면 끝나요"). null이면 없다.
+  /// 전환 버튼 옆 안내("다음 수업은 오후 1시 30분이에요"). null이면 없다.
   final String? message;
 
   @override
@@ -55,7 +55,7 @@ class TimetableTopBar extends StatelessWidget {
     final onTodayOnly = onTodayOnlyChanged;
     final message = this.message;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 10, 6),
+      padding: const EdgeInsets.fromLTRB(16, 4, 12, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -118,34 +118,35 @@ class TimetableTopBar extends StatelessWidget {
                   child: Pressable.icon(
                     key: const ValueKey('timetable-reminder'),
                     onTap: onReminderTap,
-                    child: SizedBox(
-                      width: 40,
-                      height: 44,
-                      child: Icon(
+                    child: _LabeledIcon(
+                      label: '알림',
+                      color: on ? UiColors.blueText : UiColors.ink,
+                      icon: Icon(
                         on
                             ? Icons.notifications_active_rounded
                             : Icons.notifications_off_outlined,
-                        size: 24,
+                        size: 23,
                         color: on ? UiColors.blue : UiColors.ink,
                       ),
                     ),
                   ),
                 ),
               if (onEdit != null)
-                Pressable.icon(
-                  key: const ValueKey('timetable-edit'),
-                  onTap: onEdit,
-                  child: SizedBox(
-                    width: 40,
-                    height: 44,
-                    child: Center(
+                Semantics(
+                  button: true,
+                  label: '시간표 만들기',
+                  child: Pressable.icon(
+                    key: const ValueKey('timetable-edit'),
+                    onTap: onEdit,
+                    child: _LabeledIcon(
+                      label: '만들기',
                       // Material Symbols "edit_square"(네모는 테두리만, 연필은
                       // 칠함). Flutter 기본 Icons.edit_square는 네모 안이 검게 칠해진
                       // 옛 모양이라 쓰지 않는다(2026-11-16).
-                      child: SvgPicture.string(
+                      icon: SvgPicture.string(
                         _editSquareSvg,
-                        width: 22,
-                        height: 22,
+                        width: 21,
+                        height: 21,
                         colorFilter: const ColorFilter.mode(
                           UiColors.ink,
                           BlendMode.srcIn,
@@ -154,17 +155,20 @@ class TimetableTopBar extends StatelessWidget {
                     ),
                   ),
                 ),
-              Pressable.icon(
-                key: const ValueKey('timetable-more'),
-                onTap: onMoreTap,
-                child: const SizedBox(
-                  width: 40,
-                  height: 44,
-                  // ⋮ 대신 햄버거(줄 세 개) 아이콘(사용자 요청, 2026-11-16).
-                  child: Icon(
-                    Icons.menu_rounded,
-                    size: 24,
-                    color: UiColors.ink,
+              Semantics(
+                button: true,
+                label: '저장한 시간표',
+                child: Pressable.icon(
+                  key: const ValueKey('timetable-more'),
+                  onTap: onMoreTap,
+                  child: const _LabeledIcon(
+                    label: '저장 목록',
+                    // ⋮ 대신 햄버거(줄 세 개) 아이콘(사용자 요청, 2026-11-16).
+                    icon: Icon(
+                      Icons.menu_rounded,
+                      size: 23,
+                      color: UiColors.ink,
+                    ),
                   ),
                 ),
               ),
@@ -190,18 +194,22 @@ class TimetableTopBar extends StatelessWidget {
                   ],
                   if (message != null)
                     Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          message,
-                          maxLines: 1,
-                          style: const TextStyle(
-                            color: UiColors.ink,
-                            fontSize: 15,
-                            height: 1.3,
-                            letterSpacing: -0.4,
-                            fontWeight: FontWeight.w600,
+                      child: LayoutBuilder(
+                        builder: (context, box) => FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            // 좁으면 글자를 줄이지 않고 두 줄로 적는다.
+                            box.maxWidth < 185 * textGrowth(context)
+                                ? message.replaceFirst('수업은 ', '수업은\n')
+                                : message,
+                            style: const TextStyle(
+                              color: UiColors.ink,
+                              fontSize: 15,
+                              height: 1.3,
+                              letterSpacing: -0.4,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
@@ -210,6 +218,53 @@ class TimetableTopBar extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// 그림만으로는 무엇을 하는지 알기 어려워 아래에 짧은 이름을 붙인 버튼.
+class _LabeledIcon extends StatelessWidget {
+  const _LabeledIcon({
+    required this.label,
+    required this.icon,
+    this.color = UiColors.ink,
+  });
+
+  final String label;
+  final Widget icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: 43,
+        height: 44,
+        color: Colors.transparent,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(height: 25, child: Center(child: icon)),
+            SizedBox(
+              height: 15,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 11,
+                    height: 1.3,
+                    letterSpacing: -0.4,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

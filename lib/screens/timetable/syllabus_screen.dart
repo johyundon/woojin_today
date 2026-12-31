@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../services/class_schedule_parser.dart';
 import '../../services/course_catalog_service.dart';
 import '../../services/department_codes.dart';
 import '../../services/service_factory.dart';
@@ -8,9 +9,11 @@ import '../../services/student_info_service.dart';
 import '../../services/syllabus_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ui_colors.dart';
+import '../../utils/credit_format.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/app_card.dart';
 import 'timetable_colors.dart';
+import 'widgets/course_result_tile.dart' show scheduleLabel;
 
 /// "강의계획서" 화면(상태 7).
 ///
@@ -150,9 +153,16 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         : _detail?.info('수강대상');
     // 개설과목 자료의 학년은 숫자만 온다("3" → "3학년").
     final grade = raw != null && int.tryParse(raw) != null ? '$raw학년' : raw;
-    final credit = '${_formatCredit(course.credit)}학점';
-    return grade == null ? credit : '$credit · $grade';
+    final credit = '${formatCredit(course.credit)}학점';
+    return grade == null ? credit : '$grade, $credit';
   }
+
+  /// 과목 자료의 시각을 요일마다 한 줄로 읽기 쉽게 바꾸고, 못 읽으면 강의계획서에 적힌
+  /// 글자를 그대로 쓴다.
+  String _scheduleText(CourseCatalogItem course) =>
+      parseRawSchedule(course.rawSchedule).isEmpty
+      ? _detail?.info('수업시간') ?? course.rawSchedule
+      : scheduleLabel(course.rawSchedule).replaceAll(', ', '\n');
 
   List<Widget> _buildBody() {
     if (_loading) {
@@ -215,36 +225,44 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     ];
   }
 
-  /// 위쪽 정보 칸들. 디자인 순서(교수·이수구분 / 학과·학점학년 / 수업시간·강의실)로
-  /// 두 칸씩 놓는다. 학과는 값이 있을 때만, 정원은 내 시간표에서 온 과목(0)이
+  /// 위쪽 정보 칸들. 가장 궁금한 수업 시간과 강의실을 한 줄씩 먼저 놓고, 나머지는 두
+  /// 칸씩 놓는다. 학과는 값이 있을 때만, 정원은 내 시간표에서 온 과목(0)이
   /// 아닐 때만 보여준다.
   List<Widget> _metaRows(CourseCatalogItem course) {
     final department = course.department?.trim() ?? '';
+    bool filled(_MetaCell cell) => cell.value.trim().isNotEmpty;
+    final wide = [
+      _MetaCell('수업 시간', _scheduleText(course)),
+      _MetaCell('강의실', _detail?.info('수업장소') ?? course.room),
+    ].where(filled);
     final cells = [
       _MetaCell('교수', _detail?.info('담당교수') ?? course.professor),
       _MetaCell('과목 종류', course.courseType),
       if (department.isNotEmpty) _MetaCell('학과', department),
-      _MetaCell('학점 · 학년', _creditAndGrade(course)),
-      _MetaCell('수업시간', _detail?.info('수업시간') ?? course.rawSchedule),
-      _MetaCell('강의실', _detail?.info('수업장소') ?? course.room),
+      _MetaCell('학년과 학점', _creditAndGrade(course)),
       if (course.capacity > 0) _MetaCell('정원', '${course.capacity}명'),
-    ].where((cell) => cell.value.trim().isNotEmpty).toList();
-    return [
+    ].where(filled).toList();
+    final rows = <Widget>[
+      for (final cell in wide) SizedBox(width: double.infinity, child: cell),
       for (var i = 0; i < cells.length; i += 2)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: cells[i]),
+            const SizedBox(width: 12),
+            Expanded(
+              child: i + 1 < cells.length
+                  ? cells[i + 1]
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+    ];
+    return [
+      for (final (i, row) in rows.indexed)
         Padding(
           padding: EdgeInsets.only(top: i == 0 ? 0 : 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: cells[i]),
-              const SizedBox(width: 12),
-              Expanded(
-                child: i + 1 < cells.length
-                    ? cells[i + 1]
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ),
+          child: row,
         ),
     ];
   }
@@ -274,13 +292,11 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                       height: 1.4,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 4),
                   Text(
-                    '${course.courseCode}-${course.section} · '
-                    '${course.courseType} · '
-                    '${_formatCredit(course.credit)}학점',
+                    '과목 코드 ${course.courseCode}-${course.section}',
                     style: const TextStyle(
-                      color: AppColors.textBody,
+                      color: AppColors.textSub,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       height: 1.4,
@@ -439,12 +455,6 @@ List<(String, List<_Entry>)> _syllabusSections(SyllabusDetail detail) {
 /// 강의계획서 절은 최대 11개(1~11번)다.
 const _maxSections = 11;
 
-String _formatCredit(double credit) {
-  return credit == credit.roundToDouble()
-      ? credit.toStringAsFixed(1)
-      : credit.toString();
-}
-
 class _MetaCell extends StatelessWidget {
   const _MetaCell(this.label, this.value);
 
@@ -460,17 +470,17 @@ class _MetaCell extends StatelessWidget {
           label,
           style: const TextStyle(
             color: AppColors.textSub,
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             height: 1.4,
           ),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 2),
         Text(
           value,
           style: const TextStyle(
             color: AppColors.textStrong,
-            fontSize: 13,
+            fontSize: 15,
             fontWeight: FontWeight.w600,
             height: 1.4,
           ),

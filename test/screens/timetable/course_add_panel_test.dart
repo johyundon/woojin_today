@@ -5,6 +5,7 @@ import 'package:daejin_app/screens/timetable/models/saved_timetable.dart';
 import 'package:daejin_app/screens/timetable/services/saved_timetable_storage.dart';
 import 'package:daejin_app/screens/timetable/timetable_screen.dart';
 import 'package:daejin_app/screens/timetable/widgets/course_block.dart';
+import 'package:daejin_app/screens/timetable/widgets/course_detail_dialog.dart';
 import 'package:daejin_app/screens/timetable/widgets/course_result_tile.dart';
 import 'package:daejin_app/services/fakes/fake_course_catalog_service.dart';
 import 'package:daejin_app/services/my_timetable_service.dart';
@@ -75,12 +76,12 @@ void main() {
     tester.takeException(); // 첫 프레임(실측 전) 일시 오버플로우는 기존 동작.
     await tester.pump(const Duration(milliseconds: 50));
     expect(tester.takeException(), isNull, reason: 'before open');
-    expect(find.text('과목코드, 교수명, 과목명 검색'), findsNothing);
+    expect(find.text('과목이나 교수님 검색'), findsNothing);
 
     await _tapAddCourse(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('과목코드, 교수명, 과목명 검색'), findsOneWidget);
+    expect(find.text('과목이나 교수님 검색'), findsOneWidget);
     // 담기·강의계획서는 줄을 눌러 펼쳐야 보인다(팝업 대신, 2026-11-16).
     expect(find.text('담기'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -99,7 +100,7 @@ void main() {
 
     await tester.tap(find.text('담기'));
     await tester.pumpAndSettle();
-    expect(find.text('담음'), findsOneWidget); // 담은 과목은 다시 못 담는다.
+    expect(find.text('담은 과목'), findsOneWidget); // 담은 과목은 다시 못 담는다.
     // 담고 나면 미리보기 대신 진짜 블록이 그려진다.
     expect(find.byType(CourseSlotPreview), findsNothing);
     expect(find.byType(CourseBlock), findsWidgets);
@@ -118,7 +119,7 @@ void main() {
     // 담은 게 있어 확인창이 뜬다 — "나가기".
     await tester.tap(find.byKey(const ValueKey('edit-leave-confirm')));
     await tester.pumpAndSettle();
-    expect(find.text('과목코드, 교수명, 과목명 검색'), findsNothing);
+    expect(find.text('과목이나 교수님 검색'), findsNothing);
   });
 
   testWidgets('겹치는 과목은 담기를 누를 때 확인창이 뜨고, 확인이면 기존 과목을 빼고 담는다', (tester) async {
@@ -213,7 +214,7 @@ void main() {
           .toSet(),
       {'경제학원론'},
     );
-    expect(find.text('담음'), findsOneWidget);
+    expect(find.text('담은 과목'), findsOneWidget);
     expect(find.byType(CourseSlotPreview), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -237,7 +238,7 @@ void main() {
 
     // 화면 높이 844 기준. 시트 맨 위(손잡이)와 검색창 사이 거리는 늘 같으니,
     // 검색창 위치로 시트 높이를 잰다. 처음엔 25%.
-    final search = find.text('과목코드, 교수명, 과목명 검색');
+    final search = find.text('과목이나 교수님 검색');
     final startTop = tester.getTopLeft(search).dy;
     double sheetHeight() =>
         844 * 0.25 + (startTop - tester.getTopLeft(search).dy);
@@ -329,7 +330,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('일반 화면에서 과목 블록을 눌러도 팝업 없이 시간표 만들기가 열리고 그 과목이 펼쳐진다', (
+  testWidgets('일반 화면에서 과목 블록을 누르면 수업 정보 창이, 시간표 만들기에서는 그 과목이 펼쳐진다', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(780, 1688);
@@ -362,7 +363,7 @@ void main() {
     // 저장하면 뒤로가기 때 묻지 않고 담은 과목도 남는다.
     await tester.tap(find.byKey(const ValueKey('timetable-edit-save')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('확인'));
+    await tester.tap(find.text('저장').last);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 4)); // 저장 안내 배너 타이머 비우기
     await tester.pumpAndSettle();
@@ -372,19 +373,48 @@ void main() {
     expect(find.byKey(const ValueKey('timetable-edit-back')), findsNothing);
 
     // 일반 화면의 블록을 누른다.
-    final block = find.descendant(
-      of: find.byType(CourseBlock),
-      matching: find.text(name),
+    final block = find.byWidgetPredicate(
+      (w) => w is CourseBlock && w.layout.course.courseName == name,
     );
     expect(block, findsWidgets);
     await tester.tap(block.first);
     await tester.pumpAndSettle();
+    expect(find.byType(CourseDetailDialog), findsOneWidget);
+    expect(find.byKey(const ValueKey('timetable-edit-back')), findsNothing);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(CourseDetailDialog), findsNothing);
 
-    expect(find.byType(Dialog), findsNothing);
+    // 시간표 만들기에서 누르면 아래 목록에 펼쳐진다.
+    await _tapAddCourse(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(block.first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CourseDetailDialog), findsNothing);
     expect(find.byKey(const ValueKey('timetable-edit-back')), findsOneWidget);
     expect(find.text('강의계획서'), findsOneWidget);
-    expect(find.text('담음'), findsOneWidget);
+    expect(find.text('담은 과목'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('찾는 과목이 없으면 "전체 과목 보기"로 목록을 되돌린다', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    tester.takeException();
+    await _tapAddCourse(tester);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '없는과목');
+    await tester.pumpAndSettle();
+    expect(find.text('조건에 맞는 과목이 없어요'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('timetable-search-reset')));
+    await tester.pumpAndSettle();
+    expect(find.text('없는과목'), findsNothing);
+    expect(find.byType(CourseResultTile), findsWidgets);
   });
 
   testWidgets('시간표 만들기에서 담고 뒤로가기 → "나가기"면 담은 과목이 빠진다', (tester) async {
@@ -449,7 +479,7 @@ void main() {
 
     await _tapAddCourse(tester);
     await tester.pumpAndSettle();
-    final search = find.text('과목코드, 교수명, 과목명 검색');
+    final search = find.text('과목이나 교수님 검색');
     final before = tester.getTopLeft(search).dy;
     await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pumpAndSettle();
@@ -509,7 +539,7 @@ void main() {
     tester.takeException(); // 첫 프레임(실측 전) 일시 오버플로우는 기존 동작.
     expect(find.byType(HomeBottomNav), findsOneWidget);
 
-    final search = find.text('과목코드, 교수명, 과목명 검색');
+    final search = find.text('과목이나 교수님 검색');
     double searchTop() => tester.getTopLeft(search).dy;
 
     await _tapAddCourse(tester);

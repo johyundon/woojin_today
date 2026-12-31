@@ -4,6 +4,7 @@ import '../../../services/course_catalog_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/ui_colors.dart';
 import '../../../services/class_schedule_parser.dart';
+import '../../../utils/text_scale.dart';
 import '../../../utils/time_format.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/app_card.dart';
@@ -13,7 +14,7 @@ import '../timetable_colors.dart';
 import 'course_detail_dialog.dart' show CourseDetailDialog, enrollmentLabel;
 
 /// 학교가 준 시간 글자("화10:45-12:00,목10:45-12:00")를 읽기 쉽게 바꾼다
-/// ("화목 10:45~12:00"). 못 읽는 글자는 그대로 돌려준다.
+/// ("화목 오전 10:45~12:00"). 못 읽는 글자는 그대로 돌려준다.
 String scheduleLabel(String rawSchedule) {
   final days = <(int, int), String>{};
   for (final slot in parseRawSchedule(rawSchedule)) {
@@ -23,7 +24,7 @@ String scheduleLabel(String rawSchedule) {
   if (days.isEmpty) return rawSchedule.trim();
   return [
     for (final MapEntry(key: (start, end), value: day) in days.entries)
-      '$day ${formatMinutesAsTime(start)}~${formatMinutesAsTime(end)}',
+      '$day ${koreanTimeRange(start, end)}',
   ].join(', ');
 }
 
@@ -90,6 +91,12 @@ class CourseResultTile extends StatelessWidget {
     final competition = _competition;
     // 담은 인원은 어디서나 "21/32명"(담은 사람/정원)으로. 정원을 모르면 숨긴다.
     final enrollment = course.capacity > 0 ? enrollmentLabel(course) : null;
+    final demand = [
+      if (enrollment != null) '담은 학생 $enrollment',
+      if (competition != null) '경쟁률 $competition',
+    ];
+    // 폰이 좁거나 글자가 크면 과목명이 눌리지 않게 인원을 아래로 내린다.
+    final narrow = MediaQuery.sizeOf(context).width < 350 * textGrowth(context);
     final mapBuildings = expanded && onShowOnMap != null
         ? CourseDetailDialog.buildingsForRooms(course.room)
         : const <String>[];
@@ -169,25 +176,27 @@ class CourseResultTile extends StatelessWidget {
                             ),
                             const SizedBox(height: 1),
                             Text(
-                              '${course.professor} · '
-                              '${formatCredit(course.credit)}학점 · '
-                              '${course.courseType}'
-                              '${area == null ? '' : ' $area영역'}',
+                              [
+                                if (course.professor.trim().isNotEmpty)
+                                  '${course.professor.trim()} 교수님',
+                                '${formatCredit(course.credit)}학점',
+                                '${course.courseType}'
+                                    '${area == null ? '' : ' $area영역'}',
+                              ].join(', '),
                               style: sub,
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          if (enrollment != null)
-                            Text('담은 학생 $enrollment', style: sub),
-                          if (competition != null)
-                            Text('경쟁률 $competition', style: sub),
-                        ],
-                      ),
+                      if (!narrow) ...[
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            for (final line in demand) Text(line, style: sub),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -198,6 +207,8 @@ class CourseResultTile extends StatelessWidget {
                     ].where((s) => s.isNotEmpty).join(', '),
                     style: sub.copyWith(color: AppColors.textBody),
                   ),
+                  if (narrow)
+                    for (final line in demand) Text(line, style: sub),
                 ],
               ),
             ),
@@ -231,7 +242,7 @@ class CourseResultTile extends StatelessWidget {
                       children: [
                         Text(
                           alreadyAdded
-                              ? '담음'
+                              ? '담은 과목'
                               : hasConflict
                               ? '바꿔 담기'
                               : '담기',
