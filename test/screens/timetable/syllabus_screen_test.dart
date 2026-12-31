@@ -226,6 +226,13 @@ void main() {
 
     await open('수업매체');
     expect(find.text('컴퓨터\n빔프로젝터\n전자칠판\n유인물\n가상 태블릿'), findsOneWidget);
+    await open('교재 및 참고자료(독서물 포함)');
+    expect(find.text('주교재'), findsOneWidget);
+    expect(find.text('가상 자바 프로그래밍'), findsOneWidget);
+    expect(find.text('저자'), findsOneWidget); // 저자가 없는 부교재에는 없다.
+    await open('과제');
+    expect(find.text('기본 과제(중간 과제)'), findsOneWidget);
+    expect(find.text('10월 19일'), findsOneWidget);
     await open('주별 수업계획');
     expect(find.text('1주차'), findsOneWidget);
     // 주제와 내용이 같으면 한 번만 나온다.

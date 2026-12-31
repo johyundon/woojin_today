@@ -38,6 +38,7 @@ class SyllabusSection {
     this.competencies,
     this.weeks,
     this.evaluations,
+    this.records,
   });
 
   final String title;
@@ -53,6 +54,10 @@ class SyllabusSection {
 
   /// "7." 절일 때만.
   final List<SyllabusEvaluation>? evaluations;
+
+  /// 칸 이름이 있는 표(교재, 과제)를 한 건씩 읽은 것. 한 건은 "칸 이름 → 값" 목록
+  /// 이고 줄 번호와 빈칸은 뺀다.
+  final List<List<SyllabusInfo>>? records;
 }
 
 class SyllabusDetail {
@@ -154,8 +159,8 @@ class SyllabusService implements SyllabusServiceBase {
   static const _listPrefsPrefix = 'syllabus_list_';
 
   /// 상세를 읽는 방법이 바뀌면 뒤 번호를 올린다. 예전 방법으로 읽어 기기에 저장한
-  /// 결과를 다시 쓰지 않기 위해서다(3: 표를 한 건씩 묶어 읽음).
-  static const _detailPrefsPrefix = 'syllabus_detail3_';
+  /// 결과를 다시 쓰지 않기 위해서다(4: 표를 한 건씩 묶어 읽음).
+  static const _detailPrefsPrefix = 'syllabus_detail4_';
 
   static const _base = 'https://dreams2.daejin.ac.kr/sugang/center/';
   static const _userAgent = kMobileUserAgent;
@@ -436,6 +441,13 @@ class SyllabusService implements SyllabusServiceBase {
             'e': [
               for (final e in s.evaluations!) [e.name, e.ratio, e.detail],
             ],
+          if (s.records != null)
+            'r': [
+              for (final record in s.records!)
+                [
+                  for (final f in record) [f.label, f.value],
+                ],
+            ],
         },
     ],
   };
@@ -475,6 +487,15 @@ class SyllabusService implements SyllabusServiceBase {
                 : [
                     for (final r in s['e'] as List<dynamic>)
                       (name: row(r)[0], ratio: row(r)[1], detail: row(r)[2]),
+                  ],
+            records: s['r'] == null
+                ? null
+                : [
+                    for (final record in s['r'] as List<dynamic>)
+                      [
+                        for (final f in record as List<dynamic>)
+                          (label: row(f)[0], value: row(f)[1]),
+                      ],
                   ],
           ),
       ],
@@ -600,6 +621,7 @@ class SyllabusService implements SyllabusServiceBase {
     List<SyllabusCompetency>? competencies;
     List<SyllabusWeek>? weeks;
     List<SyllabusEvaluation>? evaluations;
+    List<List<SyllabusInfo>>? records;
 
     void flush() {
       if (title != null &&
@@ -614,6 +636,7 @@ class SyllabusService implements SyllabusServiceBase {
             competencies: competencies,
             weeks: weeks,
             evaluations: evaluations,
+            records: records,
           ),
         );
       }
@@ -621,6 +644,7 @@ class SyllabusService implements SyllabusServiceBase {
       competencies = null;
       weeks = null;
       evaluations = null;
+      records = null;
     }
 
     for (final row in rowParent.children.where((e) => e.localName == 'tr')) {
@@ -650,6 +674,9 @@ class SyllabusService implements SyllabusServiceBase {
       } else if (current.startsWith('3-1)') || current.startsWith('3-2)')) {
         final parsed = _parseCompetencies(row);
         if (parsed.isNotEmpty) (competencies ??= []).addAll(parsed);
+      } else if (current.startsWith('8.') || current.startsWith('9.')) {
+        final parsed = _parseRecords(row);
+        if (parsed.isNotEmpty) (records ??= []).addAll(parsed);
       }
     }
     flush();
@@ -812,12 +839,7 @@ class SyllabusService implements SyllabusServiceBase {
       if (text.isEmpty || _blankForm.hasMatch(text)) continue;
       if (_rowNumberName.hasMatch(name) && text.length <= 3) continue;
       if (_dueName.hasMatch(name)) {
-        // "09월01일" → "9월 1일"
-        final date = text.replaceAllMapped(
-          RegExp(r'0?(\d+)\s*월\s*0?(\d+)\s*일'),
-          (m) => '${m[1]}월 ${m[2]}일',
-        );
-        long.add('$name: $date');
+        long.add('$name: ${_date(text)}');
       } else if (lines.length > 1 || text.length > 40) {
         long.addAll(lines);
       } else {
@@ -825,6 +847,45 @@ class SyllabusService implements SyllabusServiceBase {
       }
     }
     return [if (short.isNotEmpty) short.join(' · '), ...long];
+  }
+
+  /// "09월01일" → "9월 1일"
+  static String _date(String text) => text.replaceAllMapped(
+    RegExp(r'0?(\d+)\s*월\s*0?(\d+)\s*일'),
+    (m) => '${m[1]}월 ${m[2]}일',
+  );
+
+  /// 머리 줄에 칸 이름이 있는 표를 한 건씩. 머리 줄이 없거나 표가 아닌 줄에 글이
+  /// 있으면 빈 목록(이때는 화면이 본문을 보여준다).
+  static List<List<SyllabusInfo>> _parseRecords(dom.Element row) {
+    final result = <List<SyllabusInfo>>[];
+    List<String>? header;
+    for (final cells in _innerRows(row)) {
+      final texts = [for (final c in cells) _oneLine(_blockText(c))];
+      if (texts.every((t) => t.isEmpty)) continue;
+      if (cells.length > 1 &&
+          [
+            for (var i = 0; i < cells.length; i++)
+              texts[i].isEmpty || _isHeaderCell(cells[i]),
+          ].every((isHeader) => isHeader)) {
+        header = [for (final t in texts) t.replaceAll(' ', '')];
+        continue;
+      }
+      if (header == null || header.length != cells.length) return const [];
+      final record = <SyllabusInfo>[
+        for (var i = 0; i < cells.length; i++)
+          if (!_blankForm.hasMatch(texts[i]) &&
+              !(_rowNumberName.hasMatch(header[i]) && texts[i].length <= 3))
+            (
+              label: header[i],
+              value: _dueName.hasMatch(header[i])
+                  ? _date(texts[i])
+                  : _lines(_blockText(cells[i])).join('\n'),
+            ),
+      ];
+      if (record.isNotEmpty) result.add(record);
+    }
+    return result;
   }
 
   static final _blankForm = RegExp(r'^[\s년월일시분~\-./:()]*$');

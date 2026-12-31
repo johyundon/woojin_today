@@ -474,6 +474,19 @@ void main() {
         );
       });
 
+      test('교재와 과제를 칸 이름과 함께 한 건씩 읽는다', () {
+        expect(tables.section('8.')!.records!.first, [
+          (label: '구분', value: '주교재'),
+          (label: '교재명', value: '가상 자바 프로그래밍'),
+          (label: '저자', value: '김가상'),
+          (label: '출판사', value: '가상출판'),
+          (label: '출판년도', value: '2025'),
+        ]);
+        final homework = tables.section('9.')!.records!;
+        expect(homework, hasLength(2));
+        expect(homework.last.last, (label: '피드백일자', value: '9월 1일'));
+      });
+
       test('평가 비율과 주차를 다르게 적어도 읽는다', () {
         expect(
           tables.section('7.')!.evaluations!.map((e) => '${e.name}=${e.ratio}'),

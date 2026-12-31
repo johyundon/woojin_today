@@ -317,12 +317,44 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
 /// 펼친 칸 안의 한 줄 묶음. 주별 수업계획이면 [label]이 "1주차", 평가방법이면
 /// [trailing]이 "20%"다.
 class _Entry {
-  const _Entry({this.label, this.title, this.trailing, this.text});
+  const _Entry({
+    this.label,
+    this.title,
+    this.trailing,
+    this.text,
+    this.fields = const [],
+  });
 
   final String? label;
   final String? title;
   final String? trailing;
   final String? text;
+
+  /// "저자 | 김교수"처럼 이름과 값을 나란히 쓰는 줄.
+  final List<SyllabusInfo> fields;
+}
+
+/// 교재 한 권, 과제 하나. 이름을 굵게 쓰고 저자, 출판사, 제출일은 칸 이름과 함께
+/// 아래에 한 줄씩 쓴다.
+_Entry _recordEntry(List<SyllabusInfo> record) {
+  bool isTitle(String label) => RegExp(r'(교재명|도서명|과제명|자료명|제목)').hasMatch(label);
+  const names = {
+    '출판년도': '출판연도',
+    '제출일자': '제출일',
+    '피드백일자': '피드백',
+    '참고자료': '참고 자료',
+  };
+  final title = record.where((f) => isTitle(f.label)).firstOrNull;
+  final kind = record.where((f) => f.label == '구분').firstOrNull;
+  return _Entry(
+    label: kind?.value,
+    title: title?.value,
+    fields: [
+      for (final f in record)
+        if (f != title && f != kind)
+          (label: names[f.label] ?? f.label, value: f.value),
+    ],
+  );
 }
 
 /// 강의계획서에 있는 절을 순서대로 모두(최대 [_maxSections]개) 옮긴다.
@@ -356,6 +388,8 @@ List<(String, List<_Entry>)> _syllabusSections(SyllabusDetail detail) {
             trailing: e.ratio,
             text: orNull(e.detail),
           ),
+      for (final record in s.records ?? const <List<SyllabusInfo>>[])
+        _recordEntry(record),
     ];
     if (entries.isNotEmpty) return entries;
     final hasTable = s.evaluations != null;
@@ -570,6 +604,37 @@ class _EntryView extends StatelessWidget {
               color: SyllabusColors.bodyText,
               fontSize: 14.5,
               height: 1.55,
+            ),
+          ),
+        for (final field in entry.fields)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  // 큰 글자에서도 "참고 자료"가 한 줄에 들어간다.
+                  width: MediaQuery.textScalerOf(context).scale(70),
+                  child: Text(
+                    field.label,
+                    style: const TextStyle(
+                      color: UiColors.sub,
+                      fontSize: 14,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    field.value,
+                    style: const TextStyle(
+                      color: UiColors.ink,
+                      fontSize: 14,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
       ],
