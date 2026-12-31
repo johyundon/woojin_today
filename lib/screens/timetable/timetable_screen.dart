@@ -24,7 +24,6 @@ import '../../widgets/top_banner.dart';
 import '../../widgets/woojin_notice.dart';
 import '../campus_map/campus_map_screen.dart';
 import '../home/widgets/home_bottom_nav.dart';
-import '../../widgets/app_card.dart';
 import 'ai_recommend/ai_recommend_result_screen.dart';
 import 'ai_recommend/ai_recommend_wizard_screen.dart';
 import 'course_filters.dart';
@@ -52,6 +51,7 @@ import 'widgets/timetable_grid.dart';
 import 'widgets/timetable_header.dart';
 import 'widgets/timetable_notice_dialog.dart';
 import 'widgets/timetable_edit_bar.dart';
+import 'widgets/timetable_footer.dart';
 import 'widgets/timetable_top_bar.dart';
 
 part 'timetable_session_mixin.dart';
@@ -416,54 +416,14 @@ class _TimetableScreenState extends State<TimetableScreen>
     );
   }
 
-  /// 맨 아래 칸. 왼쪽은 이번 학기 학점과 전체 학점, 오른쪽은 강의시간 알림
-  /// 스위치(이번 학기에만).
   Widget _bottomBar() {
-    final earned = _earnedTotalCredits;
-    final required = _requiredTotalCredits;
-    final showToggle = _isViewingCurrentSemester;
-    final credits = [
-      if (_confirmedCourses.isNotEmpty) '$_semesterWord $_creditsText학점',
-      if (earned != null)
-        required == null ? '전체 $earned학점' : '전체 $earned / $required학점',
-    ];
-    if (credits.isEmpty && !showToggle) return const SizedBox.shrink();
-    return Container(
-      key: const ValueKey('timetable-credit-bar'),
-      margin: const EdgeInsets.fromLTRB(6, 10, 6, 6),
-      padding: const EdgeInsets.fromLTRB(20, 10, 14, 10),
-      constraints: const BoxConstraints(minHeight: 56),
-      decoration: appCardBox(),
-      child: Row(
-        children: [
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (i, text) in credits.indexed)
-                    Text(
-                      text,
-                      maxLines: 1,
-                      style: i == 0
-                          ? rowTitleStyle.copyWith(fontSize: 15)
-                          : rowSubStyle.copyWith(fontSize: 13, height: 1.35),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          if (showToggle) const SizedBox(width: 10),
-          if (showToggle)
-            ClassReminderToggle(
-              enabled: _notificationsEnabled,
-              onChanged: _onNotificationsToggled,
-            ),
-        ],
-      ),
+    return TimetableFooter(
+      semesterWord: _semesterWord,
+      credits: _confirmedCourses.isEmpty ? null : _creditsText,
+      earned: _earnedTotalCredits,
+      required: _requiredTotalCredits,
+      reminderOn: _isViewingCurrentSemester ? _notificationsEnabled : null,
+      onReminder: _onNotificationsToggled,
     );
   }
 
