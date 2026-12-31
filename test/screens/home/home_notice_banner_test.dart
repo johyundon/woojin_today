@@ -7,7 +7,9 @@ import 'package:daejin_app/screens/home/widgets/home_notice_banner.dart';
 import 'package:daejin_app/screens/notice/models/notice_item.dart';
 import 'package:daejin_app/screens/notice/notice_detail_screen.dart';
 import 'package:daejin_app/services/notice_service.dart';
+import 'package:daejin_app/widgets/word_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 NoticeItem _notice(String title, String date, {bool isNew = false}) =>
@@ -122,6 +124,27 @@ void main() {
       await tester.tap(find.text('장학금 신청 안내'));
       await tester.pumpAndSettle();
       expect(find.byType(NoticeDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('긴 제목은 두 줄로 끝까지 보이고, 짧으면 칸이 낮다', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pump(tester, [_notice('개강 안내', '2026.11.06')]);
+      final low = tester.getSize(find.byType(PageView)).height;
+      await tester.pumpWidget(const SizedBox());
+
+      const long = '2학기 졸업예정자 성적 포기 신청 안내';
+      await pump(tester, [_notice(long, '2026.11.06')]);
+      expect(tester.getSize(find.byType(PageView)).height, greaterThan(low));
+      final title = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byWidgetPredicate((w) => w is WordText && w.text == long),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(title.didExceedMaxLines, isFalse);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('날짜가 바뀌면 한 번 다시 불러온다', (tester) async {

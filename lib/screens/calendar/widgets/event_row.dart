@@ -153,13 +153,13 @@ class EventRow extends StatelessWidget {
   Widget _tile(String dday, List<DateTime> upcoming) => ColorTile(
     vivid: true,
     object: HomeObject.forEvent(event.title),
-    objectSize: 92,
+    objectSize: 78,
     onTap: onTap,
     child: Stack(
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(
-            minHeight: 104,
+            minHeight: 110,
             minWidth: double.infinity,
           ),
           child: Column(
