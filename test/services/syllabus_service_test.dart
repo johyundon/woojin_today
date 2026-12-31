@@ -494,7 +494,7 @@ void main() {
         );
         final weeks = tables.section('10.')!.weeks!;
         expect(weeks.map((w) => w.week), ['1', '2~3', '5']);
-        expect(weeks[1].content, '필드\n메서드');
+        expect(weeks[1].content, '클래스\n필드\n메서드');
         // 학교 자료에 두 번 적힌 말은 한 번만 남긴다.
         expect(weeks.last.content, '오버라이딩 / 다형성');
       });

@@ -242,6 +242,7 @@ void main() {
     expect(find.text('1주차'), findsOneWidget);
     // 주제와 내용이 같으면 한 번만 나온다.
     expect(find.text('반복문과 배열'), findsOneWidget);
+    expect(find.text('필드\n메서드'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

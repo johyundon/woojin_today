@@ -374,6 +374,14 @@ List<(String, List<_Entry>)> _syllabusSections(SyllabusDetail detail) {
 
   String? orNull(String text) => text.trim().isEmpty ? null : text;
 
+  /// 내용의 첫 줄이 주제와 똑같으면 그 줄을 뺀다(두 번 적은 강의계획서가 있다).
+  String withoutTopic(SyllabusWeek w) {
+    final lines = w.content.split('\n');
+    return lines.first.trim() == w.topic.trim()
+        ? lines.skip(1).join('\n')
+        : w.content;
+  }
+
   List<_Entry> entriesOf(SyllabusSection s) {
     final entries = [
       for (final c in s.competencies ?? const <SyllabusCompetency>[])
@@ -382,8 +390,7 @@ List<(String, List<_Entry>)> _syllabusSections(SyllabusDetail detail) {
         _Entry(
           label: '${w.week}주차',
           title: orNull(w.topic),
-          // 주제와 내용을 똑같이 적은 강의계획서는 한 번만 보여준다.
-          text: w.content.trim() == w.topic.trim() ? null : orNull(w.content),
+          text: orNull(withoutTopic(w)),
         ),
       for (final e in s.evaluations ?? const <SyllabusEvaluation>[])
         // 반영비율 0%인 평가요소는 실제로 쓰지 않으므로 뺀다.
