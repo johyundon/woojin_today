@@ -239,9 +239,11 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
           child: FilledButton(
             onPressed: _load,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.blue,
+              backgroundColor: AppColors.ink,
               foregroundColor: Colors.white,
-              shape: ThickButtonShape(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             child: const Text(
               '다시 시도',

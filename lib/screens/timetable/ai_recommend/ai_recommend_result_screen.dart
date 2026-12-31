@@ -427,7 +427,7 @@ class _ConfirmButton extends StatelessWidget {
       child: Container(
         height: 52,
         alignment: Alignment.center,
-        decoration: thickBox(UiColors.fieldBlue),
+        decoration: colorBox(UiColors.dark),
         child: const Text(
           '이 시간표 할래요',
           style: TextStyle(

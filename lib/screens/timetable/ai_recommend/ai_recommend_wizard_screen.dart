@@ -241,7 +241,7 @@ class _StepBottomBar extends StatelessWidget {
 
 /// 흰 카드 모양 선택 버튼의 바탕. 선택되면 파란 바탕 + 흰 글자.
 BoxDecoration _choiceDecoration(bool selected) {
-  return selected ? thickBox(UiColors.fieldBlue) : thickOutlineBox();
+  return selected ? colorBox(UiColors.dark) : quietBox();
 }
 
 TextStyle _choiceTextStyle(bool selected) {

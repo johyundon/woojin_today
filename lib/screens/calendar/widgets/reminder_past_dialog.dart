@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
-import '../../../widgets/app_card.dart';
 import 'calendar_colors.dart';
 
 /// 알림을 걸려는 시각([attemptedAt])이 이미 지났을 때 띄우는 안내 팝업(v7).
@@ -70,9 +69,9 @@ Future<void> showReminderPastDialog(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
+                    backgroundColor: AppColors.ink,
                     elevation: 0,
-                    shape: ThickButtonShape(
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),

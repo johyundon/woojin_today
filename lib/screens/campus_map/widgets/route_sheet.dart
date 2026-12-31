@@ -120,7 +120,7 @@ class RouteSheet extends StatelessWidget {
             pressedScale: 0.97,
             child: Container(
               height: 54,
-              decoration: thickBox(UiColors.fieldBlue),
+              decoration: colorBox(UiColors.dark),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

@@ -1166,7 +1166,10 @@ class _CalendarScreenState extends State<CalendarScreen>
           child: Container(
             width: 46,
             height: 46,
-            decoration: thickBox(UiColors.fieldBlue),
+            decoration: const BoxDecoration(
+              color: UiColors.ink,
+              shape: BoxShape.circle,
+            ),
             child: const Icon(Icons.add_rounded, size: 26, color: Colors.white),
           ),
         ),
@@ -1228,7 +1231,7 @@ class _CalendarScreenState extends State<CalendarScreen>
 
   /// 목록 위의 제목과 그 오른쪽의 개수.
   Widget _listTitle(String title, {String? count}) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+    padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
     child: Row(
       children: [
         Expanded(child: Text(title, style: cardTitleStyle)),
@@ -1237,19 +1240,38 @@ class _CalendarScreenState extends State<CalendarScreen>
     ),
   );
 
-  /// 줄 사이에 구분선을 넣은 카드.
+  /// 일정 목록. [featured]면 첫 일정을 남보라 큰 칸으로 그린다.
+  Widget _eventRows(List<CalendarEvent> events, {required bool featured}) {
+    Widget row(CalendarEvent event, {bool featured = false}) => EventRow(
+      event: event,
+      featured: featured,
+      // 종 버튼은 바로 켜고 끄지 않고 알림 설정 창을 연다
+      // (사용자 결정, 2026-11-13).
+      onReminderToggled: (_) => _openReminderSettings(event),
+      onTap: () => _openEventDetail(event),
+    );
+    final rows = events.skip(featured ? 1 : 0);
+    return Column(
+      children: [
+        if (featured) row(events.first, featured: true),
+        if (featured && rows.isNotEmpty) const SizedBox(height: 12),
+        if (rows.isNotEmpty)
+          _rowsCard(right: 4, [for (final event in rows) row(event)]),
+      ],
+    );
+  }
+
+  /// 줄 사이에 구분선을 넣은 칸.
   Widget _rowsCard(List<Widget> rows, {double right = 14}) => AppCard(
     child: Column(
       children: [
         for (final (i, row) in rows.indexed)
           Container(
-            padding: EdgeInsets.fromLTRB(14, 0, right, 0),
+            padding: EdgeInsets.fromLTRB(16, 0, right, 0),
             decoration: i == 0
                 ? null
                 : const BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: UiColors.line, width: 2),
-                    ),
+                    border: Border(top: BorderSide(color: UiColors.line)),
                   ),
             child: row,
           ),
@@ -1343,16 +1365,7 @@ class _CalendarScreenState extends State<CalendarScreen>
               : null,
         ),
         if (events.isNotEmpty)
-          _rowsCard(right: 4, [
-            for (final event in events)
-              EventRow(
-                event: event,
-                // 종 버튼은 바로 켜고 끄지 않고 알림 설정 창을 연다
-                // (사용자 결정, 2026-11-13).
-                onReminderToggled: (_) => _openReminderSettings(event),
-                onTap: () => _openEventDetail(event),
-              ),
-          ])
+          _eventRows(events, featured: !_dayPicked && _isThisMonth)
         else if (_syncing.contains(_focusedMonth))
           _emptyCard(title: '학사일정을 불러오고 있어요', loading: true)
         else if (_failedMonths.contains(_focusedMonth))
@@ -1407,7 +1420,7 @@ class _CalendarScreenState extends State<CalendarScreen>
         ? (isPast ? '일정이 없었어요' : '챙길 것이 없어요')
         : (isPast ? '일정이 $count개 있었어요' : '챙길 것 $count개');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 0, 0, 8),
+      padding: const EdgeInsets.fromLTRB(12, 0, 0, 8),
       child: Row(
         children: [
           // 글자를 키우거나 해가 붙어 길어지면 줄 안에 맞게 줄인다.
@@ -1428,13 +1441,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                   // 해가 붙으면 자리가 모자라 개수는 뺀다(아래 목록에 나온다).
                   if (_focusedMonth.year == today.year) ...[
                     const SizedBox(width: 9),
-                    Text(
-                      countText,
-                      style: rowSubStyle.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text(countText, style: rowSubStyle.copyWith(fontSize: 15)),
                   ],
                 ],
               ),
@@ -1450,12 +1457,12 @@ class _CalendarScreenState extends State<CalendarScreen>
                 key: const ValueKey('calendar-today'),
                 onTap: _goToToday,
                 child: Container(
-                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 5),
-                  decoration: thickOutlineBox(radius: 12),
+                  padding: const EdgeInsets.fromLTRB(13, 7, 13, 7),
+                  decoration: quietBox(radius: 17),
                   child: const Text(
                     '오늘',
                     style: TextStyle(
-                      color: UiColors.blueText,
+                      color: UiColors.ink,
                       fontSize: 14,
                       height: 1.3,
                       fontWeight: FontWeight.w700,
@@ -1479,7 +1486,7 @@ class _CalendarScreenState extends State<CalendarScreen>
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: AppColors.blue,
+          color: UiColors.ink,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(

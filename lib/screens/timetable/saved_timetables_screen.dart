@@ -199,7 +199,7 @@ class _SavedTimetablesScreenState extends State<SavedTimetablesScreen> {
                         horizontal: 14,
                         vertical: 10,
                       ),
-                      decoration: thickBox(UiColors.fieldBlue),
+                      decoration: colorBox(UiColors.dark),
                       child: const Text(
                         '시간표로 보기',
                         style: TextStyle(

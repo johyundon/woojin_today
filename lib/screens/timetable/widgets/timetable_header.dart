@@ -309,7 +309,7 @@ class TimetableAutoFillButton extends StatelessWidget {
       child: Container(
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: thickBox(UiColors.purple, radius: 13),
+        decoration: colorBox(UiColors.indigo, radius: 13),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [

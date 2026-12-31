@@ -61,7 +61,7 @@ class AdvisorApplyPrimaryButton extends StatelessWidget {
         child: ElevatedButton(
           onPressed: enabled ? onTap : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.blue,
+            backgroundColor: AppColors.ink,
             foregroundColor: Colors.white,
             disabledBackgroundColor: AppColors.fillDisabled,
             disabledForegroundColor: AppColors.textMuted,

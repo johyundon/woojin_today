@@ -476,9 +476,6 @@ class _UntimedCourseRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(12),
-        border: Border(
-          bottom: BorderSide(color: blockEdgeColor(color), width: 3),
-        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -524,7 +521,7 @@ class _UntimedCourseRow extends StatelessWidget {
   }
 }
 
-/// 요일 헤더 글자 하나. 오늘이면 파란 칸에 흰 글자로 강조한다.
+/// 요일 헤더 글자 하나. 오늘이면 검은 칸에 흰 글자로 강조한다.
 class _WeekdayLabel extends StatelessWidget {
   const _WeekdayLabel({required this.label, required this.isToday});
 
@@ -540,8 +537,8 @@ class _WeekdayLabel extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
           decoration: isToday
               ? BoxDecoration(
-                  color: UiColors.blue,
-                  borderRadius: BorderRadius.circular(9),
+                  color: UiColors.ink,
+                  borderRadius: BorderRadius.circular(13),
                 )
               : null,
           child: Text(

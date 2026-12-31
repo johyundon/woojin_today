@@ -30,13 +30,10 @@ CourseCatalogItem _fromFixture(Map<String, dynamic> j) => CourseCatalogItem(
 );
 
 void main() {
-  final fixture =
-      jsonDecode(
-            File(
-              'test/screens/timetable/fixtures/ai_catalog_2026_2.json',
-            ).readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final fixture = jsonDecode(
+    File('test/screens/timetable/fixtures/ai_catalog_2026_2.json')
+        .readAsStringSync(),
+  ) as Map<String, dynamic>;
   List<CourseCatalogItem> read(String name) => (fixture[name] as List<dynamic>)
       .cast<Map<String, dynamic>>()
       .map(_fromFixture)

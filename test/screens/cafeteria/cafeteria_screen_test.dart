@@ -9,6 +9,7 @@ import 'package:daejin_app/screens/cafeteria/widgets/cafeteria_venue_tabs.dart';
 import 'package:daejin_app/screens/cafeteria/models/cafeteria_menu.dart';
 import 'package:daejin_app/services/cafeteria_menu_service.dart';
 import 'package:daejin_app/services/fakes/fake_cafeteria_menu_service.dart';
+import 'package:daejin_app/widgets/word_text.dart';
 
 DateTime get _today {
   final t = DateTime.now();
@@ -43,7 +44,7 @@ Finder _tab(String label) => find.descendant(
 
 /// 반찬 줄. 반찬마다 따로 놓지만 읽어 줄 때는 한 줄이다.
 Finder _sides(String text) =>
-    find.byWidgetPredicate((w) => w is Semantics && w.properties.label == text);
+    find.byWidgetPredicate((w) => w is WordText && w.text == text);
 
 /// 메뉴 목록(세로 스크롤)에서 [finder]가 보일 때까지 내린다.
 Future<void> _scrollTo(WidgetTester tester, Finder finder) =>
@@ -109,8 +110,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final next = DateTime(_today.year, _today.month, _today.day + 1);
-    expect(find.text('${next.month}월 ${next.day}일 아침'), findsOneWidget);
+    expect(find.text('콩나물국'), findsOneWidget);
+    expect(find.text('돈까스'), findsNothing);
   });
 
   testWidgets('끼니를 고르면 그 끼니의 메뉴가 보인다', (tester) async {
@@ -140,10 +141,10 @@ void main() {
   testWidgets('날짜 칩에는 주말도 있고, 처음에는 오늘이 왼쪽 끝에 온다', (tester) async {
     await _pump(tester);
 
-    // 오늘 칩이 왼쪽 여백(16) 바로 뒤에 있다(칩 너비 60의 가운데 = 46).
+    // 오늘 칩이 왼쪽 여백(16) 바로 뒤에 있다(너비 46의 가운데 = 39).
     final todayChip = find.text('${_today.day}');
     expect(todayChip, findsOneWidget);
-    expect(tester.getCenter(todayChip).dx, closeTo(46, 1));
+    expect(tester.getCenter(todayChip).dx, closeTo(39, 1));
 
     // 오늘부터 일주일 안에는 토·일이 꼭 있다(화면 오른쪽 밖에 미리 그려 둔 칩 포함).
     expect(find.text('토', skipOffstage: false), findsWidgets);
@@ -244,11 +245,7 @@ void main() {
 
     final dishes = _sides('된장찌개, 잡곡밥, 콩나물무침, 깍두기');
     expect(dishes, findsOneWidget);
-    for (final dish in ['된장찌개,', '잡곡밥,', '콩나물무침,', '깍두기']) {
-      final text = find.descendant(of: dishes, matching: find.text(dish));
-      expect(text, findsOneWidget);
-      expect(tester.widget<Text>(text).maxLines, isNull);
-    }
+    expect(tester.widget<WordText>(dishes).maxLines, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -313,13 +310,17 @@ void main() {
     expect(service.dates, [DateTime(2026, 12, 25), DateTime(2026, 12, 28)]);
   });
 
-  testWidgets('메뉴 가짓수와 가장 싼 메뉴를 알려 준다', (tester) async {
+  testWidgets('가장 싼 메뉴를 큰 칸에 한 번만 보여 준다', (tester) async {
     await _pump(tester);
-    expect(find.text('메뉴가 9가지 있어요'), findsOneWidget);
-    expect(find.text('가장 싼 메뉴는 떡볶이, 4,500원'), findsOneWidget);
+    expect(find.text('가장 싼 메뉴'), findsOneWidget);
+    expect(find.text('떡볶이', skipOffstage: false), findsOneWidget);
+    expect(find.text('4,500원', skipOffstage: false), findsOneWidget);
     await tester.tap(find.text('아침'));
     await tester.pump();
-    expect(find.text('콩나물국, 1,000원'), findsOneWidget);
+    // 하나뿐이면 견줄 것이 없다.
+    expect(find.text('가장 싼 메뉴'), findsNothing);
+    expect(find.text('콩나물국'), findsOneWidget);
+    expect(find.text('1,000원'), findsOneWidget);
   });
 }
 

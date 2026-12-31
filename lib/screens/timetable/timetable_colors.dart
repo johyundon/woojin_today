@@ -53,21 +53,17 @@ class TimetableColors {
 }
 
 /// 강의 블록 색상 팔레트. 흰 글자가 잘 읽히는 진한 색으로 서로 멀리 벌려 골랐다
-/// (노랑만 어두운 글자). 파스텔톤은 쓰지 않는다.
+/// (노랑과 귤색만 어두운 글자). 파스텔톤은 쓰지 않는다.
 const List<Color> timetableBlockPalette = [
-  Color(0xFF1463FF), // 파랑
-  Color(0xFFD14200), // 주황
-  Color(0xFF7A3FF2), // 보라
-  Color(0xFFFFB700), // 노랑
-  Color(0xFFD91E4A), // 빨강
-  Color(0xFF007C94), // 청록
-  Color(0xFF17347A), // 남색
-  Color(0xFFB81D8A), // 자주
+  Color(0xFF4A3BFF), // 남보라
+  Color(0xFFD63A17), // 주황빨강
+  Color(0xFFFFCD0A), // 노랑
+  Color(0xFF0A73C9), // 하늘
+  Color(0xFFC21E78), // 자주
+  Color(0xFF221A66), // 남색
+  Color(0xFF007C85), // 청록
+  Color(0xFFFF8A1F), // 귤
 ];
-
-/// 블록 아래쪽에 두께처럼 칠하는, 그 색보다 진한 색.
-Color blockEdgeColor(Color color) =>
-    Color.lerp(color, const Color(0xFF000000), 0.28)!;
 
 /// 한 시간표 안의 과목마다 색을 정한다. 같은 과목은 되도록 늘 같은 색이 되게 키
 /// 해시로 고르되, 이미 다른 과목이 쓴 색이면 남은 색 중 다음 것을 준다(과목이
@@ -113,10 +109,10 @@ class AiRecommendColors {
     BoxShadow(color: Color(0x29000000), offset: Offset(0, 1), blurRadius: 3),
   ];
 
-  /// "이 시간표 할래요" 버튼 색(한 가지 파랑).
+  /// "이 시간표 할래요" 버튼 색(한 가지 검정).
   static const LinearGradient confirmGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [AppColors.blue, AppColors.blue],
+    colors: [AppColors.ink, AppColors.ink],
   );
 }

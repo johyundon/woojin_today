@@ -450,10 +450,10 @@ class _Message extends StatelessWidget {
             child: FilledButton(
               onPressed: onPressed,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.blue,
+                backgroundColor: AppColors.ink,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
-                shape: ThickButtonShape(
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),

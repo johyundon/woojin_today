@@ -128,8 +128,10 @@ void main() {
               onPressed: () async {
                 result = await Navigator.of(context).push<CampusSearchResult>(
                   MaterialPageRoute(
-                    builder: (_) =>
-                        CampusMapSearchScreen(todayClasses: const [], now: _now),
+                    builder: (_) => CampusMapSearchScreen(
+                      todayClasses: const [],
+                      now: _now,
+                    ),
                   ),
                 );
               },

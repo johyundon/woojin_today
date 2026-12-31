@@ -17,7 +17,6 @@ import '../../theme/app_colors.dart';
 import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
-import '../../widgets/app_card.dart';
 import 'fileshare_colors.dart';
 import 'masked_name.dart';
 import 'received_file.dart';
@@ -740,12 +739,14 @@ class _FileShareScreenState extends State<FileShareScreen> {
         child: ElevatedButton.icon(
           onPressed: _enabled ? _sendFile : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.blue,
+            backgroundColor: AppColors.ink,
             foregroundColor: Colors.white,
             disabledBackgroundColor: AppColors.fillDisabled,
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
-            shape: ThickButtonShape(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
           icon: const Icon(Icons.ios_share_rounded, size: 17),
           label: const Text(

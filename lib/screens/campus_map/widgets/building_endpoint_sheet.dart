@@ -107,7 +107,7 @@ class _BuildingEndpointSheetState extends State<BuildingEndpointSheet> {
         ),
         _SheetButton(
           label: '도착지',
-          background: AppColors.blue,
+          background: AppColors.ink,
           foreground: Colors.white,
           onTap: widget.onSetDestination,
         ),

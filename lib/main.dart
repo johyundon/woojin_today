@@ -68,7 +68,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         brightness: Brightness.light,
-        fontFamily: 'SUIT',
+        fontFamily: 'Pretendard',
         scaffoldBackgroundColor: AppColors.canvas,
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.blue,

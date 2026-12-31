@@ -9,7 +9,11 @@ import '../services/class_schedule_parser.dart';
 import '../services/course_catalog_service.dart';
 import '../services/logout_cleaner.dart';
 import '../services/my_timetable_service.dart';
+import '../services/notice_service.dart';
 import '../services/notice_watcher.dart';
+import 'home/services/home_notices.dart';
+import 'home/widgets/home_notice_banner.dart';
+import 'notice/models/notice_item.dart';
 import '../services/notification_service.dart';
 import '../services/screen_view_observer.dart';
 import '../services/service_factory.dart';
@@ -63,6 +67,7 @@ class HomeScreen extends StatefulWidget {
     this.cafeteriaMenuService,
     this.now,
     this.noticeWatcher,
+    this.noticeService,
     this.scheduleService,
     this.notificationService,
   });
@@ -95,6 +100,9 @@ class HomeScreen extends StatefulWidget {
   /// 테스트용. 새 공지 확인([NoticeWatcher])을 가짜로 바꾼다.
   final NoticeWatcher? noticeWatcher;
 
+  /// 테스트용. 위쪽 공지 칸이 읽는 공지를 가짜로 바꾼다.
+  final NoticeServiceBase? noticeService;
+
   /// 테스트용. 방학·계절학기 기간을 읽는 학사일정과 강의시간 알림을 가짜로 바꾼다.
   final AcademicScheduleServiceBase? scheduleService;
   final NotificationService? notificationService;
@@ -108,6 +116,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// 공지사항 화면에서 아직 보지 않은 새 공지가 있으면 종 아이콘에 점을 띄운다.
   bool _hasNewNotice = false;
+
+  /// 앱을 열 때의 새 공지 확인. 위쪽 공지 칸은 이게 끝난 뒤 공지를 읽어, 같은
+  /// 목록을 학교에 두 번 묻지 않는다.
+  Future<void>? _firstNoticeCheck;
 
   late final MyTimetableServiceBase _myTimetableService;
   late final DateTime Function() _now;
@@ -154,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _now = widget.now ?? DateTime.now;
     _noticeWatcher = widget.noticeWatcher ?? NoticeWatcher();
     WidgetsBinding.instance.addObserver(this);
-    _checkNotices();
+    _firstNoticeCheck = _checkNotices();
     _loadTodayClasses();
     _loadStudentInfo();
     _scheduleClockTick();
@@ -514,6 +526,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// 공지사항 화면이 열리면서 새 공지 표시를 지우므로 점도 바로 끄고, 돌아오면
   /// 안 읽은 새 글이 남았는지 다시 본다.
+  /// 위쪽 공지 칸에 보여 줄 최근 공지.
+  Future<List<NoticeItem>> _loadNotices() async {
+    await _firstNoticeCheck;
+    return loadHomeNotices(widget.noticeService ?? ServiceFactory.notice());
+  }
+
   Future<void> _openNotice() async {
     setState(() => _hasNewNotice = false);
     await Navigator.of(context).push(
@@ -729,6 +747,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         hero: hero,
         tiles: _tiles(now, events, hero.object),
         onDateTap: _openCalendar,
+        banner: HomeNoticeBanner(
+          load: _loadNotices,
+          today: now,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        ),
         hasNewNotice: _hasNewNotice,
         onNoticeTap: _openNotice,
       );
@@ -902,7 +925,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         bottomNavigationBar: HomeBottomNav(
           selectedIndex: HomeTab.today,
           onTap: _onTabTap,
-          line: false,
         ),
         // 일정 화면에서 돌아오면 다시 읽는다.
         body: UpcomingEvents(

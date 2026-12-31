@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/ui_colors.dart';
 import 'pressable.dart';
 
-/// 흰 카드. 테두리를 두르고 아래쪽을 두껍게 해 도톰해 보인다.
+/// 옅은 회색의 둥근 칸. 테두리와 그림자는 없다.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -27,46 +27,30 @@ class AppCard extends StatelessWidget {
 }
 
 /// [AppCard]의 모양만 필요할 때 쓰는 바탕(크기를 직접 정하는 카드용).
-BoxDecoration appCardBox() => BoxDecoration(
-  color: UiColors.card,
-  borderRadius: BorderRadius.circular(20),
-  border: const Border(
-    top: BorderSide(color: UiColors.outline, width: 2),
-    left: BorderSide(color: UiColors.outline, width: 2),
-    right: BorderSide(color: UiColors.outline, width: 2),
-    bottom: BorderSide(color: UiColors.outline, width: 5),
-  ),
-);
-
-/// 색 버튼과 색 칸의 바탕. 아래쪽 [depth]만큼을 진한 색으로 칠해 도톰해 보인다.
-BoxDecoration thickBox(UiField field, {double radius = 14, double depth = 4}) =>
-    BoxDecoration(
-      color: field.color,
-      borderRadius: BorderRadius.circular(radius),
-      border: Border(
-        bottom: BorderSide(color: field.edge, width: depth),
-      ),
-    );
-
-/// 고르지 않은 버튼의 바탕. [thickBox]와 나란히 놓아도 높이가 같다.
-BoxDecoration thickOutlineBox({double radius = 14}) => BoxDecoration(
+BoxDecoration appCardBox({double radius = 26}) => BoxDecoration(
   color: UiColors.card,
   borderRadius: BorderRadius.circular(radius),
-  border: const Border(
-    top: BorderSide(color: UiColors.outline, width: 2),
-    left: BorderSide(color: UiColors.outline, width: 2),
-    right: BorderSide(color: UiColors.outline, width: 2),
-    bottom: BorderSide(color: UiColors.outline, width: 4),
-  ),
+);
+
+/// 색 버튼과 고른 항목의 바탕.
+BoxDecoration colorBox(UiField field, {double radius = 22}) => BoxDecoration(
+  color: field.color,
+  borderRadius: BorderRadius.circular(radius),
+);
+
+/// 고르지 않은 버튼의 바탕.
+BoxDecoration quietBox({double radius = 22}) => BoxDecoration(
+  color: UiColors.card,
+  borderRadius: BorderRadius.circular(radius),
 );
 
 /// 탭 화면 맨 위의 제목 글자("이번 주 수업", "이번 달 챙길 것").
 const TextStyle tabTitleStyle = TextStyle(
   color: UiColors.ink,
-  fontSize: 27,
-  height: 1.28,
-  fontWeight: FontWeight.w800,
-  letterSpacing: -1.2,
+  fontSize: 22,
+  height: 1.3,
+  fontWeight: FontWeight.w700,
+  letterSpacing: -0.66,
 );
 
 /// 카드 안의 제목 글자("곧 챙길 것", "다가오는 일정").
@@ -74,7 +58,7 @@ const TextStyle cardTitleStyle = TextStyle(
   color: UiColors.ink,
   fontSize: 19,
   height: 1.35,
-  fontWeight: FontWeight.w800,
+  fontWeight: FontWeight.w700,
   letterSpacing: -0.7,
 );
 
@@ -107,7 +91,7 @@ class DdayTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: due ? UiColors.dueSoft : UiColors.chip,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         label,
@@ -208,7 +192,7 @@ const TextStyle pageTitleStyle = TextStyle(
   color: UiColors.ink,
   fontSize: 20,
   height: 1.3,
-  fontWeight: FontWeight.w800,
+  fontWeight: FontWeight.w700,
   letterSpacing: -0.7,
 );
 
@@ -217,7 +201,7 @@ const TextStyle headlineStyle = TextStyle(
   color: UiColors.ink,
   fontSize: 27,
   height: 1.3,
-  fontWeight: FontWeight.w800,
+  fontWeight: FontWeight.w700,
   letterSpacing: -1.2,
 );
 
@@ -245,43 +229,13 @@ class AppScaffold extends StatelessWidget {
   }
 }
 
-/// 흰 화면에 놓는 입력칸의 바탕. 쓰는 중이면 파란 테두리를 두른다.
+/// 흰 화면에 놓는 입력칸의 바탕. 쓰는 중이면 진한 테두리를 두른다.
 BoxDecoration fieldBox({bool focused = false, double radius = 14}) =>
     BoxDecoration(
-      color: UiColors.card,
+      color: UiColors.page,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(
-        color: focused ? UiColors.blue : UiColors.outline,
+        color: focused ? UiColors.ink : UiColors.outline,
         width: 2,
       ),
     );
-
-/// 색 버튼의 모양. 아래쪽 4만큼을 어둡게 칠해 [thickBox]처럼 도톰해 보인다.
-class ThickButtonShape extends RoundedRectangleBorder {
-  const ThickButtonShape({super.side, super.borderRadius});
-
-  static const double _depth = 4;
-
-  @override
-  ThickButtonShape copyWith({
-    BorderSide? side,
-    BorderRadiusGeometry? borderRadius,
-  }) => ThickButtonShape(
-    side: side ?? this.side,
-    borderRadius: borderRadius ?? this.borderRadius,
-  );
-
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    final outer = getOuterPath(rect, textDirection: textDirection);
-    canvas.drawPath(
-      Path.combine(
-        PathOperation.difference,
-        outer,
-        outer.shift(const Offset(0, -_depth)),
-      ),
-      Paint()..color = const Color(0x4D000000),
-    );
-    super.paint(canvas, rect, textDirection: textDirection);
-  }
-}

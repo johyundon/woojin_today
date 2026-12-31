@@ -11,7 +11,7 @@ class FieldBubble extends StatelessWidget {
 
   /// 아이콘 하나를 넣은 칸.
   FieldBubble.icon({super.key, required this.field, required IconData icon})
-    : child = Icon(icon, size: 24, color: Colors.white);
+    : child = Icon(icon, size: 23, color: field.text);
 
   /// "5 / 목"처럼 날짜를 넣은 칸.
   FieldBubble.date({
@@ -30,7 +30,7 @@ class FieldBubble extends StatelessWidget {
                  color: field.text,
                  fontSize: 16,
                  height: 1.15,
-                 fontWeight: FontWeight.w800,
+                 fontWeight: FontWeight.w700,
                ),
              ),
              Text(
@@ -54,7 +54,7 @@ class FieldBubble extends StatelessWidget {
     width: 46,
     height: 46,
     alignment: Alignment.center,
-    decoration: thickBox(field, depth: 3),
+    decoration: colorBox(field, radius: 16),
     child: child,
   );
 }
@@ -120,7 +120,7 @@ class FieldRow extends StatelessWidget {
   }
 }
 
-/// "아침 | 점심 | 저녁"처럼 하나만 고르는 도톰한 단추.
+/// "아침 | 점심 | 저녁"처럼 하나만 고르는 둥근 단추. 고르면 검게 칠한다.
 class PillButton extends StatelessWidget {
   const PillButton({
     super.key,
@@ -140,11 +140,8 @@ class PillButton extends StatelessWidget {
     child: Pressable(
       onTap: onTap,
       child: Container(
-        // 테두리가 있는 쪽과 없는 쪽의 크기를 맞춘다.
-        padding: selected
-            ? const EdgeInsets.fromLTRB(17, 11, 17, 9)
-            : const EdgeInsets.fromLTRB(15, 9, 15, 9),
-        decoration: selected ? thickBox(UiColors.fieldBlue) : thickOutlineBox(),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
+        decoration: selected ? colorBox(UiColors.dark) : quietBox(),
         child: Text(
           label,
           style: TextStyle(
@@ -152,7 +149,7 @@ class PillButton extends StatelessWidget {
             fontSize: 15,
             height: 1.3,
             letterSpacing: -0.3,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

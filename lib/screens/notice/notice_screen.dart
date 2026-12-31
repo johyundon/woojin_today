@@ -567,7 +567,7 @@ class _FilterChip extends StatelessWidget {
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
-        decoration: selected ? thickBox(UiColors.fieldBlue) : thickOutlineBox(),
+        decoration: selected ? colorBox(UiColors.dark) : quietBox(),
         child: Text(
           label,
           style: TextStyle(

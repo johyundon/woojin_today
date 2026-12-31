@@ -378,7 +378,9 @@ void main() {
     final rows = tester.widgetList<EventRow>(find.byType(EventRow)).toList();
     expect([for (final r in rows) r.event.title], ['모레', '닷새 뒤', '긴 방학']);
     final tags = tester.widgetList<DdayTag>(find.byType(DdayTag));
-    expect([for (final t in tags) t.due], [true, false, false]);
+    // 가장 가까운 일정은 남보라 큰 칸이고, 나머지는 빨갛게 강조하지 않는다.
+    expect([for (final r in rows) r.featured], [true, false, false]);
+    expect([for (final t in tags) t.due], [false, false]);
     expect(find.text('D-2'), findsOneWidget);
     expect(find.text('진행 중'), findsOneWidget);
   });
@@ -617,9 +619,11 @@ void main() {
       );
       expect(find.text('챙길 것 1개'), findsOneWidget);
       final tags = tester.widgetList<DdayTag>(find.byType(DdayTag));
+      expect([for (final t in tags) (t.label, t.due)], [('내일까지', false)]);
+      // 오늘 일정은 큰 칸에 나온다.
       expect(
-        [for (final t in tags) (t.label, t.due)],
-        [('오늘', true), ('내일까지', false)],
+        tester.widget<EventRow>(find.byType(EventRow).first).event.title,
+        '성적 확인',
       );
     });
   });

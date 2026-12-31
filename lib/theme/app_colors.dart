@@ -26,11 +26,11 @@ class AppColors {
   static const Color cobaltDeep = Color(0xFF173EBB);
   static const Color lime = Color(0xFFD2F66B);
   static const Color blushPink = Color(0xFFFFACBE);
-  static const Color ink = Color(0xFF121212);
+  static const Color ink = UiColors.ink;
 
-  // 화면들이 함께 쓰는 색. 2026-12-29 "오늘 길잡이" 디자인에 맞췄다(같은 색이 [UiColors]에도 있다).
+  // 화면들이 함께 쓰는 색. 2026-12-31 "위젯" 메인에 맞췄다(같은 색이 [UiColors]에도 있다).
   static const Color blue = UiColors.blue;
-  static const Color blueDeep = Color(0xFF0A45C2);
+  static const Color blueDeep = Color(0xFF2A1FC9);
 
   /// 태그와 고른 항목의 바탕.
   static const Color blueSoft = UiColors.blueSoft;
@@ -50,13 +50,13 @@ class AppColors {
   static const Color textSub = UiColors.sub;
 
   /// 안내 글자·꺼진 아이콘. 흰 카드와 회색 바탕 위에서 모두 읽히는 진하기.
-  static const Color textMuted = Color(0xFF6B727D);
+  static const Color textMuted = Color(0xFF62636B);
 
-  /// 흰 시트·카드 안의 입력칸과 옅은 상자 바탕.
-  static const Color fill = Color(0xFFF3F4F6);
+  /// 시트와 칸 안의 입력칸과 옅은 상자 바탕.
+  static const Color fill = Color(0xFFE3E5EB);
 
   /// 비활성 버튼 바탕.
-  static const Color fillDisabled = Color(0xFFE1E4E8);
+  static const Color fillDisabled = Color(0xFFD9DBE2);
 
   static const Color line = UiColors.line;
   static const Color checkLine = Color(0xFFC4C9D1);

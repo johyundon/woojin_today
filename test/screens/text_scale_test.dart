@@ -1,7 +1,7 @@
 // 휴대폰 글자 크기를 바꿔도 화면이 깨지지 않는지 확인한다(사용자 제보, 2026-12-23).
 // 안드로이드 글자 크기 단계(0.85·1.0·1.15·1.3배)에서 넘치거나 잘리는 글자가 없는지,
 // 그보다 크게 키우면 앱은 1.3배에서 멈추는지, 켜 둔 채 바꿔도 되돌아오는지 본다.
-// 글자 폭이 실제와 같도록 앱 글꼴(SUIT)을 읽어서 그린다.
+// 글자 폭이 실제와 같도록 앱 글꼴(Pretendard)을 읽어서 그린다.
 
 import 'dart:convert';
 
@@ -302,9 +302,9 @@ List<String> _cutTexts(WidgetTester tester) => [
 
 void main() {
   setUpAll(() async {
-    final loader = FontLoader('SUIT');
-    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-      loader.addFont(rootBundle.load('assets/fonts/SUIT-$w.otf'));
+    final loader = FontLoader('Pretendard');
+    for (final w in ['Medium', 'SemiBold', 'Bold']) {
+      loader.addFont(rootBundle.load('assets/fonts/Pretendard-$w.otf'));
     }
     await loader.load();
     final home = FontLoader('Pretendard');

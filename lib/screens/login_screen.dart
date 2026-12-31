@@ -108,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
+                    backgroundColor: AppColors.ink,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: const StadiumBorder(),
@@ -279,7 +279,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: ElevatedButton(
                     onPressed: () => Navigator.of(dialogContext).pop(),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.blue,
+                      backgroundColor: AppColors.ink,
                       elevation: 0,
                       shape: const StadiumBorder(),
                     ),
@@ -580,7 +580,7 @@ class _LoginButton extends StatelessWidget {
         child: Container(
           height: 52,
           decoration: BoxDecoration(
-            color: AppColors.blue,
+            color: AppColors.ink,
             borderRadius: BorderRadius.circular(14),
           ),
           child: ElevatedButton(
@@ -592,7 +592,9 @@ class _LoginButton extends StatelessWidget {
               foregroundColor: Colors.white,
               disabledForegroundColor: Colors.white,
               elevation: 0,
-              shape: ThickButtonShape(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

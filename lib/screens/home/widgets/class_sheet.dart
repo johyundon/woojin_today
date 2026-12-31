@@ -160,7 +160,7 @@ class _ClassSheetState extends State<_ClassSheet> {
                     Text(course.courseName, style: headlineStyle),
                     const SizedBox(height: 10),
                     _line(
-                      UiColors.fieldBlue,
+                      UiColors.indigo,
                       Icons.place_rounded,
                       widget.room.isEmpty ? '강의실 정보가 없어요' : widget.room,
                       placeNote,
@@ -174,7 +174,7 @@ class _ClassSheetState extends State<_ClassSheet> {
                     ),
                     if (kind != null)
                       _line(
-                        UiColors.purple,
+                        UiColors.yellow,
                         Icons.school_rounded,
                         kind.title,
                         kind.meaning,

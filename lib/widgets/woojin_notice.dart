@@ -99,10 +99,8 @@ class WoojinNotice extends StatelessWidget {
     key: key,
     onTap: onTap,
     child: Container(
-      padding: filled
-          ? const EdgeInsets.fromLTRB(24, 14, 24, 11)
-          : const EdgeInsets.fromLTRB(20, 12, 20, 11),
-      decoration: filled ? thickBox(UiColors.fieldBlue) : thickOutlineBox(),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+      decoration: filled ? colorBox(UiColors.dark) : quietBox(),
       child: Text(
         label,
         style: TextStyle(

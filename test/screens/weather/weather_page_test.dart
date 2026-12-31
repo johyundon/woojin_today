@@ -50,7 +50,7 @@ Widget _page(
   DateTime Function() now,
   Future<http.Response> Function() respond,
 ) => MaterialApp(
-  theme: ThemeData(fontFamily: 'SUIT'),
+  theme: ThemeData(fontFamily: 'Pretendard'),
   home: WeatherPage(
     now: now,
     service: WeatherService(client: MockClient((_) => respond())),

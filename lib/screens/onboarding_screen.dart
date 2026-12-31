@@ -122,10 +122,12 @@ class _NextButton extends StatelessWidget {
         child: ElevatedButton(
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.blue,
+            backgroundColor: AppColors.ink,
             foregroundColor: Colors.white,
             elevation: 0,
-            shape: ThickButtonShape(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

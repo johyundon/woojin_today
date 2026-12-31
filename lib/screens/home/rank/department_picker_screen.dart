@@ -199,12 +199,12 @@ class _DepartmentPickerScreenState extends State<DepartmentPickerScreen> {
                           child: ElevatedButton(
                             onPressed: _canChange ? _confirm : null,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.blue,
+                              backgroundColor: AppColors.ink,
                               disabledBackgroundColor: AppColors.fillDisabled,
                               foregroundColor: Colors.white,
                               disabledForegroundColor: AppColors.textMuted,
                               elevation: 0,
-                              shape: ThickButtonShape(
+                              shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
@@ -432,10 +432,10 @@ class _ConfirmSheet extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () => Navigator.of(context).pop(true),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.blue,
+                        backgroundColor: AppColors.ink,
                         foregroundColor: Colors.white,
                         elevation: 0,
-                        shape: ThickButtonShape(
+                        shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),

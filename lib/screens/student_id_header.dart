@@ -89,15 +89,17 @@ class StudentIdWideButton extends StatelessWidget {
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
             backgroundColor: looksEnabled
-                ? AppColors.blue
+                ? AppColors.ink
                 : AppColors.fillDisabled,
             disabledBackgroundColor: looksEnabled
-                ? AppColors.blue
+                ? AppColors.ink
                 : AppColors.fillDisabled,
             foregroundColor: foreground,
             disabledForegroundColor: foreground,
             elevation: 0,
-            shape: ThickButtonShape(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

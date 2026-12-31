@@ -123,30 +123,14 @@ flutter:
   # https://flutter.dev/to/resolution-aware-images
   assets:
     - assets/images/
-    - assets/images/dishes/
     - assets/images/objects/
     - assets/campus/
     - assets/icons/
-    - assets/fonts/SUIT-LICENSE.txt
     - assets/fonts/Pretendard-LICENSE.txt
 
   fonts:
-    # SUIT 2.0.5(SIL OFL 1.1, assets/fonts/SUIT-LICENSE.txt). 배포된 파일 그대로 쓴다.
-    # 여기 없는 글자(한자 등)는 휴대폰 기본 글꼴로 나온다.
-    - family: SUIT
-      fonts:
-        - asset: assets/fonts/SUIT-Regular.otf
-          weight: 400
-        - asset: assets/fonts/SUIT-Medium.otf
-          weight: 500
-        - asset: assets/fonts/SUIT-SemiBold.otf
-          weight: 600
-        - asset: assets/fonts/SUIT-Bold.otf
-          weight: 700
-        - asset: assets/fonts/SUIT-ExtraBold.otf
-          weight: 800
     # Pretendard 1.3.9 공식 subset(SIL OFL 1.1, assets/fonts/Pretendard-LICENSE.txt).
-    # 홈에 쓴다.
+    # 앱 전체에 쓴다. 여기 없는 글자(한자 등)는 휴대폰 기본 글꼴로 나온다.
     - family: Pretendard
       fonts:
         - asset: assets/fonts/Pretendard-Medium.otf

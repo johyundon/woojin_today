@@ -150,7 +150,7 @@ class BuildingSheet extends StatelessWidget {
                 flex: 3,
                 child: _SheetButton(
                   label: '길 찾기',
-                  background: AppColors.blue,
+                  background: AppColors.ink,
                   foreground: Colors.white,
                   trailingIcon: Icons.arrow_forward_rounded,
                   onTap: onDirections,

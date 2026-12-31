@@ -14,10 +14,11 @@ class NoticeTagChips extends StatelessWidget {
 
   static UiField _field(NoticeTag tag) => switch (tag) {
     NoticeTag.academic => UiColors.dark,
-    NoticeTag.scholarship || NoticeTag.career => UiColors.purple,
+    NoticeTag.scholarship || NoticeTag.career => UiColors.indigo,
     NoticeTag.event || NoticeTag.mileage => UiColors.orange,
-    NoticeTag.general || NoticeTag.timetable || NoticeTag.department =>
-      const UiField(UiColors.chip, UiColors.ink, UiColors.outline),
+    NoticeTag.general ||
+    NoticeTag.timetable ||
+    NoticeTag.department => const UiField(UiColors.chip, UiColors.ink),
   };
 
   @override

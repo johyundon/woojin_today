@@ -67,7 +67,7 @@ SliderThemeData aiSliderTheme(BuildContext context) {
   return SliderTheme.of(context).copyWith(
     trackHeight: 8,
     activeTrackColor: AppColors.blueText,
-    inactiveTrackColor: const Color(0xFFC9DDF7),
+    inactiveTrackColor: const Color(0xFFD9DBE2),
     thumbColor: Colors.white,
     overlayShape: SliderComponentShape.noOverlay,
     thumbShape: const _SquareThumbShape(),

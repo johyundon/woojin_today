@@ -5,7 +5,7 @@ import '../../../widgets/pressable.dart';
 import '../models/cafeteria_menu.dart';
 
 /// 전체/학생식당/생활관식당/교직원식당 탭. [selected]가 null이면 "전체"다. 날짜·끼니
-/// 단추와 헷갈리지 않게 글자 아래 굵은 줄로만 표시하고, 폭이 모자라면 줄인다.
+/// 단추와 헷갈리지 않게 고른 것만 검고 굵은 글자로 표시하고, 폭이 모자라면 줄인다.
 class CafeteriaVenueTabs extends StatelessWidget {
   const CafeteriaVenueTabs({
     required this.selected,
@@ -23,10 +23,7 @@ class CafeteriaVenueTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: UiColors.outline, width: 2)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.bottomLeft,
@@ -50,26 +47,15 @@ class CafeteriaVenueTabs extends StatelessWidget {
         onTap: () => onChanged(venue),
         child: Container(
           color: Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(2, 12, 2, 9),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: on ? UiColors.ink : Colors.transparent,
-                  width: 3,
-                ),
-              ),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: on ? UiColors.ink : UiColors.sub,
-                fontSize: 16,
-                height: 1.3,
-                letterSpacing: -0.4,
-                fontWeight: on ? FontWeight.w800 : FontWeight.w600,
-              ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: on ? UiColors.ink : const Color(0xFF85868F),
+              fontSize: 16,
+              height: 1.3,
+              letterSpacing: -0.4,
+              fontWeight: on ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ),

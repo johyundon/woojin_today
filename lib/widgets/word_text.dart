@@ -30,3 +30,20 @@ class WordText extends StatelessWidget {
     overflow: overflow,
   );
 }
+
+/// 칸의 제목. 띄어쓰기가 없는 한 낱말이면 낱말 중간에서 줄을 바꾸지 않고 줄여서
+/// 맞춘다.
+class FitTitle extends StatelessWidget {
+  const FitTitle(this.text, {super.key, this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = WordText(text, style: style);
+    return text.trim().contains(' ')
+        ? child
+        : FittedBox(fit: BoxFit.scaleDown, child: child);
+  }
+}

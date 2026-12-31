@@ -1,10 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-
-/// 그림마다 메뉴 이름에 들어 있을 말. 학교는 음식 사진을 주지 않아,
-/// 음식 종류만 알 수 있는 그림을 대신 쓴다. 한 글자는 이름이 그 글자로
-/// 끝날 때만 맞는 것으로 본다('중국식'의 '국'은 국이 아니다).
-const _wordsByArt = <String, List<String>>{
+/// 음식 종류마다 메뉴 이름에 들어 있을 말. 학교는 음식 사진을 주지 않아 이름으로
+/// 종류를 짐작한다. 한 글자는 이름이 그 글자로 끝날 때만 맞는 것으로 본다
+/// ('중국식'의 '국'은 국이 아니다).
+const _wordsByKind = <String, List<String>>{
   'cutlet': [
     '돈까스', '돈가스', '까스', '카츠', '커틀릿', '튀김', '가라아게', '탕수육', //
     '치킨', '강정', '통닭', '깐풍기', '너겟', '텐더',
@@ -53,56 +50,40 @@ const _spicyWords = [
   '오징어', '낙지', '쭈꾸미', '주꾸미',
 ];
 
-/// 빨간 양념일 때 대신 쓸 그림.
-const _spicyArt = {
+/// 빨간 양념일 때 대신 쓸 종류.
+const _spicyKind = {
   'noodle_soup': 'red_noodle',
   'clear_soup': 'stew',
   'grill': 'stir_fry',
   'rice_bowl': 'stir_fry',
 };
 
-/// [dish]에 어울리는 그림 이름. 맞는 말이 없으면 밥 그림이다.
+/// [dish]에 음식 종류. 맞는 말이 없으면 밥이다.
 ///
 /// 우리말 음식 이름은 끝말이 음식 종류라서("새우튀김우동"은 우동), 가장 뒤에서
 /// 끝나는 말을 고르고, 끝이 같으면 긴 말을 고른다("감자탕"은 탕보다 감자탕).
-String dishArtName(String dish) {
+String dishKind(String dish) {
   final bare = dish.replaceAll(RegExp(r'\([^)]*\)|\[[^\]]*\]'), ' ');
   final name = bare
       .split(RegExp(r'[*+&,/]'))
       .map((s) => s.trim())
       .firstWhere((s) => s.isNotEmpty, orElse: () => dish.trim());
-  var art = 'rice';
+  var kind = 'rice';
   var end = 0;
   var length = 0;
-  for (final MapEntry(key: candidate, value: words) in _wordsByArt.entries) {
+  for (final MapEntry(key: candidate, value: words) in _wordsByKind.entries) {
     for (final word in words) {
       final at = name.lastIndexOf(word);
       if (at < 0) continue;
       final wordEnd = at + word.length;
       if (word.length == 1 && wordEnd != name.length) continue;
       if (wordEnd > end || (wordEnd == end && word.length > length)) {
-        art = candidate;
+        kind = candidate;
         end = wordEnd;
         length = word.length;
       }
     }
   }
-  final spicy = _spicyArt[art];
-  return spicy != null && _spicyWords.any(name.contains) ? spicy : art;
-}
-
-/// 메뉴 이름에 맞춘 접시 그림.
-class DishArt extends StatelessWidget {
-  const DishArt({super.key, required this.dish, required this.size});
-
-  final String dish;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => SvgPicture.asset(
-    'assets/images/dishes/${dishArtName(dish)}.svg',
-    width: size,
-    height: size,
-    excludeFromSemantics: true,
-  );
+  final spicy = _spicyKind[kind];
+  return spicy != null && _spicyWords.any(name.contains) ? spicy : kind;
 }

@@ -2,9 +2,10 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../utils/dish_kind.dart';
 import 'upcoming_events.dart';
 
-/// 홈의 칸에 놓는 입체 그림(assets/images/objects).
+/// 홈과 다른 탭의 칸에 놓는 입체 그림(assets/images/objects).
 ///
 /// Microsoft Fluent Emoji 3D를 키운 것이다(MIT, objects/LICENSE.txt).
 enum HomeObject {
@@ -31,7 +32,19 @@ enum HomeObject {
   salad,
   meat,
   gimbap,
-  dumpling;
+  dumpling,
+  chicken,
+  pan,
+  bowl,
+  fish,
+  map,
+  megaphone,
+  speech,
+  weather,
+  folder,
+  trophy,
+  coin,
+  idCard;
 
   /// 일정 제목에 어울리는 그림. 이미 화면에 있는 그림([used])이면 다른 것으로 바꾼다.
   factory HomeObject.forEvent(String title, {Set<HomeObject> used = const {}}) {
@@ -61,21 +74,29 @@ enum HomeObject {
   }
 
   /// 학식 메뉴에 어울리는 그림. 딱 맞는 것이 없으면 밥그릇.
-  factory HomeObject.forDish(String dish) {
-    bool has(String words) => RegExp(words).hasMatch(dish);
-    if (has('카레')) return curry;
-    if (has('파스타|스파게티')) return pasta;
-    if (has('버거')) return burger;
-    if (has('샌드위치|토스트')) return sandwich;
-    if (has('샐러드')) return salad;
-    if (has('만두')) return dumpling;
-    if (has('김밥|주먹밥')) return gimbap;
-    if (has('면|우동|국수|짬뽕|냉면|쫄면|막국수')) return noodle;
-    if (has('찌개|전골|국밥|탕|국\$|스튜')) return stew;
-    if (has('치킨|닭|돈까스|돈가스|까스|갈비|불고기|삼겹|스테이크')) return meat;
-    if (has('도시락|정식')) return bento;
-    return rice;
-  }
+  factory HomeObject.forDish(String dish) => switch (dishKind(dish)) {
+    'curry' => curry,
+    'pasta' => pasta,
+    'burger' => burger,
+    'sandwich' => sandwich,
+    'salad' => salad,
+    'dumpling' => dumpling,
+    'gimbap' => gimbap,
+    'black_noodle' ||
+    'noodle_soup' ||
+    'red_noodle' ||
+    'bibim_noodle' ||
+    'fried_noodle' => noodle,
+    'stew' || 'doenjang' || 'clear_soup' => stew,
+    'soup' => bowl,
+    'cutlet' when RegExp('치킨|닭|깐풍기|텐더|너겟').hasMatch(dish) => chicken,
+    'cutlet' || 'grill' => meat,
+    'stir_fry' || 'fried_rice' => pan,
+    'fish' => fish,
+    _ => RegExp('도시락|정식').hasMatch(dish) ? bento : rice,
+  };
+
+  String get _asset => this == idCard ? 'id_card' : name;
 }
 
 /// [HomeObject] 그림과 바닥에 지는 그림자.
@@ -88,7 +109,7 @@ class HomeObjectImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = Image.asset(
-      'assets/images/objects/${object.name}.webp',
+      'assets/images/objects/${object._asset}.webp',
       width: size,
       height: size,
       filterQuality: FilterQuality.medium,

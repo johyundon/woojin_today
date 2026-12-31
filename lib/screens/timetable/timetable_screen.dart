@@ -430,8 +430,8 @@ class _TimetableScreenState extends State<TimetableScreen>
     if (credits.isEmpty && !showToggle) return const SizedBox.shrink();
     return Container(
       key: const ValueKey('timetable-credit-bar'),
-      margin: const EdgeInsets.fromLTRB(6, 10, 6, 0),
-      padding: const EdgeInsets.fromLTRB(16, 9, 12, 8),
+      margin: const EdgeInsets.fromLTRB(6, 10, 6, 6),
+      padding: const EdgeInsets.fromLTRB(20, 10, 14, 10),
       constraints: const BoxConstraints(minHeight: 56),
       decoration: appCardBox(),
       child: Row(

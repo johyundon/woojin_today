@@ -66,7 +66,7 @@ Future<void> _pump(
   );
   await tester.pumpWidget(
     MaterialApp(
-      theme: ThemeData(fontFamily: 'SUIT'),
+      theme: ThemeData(fontFamily: 'Pretendard'),
       home: Scaffold(
         body: HomeView(
           now: DateTime(2026, 11, 3, 10),
@@ -84,9 +84,9 @@ Future<void> _pump(
 
 void main() {
   setUpAll(() async {
-    final loader = FontLoader('SUIT');
-    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-      loader.addFont(rootBundle.load('assets/fonts/SUIT-$w.otf'));
+    final loader = FontLoader('Pretendard');
+    for (final w in ['Medium', 'SemiBold', 'Bold']) {
+      loader.addFont(rootBundle.load('assets/fonts/Pretendard-$w.otf'));
     }
     await loader.load();
     final home = FontLoader('Pretendard');
@@ -158,8 +158,7 @@ void main() {
     expect(_hero('글쓰기', '').title, '글쓰기');
   });
 
-  test('일정과 학식에 어울리는 그림을 고르고, 그림 파일이 모두 있다', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
+  test('일정과 학식에 어울리는 그림을 고른다', () {
     expect(HomeObject.forEvent('2학기 성적 이의신청'), HomeObject.chart);
     expect(HomeObject.forEvent('등록금 납부'), HomeObject.card);
     expect(HomeObject.forEvent('수강신청'), HomeObject.calendar);
@@ -171,10 +170,7 @@ void main() {
     expect(HomeObject.forDish('카레라이스'), HomeObject.curry);
     expect(HomeObject.forDish('짜장면'), HomeObject.noodle);
     expect(HomeObject.forDish('된장찌개'), HomeObject.stew);
-    expect(HomeObject.forDish('제육볶음'), HomeObject.rice);
-    for (final o in HomeObject.values) {
-      await rootBundle.load('assets/images/objects/${o.name}.webp');
-    }
+    expect(HomeObject.forDish('제육볶음'), HomeObject.pan);
   });
 
   test('줄여 적힌 강의실은 건물 이름을 알려 준다', () {

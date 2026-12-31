@@ -54,7 +54,7 @@ class TimetableEditBar extends StatelessWidget {
                       style: TextStyle(
                         color: AppColors.textStrong,
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -78,8 +78,8 @@ class TimetableEditBar extends StatelessWidget {
             pressedScale: 0.92,
             onTap: onSave,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
-              decoration: thickBox(UiColors.fieldBlue, radius: 13),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+              decoration: colorBox(UiColors.dark, radius: 13),
               child: const Text(
                 '저장',
                 style: TextStyle(
@@ -130,7 +130,7 @@ class TimetableEditActions extends StatelessWidget {
                   height: 40,
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   alignment: Alignment.center,
-                  decoration: thickOutlineBox(radius: 13),
+                  decoration: quietBox(radius: 13),
                   child: loading
                       ? const SizedBox(
                           width: 14,

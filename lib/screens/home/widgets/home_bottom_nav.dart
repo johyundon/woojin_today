@@ -21,19 +21,11 @@ abstract final class HomeTab {
 /// 아이콘은 Material Symbols Rounded이고, 선택된 탭은 안이 채워진 것을 검게
 /// 보여 준다(메뉴 아이콘은 한 가지뿐이다).
 class HomeBottomNav extends StatelessWidget {
-  const HomeBottomNav({
-    super.key,
-    required this.selectedIndex,
-    this.onTap,
-    this.line = true,
-  });
+  const HomeBottomNav({super.key, required this.selectedIndex, this.onTap});
 
   /// 지금 선택된 탭 번호.
   final int selectedIndex;
   final ValueChanged<int>? onTap;
-
-  /// 위쪽에 구분선을 그릴지. 홈은 칸이 바와 떨어져 있어 그리지 않는다.
-  final bool line;
 
   // 보이는 순서대로 나열한다.
   static const _items = [
@@ -52,12 +44,7 @@ class HomeBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      decoration: BoxDecoration(
-        color: UiColors.page,
-        border: line
-            ? const Border(top: BorderSide(color: UiColors.line, width: 1.5))
-            : null,
-      ),
+      decoration: BoxDecoration(color: UiColors.page),
       child: SizedBox(
         height: 64 + extraTextHeight(context, 16),
         child: Center(

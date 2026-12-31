@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/word_text.dart';
@@ -65,6 +66,7 @@ class HomeView extends StatelessWidget {
     required this.onDateTap,
     required this.onNoticeTap,
     required this.hasNewNotice,
+    this.banner,
   });
 
   final DateTime now;
@@ -74,6 +76,9 @@ class HomeView extends StatelessWidget {
   final VoidCallback onNoticeTap;
   final bool hasNewNotice;
 
+  /// 날짜 아래의 공지 칸.
+  final Widget? banner;
+
   /// 넓은 화면에서 칸이 너무 넓어지지 않게 하는 폭.
   static const double _maxWidth = 560;
   static const double _gap = 12;
@@ -81,46 +86,44 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    return DefaultTextStyle.merge(
-      style: const TextStyle(fontFamily: 'Pretendard'),
-      child: Column(
-        children: [
-          SizedBox(height: top + 6),
-          _centered(_header()),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final width = min(box.maxWidth, _maxWidth) - 32;
-                // 남는 높이를 두 줄이 나눠 갖고, 모자라면 화면을 민다.
-                final height = max(0.0, box.maxHeight - 18 - _gap - 14);
-                return SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  padding: const EdgeInsets.only(top: 18, bottom: 14),
-                  child: _centered(
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        children: [
-                          _Hero(
-                            hero,
-                            width: width,
-                            minHeight: (height * 0.588).clamp(236, 380),
-                          ),
-                          const SizedBox(height: _gap),
-                          _tiles(
-                            (width - _gap) / 2,
-                            (height * 0.412).clamp(184, 266),
-                          ),
-                        ],
-                      ),
+    return Column(
+      children: [
+        SizedBox(height: top + 6),
+        _centered(_header()),
+        if (banner case final banner?) _centered(banner),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final width = min(box.maxWidth, _maxWidth) - 32;
+              // 남는 높이를 두 줄이 나눠 갖고, 모자라면 화면을 민다.
+              final height = max(0.0, box.maxHeight - _gap * 2 - 14);
+              return SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                padding: const EdgeInsets.only(top: _gap, bottom: 14),
+                child: _centered(
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      children: [
+                        _Hero(
+                          hero,
+                          width: width,
+                          minHeight: (height * 0.588).clamp(236, 380),
+                        ),
+                        const SizedBox(height: _gap),
+                        _tiles(
+                          (width - _gap) / 2,
+                          (height * 0.412).clamp(184, 266),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -275,7 +278,10 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final long = hero.title.length > 11;
-    final object = min(min(204.0, width * 0.55), minHeight * 0.62);
+    // 글자를 키우면 글이 아래로 길어져 그림을 줄인다.
+    final object =
+        min(min(204.0, width * 0.55), minHeight * 0.62) /
+        max(1, MediaQuery.textScalerOf(context).scale(10) / 10);
     return Semantics(
       button: true,
       child: Pressable(
@@ -287,13 +293,7 @@ class _Hero extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
-            color: _yellow,
-            gradient: const RadialGradient(
-              center: Alignment(0.76, 0.56),
-              radius: 1,
-              colors: [Color(0xFFFFE566), _yellow],
-              stops: [0, 0.75],
-            ),
+            gradient: UiColors.yellowGradient,
           ),
           child: Stack(
             children: [
@@ -430,14 +430,8 @@ class _Tile extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
-            color: vivid ? null : const Color(0xFFF0F1F5),
-            gradient: vivid
-                ? const LinearGradient(
-                    begin: Alignment(-0.5, -1),
-                    end: Alignment(0.5, 1),
-                    colors: [Color(0xFF4A3BFF), Color(0xFF2A1FC9)],
-                  )
-                : null,
+            color: vivid ? null : UiColors.card,
+            gradient: vivid ? UiColors.indigoGradient : null,
           ),
           child: Stack(
             children: [
@@ -583,8 +577,7 @@ HomeHero classHero({
   );
 }
 
-const Color homeInk = Color(0xFF17150C);
-const Color _yellow = Color(0xFFFFCD0A);
+const Color homeInk = UiColors.ink;
 const Color _gray = Color(0xFF74757E);
 
 const TextStyle _heroLabel = TextStyle(

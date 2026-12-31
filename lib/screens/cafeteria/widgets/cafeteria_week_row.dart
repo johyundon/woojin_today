@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
-import '../../../widgets/app_card.dart';
 import '../../../widgets/pressable.dart';
 
-/// 가로로 넘기는 날짜 칩 줄. 주말까지 포함해 오늘 [daysBefore]일
+/// 가로로 넘기는 날짜 줄. 주말까지 포함해 오늘 [daysBefore]일
 /// 전부터 [daysAfter]일 뒤까지 보여주고, 처음에는 오늘이 왼쪽 끝에 오게 놓는다. 양쪽
-/// 칩이 화면 끝에서 잘려 보이도록 화면 가장자리까지 그린다(넘길 수 있다는 표시).
+/// 날짜이 화면 끝에서 잘려 보이도록 화면 가장자리까지 그린다(넘길 수 있다는 표시).
 class CafeteriaDateStrip extends StatefulWidget {
   const CafeteriaDateStrip({
     required this.selectedDate,
@@ -24,9 +23,9 @@ class CafeteriaDateStrip extends StatefulWidget {
   static const int daysBefore = 7;
   static const int daysAfter = 13;
 
-  /// 칩 너비와 칩 사이 간격, 줄 왼쪽 여백(60 / 7 / 16).
-  static const double chipWidth = 60;
-  static const double gap = 7;
+  /// 날짜 너비와 날짜 사이 간격, 줄 왼쪽 여백.
+  static const double chipWidth = 46;
+  static const double gap = 6;
   static const double sidePadding = 16;
 
   @override
@@ -34,7 +33,7 @@ class CafeteriaDateStrip extends StatefulWidget {
 }
 
 class _CafeteriaDateStripState extends State<CafeteriaDateStrip> {
-  // 오늘 칩이 왼쪽 여백 바로 뒤에 오도록 처음 스크롤 위치를 잡는다.
+  // 오늘 날짜이 왼쪽 여백 바로 뒤에 오도록 처음 스크롤 위치를 잡는다.
   late final ScrollController _controller = ScrollController(
     initialScrollOffset:
         CafeteriaDateStrip.daysBefore *
@@ -46,7 +45,7 @@ class _CafeteriaDateStripState extends State<CafeteriaDateStrip> {
     super.didUpdateWidget(oldWidget);
     if (DateUtils.isSameDay(oldWidget.selectedDate, widget.selectedDate))
       return;
-    // 안내의 버튼으로 날짜를 넘겼을 때 고른 칩이 화면 밖이면 보이게 옮긴다.
+    // 안내의 버튼으로 날짜를 넘겼을 때 고른 날짜이 화면 밖이면 보이게 옮긴다.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_controller.hasClients) return;
       const step = CafeteriaDateStrip.chipWidth + CafeteriaDateStrip.gap;
@@ -85,8 +84,8 @@ class _CafeteriaDateStripState extends State<CafeteriaDateStrip> {
         CafeteriaDateStrip.daysBefore + CafeteriaDateStrip.daysAfter + 1;
 
     return SizedBox(
-      // 칩 높이(약 60) + 위아래 여유.
-      height: 70 + extraTextHeight(context, 39),
+      // 날짜 높이(약 57) + 위아래 여유.
+      height: 66 + extraTextHeight(context, 39),
       child: ListView.separated(
         controller: _controller,
         scrollDirection: Axis.horizontal,
@@ -127,42 +126,50 @@ class _DayChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final circle = 38 + extraTextHeight(context, 20);
     return Pressable(
       onTap: onTap,
       pressedScale: 0.9,
       child: Container(
         width: CafeteriaDateStrip.chipWidth,
-        // 테두리가 있는 쪽과 없는 쪽의 크기를 맞춘다.
-        padding: EdgeInsets.fromLTRB(0, selected ? 8 : 6, 0, 5),
-        decoration: selected
-            ? thickBox(UiColors.fieldBlue, radius: 15)
-            : thickOutlineBox(radius: 15),
+        // 빈 곳도 눌리게 투명 바탕을 깐다.
+        color: Colors.transparent,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               isToday ? '오늘' : weekdayLabelsMonFirst[date.weekday - 1],
               style: TextStyle(
-                color: selected
-                    ? Colors.white
-                    : isToday
-                    ? UiColors.blueText
+                color: isToday
+                    ? UiColors.ink
                     : date.weekday == DateTime.sunday
                     ? UiColors.sunday
                     : UiColors.sub,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+                fontSize: 12.5,
+                fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
                 height: 1.2,
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              '${date.day}',
-              style: TextStyle(
-                color: selected ? Colors.white : UiColors.ink,
-                fontSize: 19,
-                fontWeight: FontWeight.w700,
-                height: 1.2,
+            Container(
+              width: circle,
+              height: circle,
+              alignment: Alignment.center,
+              decoration: selected
+                  ? const BoxDecoration(
+                      color: UiColors.ink,
+                      shape: BoxShape.circle,
+                    )
+                  : null,
+              child: Text(
+                '${date.day}',
+                style: TextStyle(
+                  color: selected ? Colors.white : UiColors.ink,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.34,
+                  height: 1.2,
+                ),
               ),
             ),
           ],

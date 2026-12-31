@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../theme/ui_colors.dart';
-import '../../../widgets/app_card.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
@@ -11,7 +10,7 @@ import '../models/calendar_event.dart';
 /// 일정 화면의 월간 달력. 하루짜리 일정은 날짜 아래에 점으로, 며칠 이어지는 일정은
 /// 이어진 막대로 그린다. 일정 이름은 아래 목록에서 보여준다.
 ///
-/// 오늘은 파란 칸이고, 고른 날([selectedDay])에는 테두리를 두른다.
+/// 오늘은 검은 동그라미고, 고른 날([selectedDay])에는 테두리를 두른다.
 class CalendarCircleGrid extends StatelessWidget {
   const CalendarCircleGrid({
     required this.focusedMonth,
@@ -209,12 +208,15 @@ class CalendarCircleGrid extends StatelessWidget {
                 height: circle,
                 margin: const EdgeInsets.symmetric(horizontal: 1.5),
                 alignment: Alignment.center,
-                // 오늘은 도톰한 파란 칸, 고른 날은 진한 테두리.
+                // 오늘은 검은 동그라미, 고른 날은 테두리만.
                 decoration: isToday
-                    ? thickBox(UiColors.fieldBlue, radius: 12, depth: 3)
+                    ? const BoxDecoration(
+                        color: UiColors.ink,
+                        shape: BoxShape.circle,
+                      )
                     : selected
                     ? BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
+                        shape: BoxShape.circle,
                         border: Border.all(color: UiColors.ink, width: 2.5),
                       )
                     : null,
@@ -222,13 +224,13 @@ class CalendarCircleGrid extends StatelessWidget {
                   '$day',
                   style: TextStyle(
                     color: isToday
-                        ? UiColors.fieldBlue.text
+                        ? Colors.white
                         : isSunday
                         ? UiColors.sunday
                         : UiColors.ink,
                     fontSize: 15.5,
                     height: 1.2,
-                    fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+                    fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
                   ),
                 ),
               ),

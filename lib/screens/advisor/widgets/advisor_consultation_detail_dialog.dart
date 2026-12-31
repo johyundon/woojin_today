@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../../../services/advisor_consultation_service.dart';
-import '../../../widgets/app_card.dart';
 import 'advisor_load_states.dart';
 
 const Color _barrier = Color(0x8C0A0F3C);
@@ -126,10 +125,10 @@ class _AdvisorConsultationDetailSheetState
               child: ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.blue,
+                  backgroundColor: AppColors.ink,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  shape: ThickButtonShape(
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),

@@ -356,9 +356,9 @@ class _StatusCard extends StatelessWidget {
                 Pressable.effect(
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.blue,
+                      backgroundColor: AppColors.ink,
                       foregroundColor: Colors.white,
-                      shape: ThickButtonShape(
+                      shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),

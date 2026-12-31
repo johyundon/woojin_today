@@ -58,10 +58,7 @@ class _Catalog implements CourseCatalogServiceBase {
     String? icKwa1,
     String? userId,
     bool forceRefresh = false,
-  }) async => [
-    _elective('900101', '가상글쓰기'),
-    _elective('900201', '가상경제'),
-  ];
+  }) async => [_elective('900101', '가상글쓰기'), _elective('900201', '가상경제')];
 }
 
 class _Syllabus implements SyllabusServiceBase {
@@ -86,9 +83,7 @@ class _Syllabus implements SyllabusServiceBase {
 void main() {
   setUp(SessionCache.clear);
 
-  testWidgets('시트를 열면 교선 과목 칸에 영역이 보이고, 다시 열어도 또 받지 않는다', (
-    tester,
-  ) async {
+  testWidgets('시트를 열면 교선 과목 칸에 영역이 보이고, 다시 열어도 또 받지 않는다', (tester) async {
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);

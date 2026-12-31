@@ -48,12 +48,13 @@ class TimetableTopBar extends StatelessWidget {
     final onTodayOnly = onTodayOnlyChanged;
     final message = this.message;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 10, 4),
+      padding: const EdgeInsets.fromLTRB(16, 4, 10, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              const SizedBox(width: 10),
               const Text('시간표', style: tabTitleStyle),
               const SizedBox(width: 10),
               Expanded(
@@ -67,8 +68,8 @@ class TimetableTopBar extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
                         decoration: BoxDecoration(
-                          color: UiColors.chip,
-                          borderRadius: BorderRadius.circular(12),
+                          color: UiColors.card,
+                          borderRadius: BorderRadius.circular(18),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -137,7 +138,13 @@ class TimetableTopBar extends StatelessWidget {
           ),
           if (onTodayOnly != null || message != null)
             Padding(
-              padding: const EdgeInsets.only(top: 6, right: 10),
+              // 전환 버튼이 없으면 안내를 제목과 나란히 맞춘다.
+              padding: EdgeInsets.fromLTRB(
+                onTodayOnly == null ? 10 : 0,
+                6,
+                10,
+                0,
+              ),
               child: Row(
                 children: [
                   if (onTodayOnly != null) ...[

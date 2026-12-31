@@ -1,8 +1,9 @@
-// 메뉴 이름에 맞는 그림을 고르는지, 그 그림 파일이 있는지 본다.
+// 메뉴 이름으로 음식 종류를 고르는지, 입체 그림 파일이 있는지 본다.
 
 import 'dart:io';
 
-import 'package:daejin_app/widgets/dish_art.dart';
+import 'package:daejin_app/screens/home/widgets/home_object.dart';
+import 'package:daejin_app/utils/dish_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -48,12 +49,17 @@ void main() {
   };
 
   for (final MapEntry(key: dish, value: art) in expected.entries) {
-    test('$dish 그림은 $art', () => expect(dishArtName(dish), art));
+    test('$dish 종류는 $art', () => expect(dishKind(dish), art));
   }
 
   test('고를 수 있는 그림은 모두 파일이 있다', () {
-    for (final art in expected.values.toSet()) {
-      expect(File('assets/images/dishes/$art.svg').existsSync(), isTrue);
+    for (final object in HomeObject.values) {
+      final name = object == HomeObject.idCard ? 'id_card' : object.name;
+      expect(
+        File('assets/images/objects/$name.webp').existsSync(),
+        isTrue,
+        reason: name,
+      );
     }
   });
 }

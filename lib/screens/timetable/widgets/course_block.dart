@@ -53,14 +53,7 @@ class CourseBlock extends StatelessWidget {
       margin: const EdgeInsets.all(_margin),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(11),
-      ),
-      // 글자 자리를 줄이지 않게 아래쪽 두께는 위에 겹쳐 칠한다.
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(11),
-        border: Border(
-          bottom: BorderSide(color: blockEdgeColor(color), width: 3),
-        ),
+        borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.hardEdge,
       alignment: Alignment.topLeft,
@@ -100,7 +93,7 @@ class CourseBlock extends StatelessWidget {
               course.courseName,
               sub.copyWith(
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.5,
                 height: 1.3,
               ),

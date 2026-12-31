@@ -219,20 +219,13 @@ class CourseResultTile extends StatelessWidget {
                   onTap: alreadyAdded ? null : onAdd,
                   child: Container(
                     height: 38,
-                    // 테두리가 있는 옆 버튼과 글자 높이를 맞춘다.
-                    padding: const EdgeInsets.fromLTRB(18, 2, 18, 0),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
                     decoration: alreadyAdded
                         ? BoxDecoration(
                             color: AppColors.fillDisabled,
                             borderRadius: BorderRadius.circular(12),
-                            border: const Border(
-                              bottom: BorderSide(
-                                color: AppColors.fillDisabled,
-                                width: 4,
-                              ),
-                            ),
                           )
-                        : thickBox(UiColors.fieldBlue, radius: 12),
+                        : colorBox(UiColors.dark, radius: 12),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -261,7 +254,7 @@ class CourseResultTile extends StatelessWidget {
                   child: Container(
                     height: 38,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: thickOutlineBox(radius: 12),
+                    decoration: quietBox(radius: 12),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -286,7 +279,7 @@ class CourseResultTile extends StatelessWidget {
                       child: Container(
                         height: 38,
                         padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
-                        decoration: thickOutlineBox(radius: 12),
+                        decoration: quietBox(radius: 12),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [

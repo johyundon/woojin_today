@@ -7,19 +7,20 @@ import '../../theme/ui_colors.dart';
 import '../../utils/weekday_labels.dart';
 import '../../utils/wide_layout.dart';
 import '../../widgets/app_card.dart';
-import '../../widgets/dish_art.dart';
+import '../../widgets/color_tile.dart';
 import '../../widgets/field_row.dart';
-import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/woojin_notice.dart';
+import '../../widgets/word_text.dart';
 import '../home/widgets/home_bottom_nav.dart';
+import '../home/widgets/home_object.dart';
 import 'models/cafeteria_menu.dart';
 import 'models/dishes.dart';
 import 'widgets/cafeteria_venue_tabs.dart';
 import 'widgets/cafeteria_week_row.dart';
 
-/// 학식 화면. 위에서 날짜(오늘이 왼쪽 끝)와 끼니, 식당을 고르면 메뉴가 그림 카드로
-/// 나온다.
+/// 학식 화면. 위에서 날짜(오늘이 왼쪽 끝)와 끼니, 식당을 고르면 메뉴가 그림
+/// 칸으로 나온다.
 ///
 /// 메뉴는 학교 사이트에서 받아 오며([CafeteriaMenuService]), 날짜가 바뀌면 그 날의
 /// 메뉴를 다시 조회한다.
@@ -180,24 +181,22 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
                 today: DateUtils.dateOnly(_now),
                 onDaySelected: _selectDate,
               ),
-              const SizedBox(height: 12),
-              if (!noMenu) _banner(items),
               // 그날 어느 식당에도 메뉴가 없으면 고를 것이 없다.
               if (_loading || _dayHasMenu)
                 Padding(
-                  padding: EdgeInsets.only(top: noMenu ? 0 : 8),
+                  padding: const EdgeInsets.only(top: 8),
                   child: CafeteriaVenueTabs(
                     selected: _venue,
                     onChanged: (v) => setState(() => _venue = v),
                   ),
                 ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               if (noMenu)
                 _notice()
               else
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _menuCards(items),
+                  child: _loading ? const _LoadingTile() : _menuCards(items),
                 ),
               if (incomplete)
                 Padding(
@@ -215,7 +214,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   Widget _titleRow() {
     final meal = _meal;
     return Padding(
-      padding: EdgeInsets.fromLTRB(widget.onTabTap == null ? 8 : 20, 0, 16, 6),
+      padding: EdgeInsets.fromLTRB(widget.onTabTap == null ? 8 : 26, 0, 16, 6),
       child: Row(
         children: [
           if (widget.onTabTap == null)
@@ -255,74 +254,16 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
         );
   }
 
-  /// 우진이가 있는 주황 칸: 고른 끼니에 메뉴가 몇 가지인지와 가장 싼 메뉴.
-  Widget _banner(List<CafeteriaMenuItem> items) {
-    const field = UiColors.orange;
-    final day = _isToday
-        ? '오늘'
-        : '${_selectedDate.month}월 ${_selectedDate.day}일';
-    final cheapest = _cheapest(items);
-    final small = rowSubStyle.copyWith(
-      color: field.text,
-      fontWeight: FontWeight.w700,
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        width: double.infinity,
-        clipBehavior: Clip.antiAlias,
-        decoration: thickBox(field, radius: 20, depth: 5),
-        child: Stack(
-          children: [
-            const Positioned(
-              right: 12,
-              top: 10,
-              child: MascotFigure(height: 126),
-            ),
-            Container(
-              constraints: const BoxConstraints(minHeight: 100),
-              padding: const EdgeInsets.fromLTRB(18, 14, 106, 14),
-              alignment: Alignment.centerLeft,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(_loading ? day : '$day ${_meal.label}', style: small),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      _loading ? '메뉴를 불러오는 중이에요' : '메뉴가 ${items.length}가지 있어요',
-                      style: headlineStyle.copyWith(
-                        color: field.text,
-                        fontSize: 23,
-                        letterSpacing: -0.9,
-                      ),
-                    ),
-                  ),
-                  if (cheapest != null) Text(cheapest, style: small),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// "가장 싼 메뉴는 떡볶이, 4,500원". 메뉴가 하나면 그 메뉴와 가격.
-  /// 가격이 같거나 견줄 것이 없으면 null.
-  static String? _cheapest(List<CafeteriaMenuItem> items) {
+  /// 노란 큰 칸에 올릴 메뉴: 하나뿐이면 그 메뉴, 아니면 가장 싼 메뉴. 가격이 같거나
+  /// 견줄 것이 없으면 null.
+  static CafeteriaMenuItem? _featured(List<CafeteriaMenuItem> items) {
+    if (items.length == 1) return items.first;
     final priced = [
       for (final item in items)
         if (item.price != null && item.dishes.isNotEmpty) item,
     ]..sort((a, b) => a.price!.compareTo(b.price!));
-    if (items.length == 1 && priced.length == 1) {
-      return '${mainDishes(priced.first.dishes).first}, '
-          '${priced.first.priceText}';
-    }
     if (priced.length < 2 || priced.first.price == priced[1].price) return null;
-    return '가장 싼 메뉴는 ${mainDishes(priced.first.dishes).first}, '
-        '${priced.first.priceText}';
+    return priced.first;
   }
 
   /// 보여 줄 메뉴가 없을 때의 안내. 못 받은 것과 정말 없는 것을 구분해 말하고,
@@ -410,11 +351,22 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
       ? item.restaurant
       : '${item.restaurant}, ${item.venue.label}';
 
-  /// 메뉴 카드. 두 칸씩, 넓은 화면(펼친 듀오 등)에서는 네 칸씩 놓는다.
-  Widget _menuCards(List<CafeteriaMenuItem> items) {
+  /// 메뉴 칸. 노란 큰 칸 아래에 두 칸씩, 넓은 화면(펼친 듀오 등)에서는 네 칸씩
+  /// 놓는다.
+  Widget _menuCards(List<CafeteriaMenuItem> all) {
+    final featured = _featured(all);
+    final items = [
+      for (final item in all)
+        if (!identical(item, featured)) item,
+    ];
     final columns = isWideLayout(context) ? 4 : 2;
     return Column(
       children: [
+        if (featured != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _FeaturedMenu(item: featured, cheapest: all.length > 1),
+          ),
         for (var i = 0; i < items.length; i += columns)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -458,7 +410,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
           onTap: _loadMenu,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: thickBox(UiColors.fieldBlue),
+            decoration: colorBox(UiColors.dark),
             child: const Text(
               '다시 시도',
               style: TextStyle(
@@ -475,98 +427,158 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   }
 }
 
-/// 메뉴 카드: 접시 그림, 대표 메뉴와 식당, 나머지 반찬, 가격. 반찬은 자르지 않고
+/// 메뉴 하나에 적는 글: 대표 메뉴, 식당, 나머지 반찬, 가격. 반찬은 자르지 않고
 /// 전부 보여준다.
+class _MenuText {
+  _MenuText(CafeteriaMenuItem item)
+    : main = item.dishes.isEmpty
+          ? item.restaurant
+          : mainDishes(item.dishes).first,
+      place = _CafeteriaScreenState._placeOf(item),
+      price = item.price == null ? '가격 정보 없음' : item.priceText,
+      _dishes = item.dishes;
+
+  final String main;
+  final String place;
+  final String price;
+  final List<String> _dishes;
+
+  String get rest => [
+    for (final d in _dishes)
+      if (d != main) d,
+  ].join(', ');
+}
+
+/// 노란 큰 칸의 메뉴.
+class _FeaturedMenu extends StatelessWidget {
+  const _FeaturedMenu({required this.item, required this.cheapest});
+
+  final CafeteriaMenuItem item;
+
+  /// 여러 메뉴 중 가장 싸서 고른 것인지. 하나뿐이면 식당 이름을 위에 적는다.
+  final bool cheapest;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = _MenuText(item);
+    final soft = rowSubStyle.copyWith(color: onYellowSoft, fontSize: 14.5);
+    return ColorTile(
+      object: HomeObject.forDish(text.main),
+      objectSize: 124,
+      child: Padding(
+        padding: const EdgeInsets.only(right: 122),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 116),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(cheapest ? '가장 싼 메뉴' : text.place, style: tileLabelStyle),
+              const SizedBox(height: 2),
+              FitTitle(
+                text.main,
+                style: tileTitleStyle.copyWith(
+                  fontSize: text.main.length > 8 ? 22 : 27,
+                ),
+              ),
+              if (cheapest) ...[
+                const SizedBox(height: 3),
+                WordText(text.place, style: soft),
+              ],
+              if (text.rest.isNotEmpty) WordText(text.rest, style: soft),
+              const SizedBox(height: 10),
+              Text(
+                text.price,
+                style: cardTitleStyle.copyWith(
+                  fontSize: item.price == null ? 15 : 20,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 메뉴를 받는 동안 큰 칸 자리에 둔다.
+class _LoadingTile extends StatelessWidget {
+  const _LoadingTile();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 156,
+    width: double.infinity,
+    alignment: Alignment.center,
+    decoration: appCardBox(radius: 30),
+    child: const Text('메뉴를 불러오는 중이에요', style: rowSubStyle),
+  );
+}
+
+/// 회색 칸의 메뉴. 그림은 오른쪽 아래에 놓는다.
 class _MenuCard extends StatelessWidget {
   const _MenuCard({required this.item, this.wide = false});
 
   final CafeteriaMenuItem item;
 
-  /// 한 줄을 혼자 쓰는 카드. 그림을 왼쪽에 놓는다.
+  /// 한 줄을 혼자 쓰는 칸.
   final bool wide;
+
+  static const double _object = 76;
 
   @override
   Widget build(BuildContext context) {
-    final main = item.dishes.isEmpty
-        ? item.restaurant
-        : mainDishes(item.dishes).first;
-    final rest = [
-      for (final d in item.dishes)
-        if (d != main) d,
-    ];
-    final side = rowSubStyle.copyWith(fontSize: 14);
-    final texts = [
-      _words(main.split(' '), main, rowTitleStyle.copyWith(fontSize: 17)),
-      Text(
-        _CafeteriaScreenState._placeOf(item),
-        style: side.copyWith(
-          color: UiColors.ink,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      if (rest.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: _words(
-            [
-              for (final (i, d) in rest.indexed)
-                i == rest.length - 1 ? d : '$d,',
-            ],
-            rest.join(', '),
-            side,
-          ),
-        ),
-    ];
+    final text = _MenuText(item);
     final price = Text(
-      item.price == null ? '가격 정보 없음' : item.priceText,
+      text.price,
       style: item.price == null
-          ? rowSubStyle
-          : rowTitleStyle.copyWith(
-              color: UiColors.blueText,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-            ),
+          ? rowSubStyle.copyWith(fontSize: 13)
+          : rowTitleStyle.copyWith(fontSize: 17),
     );
     return Container(
-      padding: EdgeInsets.fromLTRB(13, wide ? 12 : 10, 13, 10),
-      decoration: appCardBox(),
-      child: wide
-          ? Row(
-              children: [
-                DishArt(dish: main, size: 96),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [...texts, const SizedBox(height: 4), price],
-                  ),
-                ),
-              ],
-            )
-          : Column(
+      clipBehavior: Clip.antiAlias,
+      decoration: appCardBox(radius: 28),
+      child: Stack(
+        children: [
+          Positioned(
+            right: 10,
+            bottom: 8,
+            child: HomeObjectImage(
+              HomeObject.forDish(text.main),
+              size: _object,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 17, 14, 17),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(child: DishArt(dish: main, size: 96)),
-                const SizedBox(height: 6),
-                ...texts,
-                const Spacer(),
-                const SizedBox(height: 6),
-                price,
+                WordText(text.place, style: rowSubStyle.copyWith(fontSize: 13)),
+                const SizedBox(height: 2),
+                FitTitle(
+                  text.main,
+                  style: cardTitleStyle.copyWith(
+                    fontSize: text.main.length > 9 ? 16.5 : 19,
+                  ),
+                ),
+                if (text.rest.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  WordText(
+                    text.rest,
+                    style: rowSubStyle.copyWith(fontSize: 13.5),
+                  ),
+                ],
+                if (!wide) const Spacer(),
+                SizedBox(height: wide ? 14 : _object * 0.62),
+                // 가격은 그림 왼쪽에 들어가게 줄인다.
+                Padding(
+                  padding: const EdgeInsets.only(right: _object - 4),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: price),
+                ),
               ],
             ),
+          ),
+        ],
+      ),
     );
   }
-
-  /// 낱말이 줄 끝에서 갈리지 않게 하나씩 놓은 글. 읽어 주는 기능은 [label]로 읽는다.
-  static Widget _words(List<String> words, String label, TextStyle style) =>
-      Semantics(
-        label: label,
-        excludeSemantics: true,
-        child: Wrap(
-          spacing: 4,
-          children: [for (final word in words) Text(word, style: style)],
-        ),
-      );
 }

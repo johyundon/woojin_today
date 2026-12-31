@@ -151,7 +151,7 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
+                    backgroundColor: AppColors.ink,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: const StadiumBorder(),
