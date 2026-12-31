@@ -155,7 +155,7 @@ void main() {
     expect(find.text('겨울방학'), findsOneWidget);
     expect(find.textContaining('일 남았어요'), findsOneWidget);
     expect(find.text('겨울 계절학기 성적 입력'), findsOneWidget);
-    expect(find.text('20일 뒤'), findsOneWidget);
+    expect(find.text('20일 뒤부터'), findsOneWidget);
     expect(find.text('오늘 점심'), findsNothing);
     expect(find.textContaining('정규과목'), findsNothing);
     expect(SessionCache.breakCourses, isEmpty);

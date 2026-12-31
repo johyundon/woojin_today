@@ -727,7 +727,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       HomeView(
         now: now,
         hero: hero,
-        tiles: _tiles(now, events),
+        tiles: _tiles(now, events, hero.object),
         onDateTap: _openCalendar,
         hasNewNotice: _hasNewNotice,
         onNoticeTap: _openNotice,
@@ -735,7 +735,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// 작은 칸 두 개. 오늘 먹을 학식이 있으면 왼쪽에 놓고, 나머지는 챙길 일정으로
   /// 채운다.
-  (HomeTile, HomeTile) _tiles(DateTime now, List<UpcomingEvent> events) {
+  (HomeTile, HomeTile) _tiles(
+    DateTime now,
+    List<UpcomingEvent> events,
+    HomeObject heroObject,
+  ) {
+    // 한 화면에 같은 그림이 두 번 나오지 않게 한다.
+    final used = {heroObject};
+    HomeObject objectFor(String title) {
+      final object = HomeObject.forEvent(title, used: used);
+      used.add(object);
+      return object;
+    }
+
     final meal = _mealTile(now);
     final tiles = [
       ?meal,
@@ -744,7 +756,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           label: g.label,
           title: g.title,
           more: g.more,
-          object: HomeObject.forEvent(g.title),
+          object: objectFor(g.title),
           onTap: _openCalendar,
         ),
     ];

@@ -33,8 +33,20 @@ enum HomeObject {
   gimbap,
   dumpling;
 
-  /// 일정 제목에 어울리는 그림.
-  factory HomeObject.forEvent(String title) {
+  /// 일정 제목에 어울리는 그림. 이미 화면에 있는 그림([used])이면 다른 것으로 바꾼다.
+  factory HomeObject.forEvent(String title, {Set<HomeObject> used = const {}}) {
+    final object = HomeObject._matching(title);
+    return used.contains(object)
+        ? const [
+            calendar,
+            pin,
+            pencil,
+            books,
+          ].firstWhere((o) => !used.contains(o))
+        : object;
+  }
+
+  factory HomeObject._matching(String title) {
     bool has(String words) => RegExp(words).hasMatch(title);
     if (has('등록금|장학|납부')) return card;
     if (has('성적|학점')) return chart;

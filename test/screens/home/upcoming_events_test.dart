@@ -186,6 +186,14 @@ void main() {
     // 칸이 둘이면 때마다 한 칸, 하나면 급한 일정을 모두 센다.
     expect(groups(due, 2), [('오늘까지', '이의신청', 2), ('내일', '성적 정정', 1)]);
     expect(groups(due, 1), [('오늘까지', '이의신청', 4)]);
+    // 내일 하루인 일정과 내일부터 이어지는 일정은 한 칸에 묶는다.
+    expect(
+      groups([
+        event('복학 신청', DateTime(2026, 11, 9), end: DateTime(2026, 11, 30)),
+        event('신정', DateTime(2026, 11, 9)),
+      ], 1),
+      [('내일부터', '복학 신청', 1)],
+    );
     // 때가 하나뿐이면 다음 일정을 옆 칸에 보여 준다.
     expect(groups(due.sublist(0, 3), 2), [
       ('오늘까지', '이의신청', 0),
@@ -199,6 +207,7 @@ void main() {
       ),
       (event('a', DateTime(2026, 11, 9)), '내일'),
       (event('a', DateTime(2026, 11, 10)), '모레'),
+      (event('a', DateTime(2026, 11, 9), end: DateTime(2026, 11, 30)), '내일부터'),
       (event('a', DateTime(2026, 11, 15)), '7일 뒤'),
       (event('a', before, end: DateTime(2026, 11, 9)), '내일까지'),
       (event('a', before, end: DateTime(2026, 11, 12)), '11월 12일까지'),

@@ -164,6 +164,10 @@ void main() {
     expect(HomeObject.forEvent('등록금 납부'), HomeObject.card);
     expect(HomeObject.forEvent('수강신청'), HomeObject.calendar);
     expect(HomeObject.forEvent('치과'), HomeObject.pin);
+    expect(
+      HomeObject.forEvent('복학 신청', used: {HomeObject.backpack}),
+      HomeObject.calendar,
+    );
     expect(HomeObject.forDish('카레라이스'), HomeObject.curry);
     expect(HomeObject.forDish('짜장면'), HomeObject.noodle);
     expect(HomeObject.forDish('된장찌개'), HomeObject.stew);

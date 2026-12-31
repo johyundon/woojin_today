@@ -148,18 +148,16 @@ List<UpcomingGroup> groupUpcoming(
   final groups = <String, List<UpcomingEvent>>{};
   for (final holiday in [false, true]) {
     for (final e in events) {
-      final group = groups.putIfAbsent(whenLabel(e, now), () => []);
+      final group = groups.putIfAbsent(_whenKey(e, now), () => []);
       if (isHoliday(e.title) == holiday) group.add(e);
     }
   }
-  final shown = [
-    for (final g in groups.entries.take(slots)) (label: g.key, events: g.value),
-  ];
+  final shown = groups.values.take(slots).toList();
   while (shown.isNotEmpty && shown.length < slots) {
     final last = shown.last;
-    if (last.events.length < 2) break;
-    shown.last = (label: last.label, events: [last.events.first]);
-    shown.add((label: last.label, events: last.events.sublist(1)));
+    if (last.length < 2) break;
+    shown.last = [last.first];
+    shown.add(last.sublist(1));
   }
   final hidden = [
     for (final g in groups.values.skip(slots))
@@ -169,15 +167,22 @@ List<UpcomingGroup> groupUpcoming(
   return [
     for (final (i, g) in shown.indexed)
       (
-        label: g.label,
-        title: g.events.first.title,
-        more: g.events.length - 1 + (i == slots - 1 ? hidden : 0),
+        label: whenLabel(g.first, now),
+        title: g.first.title,
+        more: g.length - 1 + (i == slots - 1 ? hidden : 0),
       ),
   ];
 }
 
-/// "내일", "9일 뒤", "오늘 14:00", 이미 시작했으면 "오늘까지"처럼 끝나는 때.
+/// "내일", "9일 뒤", "오늘 14:00". 여러 날 이어지면 "내일부터", 이미 시작했으면
+/// "오늘까지"처럼 끝나는 때.
 String whenLabel(UpcomingEvent e, DateTime now) {
+  final starts = _daysUntil(e.start, now) > 0 && e.end.isAfter(e.start);
+  return '${_whenKey(e, now)}${starts ? '부터' : ''}';
+}
+
+/// 같은 때의 일정끼리 묶는 말. 시작하는 날이 같으면 하루짜리와 긴 일정을 함께 묶는다.
+String _whenKey(UpcomingEvent e, DateTime now) {
   final days = _daysUntil(e.start, now);
   if (days == 0 && e.start == e.end) {
     final t = e.startTime;
