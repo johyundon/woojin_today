@@ -1,5 +1,6 @@
 // 시간표 화면 "강의시간 알림" 토글이 실제로 알림을 예약·취소하는지, 켜짐 상태가
 // 기기에 저장돼 다시 열어도 유지되는지 확인한다.
+import 'package:daejin_app/screens/graduation/graduation_credit_screen.dart';
 import 'package:daejin_app/screens/timetable/models/saved_timetable.dart';
 import 'package:daejin_app/screens/timetable/services/class_reminder_settings.dart';
 import 'package:daejin_app/screens/timetable/services/saved_timetable_storage.dart';
@@ -10,6 +11,7 @@ import 'package:daejin_app/services/my_timetable_service.dart';
 import 'package:daejin_app/services/notification_service.dart';
 import 'package:daejin_app/services/session_cache.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -37,7 +39,7 @@ class _FakeMyTimetable implements MyTimetableServiceBase {
 class _FakeNotifications implements NotificationService {
   _FakeNotifications({this.granted = true});
 
-  final bool granted;
+  bool granted;
   final calls = <String>[];
   final scheduled = <({String title, DateTime firstAt})>[];
 
@@ -46,6 +48,9 @@ class _FakeNotifications implements NotificationService {
     calls.add('permission');
     return granted;
   }
+
+  @override
+  Future<bool> hasPermission() async => granted;
 
   @override
   Future<void> cancelAllClassReminders() async => calls.add('cancelAll');
@@ -165,15 +170,16 @@ void main() {
     expect(await ClassReminderSettings().isEnabled(), isTrue);
   });
 
-  testWidgets('권한을 거부하면 토글은 꺼진 채로 안내만 보여준다', (tester) async {
+  testWidgets('권한을 거부하면 토글은 꺼진 채로 설정을 여는 안내를 보여준다', (tester) async {
     final notifications = _FakeNotifications(granted: false);
     await _pump(tester, notifications);
 
     await tester.tap(find.byType(Switch));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('알림 권한이 꺼져 있어요'), findsOneWidget);
-    await _waitBanner(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('폰에서 알림이 막혔어요'), findsOneWidget);
+    expect(find.text('설정 열기'), findsOneWidget);
+    await tester.tap(find.text('닫기'));
+    await tester.pumpAndSettle();
 
     expect(_switchValue(tester), isFalse);
     expect(notifications.calls, ['permission']);
@@ -220,6 +226,74 @@ void main() {
 }
 
 void _otherSemesterTests() {
+  testWidgets('글자를 눌러도 켜지고, 지금 상태를 글로 적는다', (tester) async {
+    await _pump(tester, _FakeNotifications());
+    expect(find.text('꺼짐'), findsOneWidget);
+    await tester.tap(find.text('수업 10분 전 알림'));
+    await _waitBanner(tester);
+    expect(_switchValue(tester), isTrue);
+    expect(find.text('켜짐'), findsOneWidget);
+  });
+
+  testWidgets('켜 둔 뒤 휴대폰 설정에서 막으면 꺼진 것으로 보이고, 풀면 다시 켜진다', (tester) async {
+    await ClassReminderSettings().setEnabled(true);
+    final notifications = _FakeNotifications(granted: false);
+    await _pump(tester, notifications);
+    expect(_switchValue(tester), isFalse);
+    expect(find.text('폰 설정에서 막혔어요'), findsOneWidget);
+
+    notifications.granted = true;
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(_switchValue(tester), isTrue);
+    expect(find.text('켜짐'), findsOneWidget);
+  });
+
+  testWidgets('설정을 열어 알림을 허용하고 돌아오면 바로 켜진다', (tester) async {
+    const channel = MethodChannel('flutter.baseflow.com/geolocator');
+    final opened = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      opened.add(call.method);
+      return true;
+    });
+    final notifications = _FakeNotifications(granted: false);
+    await _pump(tester, notifications);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('설정 열기'));
+    await tester.pumpAndSettle();
+    expect(opened, ['openAppSettings']);
+
+    notifications.granted = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    await _waitBanner(tester);
+    expect(_switchValue(tester), isTrue);
+    expect(await ClassReminderSettings().isEnabled(), isTrue);
+  });
+
+  testWidgets('학점을 누르면 졸업 학점 화면이 열린다', (tester) async {
+    await _pump(tester, _FakeNotifications());
+    await tester.tap(find.text('이번 학기 3학점'));
+    // 학점 화면은 불러오는 표시가 계속 돌아 끝까지 기다리지 않는다.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(GraduationCreditScreen), findsOneWidget);
+    await tester.pump(const Duration(seconds: 30));
+  });
+
   testWidgets('다른 학기로 바꾸면 알림 스위치가 없고, 이번 학기 알림은 건드리지 않는다', (tester) async {
     final notifications = _FakeNotifications();
     await _pump(tester, notifications);
@@ -233,7 +307,7 @@ void _otherSemesterTests() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Switch), findsNothing);
-    expect(find.text('강의시간 알림'), findsNothing);
+    expect(find.text('수업 10분 전 알림'), findsNothing);
     // 지난 학기를 보는 동안 예약을 지우거나 다시 하지 않았다.
     expect(notifications.calls, before);
   });

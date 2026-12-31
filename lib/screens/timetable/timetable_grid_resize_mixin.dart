@@ -43,6 +43,7 @@ mixin TimetableGridResizeMixin on State<TimetableScreen> {
   double _computedMaxGridViewportHeight({
     required bool filterPanelOpen,
     double extraReserve = 0,
+    double? minHeight,
   }) {
     final minReserve = filterPanelOpen
         ? _minResultsReserveWithFilterOpen
@@ -54,7 +55,10 @@ mixin TimetableGridResizeMixin on State<TimetableScreen> {
         _chromeAboveHeight -
         _chromeBelowHeight -
         _gridChromeHeight;
-    return cap.clamp(_minGridViewportHeight, _maxGridViewportHeight);
+    return cap.clamp(
+      minHeight ?? _minGridViewportHeight,
+      _maxGridViewportHeight,
+    );
   }
 
   void _scheduleChromeMeasurement(double gridViewportHeightThisBuild) {
