@@ -124,9 +124,11 @@ flutter:
   assets:
     - assets/images/
     - assets/images/dishes/
+    - assets/images/scene/
     - assets/campus/
     - assets/icons/
     - assets/fonts/SUIT-LICENSE.txt
+    - assets/fonts/GothicA1-LICENSE.txt
 
   fonts:
     # SUIT 2.0.5(SIL OFL 1.1, assets/fonts/SUIT-LICENSE.txt). 배포된 파일 그대로 쓴다.
@@ -143,6 +145,12 @@ flutter:
           weight: 700
         - asset: assets/fonts/SUIT-ExtraBold.otf
           weight: 800
+    # Gothic A1 Light(SIL OFL 1.1, assets/fonts/GothicA1-LICENSE.txt). 홈의 큰 글에만
+    # 쓴다. 한글·영문·숫자만 남기고 힌팅을 뺀 파일이다.
+    - family: Gothic A1
+      fonts:
+        - asset: assets/fonts/GothicA1-Light.ttf
+          weight: 300
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package

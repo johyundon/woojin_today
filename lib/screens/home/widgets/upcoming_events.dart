@@ -2,14 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../services/academic_schedule_service.dart';
 import '../../../services/service_factory.dart';
-import '../../../theme/ui_colors.dart';
 import '../../../utils/school_break.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../calendar/models/calendar_event.dart';
 import '../../calendar/services/calendar_event_storage.dart';
-import '../../../widgets/pressable.dart';
-import '../../../widgets/word_text.dart';
-import 'today_row.dart';
 
 /// 홈의 "챙길 것"에 보여줄 일정 하나.
 class UpcomingEvent {
@@ -89,10 +85,6 @@ List<UpcomingEvent> pickUpcomingEvents({
   ];
 }
 
-/// 왼쪽에 적는 때: "D-3", "오늘", 이미 시작한 여러 날 일정은 "진행 중".
-String upcomingEventDday(UpcomingEvent e, DateTime now) =>
-    ddayLabel(e.start, e.end, now);
-
 /// [start]부터 [end]까지인 일정의 표시. "D-3", "오늘", 이미 시작했으면 끝나는 날에
 /// 맞춰 "오늘까지", "내일까지", "진행 중".
 String ddayLabel(DateTime start, DateTime end, DateTime now) {
@@ -123,18 +115,6 @@ int _daysUntil(DateTime day, DateTime now) => DateTime.utc(
   day.day,
 ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
 
-/// 제목 아래 날짜 줄: "11월 11일 수요일", 오늘 시각이 있으면 "14:00", 진행 중이면
-/// "11월 12일까지".
-String upcomingEventDate(UpcomingEvent e, DateTime now) {
-  final today = DateTime(now.year, now.month, now.day);
-  final t = e.startTime;
-  if (e.start == today && t != null) {
-    return '${t.hour.toString().padLeft(2, '0')}:'
-        '${t.minute.toString().padLeft(2, '0')}';
-  }
-  return periodText(e.start, e.end, now);
-}
-
 /// 날짜 줄: "11월 11일 수요일", 이미 시작했으면 "11월 12일까지", 여러 날이면
 /// "1월 6일부터 8일까지".
 String periodText(DateTime start, DateTime end, DateTime now) {
@@ -149,22 +129,54 @@ String periodText(DateTime start, DateTime end, DateTime now) {
   return '${start.month}월 ${start.day}일 $weekday요일';
 }
 
-/// 홈의 "챙길 것". 내 일정과 학사일정을 급한 순서로 보여 준다. 다 불러왔는데 없으면
-/// 일정을 추가해 보라고 안내하고, 불러오는 중에는 그리지 않는다.
+/// 가장 급한 일정을 한 줄로: "성적 이의신청 외 2개, 오늘까지예요". 같은 날 챙길
+/// 일정이 더 있으면 몇 개인지 붙인다. 없으면 null.
+String? upcomingSummary(List<UpcomingEvent> events, DateTime now) {
+  if (events.isEmpty) return null;
+  final first = events.first;
+  final when = _whenText(first, now);
+  final more = events.where((e) => _whenText(e, now) == when).length - 1;
+  return '${first.title}${more > 0 ? ' 외 $more개' : ''}, $when';
+}
+
+String _whenText(UpcomingEvent e, DateTime now) {
+  final days = _daysUntil(e.start, now);
+  if (days == 0 && e.start == e.end) {
+    final t = e.startTime;
+    return t == null
+        ? '오늘이에요'
+        : '오늘 ${t.hour}:${t.minute.toString().padLeft(2, '0')}이에요';
+  }
+  if (days > 0) {
+    return switch (days) {
+      1 => '내일이에요',
+      2 => '모레예요',
+      _ => '$days일 뒤예요',
+    };
+  }
+  return switch (_daysUntil(e.end, now)) {
+    0 => '오늘까지예요',
+    1 => '내일까지예요',
+    _ => '${e.end.month}월 ${e.end.day}일까지예요',
+  };
+}
+
+/// 내 일정과 학사일정을 읽어 급한 순서로 [builder]에 넘긴다.
 ///
 /// 학사일정은 이번 달·다음 달을 읽는다. 학사일정 서비스가 받은 목록을 하루 동안
 /// 기기에 저장하므로 보통 학교에 다시 묻지 않는다.
-class UpcomingEventList extends StatefulWidget {
-  const UpcomingEventList({
+class UpcomingEvents extends StatefulWidget {
+  const UpcomingEvents({
     super.key,
     required this.now,
-    required this.onTap,
+    required this.builder,
     this.storage,
     this.schedule,
   });
 
   final DateTime now;
-  final VoidCallback onTap;
+  final Widget Function(BuildContext context, List<UpcomingEvent> events)
+  builder;
 
   /// 테스트에서 바꿔 끼우려고 주입할 수 있다.
   final CalendarEventStorage? storage;
@@ -174,18 +186,16 @@ class UpcomingEventList extends StatefulWidget {
   static const retryAfter = Duration(minutes: 10);
 
   @override
-  State<UpcomingEventList> createState() => _UpcomingEventListState();
+  State<UpcomingEvents> createState() => _UpcomingEventsState();
 }
 
-class _UpcomingEventListState extends State<UpcomingEventList> {
-  bool _loaded = false;
-
+class _UpcomingEventsState extends State<UpcomingEvents> {
   /// 처음 불러온 내 일정·학사일정. 시각이 바뀔 때마다 이 안에서 다시 고른다
   /// (서버에 다시 요청하지 않는다).
   List<CalendarEvent> _mine = const [];
   List<AcademicScheduleItem> _academic = const [];
 
-  /// 학사일정을 못 받은 시각. [UpcomingEventList.retryAfter]가 지나면 다시 받는다.
+  /// 학사일정을 못 받은 시각. [UpcomingEvents.retryAfter]가 지나면 다시 받는다.
   DateTime? _failedAt;
 
   @override
@@ -196,7 +206,7 @@ class _UpcomingEventListState extends State<UpcomingEventList> {
 
   /// 홈은 매 분 새 시각을 넘겨준다. 달이 바뀌었거나 지난번에 못 받았으면 다시 불러온다.
   @override
-  void didUpdateWidget(UpcomingEventList oldWidget) {
+  void didUpdateWidget(UpcomingEvents oldWidget) {
     super.didUpdateWidget(oldWidget);
     final before = oldWidget.now;
     final now = widget.now;
@@ -204,7 +214,7 @@ class _UpcomingEventListState extends State<UpcomingEventList> {
     if (before.year != now.year ||
         before.month != now.month ||
         (failedAt != null &&
-            now.difference(failedAt) >= UpcomingEventList.retryAfter)) {
+            now.difference(failedAt) >= UpcomingEvents.retryAfter)) {
       _load();
     }
   }
@@ -234,58 +244,12 @@ class _UpcomingEventListState extends State<UpcomingEventList> {
     }
 
     if (!mounted) return;
-    setState(() {
-      _academic = academic;
-      _loaded = true;
-    });
+    setState(() => _academic = academic);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final now = widget.now;
-    final events = pickUpcomingEvents(
-      mine: _mine,
-      academic: _academic,
-      now: now,
-    );
-    if (events.isEmpty && !_loaded) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const TodayHeading('챙길 것'),
-        if (events.isEmpty)
-          Pressable(
-            onTap: widget.onTap,
-            pressedScale: 0.98,
-            child: Container(
-              color: Colors.transparent,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 9),
-              child: WordText(
-                _failedAt == null ? '예정된 일정이 없어요' : '학사일정을 불러오지 못했어요',
-                style: todayTitleStyle,
-              ),
-            ),
-          ),
-        for (final event in events) _row(event, now),
-      ],
-    );
-  }
-
-  Widget _row(UpcomingEvent event, DateTime now) {
-    final due = isDueSoon(event.start, event.end, now);
-    final when = upcomingEventDday(event, now);
-    return TodayRow(
-      when: when,
-      whenColor: due ? UiColors.dueSoft : UiColors.ink,
-      color: due ? UiColors.dueSoft : UiColors.ink,
-      title: event.title,
-      // 이틀 안이면 왼쪽만 봐도 알 수 있어, 시각이나 기간이 있을 때만 더 적는다.
-      detail:
-          when == '오늘까지' ||
-              due && event.start == event.end && event.startTime == null
-          ? null
-          : upcomingEventDate(event, now),
-      onTap: widget.onTap,
-    );
-  }
+  Widget build(BuildContext context) => widget.builder(
+    context,
+    pickUpcomingEvents(mine: _mine, academic: _academic, now: widget.now),
+  );
 }

@@ -1,5 +1,5 @@
-// 홈의 "챙길 것": 내 일정과 학사일정을 급한 순서로 모으고, 이틀 안에 챙길 일정은
-// 모두 보여 준다.
+// 홈에 알릴 일정: 내 일정과 학사일정을 급한 순서로 모으고, 가장 급한 것을 한 줄로
+// 적는다.
 
 import 'package:daejin_app/screens/calendar/models/calendar_event.dart';
 import 'package:daejin_app/screens/calendar/services/calendar_event_storage.dart';
@@ -30,6 +30,9 @@ CalendarEvent _mine(
 
 AcademicScheduleItem _academic(String title, DateTime start, [DateTime? end]) =>
     AcademicScheduleItem(start: start, end: end ?? start, title: title);
+
+Widget _titles(BuildContext context, List<UpcomingEvent> events) =>
+    Column(children: [for (final e in events) Text(e.title)]);
 
 void main() {
   group('pickUpcomingEvents', () {
@@ -153,35 +156,43 @@ void main() {
     expect(at(19, 0), isNull);
   });
 
-  group('D-day와 날짜 줄', () {
-    UpcomingEvent event(DateTime start, {DateTime? end, TimeOfDay? time}) =>
-        UpcomingEvent(
-          title: 'x',
-          start: start,
-          end: end ?? start,
-          startTime: time,
-        );
-
-    test('앞으로의 일정은 남은 날과 날짜·요일', () {
-      final e = event(DateTime(2026, 11, 11));
-      expect(upcomingEventDday(e, _now), 'D-3');
-      expect(upcomingEventDate(e, _now), '11월 11일 수요일');
-    });
-
-    test('오늘 일정은 시각을 함께', () {
-      final e = event(
-        DateTime(2026, 11, 8),
-        time: const TimeOfDay(hour: 14, minute: 0),
-      );
-      expect(upcomingEventDday(e, _now), '오늘');
-      expect(upcomingEventDate(e, _now), '14:00');
-    });
-
-    test('이미 시작한 여러 날 일정은 끝나는 날', () {
-      final e = event(DateTime(2026, 11, 5), end: DateTime(2026, 11, 12));
-      expect(upcomingEventDday(e, _now), '진행 중');
-      expect(upcomingEventDate(e, _now), '11월 12일까지');
-    });
+  test('가장 급한 일정을 한 줄로 적고, 같은 날 챙길 것이 더 있으면 센다', () {
+    UpcomingEvent event(
+      String title,
+      DateTime start, {
+      DateTime? end,
+      TimeOfDay? time,
+    }) => UpcomingEvent(
+      title: title,
+      start: start,
+      end: end ?? start,
+      startTime: time,
+    );
+    final today = DateTime(2026, 11, 8);
+    final before = DateTime(2026, 11, 1);
+    expect(upcomingSummary(const [], _now), isNull);
+    expect(
+      upcomingSummary([
+        event('이의신청', before, end: today),
+        event('졸업 신청', DateTime(2026, 11, 2), end: today),
+        event('수업평가', before, end: DateTime(2026, 11, 20)),
+      ], _now),
+      '이의신청 외 1개, 오늘까지예요',
+    );
+    for (final (e, text) in [
+      (event('a', today), 'a, 오늘이에요'),
+      (
+        event('a', today, time: const TimeOfDay(hour: 14, minute: 0)),
+        'a, 오늘 14:00이에요',
+      ),
+      (event('a', DateTime(2026, 11, 9)), 'a, 내일이에요'),
+      (event('a', DateTime(2026, 11, 10)), 'a, 모레예요'),
+      (event('a', DateTime(2026, 11, 15)), 'a, 7일 뒤예요'),
+      (event('a', before, end: DateTime(2026, 11, 9)), 'a, 내일까지예요'),
+      (event('a', before, end: DateTime(2026, 11, 12)), 'a, 11월 12일까지예요'),
+    ]) {
+      expect(upcomingSummary([e], _now), text);
+    }
   });
 
   test('진행 중인 일정은 끝나는 날에 맞춰 알리고, 이틀 안이면 급하다고 본다', () {
@@ -201,51 +212,6 @@ void main() {
     );
   });
 
-  for (final scale in [1.0, 1.3]) {
-    testWidgets('일정이 겹쳐도 모두 보여 주고, 이름이 길어도 넘치지 않는다(글자 $scale배)', (
-      tester,
-    ) async {
-      tester.platformDispatcher.textScaleFactorTestValue = scale;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      SharedPreferencesAsyncPlatform.instance =
-          InMemorySharedPreferencesAsync.empty();
-      final storage = CalendarEventStorage(userId: 'card-more');
-      const long = '이름이 아주 길어서 여러 줄로 접히는 오늘 하는 팀 프로젝트 발표 준비 모임';
-      await storage.saveAll([
-        _mine(long, DateTime(2026, 11, 8)),
-        _mine(
-          '긴 일정',
-          DateTime(2026, 11, 1),
-          end: DateTime(2026, 11, 30),
-          id: 'local-2',
-        ),
-      ]);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 330,
-                child: UpcomingEventList(
-                  now: _now,
-                  onTap: () {},
-                  storage: storage,
-                  schedule: _EmptySchedule(),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(long), findsOneWidget);
-      expect(find.text('오늘'), findsOneWidget);
-      expect(find.text('긴 일정'), findsOneWidget);
-      expect(find.text('11월 30일까지'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-  }
-
   testWidgets('홈이 넘겨주는 날짜가 바뀌면 받아 둔 일정 중에서 다시 고른다', (tester) async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
@@ -258,9 +224,9 @@ void main() {
 
     Widget card(DateTime now) => MaterialApp(
       home: Scaffold(
-        body: UpcomingEventList(
+        body: UpcomingEvents(
           now: now,
-          onTap: () {},
+          builder: _titles,
           storage: storage,
           schedule: schedule,
         ),
@@ -292,9 +258,9 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: UpcomingEventList(
+              body: UpcomingEvents(
                 now: now,
-                onTap: () {},
+                builder: _titles,
                 storage: storage,
                 schedule: schedule,
               ),
@@ -330,7 +296,7 @@ void main() {
       final schedule = _FlakySchedule(failing: true);
       final show = await open(tester, const [], schedule);
       await show(DateTime(2026, 11, 8, 9));
-      expect(find.text('학사일정을 불러오지 못했어요'), findsOneWidget);
+      expect(find.text('수강정정'), findsNothing);
       schedule.failing = false;
       await show(DateTime(2026, 11, 8, 9, 9));
       expect(schedule.calls, 2);

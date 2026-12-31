@@ -15,7 +15,6 @@ import 'package:http/testing.dart';
 import 'package:daejin_app/screens/home/widgets/home_top_icon_button.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/notice/models/notice_item.dart';
-import 'package:daejin_app/services/academic_schedule_service.dart';
 import 'package:daejin_app/services/notice_service.dart';
 import 'package:daejin_app/services/notice_watcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,8 +91,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('지금 수업 중'), findsOneWidget);
-      expect(find.text('공학관201호, 50분 뒤에 끝나요'), findsOneWidget);
-      expect(find.text('시간표를 불러오지 못했어요'), findsNothing);
+      expect(find.text('50분 뒤에 끝나요'), findsOneWidget);
+      expect(find.text('못 불러왔어요'), findsNothing);
     });
 
     testWidgets('다음 수업 강의실 건물을 못 찾으면 걷는 시간을 보여주지 않는다', (tester) async {
@@ -125,7 +124,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('10:00, 공학관201호'), findsOneWidget);
+      expect(find.text('공학관201호'), findsOneWidget);
       expect(find.text('길찾기'), findsOneWidget);
       expect(find.textContaining('걸어서'), findsNothing);
     });
@@ -163,11 +162,11 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      expect(find.text('12:00, 사회과학관202호'), findsOneWidget);
+      expect(find.text('사회과학관202호'), findsOneWidget);
       expect(find.textContaining(RegExp(r'걸어서 \d+분, ')), findsOneWidget);
     });
 
-    testWidgets('남은 수업을 차례대로 놓고, 누르면 쉬운 설명이 뜬다', (tester) async {
+    testWidgets('지금 수업 하나만 보여 주고, 누르면 쉬운 설명이 뜬다', (tester) async {
       const rows =
           '<tr><td>SOC201</td><td>사회학개론</td><td>01</td><td>전선</td>'
           '<td>3</td><td>이교수</td><td>화13:00-14:15</td><td>사회과학관202</td>'
@@ -195,47 +194,22 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        tester.getCenter(find.text('자료구조')).dy,
-        lessThan(tester.getCenter(find.text('사회학개론')).dy),
-      );
+      expect(find.text('자료구조'), findsOneWidget);
+      expect(find.text('사회학개론'), findsNothing);
       expect(find.text('지금 수업 중'), findsOneWidget);
 
-      await tester.tap(find.text('사회학개론'));
-      await tester.pumpAndSettle();
-      expect(find.text('3시간 뒤 시작'), findsOneWidget);
-      expect(find.text('2층에 있어요'), findsOneWidget);
-      expect(find.text('전선 과목이에요'), findsOneWidget);
-      expect(find.text('이교수 교수님'), findsOneWidget);
-      await tester.tapAt(const Offset(10, 10));
-      await tester.pumpAndSettle();
-
-      // 첫 수업이 끝나면 그 수업은 빠지고 다음 수업이 맨 앞에 온다.
+      // 첫 수업이 끝나면 다음 수업으로 바뀐다.
       now = DateTime(2026, 10, 6, 10, 55);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      expect(find.text('지금 수업 중'), findsNothing);
       expect(find.text('자료구조'), findsNothing);
       expect(find.text('2시간 5분 뒤 시작'), findsOneWidget);
-    });
 
-    testWidgets('일정이 없으면 없다고, 학사일정을 못 받았으면 못 받았다고 알려 준다', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(home: HomeScreen(scheduleService: _NoSchedule())),
-      );
+      await tester.tap(find.text('사회학개론'));
       await tester.pumpAndSettle();
-      expect(find.text('예정된 일정이 없어요'), findsOneWidget);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: HomeScreen(
-            key: const ValueKey('failing'),
-            scheduleService: _NoSchedule(failing: true),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('학사일정을 불러오지 못했어요'), findsOneWidget);
+      expect(find.text('2층에 있어요'), findsOneWidget);
+      expect(find.text('전선 과목이에요'), findsOneWidget);
+      expect(find.text('이교수 교수님'), findsOneWidget);
     });
 
     testWidgets(
@@ -244,7 +218,7 @@ void main() {
         await tester.pumpWidget(MaterialApp(home: HomeScreen()));
         await tester.pumpAndSettle();
 
-        expect(find.text('시간표를 불러오지 못했어요'), findsOneWidget);
+        expect(find.text('못 불러왔어요'), findsOneWidget);
       },
     );
 
@@ -267,7 +241,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘 수업 다 끝났어요!'), findsOneWidget);
+      expect(find.text('다 끝났어요'), findsOneWidget);
     });
 
     testWidgets('시간표를 받았는데 오늘 수업이 없으면 수업이 없다고 알려 준다', (tester) async {
@@ -291,8 +265,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘은 수업이 없어요'), findsOneWidget);
-      expect(find.text('화요일 10:00에\n자료구조 수업이 있어요'), findsOneWidget);
+      expect(find.text('수업이 없어요'), findsOneWidget);
+      expect(find.text('화요일 10:00, 자료구조'), findsOneWidget);
     });
 
     testWidgets('서비스 호출 중 예외가 발생해도 앱이 죽지 않고 못 받았다고 알려 준다', (tester) async {
@@ -314,7 +288,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('시간표를 불러오지 못했어요'), findsOneWidget);
+      expect(find.text('못 불러왔어요'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -562,18 +536,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(bellDot(), isTrue, reason: '아직 그 글을 열어 보지 않았다');
   });
-}
-
-class _NoSchedule implements AcademicScheduleServiceBase {
-  _NoSchedule({this.failing = false});
-  final bool failing;
-
-  @override
-  Future<List<AcademicScheduleItem>> fetchMonth(
-    int year,
-    int month, {
-    bool forceRefresh = false,
-  }) async => failing ? throw const AcademicScheduleException('실패') : const [];
 }
 
 NoticeItem _notice(String title) => NoticeItem(

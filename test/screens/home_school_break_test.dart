@@ -2,7 +2,6 @@
 // 방학에 쉬고 개강하면 다시 예약되는지 확인한다. 기간은 학교 학사일정의
 // "겨울방학"(2026.12.21~2027.02.28)·"겨울 계절학기"(2026.12.21~2027.01.12)를 쓴다.
 
-import 'package:daejin_app/screens/home/widgets/now_panel.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/timetable/services/class_reminder_settings.dart';
 import 'package:daejin_app/services/academic_schedule_service.dart';
@@ -155,8 +154,7 @@ void main() {
 
     expect(find.textContaining('겨울방학이'), findsWidgets);
     expect(find.textContaining('일 남았어요'), findsOneWidget);
-    expect(find.text('2월 28일까지예요'), findsOneWidget);
-    expect(find.byType(NextClassPanel), findsNothing);
+    expect(find.text('겨울 계절학기 성적 입력, 20일 뒤예요'), findsOneWidget);
     expect(find.textContaining('정규과목'), findsNothing);
     expect(SessionCache.breakCourses, isEmpty);
   });
@@ -165,7 +163,7 @@ void main() {
     final timetable = _Timetable(seasonal: [_course('계절과목', '수10:00-12:00')]);
     await _pump(tester, wed, timetable: timetable);
 
-    expect(find.text('계절학기, 1시간 뒤 시작'), findsOneWidget);
+    expect(find.textContaining('계절학기, 10시에'), findsOneWidget);
     expect(find.text('계절과목'), findsOneWidget);
     expect(find.textContaining('정규과목'), findsNothing);
     expect(timetable.requested, ['202622']);
@@ -214,7 +212,7 @@ void main() {
   testWidgets('종강 직전에는 방학에 있는 다음 수업을 알려 주지 않는다', (tester) async {
     await _pump(tester, DateTime(2026, 12, 18, 9)); // 금요일, 다음 수업은 월요일
 
-    expect(find.text('오늘은 수업이 없어요'), findsOneWidget);
+    expect(find.text('수업이 없어요'), findsOneWidget);
     expect(find.textContaining('정규과목'), findsNothing);
   });
 
@@ -227,7 +225,7 @@ void main() {
   testWidgets('계절학기 시간표를 못 받으면 방학이라고도 2학기 수업이라고도 하지 않는다', (tester) async {
     await _pump(tester, wed, timetable: _Timetable(failSeasonal: true));
 
-    expect(find.text('시간표를 불러오지 못했어요'), findsOneWidget);
+    expect(find.text('못 불러왔어요'), findsOneWidget);
     expect(find.textContaining('방학이 '), findsNothing);
     expect(find.textContaining('정규과목'), findsNothing);
   });

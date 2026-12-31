@@ -49,7 +49,7 @@ void main() {
   ]) {
     testWidgets('${path.join(' → ')} 뒤 홈으로 오면 새로 넣은 일정이 보인다', (tester) async {
       await _openHome(tester);
-      expect(find.text('새 약속'), findsNothing);
+      expect(find.textContaining('새 약속'), findsNothing);
       for (final tab in path) {
         await _tapTab(tester, tab);
         if (tab != '일정') continue;
@@ -69,7 +69,7 @@ void main() {
       }
       await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
       await tester.pumpAndSettle();
-      expect(find.text('새 약속'), findsOneWidget);
+      expect(find.textContaining('새 약속'), findsOneWidget);
     });
   }
 

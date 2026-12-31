@@ -54,4 +54,18 @@ void main() {
     }
     expect(tapped, [2, 0, 4, 3, 1]);
   });
+
+  testWidgets('짙은 그림 아래에서는 고른 탭이 하얗다', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          bottomNavigationBar: HomeBottomNav(
+            selectedIndex: HomeTab.today,
+            background: Color(0xFF0A1450),
+          ),
+        ),
+      ),
+    );
+    expect(tester.widget<Text>(find.text('홈')).style?.color, Colors.white);
+  });
 }
