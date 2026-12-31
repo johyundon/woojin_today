@@ -212,6 +212,7 @@ void main() {
     await _pump(tester, notifications);
 
     await _openSheet(tester);
+    expect(find.text('지금은 방학이라, 켜 두면 개강한 뒤부터 울려요.'), findsOneWidget);
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(find.text('지금은 방학이라 쉬고, 개강하면 다시 울려요.'), findsOneWidget);
