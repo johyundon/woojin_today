@@ -306,10 +306,8 @@ class _Hero extends StatelessWidget {
       min(min(min(204.0, width * 0.55), minHeight * 0.62) / scale, beside),
     );
     final period = hero.period;
-    // 막대가 있으면 그림을 그 위에 세운다.
-    final floor = period == null
-        ? null
-        : _periodHeight(context) + 20 - object * 0.05;
+    // 막대가 있으면 그림이 막대를 가리지 않게 그 위에 세운다.
+    final floor = period == null ? null : _periodHeight(context) + 20;
     return Semantics(
       button: true,
       child: Pressable(
@@ -766,7 +764,7 @@ HomeHero _inClassHero({
       start: '${clockLabel(slot.startMinutes)} 시작',
       end: '${clockLabel(slot.endMinutes)} 끝',
     ),
-    object: HomeObject.books,
+    object: HomeObject.laptop,
     onTap: onTap,
   );
 }

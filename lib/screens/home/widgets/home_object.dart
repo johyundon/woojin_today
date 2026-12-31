@@ -13,6 +13,7 @@ enum HomeObject {
   backpack,
   coffee,
   couch,
+  laptop,
   calendar,
   pencil,
   mic,
