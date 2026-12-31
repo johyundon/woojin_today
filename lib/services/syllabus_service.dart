@@ -154,8 +154,8 @@ class SyllabusService implements SyllabusServiceBase {
   static const _listPrefsPrefix = 'syllabus_list_';
 
   /// 상세를 읽는 방법이 바뀌면 뒤 번호를 올린다. 예전 방법으로 읽어 기기에 저장한
-  /// 결과를 다시 쓰지 않기 위해서다(2: 표를 한 건씩 묶어 읽음).
-  static const _detailPrefsPrefix = 'syllabus_detail2_';
+  /// 결과를 다시 쓰지 않기 위해서다(3: 표를 한 건씩 묶어 읽음).
+  static const _detailPrefsPrefix = 'syllabus_detail3_';
 
   static const _base = 'https://dreams2.daejin.ac.kr/sugang/center/';
   static const _userAgent = kMobileUserAgent;
@@ -915,7 +915,8 @@ class SyllabusService implements SyllabusServiceBase {
       final ratio = _oneLine(cells[1].text);
       if (!ratio.contains('%')) continue;
       result.add((
-        name: _oneLine(cells[0].text),
+        // 전공역량 이름 끝에 학교가 붙여 둔 %는 뺀다("웹개발%").
+        name: _oneLine(cells[0].text).replaceFirst(RegExp(r'\s*%$'), ''),
         ratio: ratio,
         goal: _oneLine(_blockText(cells[2])),
       ));
