@@ -45,11 +45,12 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
   /// 알림 창에 적는 설명: 막혔으면 이유를, 켜졌으면 다음에 언제 울리는지.
   String get _reminderDetail {
     if (_reminderBlocked) return '폰 설정에서 이 앱의 알림이 막혀 있어요.';
-    if (!_notificationsEnabled) return '지금은 꺼져 있어요.';
     final breakCourses = SessionCache.breakCourses;
-    if (breakCourses != null && breakCourses.isEmpty) {
-      return '지금은 방학이라 쉬고, 개강하면 다시 울려요.';
+    final resting = breakCourses != null && breakCourses.isEmpty;
+    if (!_notificationsEnabled) {
+      return resting ? '지금은 방학이라, 켜 두면 개강한 뒤부터 울려요.' : '지금은 꺼져 있어요.';
     }
+    if (resting) return '지금은 방학이라 쉬고, 개강하면 다시 울려요.';
     final reminders = buildClassReminders(
       breakCourses?.map(PlannedCourse.fromCatalogItem).toList() ??
           _confirmedCourses,
