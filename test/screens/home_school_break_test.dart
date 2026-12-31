@@ -152,8 +152,8 @@ void main() {
   testWidgets('계절학기를 안 들으면 방학 문구를 보여 주고 2학기 수업은 안 보인다', (tester) async {
     await _pump(tester, wed);
 
-    expect(find.text('겨울방학'), findsOneWidget);
-    expect(find.textContaining('일 남았어요'), findsOneWidget);
+    expect(find.text('겨울방학 남은 날'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('일 남았어요')), findsOneWidget);
     expect(find.text('겨울 계절학기 성적 입력'), findsOneWidget);
     expect(find.text('20일 뒤부터'), findsOneWidget);
     expect(find.text('오늘 점심'), findsNothing);
@@ -175,7 +175,7 @@ void main() {
     final timetable = _Timetable(seasonal: [_course('계절과목', '수10:00-12:00')]);
     await _pump(tester, DateTime(2027, 1, 13, 9), timetable: timetable);
 
-    expect(find.textContaining('일 남았어요'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('일 남았어요')), findsOneWidget);
     expect(timetable.requested, isEmpty);
   });
 
@@ -191,14 +191,14 @@ void main() {
     await _pump(tester, DateTime(2026, 7, 1, 9), timetable: timetable);
 
     expect(timetable.requested, ['202611']);
-    expect(find.text('여름방학'), findsOneWidget);
-    expect(find.textContaining('일 남았어요'), findsOneWidget);
+    expect(find.text('여름방학 남은 날'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('일 남았어요')), findsOneWidget);
   });
 
   testWidgets('2월에는 다음 학기 시간표가 있어도 방학이다', (tester) async {
     await _pump(tester, DateTime(2027, 2, 3, 9));
 
-    expect(find.textContaining('일 남았어요'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('일 남았어요')), findsOneWidget);
     expect(find.textContaining('정규과목'), findsNothing);
   });
 
@@ -228,7 +228,7 @@ void main() {
     await _pump(tester, wed, timetable: _Timetable(failSeasonal: true));
 
     expect(find.text('시간표를 못 불러왔어요'), findsOneWidget);
-    expect(find.text('겨울방학'), findsNothing);
+    expect(find.text('겨울방학 남은 날'), findsNothing);
     expect(find.textContaining('정규과목'), findsNothing);
   });
 

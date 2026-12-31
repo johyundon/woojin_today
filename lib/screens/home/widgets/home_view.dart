@@ -23,6 +23,8 @@ class HomeHero {
     this.detail,
     this.action,
     this.onAction,
+    this.days,
+    this.period,
   });
 
   /// 제목 위의 작은 글("20분 뒤 시작").
@@ -35,7 +37,16 @@ class HomeHero {
   /// 왼쪽 아래 버튼. 없으면 버튼을 그리지 않는다.
   final String? action;
   final VoidCallback? onAction;
+
+  /// 있으면 [title] 대신 숫자를 아주 크게 적는다("59일"). [title]은 읽어 주는 말.
+  final int? days;
+
+  /// 있으면 아래에 얼마나 지났는지 막대로 그린다.
+  final HeroPeriod? period;
 }
+
+/// 큰 칸 아래 막대의 지나온 비율(0~1)과 양 끝 날짜.
+typedef HeroPeriod = ({double passed, String start, String end});
 
 /// 홈 아래쪽의 작은 칸(학식, 챙길 일정).
 class HomeTile {
@@ -282,6 +293,11 @@ class _Hero extends StatelessWidget {
     final object =
         min(min(204.0, width * 0.55), minHeight * 0.62) /
         max(1, MediaQuery.textScalerOf(context).scale(10) / 10);
+    final period = hero.period;
+    // 막대가 있으면 그림을 그 위에 세운다.
+    final floor = period == null
+        ? null
+        : _periodHeight(context) + 20 - object * 0.05;
     return Semantics(
       button: true,
       child: Pressable(
@@ -299,13 +315,18 @@ class _Hero extends StatelessWidget {
             children: [
               Positioned(
                 right: hero.object == HomeObject.school ? 6 : 12,
-                bottom: hero.object == HomeObject.school ? -3 : 6,
+                bottom: floor ?? (hero.object == HomeObject.school ? -3 : 6),
                 child: HomeObjectImage(hero.object, size: object),
               ),
               ConstrainedBox(
                 constraints: BoxConstraints(minHeight: minHeight),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 20, 20),
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    24,
+                    period == null ? 20 : 24,
+                    20,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -316,16 +337,19 @@ class _Hero extends StatelessWidget {
                         children: [
                           if (hero.label case final label?)
                             WordText(label, style: _heroLabel),
-                          const SizedBox(height: 2),
-                          WordText(
-                            hero.title,
-                            style: long
-                                ? _heroTitle.copyWith(
-                                    fontSize: 26,
-                                    letterSpacing: -1,
-                                  )
-                                : _heroTitle,
-                          ),
+                          SizedBox(height: hero.days == null ? 2 : 12),
+                          if (hero.days case final days?)
+                            _Days(days, label: hero.title)
+                          else
+                            WordText(
+                              hero.title,
+                              style: long
+                                  ? _heroTitle.copyWith(
+                                      fontSize: 26,
+                                      letterSpacing: -1,
+                                    )
+                                  : _heroTitle,
+                            ),
                           if (hero.detail case final detail?) ...[
                             const SizedBox(height: 4),
                             WordText(detail, style: _heroDetail),
@@ -333,7 +357,12 @@ class _Hero extends StatelessWidget {
                         ],
                       ),
                       // 버튼이 없으면 글이 그림에 닿지 않게 자리만 비운다.
-                      SizedBox(height: hero.action == null ? object * 0.8 : 20),
+                      SizedBox(
+                        height: hero.action != null || hero.days != null
+                            ? 20
+                            : object * 0.8,
+                      ),
+                      if (period != null) _Period(period),
                       if (hero.action case final action?)
                         _HeroButton(action, onTap: hero.onAction ?? hero.onTap),
                     ],
@@ -347,6 +376,86 @@ class _Hero extends StatelessWidget {
     );
   }
 }
+
+/// "59일"처럼 남은 날을 아주 크게 적은 숫자. [label]은 화면 읽기용 문장.
+class _Days extends StatelessWidget {
+  const _Days(this.days, {required this.label});
+
+  final int days;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: 1.1,
+    child: Text.rich(
+      TextSpan(
+        text: '$days',
+        children: const [
+          TextSpan(
+            text: '일',
+            style: TextStyle(fontSize: 33, letterSpacing: -1),
+          ),
+        ],
+      ),
+      semanticsLabel: label,
+      softWrap: false,
+      style: const TextStyle(
+        color: homeInk,
+        fontSize: 92,
+        height: 1,
+        letterSpacing: -5,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+}
+
+/// 큰 칸 아래의 기간 막대와 양 끝 날짜.
+class _Period extends StatelessWidget {
+  const _Period(this.period);
+
+  final HeroPeriod period;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Container(
+        height: _barHeight,
+        alignment: Alignment.centerLeft,
+        decoration: BoxDecoration(
+          color: const Color(0x2617150C),
+          borderRadius: BorderRadius.circular(_barHeight / 2),
+        ),
+        child: FractionallySizedBox(
+          widthFactor: period.passed.clamp(0.04, 1),
+          child: Container(
+            decoration: BoxDecoration(
+              color: homeInk,
+              borderRadius: BorderRadius.circular(_barHeight / 2),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: _barGap),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(period.start, style: _periodText),
+          Text(period.end, style: _periodText),
+        ],
+      ),
+    ],
+  );
+}
+
+const double _barHeight = 10;
+const double _barGap = 8;
+
+double _periodHeight(BuildContext context) =>
+    _barHeight +
+    _barGap +
+    MediaQuery.textScalerOf(context).scale(_periodText.fontSize!) *
+        _periodText.height!;
 
 class _HeroButton extends StatelessWidget {
   const _HeroButton(this.text, {required this.onTap});
@@ -415,7 +524,11 @@ class _Tile extends StatelessWidget {
     final room = tile.more > 0
         ? width - 36 - MediaQuery.textScalerOf(context).scale(48)
         : width * 0.74;
-    final object = min(long ? 88.0 : 128.0, room);
+    // 9자가 넘으면 두 줄이 될 수 있어 그림을 줄여 글과 겹치지 않게 한다.
+    final object = min(
+      long ? 88.0 : (tile.title.length > 9 ? 96.0 : 128.0),
+      room,
+    );
     final title = WordText(
       tile.title,
       style: _tileTitle.copyWith(color: ink, fontSize: long ? 17 : null),
@@ -600,6 +713,13 @@ const TextStyle _heroDetail = TextStyle(
   height: 1.35,
   letterSpacing: -0.33,
   fontWeight: FontWeight.w500,
+);
+const TextStyle _periodText = TextStyle(
+  color: Color(0xFF5E4A00),
+  fontSize: 14,
+  height: 1.3,
+  letterSpacing: -0.28,
+  fontWeight: FontWeight.w600,
 );
 const TextStyle _tileLabel = TextStyle(
   fontSize: 14.5,

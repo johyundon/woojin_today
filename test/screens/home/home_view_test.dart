@@ -124,6 +124,33 @@ void main() {
     });
   }
 
+  testWidgets('방학 칸은 남은 날을 크게, 지난 만큼을 막대로 보여 준다', (tester) async {
+    await _pump(
+      tester,
+      HomeHero(
+        label: '겨울방학 남은 날',
+        title: '35일 남았어요',
+        days: 35,
+        period: (passed: 0.5, start: '12월 21일', end: '2월 28일'),
+        object: HomeObject.snowman,
+        onTap: () {},
+      ),
+    );
+    expect(find.text('35일', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('35일 남았어요')), findsOneWidget);
+    expect(find.text('12월 21일'), findsOneWidget);
+    final bar = find.byType(FractionallySizedBox);
+    expect(tester.widget<FractionallySizedBox>(bar).widthFactor, 0.5);
+    // 눈사람은 막대에 가리지 않고 그 위에 선다.
+    final picture = tester.getRect(
+      find.byWidgetPredicate(
+        (w) => w is HomeObjectImage && w.object == HomeObject.snowman,
+      ),
+    );
+    expect(picture.top, lessThan(tester.getRect(bar).top - 100));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('큰 칸, 길찾기, 작은 칸을 누르면 각각 알맞은 곳으로 간다', (tester) async {
     final taps = <String>[];
     await _pump(
@@ -164,7 +191,7 @@ void main() {
     expect(HomeObject.forEvent('수강신청'), HomeObject.calendar);
     expect(HomeObject.forEvent('치과'), HomeObject.pin);
     expect(
-      HomeObject.forEvent('복학 신청', used: {HomeObject.backpack}),
+      HomeObject.forEvent('1학기 개강', used: {HomeObject.backpack}),
       HomeObject.calendar,
     );
     expect(HomeObject.forDish('카레라이스'), HomeObject.curry);

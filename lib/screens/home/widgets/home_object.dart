@@ -44,7 +44,10 @@ enum HomeObject {
   folder,
   trophy,
   coin,
-  idCard;
+  idCard,
+  snowman,
+  beach,
+  house;
 
   /// 일정 제목에 어울리는 그림. 이미 화면에 있는 그림([used])이면 다른 것으로 바꾼다.
   factory HomeObject.forEvent(String title, {Set<HomeObject> used = const {}}) {
@@ -67,9 +70,9 @@ enum HomeObject {
     if (has('시험|고사|퀴즈')) return books;
     if (has('발표')) return mic;
     if (has('과제|리포트|레포트|보고서|제출')) return pencil;
-    if (has('개강|복학|입학|오리엔테이션')) return backpack;
+    if (has('개강|입학|오리엔테이션')) return backpack;
     if (isHoliday(title) || has('축제|행사|체전')) return party;
-    if (has('수강|신청|접수|방학|종강|학기')) return calendar;
+    if (has('수강|신청|접수|복학|방학|종강|학기')) return calendar;
     return pin;
   }
 

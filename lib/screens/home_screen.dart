@@ -869,38 +869,55 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             : '오늘은 수업이 없어요',
         title: next?.when ?? (done ? '오늘 수업 끝' : '오늘은 쉬는 날'),
         detail: next?.course,
-        object: done ? HomeObject.backpack : HomeObject.headphone,
+        object: done ? HomeObject.house : HomeObject.headphone,
         onTap: _openTimetable,
+        action: next?.place,
+        onAction: next?.building == null
+            ? null
+            : () => _openCampusMap(destination: next!.building),
       ),
       events,
     );
   }
 
   HomeHero _vacationHero(DateTime now) {
-    final season = _break!.isSummer ? '여름방학' : '겨울방학';
-    final end = vacationOn(_schedule, now)?.end;
-    final left = end == null
-        ? null
-        : DateTime.utc(
-            end.year,
-            end.month,
-            end.day,
-          ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+    final summer = _break!.isSummer;
+    final season = summer ? '여름방학' : '겨울방학';
+    final vacation = vacationOn(_schedule, now);
+    int daysTo(DateTime date) => DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+    final left = vacation == null ? null : daysTo(vacation.end);
     return HomeHero(
-      label: left == null ? null : season,
+      label: switch (left) {
+        null => null,
+        0 => season,
+        _ => '$season 남은 날',
+      },
+      days: left == 0 ? null : left,
       title: switch (left) {
         null => season,
         0 => '오늘이 마지막 날',
         _ => '$left일 남았어요',
       },
-      detail: end == null ? null : '${end.month}월 ${end.day}일까지예요',
-      object: HomeObject.backpack,
+      period: vacation == null || left == null
+          ? null
+          : (
+              passed: 1 - left / (left - daysTo(vacation.start) + 1),
+              start: '${vacation.start.month}월 ${vacation.start.day}일',
+              end: '${vacation.end.month}월 ${vacation.end.day}일',
+            ),
+      object: summer ? HomeObject.beach : HomeObject.snowman,
       onTap: _openCalendar,
     );
   }
 
-  /// 다음 수업일의 첫 수업("내일 10시 45분", "경제학 원론"). 모르면 null.
-  ({String when, String course})? _nextDay(DateTime now) {
+  /// 다음 수업일의 첫 수업("내일 10시 45분", "경제학 원론", "공다B 412호"). 모르면 null.
+  ({String when, String course, String? place, String? building})? _nextDay(
+    DateTime now,
+  ) {
     final next = nextClassAfterToday(courses: _enrolledCourses, now: now);
     if (next == null) return null;
     final day = Weekday.values.indexOf(next.day);
@@ -909,7 +926,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final date = DateTime(now.year, now.month, now.day + daysAhead);
     if (schoolBreakOn(_schedule, date)?.kind != _break?.kind) return null;
     final label = daysAhead == 1 ? '내일' : '${weekdayLabelsMonFirst[day]}요일';
+    final room = shortRoom(roomForSlot((course: next.course, slot: next.slot)));
+    final building = buildingForRoom(room);
     return (
+      place: placeLabel(room, building)?.split(', ').first,
+      building: building?.name,
       when: '$label ${clockLabel(next.slot.startMinutes)}',
       course: next.course.courseName,
     );
