@@ -334,10 +334,11 @@ class _Entry {
   final List<SyllabusInfo> fields;
 }
 
-/// 교재 한 권, 과제 하나. 이름을 굵게 쓰고 저자, 출판사, 제출일은 칸 이름과 함께
+/// 수업방법 하나, 교재 한 권, 과제 하나. 이름을 굵게 쓰고 저자, 출판사, 제출일은 칸 이름과 함께
 /// 아래에 한 줄씩 쓴다.
 _Entry _recordEntry(List<SyllabusInfo> record) {
-  bool isTitle(String label) => RegExp(r'(교재명|도서명|과제명|자료명|제목)').hasMatch(label);
+  bool isTitle(String label) =>
+      RegExp(r'(교재명|도서명|과제명|자료명|제목|^방법$)').hasMatch(label);
   const names = {
     '출판년도': '출판연도',
     '제출일자': '제출일',
@@ -346,12 +347,16 @@ _Entry _recordEntry(List<SyllabusInfo> record) {
   };
   final title = record.where((f) => isTitle(f.label)).firstOrNull;
   final kind = record.where((f) => f.label == '구분').firstOrNull;
+  // 수업방법의 설명은 칸 이름 없이 이름 아래에 문장으로 쓴다.
+  final description = record.where((f) => f.label == '설명').firstOrNull;
   return _Entry(
     label: kind?.value,
-    title: title?.value,
+    // "강의(lecture)"의 영어 풀이는 뺀다. "문제중심학습(PBL)"은 그대로 둔다.
+    title: title?.value.replaceAll(RegExp(r'\s*\([a-z][a-z \-]*\)'), ''),
+    text: description?.value,
     fields: [
       for (final f in record)
-        if (f != title && f != kind)
+        if (f != title && f != kind && f != description)
           (label: names[f.label] ?? f.label, value: f.value),
     ],
   );

@@ -55,7 +55,7 @@ class SyllabusSection {
   /// "7." 절일 때만.
   final List<SyllabusEvaluation>? evaluations;
 
-  /// 칸 이름이 있는 표(교재, 과제)를 한 건씩 읽은 것. 한 건은 "칸 이름 → 값" 목록
+  /// 칸 이름이 있는 표(수업방법, 교재, 과제)를 한 건씩 읽은 것. 한 건은 "칸 이름 → 값" 목록
   /// 이고 줄 번호와 빈칸은 뺀다.
   final List<List<SyllabusInfo>>? records;
 }
@@ -159,8 +159,8 @@ class SyllabusService implements SyllabusServiceBase {
   static const _listPrefsPrefix = 'syllabus_list_';
 
   /// 상세를 읽는 방법이 바뀌면 뒤 번호를 올린다. 예전 방법으로 읽어 기기에 저장한
-  /// 결과를 다시 쓰지 않기 위해서다(4: 표를 한 건씩 묶어 읽음).
-  static const _detailPrefsPrefix = 'syllabus_detail4_';
+  /// 결과를 다시 쓰지 않기 위해서다(5: 표를 한 건씩 묶어 읽음).
+  static const _detailPrefsPrefix = 'syllabus_detail5_';
 
   static const _base = 'https://dreams2.daejin.ac.kr/sugang/center/';
   static const _userAgent = kMobileUserAgent;
@@ -664,6 +664,16 @@ class SyllabusService implements SyllabusServiceBase {
           ? _parseChoices(row)
           : null;
       lines.addAll(chosen ?? _tableLines(row));
+      if (chosen != null && current.startsWith('5.')) {
+        (records ??= []).addAll([
+          for (final [name, ...description] in chosen.map((c) => c.split('\n')))
+            [
+              (label: '방법', value: name),
+              if (description.isNotEmpty)
+                (label: '설명', value: description.join(' ')),
+            ],
+        ]);
+      }
       // 표에서 한 줄도 못 읽었으면 null로 두어 화면이 본문을 대신 보여주게 한다.
       if (current.startsWith('10.')) {
         final parsed = _parseWeeks(row);

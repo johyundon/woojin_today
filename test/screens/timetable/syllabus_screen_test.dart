@@ -224,6 +224,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    await open('수업방법');
+    expect(find.text('강의'), findsOneWidget);
+    expect(find.text('말로 가르치는 방법'), findsOneWidget);
+    expect(find.text('역할극'), findsOneWidget);
+    expect(find.text('역할을 맡아 보는 방법'), findsOneWidget);
     await open('수업매체');
     expect(find.text('컴퓨터\n빔프로젝터\n전자칠판\n유인물\n가상 태블릿'), findsOneWidget);
     await open('교재 및 참고자료(독서물 포함)');
