@@ -18,7 +18,7 @@ abstract final class HomeTab {
 /// 다섯 탭 화면 아래의 탭 바. 홈 / 시간표 / 학식 / 일정 / 전체 순서로 보인다.
 /// 탭을 눌렀을 때 어디로 이동할지는 [onTap]이 [HomeTab] 번호로 받아 처리한다.
 ///
-/// 아이콘은 Material Symbols Rounded이고, 선택된 탭은 안이 채워진 것을 파랗게
+/// 아이콘은 Material Symbols Rounded이고, 선택된 탭은 안이 채워진 것을 검게
 /// 보여 준다(메뉴 아이콘은 한 가지뿐이다).
 class HomeBottomNav extends StatelessWidget {
   const HomeBottomNav({super.key, required this.selectedIndex, this.onTap});
@@ -46,7 +46,7 @@ class HomeBottomNav extends StatelessWidget {
       padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       decoration: const BoxDecoration(
         color: UiColors.page,
-        border: Border(top: BorderSide(color: UiColors.line, width: 2)),
+        border: Border(top: BorderSide(color: UiColors.line, width: 1.5)),
       ),
       child: SizedBox(
         height: 64 + extraTextHeight(context, 16),
@@ -92,7 +92,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = selected ? UiColors.blueText : UiColors.navOff;
+    final ink = selected ? UiColors.ink : UiColors.navOff;
     return Semantics(
       button: true,
       selected: selected,

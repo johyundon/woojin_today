@@ -5,7 +5,7 @@ import '../../../services/notice_service.dart';
 import '../../../utils/school_break.dart';
 import '../../notice/models/notice_item.dart';
 
-/// 오늘 화면 "곧 챙길 것" 한 줄. 공지([notice]) 또는 학사일정([event]) 중 하나.
+/// 홈에 보여 줄 것 하나. 공지([notice]) 또는 학사일정([event]) 중 하나.
 class HomeBannerItem {
   const HomeBannerItem.notice(NoticeItem this.notice) : event = null;
   const HomeBannerItem.event(AcademicScheduleItem this.event) : notice = null;
@@ -15,7 +15,7 @@ class HomeBannerItem {
 }
 
 /// 보여줄 공지는 최근 것부터 이만큼.
-const int _maxNotices = 3;
+const int _maxNotices = 5;
 
 /// 앞으로 이 기간 안에 시작하는(또는 진행 중인) 학사일정을 보여준다.
 const Duration _eventWindow = Duration(days: 14);
@@ -47,7 +47,7 @@ Future<List<NoticeItem>> loadRecentNotices(
   return items;
 }
 
-/// "곧 챙길 것"에 보여줄 줄들을 모은다. 공지는 로그인 없이 볼 수 있는 게시판(학사·마일리지장학)의
+/// 홈의 일정 카드와 공지에 보여줄 것을 모은다. 공지는 로그인 없이 볼 수 있는 게시판(학사·마일리지장학)의
 /// 최근 글, 학사일정은 오늘부터 2주 안의 일정이다.
 ///
 /// 두 서비스 모두 받은 목록을 기기에 저장해 두고(공지 1시간, 학사일정 하루)

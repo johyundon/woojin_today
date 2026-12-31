@@ -9,7 +9,7 @@ import '../../../widgets/primary_button.dart';
 import '../../../widgets/pressable.dart';
 import '../../campus_map/models/campus_building.dart';
 import '../../campus_map/services/campus_route_service.dart';
-import 'class_banner.dart';
+import 'class_card.dart';
 
 /// 이수구분 줄임말을 새내기도 알 수 있게 풀어 쓴 설명. 모르는 구분이면 null.
 ({String title, String meaning})? courseTypeMeaning(String courseType) {
@@ -37,7 +37,7 @@ String? floorOf(String room) {
   return match == null ? null : '${match.group(1)}층';
 }
 
-/// 길 위의 수업을 누르면 뜨는 창. 어디서, 언제, 어떤 수업인지 쉬운 말로 알려 준다.
+/// 홈의 수업 카드를 누르면 뜨는 창. 어디서, 언제, 어떤 수업인지 쉬운 말로 알려 준다.
 Future<void> showClassSheet(
   BuildContext context, {
   required TodayClass item,

@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../theme/ui_colors.dart';
+
 /// 마스코트("우진이")를 다이컷 스티커처럼 보여주는 위젯.
 ///
 /// 그림자(아래쪽으로 은은하게) → 흰 테두리(실루엣을 8방향으로 살짝씩 겹쳐
@@ -122,4 +124,31 @@ class MascotFigure extends StatelessWidget {
       excludeFromSemantics: true,
     );
   }
+}
+
+/// 동그란 파란 바탕에 담은 마스코트 얼굴.
+class MascotFace extends StatelessWidget {
+  const MascotFace({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    clipBehavior: Clip.antiAlias,
+    decoration: const BoxDecoration(
+      color: UiColors.blue,
+      shape: BoxShape.circle,
+    ),
+    child: OverflowBox(
+      alignment: Alignment.topCenter,
+      maxWidth: double.infinity,
+      maxHeight: double.infinity,
+      child: Padding(
+        padding: EdgeInsets.only(top: size * 0.06),
+        child: MascotFigure(height: size * 1.7),
+      ),
+    ),
+  );
 }

@@ -2,7 +2,7 @@
 // 곁들이를 뺀 첫 메뉴를 크게 보여 준다.
 
 import 'package:daejin_app/screens/cafeteria/models/cafeteria_menu.dart';
-import 'package:daejin_app/screens/home/widgets/meal_banner.dart';
+import 'package:daejin_app/screens/home/widgets/meal_section.dart';
 import 'package:daejin_app/services/cafeteria_menu_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,7 +43,7 @@ Future<void> _pump(
     home: Scaffold(
       body: SizedBox(
         width: 340,
-        child: MealBanner(
+        child: MealSection(
           now: now ?? DateTime(2026, 11, 16, 11),
           onTap: (_) {},
           service: _FakeService(lunch, dinner),
@@ -90,13 +90,6 @@ void main() {
     }
   });
 
-  test('저녁 6시부터는 하루 순서의 맨 뒤에 "내일 학식"으로 둔다', () {
-    expect(MealBanner.stopAt(DateTime(2026, 11, 16, 11)).time, '12:00');
-    expect(MealBanner.stopAt(DateTime(2026, 11, 16, 17, 59)).label, '저녁');
-    final late = MealBanner.stopAt(DateTime(2026, 11, 16, 18));
-    expect((late.minutes, late.time, late.label), (24 * 60, '내일', '학식'));
-  });
-
   test('메뉴가 다 곁들이면 그대로 보여 준다', () {
     const drinks = CafeteriaMenuItem(
       restaurant: '매점',
@@ -106,7 +99,7 @@ void main() {
     expect(menuRows(const [drinks]).single.title, '주스, 우유');
   });
 
-  testWidgets('첫 식당의 대표 메뉴와 식당·가격을 보여 주고, 메뉴가 몇 개인지 알려 준다', (tester) async {
+  testWidgets('식당마다 대표 메뉴와 식당·가격을 옆으로 나란히 보여 준다', (tester) async {
     await _pump(tester, [
       dorm,
       student,
@@ -114,9 +107,11 @@ void main() {
         CafeteriaMenuItem(restaurant: name, dishes: ['$name메뉴'], price: 1000),
     ]);
     await tester.pumpAndSettle();
-    expect(find.text('오늘 점심은\n시골된장찌개 어때요?'), findsOneWidget);
-    expect(find.text('생활관식당 5,500원'), findsOneWidget);
-    expect(find.text('메뉴 4개 보기'), findsOneWidget);
+    expect(find.text('오늘 점심'), findsOneWidget);
+    expect(find.text('시골된장찌개'), findsOneWidget);
+    expect(find.text('생활관식당\n5,500원'), findsOneWidget);
+    expect(find.text('김치찌개'), findsOneWidget);
+    expect(find.text('나메뉴'), findsOneWidget);
   });
 
   group('메뉴가 없거나 저녁이 끝났을 때', () {
@@ -142,7 +137,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: MealBanner(
+            body: MealSection(
               key: UniqueKey(),
               now: now,
               onTap: (date) => tapped = date,
@@ -152,7 +147,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(' 보기'));
+      await tester.tap(find.text('학식 보기'));
       await tester.pumpAndSettle();
       return tapped;
     }
@@ -177,13 +172,16 @@ void main() {
         23: const DailyCafeteriaMenu(dinner: [student]),
         24: const DailyCafeteriaMenu(breakfast: [soup], lunch: [student]),
       });
-      expect(find.text('내일 아침은\n콩나물국 어때요?'), findsOneWidget);
+      expect(find.text('내일 아침'), findsOneWidget);
+      expect(find.text('콩나물국'), findsOneWidget);
+      expect(find.text('생활관식당, 5,500원'), findsOneWidget);
       expect(tapped, DateTime(2026, 12, 24));
     });
 
     testWidgets('내일 아침이 없으면 내일 점심을 보여 준다', (tester) async {
       await show(tester, DateTime(2026, 12, 23, 23), {23: none, 24: lunchOnly});
-      expect(find.text('내일 점심은\n김치찌개 어때요?'), findsOneWidget);
+      expect(find.text('내일 점심'), findsOneWidget);
+      expect(find.text('김치찌개'), findsOneWidget);
     });
 
     testWidgets('내일도 없으면 오늘 학식이 끝났다고 한다. 휴일 표시는 메뉴로 보지 않는다', (tester) async {
@@ -206,46 +204,20 @@ void main() {
       final service = _DaysService({23: lunchOnly, 24: lunchOnly});
       for (final (now, label) in [
         (DateTime(2026, 12, 23, 17, 59), '저녁 메뉴가 없어요'),
-        (DateTime(2026, 12, 23, 18), '내일 점심은\n김치찌개 어때요?'),
-        (DateTime(2026, 12, 24, 10), '오늘 점심은\n김치찌개 어때요?'),
+        (DateTime(2026, 12, 23, 18), '내일 점심'),
+        (DateTime(2026, 12, 24, 10), '오늘 점심'),
       ]) {
         await tester.pumpWidget(
           MaterialApp(
-            home: MealBanner(now: now, onTap: (_) {}, service: service),
+            home: Scaffold(
+              body: MealSection(now: now, onTap: (_) {}, service: service),
+            ),
           ),
         );
         await tester.pumpAndSettle();
         expect(find.text(label), findsOneWidget);
       }
     });
-  });
-
-  testWidgets('카드로 보여 줄 때도 메뉴와 가격이 나오고, 자리를 옮겨도 다시 받지 않는다', (tester) async {
-    final service = _CountingService(const [student]);
-    final key = GlobalKey();
-    Widget meal({required bool card}) => MealBanner(
-      key: key,
-      card: card,
-      now: DateTime(2026, 11, 16, 11),
-      onTap: (_) {},
-      service: service,
-    );
-    await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: meal(card: true))),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('오늘 점심'), findsOneWidget);
-    expect(find.text('김치찌개'), findsOneWidget);
-    expect(find.text('학생식당 5,000원'), findsOneWidget);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(body: Column(children: [meal(card: false)])),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('오늘 점심은\n김치찌개 어때요?'), findsOneWidget);
-    expect(service.calls, 1);
   });
 
   testWidgets('다 못 받았으면 없다고 하지 않는다', (tester) async {
@@ -255,11 +227,13 @@ void main() {
     ]) {
       await tester.pumpWidget(
         MaterialApp(
-          home: MealBanner(
-            key: UniqueKey(),
-            now: DateTime(2026, 12, 23, 17),
-            onTap: (_) {},
-            service: service,
+          home: Scaffold(
+            body: MealSection(
+              key: UniqueKey(),
+              now: DateTime(2026, 12, 23, 17),
+              onTap: (_) {},
+              service: service,
+            ),
           ),
         ),
       );
@@ -282,7 +256,8 @@ void main() {
       now: DateTime(2026, 11, 16, 17),
     );
     await tester.pumpAndSettle();
-    expect(find.text('오늘 저녁은\n닭갈비 어때요?'), findsOneWidget);
+    expect(find.text('오늘 저녁'), findsOneWidget);
+    expect(find.text('닭갈비'), findsOneWidget);
   });
 
   test('시각별 끼니: 10시 전 아침, 15시 전 점심, 그 뒤 저녁', () {
@@ -298,7 +273,7 @@ void main() {
       home: Scaffold(
         body: SizedBox(
           width: 340,
-          child: MealBanner(now: now, onTap: (_) {}, service: service),
+          child: MealSection(now: now, onTap: (_) {}, service: service),
         ),
       ),
     );
@@ -326,7 +301,9 @@ void main() {
     Future<void> show(DateTime now) async {
       await tester.pumpWidget(
         MaterialApp(
-          home: MealBanner(now: now, onTap: (_) {}, service: service),
+          home: Scaffold(
+            body: MealSection(now: now, onTap: (_) {}, service: service),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -354,18 +331,5 @@ class _RecordingService implements CafeteriaMenuServiceBase {
   Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async {
     dates.add(date);
     return const DailyCafeteriaMenu();
-  }
-}
-
-/// 몇 번 물었는지 센다.
-class _CountingService implements CafeteriaMenuServiceBase {
-  _CountingService(this.lunch);
-  final List<CafeteriaMenuItem> lunch;
-  int calls = 0;
-
-  @override
-  Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async {
-    calls++;
-    return DailyCafeteriaMenu(lunch: lunch);
   }
 }

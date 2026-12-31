@@ -3,25 +3,24 @@ import 'package:flutter/material.dart';
 import '../../../services/cafeteria_menu_service.dart';
 import '../../../services/service_factory.dart';
 import '../../../theme/ui_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/dish_art.dart';
 import '../../../widgets/field_row.dart';
 import '../../../widgets/pressable.dart';
 import '../../cafeteria/models/cafeteria_menu.dart';
-import 'guide_banner.dart';
+import 'home_section.dart';
 
-/// 오늘 화면의 학식 칸. 지금 시각의 끼니([mealAt]: 아침·점심·저녁)에서 첫 식당의
-/// 대표 메뉴를 크게 보여 준다. 저녁이 끝나면
-/// ([dinnerEndHour]) 내일 첫 끼니를 보여 준다. 메뉴가 없으면 없다고 알리고, 아직
-/// 불러오는 중이거나 불러오지 못했으면 안내 문구를 보여준다.
-class MealBanner extends StatefulWidget {
-  const MealBanner({
+/// 홈의 "오늘 점심". 지금 시각의 끼니([mealAt]: 아침·점심·저녁)에서 식당마다
+/// 대표 메뉴를 그림과 함께 보여 준다. 저녁이 끝나면([dinnerEndHour]) 내일 첫
+/// 끼니를 보여 준다. 메뉴가 없으면 없다고 알리고, 아직 불러오는 중이거나 불러오지
+/// 못했으면 안내 문구를 보여준다.
+class MealSection extends StatefulWidget {
+  const MealSection({
     super.key,
     required this.now,
     required this.onTap,
-    this.onMenu,
     this.service,
-    this.card = false,
   });
 
   final DateTime now;
@@ -29,14 +28,8 @@ class MealBanner extends StatefulWidget {
   /// 버튼을 눌렀을 때. 보여 주던 날짜(오늘 또는 내일)를 넘긴다.
   final ValueChanged<DateTime> onTap;
 
-  /// 보여 줄 대표 메뉴가 정해지거나 바뀌었을 때(없으면 null). 길 위의 학식 줄에 적는다.
-  final ValueChanged<String?>? onMenu;
-
   /// 학식을 조회하는 서비스. 테스트에서 가짜로 바꿔 끼우려고 주입할 수 있다.
   final CafeteriaMenuServiceBase? service;
-
-  /// 수업이 없는 날처럼 "지금 할 일"이 아닐 때, 그림이 있는 흰 카드로 보여 줄지.
-  final bool card;
 
   /// 저녁이 끝나는 시각. 이때부터 오늘 대신 내일 메뉴를 보여 준다.
   static const dinnerEndHour = 18;
@@ -44,20 +37,8 @@ class MealBanner extends StatefulWidget {
   /// 메뉴를 못 받았을 때 다시 받아 보기까지의 간격.
   static const retryAfter = Duration(minutes: 10);
 
-  /// 하루 순서에 적을 시각과 이름. 메뉴를 받기 전에도 알 수 있게 시각만 본다.
-  static ({int minutes, String time, String label}) stopAt(DateTime now) {
-    if (now.hour >= dinnerEndHour) {
-      return (minutes: 24 * 60, time: '내일', label: '학식');
-    }
-    return switch (mealAt(now)) {
-      CafeteriaMeal.breakfast => (minutes: 480, time: '08:00', label: '아침'),
-      CafeteriaMeal.lunch => (minutes: 720, time: '12:00', label: '점심'),
-      CafeteriaMeal.dinner => (minutes: 1020, time: '17:00', label: '저녁'),
-    };
-  }
-
   @override
-  State<MealBanner> createState() => _MealBannerState();
+  State<MealSection> createState() => _MealSectionState();
 }
 
 /// 식당 하나에서 보여 줄 것: 식당과 그 식당의 대표 메뉴 이름.
@@ -115,17 +96,17 @@ List<String> mainDishes(List<String> dishes) {
   return mains.isEmpty ? dishes : mains;
 }
 
-class _MealBannerState extends State<MealBanner> {
+class _MealSectionState extends State<MealSection> {
   DailyCafeteriaMenu? _menu;
 
   /// 내일 메뉴. 저녁이 끝난 뒤에만 받는다. 못 받았으면 null.
   DailyCafeteriaMenu? _tomorrowMenu;
 
-  /// 메뉴를 다 받지 못한 시각. [MealBanner.retryAfter]가 지나면 다시 받는다.
+  /// 메뉴를 다 받지 못한 시각. [MealSection.retryAfter]가 지나면 다시 받는다.
   DateTime? _failedAt;
 
   static bool _isDinnerOver(DateTime now) =>
-      now.hour >= MealBanner.dinnerEndHour;
+      now.hour >= MealSection.dinnerEndHour;
 
   DateTime get _tomorrow =>
       DateTime(widget.now.year, widget.now.month, widget.now.day + 1);
@@ -153,7 +134,7 @@ class _MealBannerState extends State<MealBanner> {
     return null;
   }
 
-  /// 지금 끼니. 홈이 다시 그려질 때 [MealBanner.now]가 바뀌면 따라간다.
+  /// 지금 끼니. 홈이 다시 그려질 때 [MealSection.now]가 바뀌면 따라간다.
   CafeteriaMeal get _meal => mealAt(widget.now);
 
   List<MenuRow> get _rows {
@@ -189,7 +170,7 @@ class _MealBannerState extends State<MealBanner> {
   /// 새로 받고, 저녁이 끝나면 내일 메뉴도 받는다. 못 받은 것이 있으면 잠시 뒤 다시
   /// 받는다. 그 밖에는 끼니만 [_meal]이 따라 바뀌고 다시 받지 않는다.
   @override
-  void didUpdateWidget(MealBanner oldWidget) {
+  void didUpdateWidget(MealSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     final before = oldWidget.now;
     final now = widget.now;
@@ -203,7 +184,7 @@ class _MealBannerState extends State<MealBanner> {
     if (newDay ||
         _isDinnerOver(before) != _isDinnerOver(now) ||
         (failedAt != null &&
-            now.difference(failedAt) >= MealBanner.retryAfter)) {
+            now.difference(failedAt) >= MealSection.retryAfter)) {
       _load();
     }
   }
@@ -244,122 +225,103 @@ class _MealBannerState extends State<MealBanner> {
     }
   }
 
-  String? _reported;
-
-  /// 대표 메뉴가 바뀌었으면 다 그린 뒤에 홈에 알린다.
-  void _report(List<MenuRow> rows) {
-    final item = rows.firstOrNull?.item;
-    final text = item == null
-        ? null
-        : [
-            mainDishes(item.dishes).first,
-            if (item.price != null) item.priceText,
-          ].join(' ');
-    if (text == _reported) return;
-    _reported = text;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onMenu?.call(text);
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final rows = _rows;
     final tomorrowMeal = _tomorrowMeal;
     final tomorrow = tomorrowMeal != null;
-    final label = tomorrow ? '내일 ${tomorrowMeal.label}' : '오늘 ${_meal.label}';
-    _report(rows);
     void open() => widget.onTap(tomorrow ? _tomorrow : widget.now);
-    if (rows.isEmpty) {
-      final (title, detail) = _emptyText;
-      if (widget.card) return _card(null, '학식', title, detail, open);
-      return GuideBanner(
-        field: UiColors.orange,
-        tag: '밥 먹을 시간',
-        headline: title,
-        detail: detail,
-        buttonLabel: '학식 보기',
+    final (emptyTitle, emptyDetail) = _emptyText;
+    return HomeSection(
+      title: tomorrow
+          ? '내일 ${tomorrowMeal.label}'
+          : rows.isEmpty
+          ? '오늘 학식'
+          : '오늘 ${_meal.label}',
+      moreLabel: '학식 보기',
+      onMore: open,
+      child: Pressable(
         onTap: open,
-      );
-    }
-    final item = rows.first.item;
-    final dish = mainDishes(item.dishes).first;
-    final place = [
-      item.restaurant,
-      if (item.price != null) item.priceText,
-    ].join(' ');
-    if (widget.card) return _card(dish, label, dish, place, open);
-    return GuideBanner(
-      field: UiColors.orange,
-      tag: '밥 먹을 시간',
-      headline: '$label은\n$dish 어때요?',
-      detail: place,
-      buttonLabel: rows.length == 1 ? '메뉴 보기' : '메뉴 ${rows.length}개 보기',
-      onTap: open,
+        pressedScale: 0.98,
+        child: Container(
+          width: double.infinity,
+          color: UiColors.card,
+          child: switch (rows) {
+            [] => _wide(null, emptyTitle, emptyDetail),
+            [final row] => _wide(
+              mainDishes(row.item.dishes).first,
+              row.title,
+              _placeAndPrice(row.item),
+            ),
+            _ => _many(rows),
+          },
+        ),
+      ),
     );
   }
 
-  /// 수업이 없는 날의 학식 카드. [dish]가 있으면 그 그림을, 없으면 아이콘을 둔다.
-  Widget _card(
-    String? dish,
-    String label,
-    String title,
-    String? detail,
-    VoidCallback open,
-  ) => Pressable(
-    onTap: open,
-    pressedScale: 0.98,
-    child: AppCard(
-      padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
-      child: Row(
-        children: [
-          SizedBox(
-            width: dish == null ? 46 : 76,
-            height: 76,
-            child: Center(
-              child: dish == null
-                  ? FieldBubble.icon(
-                      field: UiColors.orange,
-                      icon: Icons.restaurant_rounded,
-                    )
-                  : DishArt(dish: dish, size: 76),
-            ),
+  static String _placeAndPrice(CafeteriaMenuItem item) =>
+      [item.restaurant, if (item.price != null) item.priceText].join(', ');
+
+  /// 메뉴가 하나뿐이거나 없을 때 한 줄로.
+  Widget _wide(String? dish, String title, String? detail) => Padding(
+    padding: const EdgeInsets.only(top: 2, bottom: 8),
+    child: Row(
+      children: [
+        dish == null
+            ? FieldBubble.icon(
+                field: UiColors.orange,
+                icon: Icons.restaurant_rounded,
+              )
+            : DishArt(dish: dish, size: 88),
+        const SizedBox(width: 13),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: rowTitleStyle.copyWith(fontSize: 17)),
+              if (detail != null) Text(detail, style: rowSubStyle),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
+        ),
+      ],
+    ),
+  );
+
+  /// 식당마다 접시 하나씩 옆으로. 화면보다 많으면 밀어서 본다.
+  Widget _many(List<MenuRow> rows) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    clipBehavior: Clip.none,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final row in rows)
+          Container(
+            width: 106 * textGrowth(context),
+            margin: const EdgeInsets.only(right: 12, top: 2, bottom: 6),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                DishArt(dish: mainDishes(row.item.dishes).first, size: 94),
+                const SizedBox(height: 5),
                 Text(
-                  label,
-                  style: rowSubStyle.copyWith(
-                    color: UiColors.orangeText,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  title,
+                  mainDishes(row.item.dishes).first,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: rowTitleStyle.copyWith(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: rowTitleStyle.copyWith(fontSize: 15),
                 ),
-                if (detail != null)
-                  Text(
-                    detail,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: rowSubStyle,
-                  ),
+                Text(
+                  row.item.price == null
+                      ? row.item.restaurant
+                      : '${row.item.restaurant}\n${row.item.priceText}',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: rowSubStyle,
+                ),
               ],
             ),
           ),
-          const SizedBox(width: 6),
-          const Icon(Icons.chevron_right_rounded, color: UiColors.navOff),
-        ],
-      ),
+      ],
     ),
   );
 }

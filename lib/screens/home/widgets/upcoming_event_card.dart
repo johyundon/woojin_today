@@ -5,10 +5,9 @@ import '../../../services/service_factory.dart';
 import '../../../theme/ui_colors.dart';
 import '../../../utils/school_break.dart';
 import '../../../utils/weekday_labels.dart';
-import '../../../widgets/app_card.dart';
-import '../../../widgets/field_row.dart';
 import '../../calendar/models/calendar_event.dart';
 import '../../calendar/services/calendar_event_storage.dart';
+import 'home_card.dart';
 
 /// 홈 카드에 보여줄 일정 하나.
 class UpcomingEvent {
@@ -165,11 +164,11 @@ String periodText(DateTime start, DateTime end, DateTime now) {
   return '${start.month}월 ${start.day}일 $weekday요일';
 }
 
-/// "곧 챙길 것"의 다가오는 일정 한 줄. 내 일정 → 학사일정 순으로
+/// 홈의 다가오는 일정 카드. 내 일정 → 학사일정 순으로
 /// 가장 가까운 일정을 보여주고, 없으면 일정을 추가해 보라고 안내한다.
 ///
 /// 학사일정은 이번 달·다음 달을 읽는다. 학사일정 서비스는 받은 목록을 하루 동안
-/// 기기에 저장하므로, 아래 학사일정 줄이 이미 받았으면 학교에 다시 묻지 않는다.
+/// 기기에 저장하므로, 옆의 학사일정 카드가 이미 받았으면 학교에 다시 묻지 않는다.
 class UpcomingEventCard extends StatefulWidget {
   const UpcomingEventCard({
     super.key,
@@ -187,7 +186,7 @@ class UpcomingEventCard extends StatefulWidget {
   final CalendarEventStorage? storage;
   final AcademicScheduleServiceBase? schedule;
 
-  /// 보여 주는 일정의 제목이 바뀔 때. 아래 목록이 같은 일정을 또 보여 주지 않게
+  /// 보여 주는 일정의 제목이 바뀔 때. 옆 카드가 같은 일정을 또 보여 주지 않게
   /// 홈이 쓴다.
   final ValueChanged<String?>? onShown;
 
@@ -283,34 +282,79 @@ class _UpcomingEventCardState extends State<UpcomingEventCard> {
   Widget build(BuildContext context) {
     final event = _event;
     final now = widget.now;
-    final more = event?.more ?? 0;
+    if (event == null) {
+      return HomeCard(
+        onTap: widget.onTap,
+        top: const Text('예정된 일정이 없어요', style: homeSmallTitleStyle),
+        bottom: const Text('눌러서 추가해 보세요', style: homeSubStyle),
+      );
+    }
     final isAcademic = _mine.every((e) => !_isMineLeft(e, now));
-    final day = event == null ? now : shownDay(event.start, event.end, now);
-    return FieldRow(
-      leading: event == null
-          ? FieldBubble.icon(
-              field: UiColors.orange,
-              icon: Icons.edit_calendar_rounded,
-            )
-          : FieldBubble.date(
-              field: isAcademic ? UiColors.purple : UiColors.fieldBlue,
-              day: day.day,
-              weekday: weekdayLabelsMonFirst[day.weekday - 1],
-            ),
-      title: event?.title ?? '예정된 일정이 없어요',
-      subtitle: event == null
-          ? '눌러서 추가해 보세요'
-          : [
-              upcomingEventDate(event, now),
-              if (more > 0 && !isAcademic) '일정 $more개 더 있어요',
-            ].join(', '),
-      trailing: event == null
-          ? null
-          : DdayTag(
-              label: upcomingEventDday(event, now),
-              due: isDueSoon(event.start, event.end, now),
-            ),
+    return EventCard(
+      title: event.title,
+      date: [
+        upcomingEventDate(event, now),
+        if (event.more > 0 && !isAcademic) '일정 ${event.more}개 더 있어요',
+      ].join(', '),
+      dday: upcomingEventDday(event, now),
+      due: isDueSoon(event.start, event.end, now),
       onTap: widget.onTap,
     );
   }
+}
+
+/// 다가오는 일정 하나. 며칠 남았는지를 크게 적는다.
+class EventCard extends StatelessWidget {
+  const EventCard({
+    super.key,
+    required this.title,
+    required this.date,
+    required this.dday,
+    required this.due,
+    required this.onTap,
+  });
+
+  final String title;
+  final String date;
+  final String dday;
+
+  /// 이틀 안으로 가까운 일정인지. 빨갛게 알린다.
+  final bool due;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => HomeCard(
+    onTap: onTap,
+    top: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: homeSmallTitleStyle,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          date,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: homeSubStyle,
+        ),
+      ],
+    ),
+    bottom: Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        dday,
+        style: TextStyle(
+          color: due ? UiColors.dueSoft : UiColors.ink,
+          fontSize: 27,
+          height: 1.2,
+          letterSpacing: -1,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    ),
+  );
 }

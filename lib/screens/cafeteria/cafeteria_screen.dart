@@ -13,8 +13,8 @@ import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/woojin_notice.dart';
 import '../home/widgets/home_bottom_nav.dart';
-import '../home/widgets/meal_banner.dart'
-    show MealBanner, isHolidayNotice, mainDishes;
+import '../home/widgets/meal_section.dart'
+    show MealSection, isHolidayNotice, mainDishes;
 import 'models/cafeteria_menu.dart';
 import 'widgets/cafeteria_venue_tabs.dart';
 import 'widgets/cafeteria_week_row.dart';
@@ -55,7 +55,7 @@ class _CafeteriaScreenState extends State<CafeteriaScreen> {
   late final DateTime _now = widget.now ?? DateTime.now();
 
   /// 저녁이 끝났으면 홈의 학식 칸과 같이 내일부터 보여 준다.
-  late final bool _dinnerOver = _now.hour >= MealBanner.dinnerEndHour;
+  late final bool _dinnerOver = _now.hour >= MealSection.dinnerEndHour;
   late final DateTime _tomorrow = DateTime(_now.year, _now.month, _now.day + 1);
   late DateTime _selectedDate = DateUtils.dateOnly(
     widget.initialDate ?? (_dinnerOver ? _tomorrow : _now),

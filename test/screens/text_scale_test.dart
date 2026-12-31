@@ -17,8 +17,7 @@ import 'package:daejin_app/screens/collection_screen.dart';
 import 'package:daejin_app/screens/graduation/graduation_credit_screen.dart';
 import 'package:daejin_app/screens/graduation/models/graduation_credit.dart';
 import 'package:daejin_app/screens/home/rank/department_rank_screen.dart';
-import 'package:daejin_app/screens/home/widgets/guide_path.dart';
-import 'package:daejin_app/screens/home/widgets/meal_banner.dart';
+import 'package:daejin_app/screens/home/widgets/meal_section.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/login_privacy_notice.dart';
 import 'package:daejin_app/screens/login_screen.dart';
@@ -390,19 +389,8 @@ void main() {
   testWidgets('오늘 화면 학식 안내 문구는 1.3배에서도 "…"로 줄지 않는다', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     await _pump(tester, _home(_NoMenu()));
-    // 학식 장이 화면 밖이면 단추를 눌러 연다.
-    for (final label in ['아침', '점심', '저녁', '학식']) {
-      final pill = find.descendant(
-        of: find.byType(DayGuide),
-        matching: find.text(label),
-      );
-      if (pill.evaluate().isEmpty) continue;
-      await tester.ensureVisible(pill);
-      await tester.tap(pill);
-      await tester.pump(const Duration(seconds: 1));
-    }
     final card = find.descendant(
-      of: find.byType(MealBanner),
+      of: find.byType(MealSection),
       matching: find.byType(RichText),
     );
     for (final p in tester.renderObjectList<RenderParagraph>(card)) {
