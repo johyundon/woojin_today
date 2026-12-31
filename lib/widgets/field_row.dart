@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/ui_colors.dart';
 import 'app_card.dart';
 import 'pressable.dart';
+import 'word_text.dart';
 
 /// 줄 맨 앞의 색 칸. [child]에 아이콘이나 날짜를 넣는다.
 class FieldBubble extends StatelessWidget {
@@ -95,7 +96,7 @@ class FieldRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  WordText(
                     title,
                     maxLines: titleLines,
                     overflow: TextOverflow.ellipsis,

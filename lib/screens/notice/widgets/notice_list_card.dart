@@ -11,6 +11,7 @@ import '../../mileage/widgets/mileage_target_confirm_dialog.dart';
 import '../models/notice_item.dart';
 import '../notice_detail_screen.dart';
 import 'notice_tag_chips.dart';
+import '../../../widgets/word_text.dart';
 
 /// 공지 카드 한 건 — 분류 칩(필독/학사/장학...) + 새 글 점 + 북마크, 제목,
 /// "발행처 · MM.DD".
@@ -130,7 +131,7 @@ class NoticeListCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 7),
-            Text(
+            WordText(
               notice.title,
               style: const TextStyle(
                 color: AppColors.textStrong,

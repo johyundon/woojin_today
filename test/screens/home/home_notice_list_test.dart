@@ -9,6 +9,7 @@ import 'package:daejin_app/screens/notice/models/notice_item.dart';
 import 'package:daejin_app/screens/notice/notice_detail_screen.dart';
 import 'package:daejin_app/services/academic_schedule_service.dart';
 import 'package:daejin_app/services/notice_service.dart';
+import 'package:daejin_app/widgets/word_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -234,6 +235,7 @@ void main() {
       await tester.tap(find.text('도서관 안내'));
       await tester.pumpAndSettle();
       expect(find.byType(NoticeDetailScreen), findsOneWidget);
+      expect(find.widgetWithText(WordText, '도서관 안내'), findsOneWidget);
     });
 
     testWidgets('새 글 표시는 오늘·어제 올라온 안 읽은 공지에만 붙인다', (tester) async {

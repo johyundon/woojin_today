@@ -12,6 +12,7 @@ import '../../../widgets/field_row.dart';
 import '../models/calendar_event.dart';
 import 'calendar_circle_grid.dart';
 import 'ringing_bell.dart';
+import '../../../widgets/word_text.dart';
 
 /// 일정 한 줄: 일정 색 위의 날짜, 제목과 날짜(장소가 있으면 장소), 남은 날("D-2"), 알림 종. 줄을
 /// 누르면 상세 팝업이 열리고, 종을 누르면 알림 설정 창이 열린다(일정 화면이 처리).
@@ -101,7 +102,7 @@ class EventRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  WordText(
                     event.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

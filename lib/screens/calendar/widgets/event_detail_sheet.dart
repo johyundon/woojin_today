@@ -6,6 +6,7 @@ import '../../../widgets/pressable.dart';
 import '../models/calendar_event.dart';
 import 'calendar_colors.dart';
 import 'sheet_header.dart';
+import '../../../widgets/word_text.dart';
 
 /// 상세 팝업에서 사용자가 고른 동작.
 enum EventDetailAction { edit, delete }
@@ -111,7 +112,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            WordText(
               event.title,
               style: const TextStyle(
                 color: AppColors.textStrong,

@@ -11,6 +11,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/top_banner.dart';
 import 'models/notice_item.dart';
+import '../../widgets/word_text.dart';
 
 /// 공지 상세 화면(v7) — 흰 바탕에 회색 네모 뒤로가기, "학사 공지" 배지(필독이면
 /// "필독" 배지도), 제목, 작성일·작성 부서·조회수 한 줄, 구분선, 본문, (있으면)
@@ -146,7 +147,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
                       ),
                       const SizedBox(height: 10),
                     ],
-                    Text(
+                    WordText(
                       notice.title,
                       style: const TextStyle(
                         color: AppColors.textStrong,
