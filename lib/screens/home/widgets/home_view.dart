@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
 import '../../../theme/ui_colors.dart';
+import '../../../utils/time_format.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/word_text.dart';
@@ -724,14 +725,14 @@ HomeHero classHero({
           ? '첫'
           : '다음'}'
       ' 수업 ${durationLabel(left)} 뒤 시작';
-  final what = '${clockLabel(slot.startMinutes)} $name';
+  final what = '${koreanTime(slot.startMinutes)} $name';
   // "공다A 414호, 공대 다동"은 건물 이름을 아래 줄로 내린다.
   final place = placeLabel(room, building)?.split(', ');
   return HomeHero(
     label: seasonal ? '계절학기 $when' : when,
     title: place?.first ?? name,
     detail: place == null
-        ? '${clockLabel(slot.startMinutes)} 시작'
+        ? '${koreanTime(slot.startMinutes)} 시작'
         : [...place.skip(1), what].join(', '),
     object: freePeriod ? HomeObject.coffee : HomeObject.school,
     onTap: onTap,
@@ -761,8 +762,8 @@ HomeHero _inClassHero({
     detail: [name, ?place].join(short ? '\n' : ', '),
     period: (
       passed: 1 - left / (slot.endMinutes - slot.startMinutes),
-      start: '${clockLabel(slot.startMinutes)} 시작',
-      end: '${clockLabel(slot.endMinutes)} 끝',
+      start: '${koreanTime(slot.startMinutes)} 시작',
+      end: '${koreanTime(slot.endMinutes)} 끝',
     ),
     object: HomeObject.woojinReading,
     onTap: onTap,

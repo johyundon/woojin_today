@@ -45,13 +45,6 @@ String durationLabel(int minutes) {
   ].join(' ');
 }
 
-/// "오후 1시 30분"처럼 12시간으로 말하는 시각.
-String clockLabel(int minutes) {
-  final hour = minutes ~/ 60 > 12 ? minutes ~/ 60 - 12 : minutes ~/ 60;
-  final half = minutes < 12 * 60 ? '오전' : '오후';
-  return '$half $hour시${minutes % 60 == 0 ? '' : ' ${minutes % 60}분'}';
-}
-
 /// "인문학관 301"처럼 번호로 끝나면 "301호"라고 읽는다. "인102"처럼 건물을 한 글자로
 /// 줄여 적었으면 "인문학관 102호"로, "공다A 411"처럼 줄여 적었으면 건물 이름을 뒤에
 /// 붙여 준다. 강의실을 모르면 null.
