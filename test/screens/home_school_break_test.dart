@@ -105,17 +105,21 @@ class _Schedule implements AcademicScheduleServiceBase {
 
 class _Notifications implements NotificationService {
   final calls = <String>[];
+  final at = <DateTime>[];
 
   @override
   Future<void> cancelAllClassReminders() async => calls.add('cancelAll');
 
   @override
-  Future<void> scheduleWeeklyClassReminder({
+  Future<void> scheduleClassReminder({
     required String eventId,
     required String title,
     required String body,
-    required DateTime firstAt,
-  }) async => calls.add(title);
+    required DateTime at,
+  }) async {
+    calls.add(title);
+    this.at.add(at);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -281,7 +285,7 @@ void main() {
     expect(find.textContaining('정규과목'), findsNothing);
   });
 
-  testWidgets('강의시간 알림은 방학에 지우고, 개강하면 한 번만 다시 예약한다', (tester) async {
+  testWidgets('강의시간 알림은 방학에 지우고, 개강하면 다시 켜지 않아도 예약한다', (tester) async {
     await ClassReminderSettings().setEnabled(true);
 
     final inBreak = _Notifications();
@@ -291,12 +295,38 @@ void main() {
     final after = _Notifications();
     await _pump(tester, DateTime(2027, 3, 3, 9), notifications: after);
     expect(after.calls.first, 'cancelAll');
-    expect(after.calls.skip(1), everyElement('정규과목 수업 10분 전'));
-    expect(after.calls, hasLength(4));
+    expect(after.calls.skip(1).toSet(), {'정규과목 수업 10분 전'});
+    expect(after.at.first, DateTime(2027, 3, 3, 9, 50));
+  });
 
-    final again = _Notifications();
-    await _pump(tester, DateTime(2027, 3, 4, 9), notifications: again);
-    expect(again.calls, isEmpty);
+  testWidgets('종강 전에 앱을 닫아도 방학에는 울리지 않게 예약한다', (tester) async {
+    await ClassReminderSettings().setEnabled(true);
+    final notifications = _Notifications();
+    await _pump(
+      tester,
+      DateTime(2026, 12, 14, 9),
+      notifications: notifications,
+    );
+    // 겨울방학은 12월 21일부터.
+    expect(notifications.at, [
+      DateTime(2026, 12, 14, 9, 50),
+      DateTime(2026, 12, 16, 9, 50),
+      DateTime(2026, 12, 17, 9, 50),
+    ]);
+  });
+
+  testWidgets('2월에 앱을 열면 새 학기 첫 수업부터 미리 예약한다', (tester) async {
+    await ClassReminderSettings().setEnabled(true);
+    final timetable = _Timetable();
+    final notifications = _Notifications();
+    await _pump(
+      tester,
+      DateTime(2027, 2, 15, 9),
+      timetable: timetable,
+      notifications: notifications,
+    );
+    expect(timetable.requested, ['20271']);
+    expect(notifications.at.first, DateTime(2027, 3, 1, 9, 50));
   });
 
   testWidgets('계절학기 수업이 있으면 그 수업으로 알림을 바꾸고, 꺼 두었으면 건드리지 않는다', (tester) async {
@@ -312,6 +342,12 @@ void main() {
       timetable: _Timetable(seasonal: [_course('계절과목', '수10:00-12:00')]),
       notifications: on,
     );
-    expect(on.calls, ['cancelAll', '계절과목 수업 10분 전']);
+    expect(on.calls.skip(1).toSet(), {'계절과목 수업 10분 전'});
+    // 계절학기는 1월 12일까지라 그 뒤 수요일에는 울리지 않는다.
+    expect(on.at, [
+      DateTime(2026, 12, 23, 9, 50),
+      DateTime(2026, 12, 30, 9, 50),
+      DateTime(2027, 1, 6, 9, 50),
+    ]);
   });
 }

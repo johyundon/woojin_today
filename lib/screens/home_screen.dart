@@ -48,6 +48,7 @@ import 'search/search_screen.dart';
 import 'terms_detail_screen.dart';
 import 'timetable/models/planned_course.dart';
 import 'timetable/services/class_reminder_planner.dart';
+import 'timetable/services/saved_timetable_storage.dart';
 import 'timetable/services/class_reminder_settings.dart';
 import 'timetable/syllabus_screen.dart';
 import 'timetable/timetable_screen.dart';
@@ -413,7 +414,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _timetableLoaded = true;
       _todayClassesKnown = true;
     });
-    _syncClassRemindersForBreak(courses);
+    _syncClassReminders(courses);
   }
 
   /// 방학·계절학기 기간을 알려고 이번 달 학사일정을 읽는다. 기간은 거의 바뀌지
@@ -436,25 +437,64 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 매주 울리는 강의시간 알림을 방학에는 지우고(계절학기를 들으면 그 과목으로
-  /// 바꾸고), 개강하면 학기 과목으로 한 번 다시 예약한다. 꺼 두었으면 건드리지
-  /// 않는다.
-  Future<void> _syncClassRemindersForBreak(
-    List<CourseCatalogItem> courses,
-  ) async {
+  /// 앱을 열 때마다(날짜가 바뀌었을 때도) 강의시간 알림을 다시 채운다. 알림은
+  /// 다음 달 말까지 수업이 있는 날에만 예약해서, 앱을 열지 않아도 방학에는 울리지
+  /// 않는다. 꺼 두었으면 건드리지 않는다. [courses]는 지금 듣는 과목이다.
+  Future<void> _syncClassReminders(List<CourseCatalogItem> courses) async {
     final onBreak = _break != null;
-    final settings = ClassReminderSettings();
-    if (!await settings.isEnabled()) return;
-    if (!onBreak && (courses.isEmpty || !await settings.isPaused())) return;
     try {
+      if (!await ClassReminderSettings().isEnabled()) return;
+      final now = _now();
+      final schedule = [..._schedule, ...await _nextMonthSchedule(now)];
+      List<PlannedCourse> planned(List<CourseCatalogItem> items) =>
+          items.map(PlannedCourse.fromCatalogItem).toList();
+      final term = estimateCurrentSemester(now);
+      // 시간표 화면처럼 "먼저 보기"로 정한 시간표가 있으면 그것을 따른다.
+      var termCourses = (await SavedTimetableStorage().loadPreferred(
+        year: term.year,
+        semester: term.semester,
+      ))?.courses;
+      if (termCourses == null && !onBreak) termCourses = planned(courses);
+      // 개강이 다음 달 안이면 첫 수업부터 울리게 새 학기 시간표를 미리 받는다.
+      if (termCourses == null && hasTermDayAhead(schedule, now)) {
+        final next = await SessionCache.getMyTimetable(
+          _myTimetableService,
+          year: term.year,
+          semester: term.semester,
+          jsessionId: widget.jsessionId!,
+          wmonid: widget.wmonid!,
+          userId2: widget.userId2!,
+        );
+        termCourses = planned(next.courses);
+      }
+      termCourses ??= const [];
+      // 학기 중에 빈 시간표가 오면 예약해 둔 알림을 지우지 않는다.
+      if (!onBreak && termCourses.isEmpty) return;
       await rescheduleClassReminders(
         widget.notificationService ?? NotificationService.instance,
-        courses.map(PlannedCourse.fromCatalogItem).toList(),
-        _now(),
+        planClassReminders(
+          term: termCourses,
+          seasonal: onBreak ? planned(courses) : const [],
+          schedule: schedule,
+          now: now,
+        ),
       );
-      await settings.setPaused(onBreak);
     } catch (e) {
       debugPrint('[Home] 강의시간 알림 바꾸기 실패: $e');
+    }
+  }
+
+  /// 다음 달 학사일정. 저장된 것이 없을 때만 학교에 묻고, 못 받으면 비워 둔다.
+  Future<List<AcademicScheduleItem>> _nextMonthSchedule(DateTime now) async {
+    final month = DateTime(now.year, now.month + 1);
+    try {
+      return await AcademicScheduleService.readSaved(month.year, month.month) ??
+          await _scheduleService
+              .fetchMonth(month.year, month.month)
+              .timeout(const Duration(seconds: 5));
+    } catch (e) {
+      debugPrint('[Home] 다음 달 학사일정 읽기 실패: $e');
+      return const [];
     }
   }
 

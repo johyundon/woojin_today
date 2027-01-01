@@ -162,13 +162,13 @@ class NotificationService {
     );
   }
 
-  /// [firstAt]을 첫 발화 시각으로 삼아, 이후 매주 같은 요일·시각에 반복해서
-  /// 울리도록 예약한다. 같은 [eventId]로 걸린 예약이 있으면 덮어쓴다.
-  Future<void> scheduleWeeklyClassReminder({
+  /// [at]에 수업 알림을 한 번 울리도록 예약한다. 같은 [eventId]로 걸린 예약이
+  /// 있으면 덮어쓴다.
+  Future<void> scheduleClassReminder({
     required String eventId,
     required String title,
     required String body,
-    required DateTime firstAt,
+    required DateTime at,
   }) async {
     final id = _notificationIdFor(eventId);
     await _plugin.cancel(id: id);
@@ -178,7 +178,7 @@ class NotificationService {
       title: title,
       body: body,
       payload: _classPayload,
-      scheduledDate: tz.TZDateTime.from(firstAt, tz.local),
+      scheduledDate: tz.TZDateTime.from(at, tz.local),
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _classChannelId,
@@ -190,7 +190,6 @@ class NotificationService {
         iOS: DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
     );
   }
 
