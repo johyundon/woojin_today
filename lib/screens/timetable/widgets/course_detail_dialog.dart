@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../services/class_schedule_parser.dart';
 import '../../../services/course_catalog_service.dart';
 import '../../../theme/ui_colors.dart';
 import '../../../utils/course_type_name.dart';
 import '../../../utils/credit_format.dart';
-import '../../../utils/time_format.dart';
-import '../../../utils/weekday_labels.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/word_text.dart';
@@ -66,31 +63,12 @@ class CourseDetailDialog extends StatelessWidget {
         found.code,
   };
 
-  /// 시각과 강의실이 같은 요일끼리 묶는다: ("월요일, 수요일", 시각, 강의실).
-  List<({String days, String time, String room})> get _meetings {
-    final days = <({String time, String room}), List<String>>{};
-    for (final slot in parseRawSchedule(course.rawSchedule)) {
-      final key = (
-        time: koreanTimeRange(slot.startMinutes, slot.endMinutes),
-        room: roomAtTime(
-          course.room,
-          course.rawSchedule,
-          day: slot.day,
-          startMinutes: slot.startMinutes,
-          endMinutes: slot.endMinutes,
-        ),
-      );
-      (days[key] ??= []).add('${weekdayLabelsMonFirst[slot.day.index]}요일');
-    }
-    return [
-      for (final MapEntry(:key, :value) in days.entries)
-        (days: value.join(', '), time: key.time, room: key.room),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
-    final meetings = _meetings;
+    final (:meetings, :unmatchedRooms) = classMeetings(
+      course.room,
+      course.rawSchedule,
+    );
     final professor = course.professor.trim();
     final note = course.note?.trim() ?? '';
     final show = onShowOnMap;
@@ -136,7 +114,7 @@ class CourseDetailDialog extends StatelessWidget {
                     ),
                     if (course.room.trim().isNotEmpty &&
                         !looksOnline(course.room))
-                      Text(course.room.trim(), style: _subStyle),
+                      Text(unmatchedRooms.join('\n'), style: _subStyle),
                   ],
                   for (final (i, m) in meetings.indexed) ...[
                     if (i > 0) const SizedBox(height: 12),
@@ -144,6 +122,13 @@ class CourseDetailDialog extends StatelessWidget {
                     Text(m.time, style: _mainStyle),
                     if (m.room.isNotEmpty)
                       Text('강의실 ${m.room}', style: _roomStyle),
+                  ],
+                  // 어느 요일의 강의실인지 모르면 강의실만 한 줄씩 적는다.
+                  if (meetings.isNotEmpty && unmatchedRooms.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    const Text('강의실', style: _subStyle),
+                    for (final room in unmatchedRooms)
+                      Text(room, style: _roomStyle),
                   ],
                 ],
               ),
