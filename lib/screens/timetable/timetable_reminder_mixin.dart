@@ -50,17 +50,29 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
     final resting =
         SessionCache.breakCourses?.isEmpty ??
         !isRegularClassPeriod(_reminderSchedule, now);
-    if (!_notificationsEnabled) {
-      return resting ? '지금은 방학이라, 켜 두면 개강한 뒤부터 울려요.' : '지금은 꺼져 있어요.';
-    }
     final plan = _reminderPlan;
+    // 새 학기 과목은 수강신청하는 달(2월, 8월)에 앱을 열어야 예약된다.
+    final openMonth = now.month >= 3 && now.month <= 8 ? 8 : 2;
+    final reopen = '$openMonth월에 수강신청을 마치고 앱을 한 번 열면 개강하고';
+    if (!_notificationsEnabled) {
+      if (!resting) return '지금은 꺼져 있어요.';
+      return plan.isEmpty
+          ? '지금은 방학이에요. 알림을 켜고, $reopen 울려요.'
+          : '지금은 방학이라, 켜 두면 ${_reminderTime(plan.first.at)}부터 울려요.';
+    }
     if (plan.isEmpty) {
-      if (resting) return '지금은 방학이라 쉬고, 개강하면 다시 울려요.';
+      if (resting) return '지금은 방학이라 쉬어요. $reopen 다시 울려요.';
       return _confirmedCourses.isEmpty
           ? '시간표에 과목을 넣으면 그때부터 울려요.'
-          : '남은 수업이 없어 쉬고, 개강하면 다시 울려요.';
+          : '남은 수업이 없어 쉬어요. $reopen 다시 울려요.';
     }
-    final at = plan.first.at;
+    final time = _reminderTime(plan.first.at);
+    return resting ? '지금은 방학이라 쉬고, $time부터 다시 울려요.' : '다음 알림은 $time에 울려요.';
+  }
+
+  /// 알림 시각: "오늘 9시 50분", "수요일 9시 50분", "3월 2일 화요일 9시 50분".
+  String _reminderTime(DateTime at) {
+    final now = _now();
     final weekday = '${weekdayLabelsMonFirst[at.weekday - 1]}요일';
     final day = DateUtils.isSameDay(at, now)
         ? '오늘'
@@ -68,10 +80,7 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
         : at.difference(now).inDays < 6
         ? weekday
         : '${at.month}월 ${at.day}일 $weekday';
-    final time = koreanTime(at.hour * 60 + at.minute);
-    return resting
-        ? '지금은 방학이라 쉬고, $day $time부터 다시 울려요.'
-        : '다음 알림은 $day $time에 울려요.';
+    return '$day ${koreanTime(at.hour * 60 + at.minute)}';
   }
 
   void _openReminderSheet() => showClassReminderSheet(

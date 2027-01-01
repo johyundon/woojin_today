@@ -212,10 +212,16 @@ void main() {
     await _pump(tester, notifications, now: DateTime(2027, 1, 4, 9));
 
     await _openSheet(tester);
-    expect(find.text('지금은 방학이라, 켜 두면 개강한 뒤부터 울려요.'), findsOneWidget);
+    expect(
+      find.text('지금은 방학이에요. 알림을 켜고, 2월에 수강신청을 마치고 앱을 한 번 열면 개강하고 울려요.'),
+      findsOneWidget,
+    );
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
-    expect(find.text('지금은 방학이라 쉬고, 개강하면 다시 울려요.'), findsOneWidget);
+    expect(
+      find.text('지금은 방학이라 쉬어요. 2월에 수강신청을 마치고 앱을 한 번 열면 개강하고 다시 울려요.'),
+      findsOneWidget,
+    );
     expect(notifications.calls, ['permission', 'cancelAll']);
   });
 
