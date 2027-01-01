@@ -168,8 +168,8 @@ class _ClassSheetState extends State<_ClassSheet> {
                     _line(
                       UiColors.orange,
                       Icons.schedule_rounded,
-                      '${formatMinutesAsTime(slot.startMinutes)}부터 '
-                          '${formatMinutesAsTime(slot.endMinutes)}까지',
+                      '${shortTime(slot.startMinutes)}부터 '
+                          '${shortTime(slot.endMinutes)}까지',
                       '${durationLabel(slot.endMinutes - slot.startMinutes)} 수업이에요',
                     ),
                     if (kind != null)

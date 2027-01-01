@@ -175,14 +175,14 @@ void main() {
     final before = _hero('글쓰기', '인102', now: 625, walk: 9);
     expect(before.label, '다음 수업 20분 뒤 시작');
     expect(before.title, '인문학관 102호');
-    expect(before.detail, '오전 10시 45분 글쓰기');
+    expect(before.detail, '10시 45분 글쓰기');
     expect(before.action, '길찾기, 걸어서 9분');
     final inClass = _hero('글쓰기', '인102', now: 670, walk: 9);
     expect(inClass.label, '지금 수업 중, 남은 시간');
     expect(inClass.count, (50, '분'));
     expect(inClass.detail, '글쓰기\n인문학관 102호');
     expect(inClass.period!.passed, closeTo(25 / 75, 0.001));
-    expect(inClass.period!.end, '오후 12시 끝');
+    expect(inClass.period!.end, '12시 끝');
     // 강의실을 모르면 과목 이름을 크게 적는다.
     expect(_hero('글쓰기', '').title, '글쓰기');
   });

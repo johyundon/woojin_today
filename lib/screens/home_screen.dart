@@ -20,6 +20,7 @@ import '../services/service_factory.dart';
 import '../services/session_cache.dart';
 import '../services/student_info_service.dart';
 import '../theme/ui_colors.dart';
+import '../utils/time_format.dart';
 import '../utils/current_semester.dart';
 import '../utils/school_break.dart';
 import '../utils/weekday_labels.dart';
@@ -1005,7 +1006,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return (
       place: placeLabel(room, building)?.split(', ').first,
       building: building?.name,
-      when: '$label ${clockLabel(next.slot.startMinutes)}',
+      when: '$label ${koreanTime(next.slot.startMinutes)}',
       course: next.course.courseName,
     );
   }

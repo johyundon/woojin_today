@@ -227,12 +227,12 @@ void main() {
     await _pump(tester, DateTime(2026, 11, 11, 9)); // 수요일
 
     expect(find.text('오늘은 휴일(대체공휴일)이에요. 다음 수업은'), findsOneWidget);
-    expect(find.text('내일 오전 10시'), findsOneWidget);
+    expect(find.text('내일 10시'), findsOneWidget);
     expect(find.textContaining('뒤 시작'), findsNothing);
 
     // 전날에는 공휴일에 걸린 수업을 건너뛴다.
     await _pump(tester, DateTime(2026, 11, 10, 9));
-    expect(find.text('목요일 오전 10시'), findsOneWidget);
+    expect(find.text('목요일 10시'), findsOneWidget);
   });
 
   testWidgets('과목이 하나도 없으면 시간표가 비었다고 알려 준다', (tester) async {

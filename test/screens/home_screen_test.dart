@@ -243,7 +243,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('오늘 수업은 끝났어요. 다음 수업은'), findsOneWidget);
-      expect(find.text('화요일 오전 10시'), findsOneWidget);
+      expect(find.text('화요일 10시'), findsOneWidget);
     });
 
     testWidgets('시간표를 받았는데 오늘 수업이 없으면 수업이 없다고 알려 준다', (tester) async {
@@ -268,7 +268,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('오늘은 수업이 없어요. 다음 수업은'), findsOneWidget);
-      expect(find.text('화요일 오전 10시'), findsOneWidget);
+      expect(find.text('화요일 10시'), findsOneWidget);
       expect(find.textContaining('자료구조'), findsOneWidget);
     });
 
