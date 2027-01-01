@@ -13,8 +13,8 @@ import '../../utils/course_type_name.dart';
 import '../../utils/credit_format.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/app_card.dart';
+import '../campus_map/models/room_building.dart';
 import 'timetable_colors.dart';
-import 'widgets/course_result_tile.dart' show scheduleLabel;
 
 /// "강의계획서" 화면(상태 7).
 ///
@@ -158,12 +158,34 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     return grade == null ? credit : '$grade, $credit';
   }
 
-  /// 과목 자료의 시각을 요일마다 한 줄로 읽기 쉽게 바꾸고, 못 읽으면 강의계획서에 적힌
-  /// 글자를 그대로 쓴다.
-  String _scheduleText(CourseCatalogItem course) =>
-      parseRawSchedule(course.rawSchedule).isEmpty
-      ? _detail?.info('수업시간') ?? course.rawSchedule
-      : scheduleLabel(course.rawSchedule).replaceAll(', ', '\n');
+  /// 요일마다 시각과 강의실을 한 칸씩. 강의실은 강의계획서에 적힌 것을 먼저 쓰고,
+  /// 어느 요일의 강의실인지 확실하지 않으면 따로 한 줄씩 적는다.
+  List<_MetaCell> _meetingCells(CourseCatalogItem course) {
+    final detailTime = _detail?.info('수업시간');
+    final detailRoom = _detail?.info('수업장소');
+    final schedule = parseRawSchedule(course.rawSchedule).isNotEmpty
+        ? course.rawSchedule
+        : detailTime ?? course.rawSchedule;
+    String bare(String s) => s.replaceAll(RegExp(r'\s+'), '');
+    final sameRoom =
+        detailRoom == null || bare(detailRoom) == bare(course.room);
+    final (:meetings, :unmatchedRooms) = classMeetings(
+      detailRoom ?? course.room,
+      schedule,
+      roomSchedule: sameRoom ? null : detailTime ?? '',
+    );
+    return [
+      // 시각을 읽지 못하면 학교가 적은 글자를 그대로 쓴다.
+      if (meetings.isEmpty) _MetaCell('수업 시간', schedule),
+      for (final m in meetings)
+        _MetaCell(
+          m.days,
+          m.time,
+          detail: m.room.isEmpty ? null : '강의실 ${m.room}',
+        ),
+      _MetaCell('강의실', unmatchedRooms.join('\n')),
+    ];
+  }
 
   List<Widget> _buildBody() {
     if (_loading) {
@@ -232,10 +254,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   List<Widget> _metaRows(CourseCatalogItem course) {
     final department = course.department?.trim() ?? '';
     bool filled(_MetaCell cell) => cell.value.trim().isNotEmpty;
-    final wide = [
-      _MetaCell('수업 시간', _scheduleText(course)),
-      _MetaCell('강의실', _detail?.info('수업장소') ?? course.room),
-    ].where(filled);
+    final wide = _meetingCells(course).where(filled);
     final cells = [
       _MetaCell('교수', _detail?.info('담당교수') ?? course.professor),
       _MetaCell('과목 종류', courseTypeName(course.courseType)),
@@ -457,10 +476,13 @@ List<(String, List<_Entry>)> _syllabusSections(SyllabusDetail detail) {
 const _maxSections = 11;
 
 class _MetaCell extends StatelessWidget {
-  const _MetaCell(this.label, this.value);
+  const _MetaCell(this.label, this.value, {this.detail});
 
   final String label;
   final String value;
+
+  /// 값 아래에 한 줄 더 적는 글(요일별 강의실).
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
@@ -486,6 +508,16 @@ class _MetaCell extends StatelessWidget {
             height: 1.4,
           ),
         ),
+        if (detail case final detail?)
+          Text(
+            detail,
+            style: const TextStyle(
+              color: AppColors.textStrong,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+            ),
+          ),
       ],
     );
   }

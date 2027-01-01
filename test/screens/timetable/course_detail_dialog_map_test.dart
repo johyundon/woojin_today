@@ -87,4 +87,17 @@ void main() {
     await _pump(tester, '인102');
     expect(find.textContaining('지도에서 보기'), findsNothing);
   });
+
+  testWidgets('요일과 강의실의 짝을 모르면 강의실만 한 줄씩 적는다', (tester) async {
+    await _pump(tester, '인102/인304');
+    expect(find.text('강의실 인102'), findsOneWidget);
+    expect(find.text('강의실 인304'), findsOneWidget);
+
+    await _pump(tester, '인102/인304/인305');
+    expect(find.text('월요일, 수요일'), findsOneWidget);
+    expect(find.text('강의실'), findsOneWidget);
+    for (final room in ['인102', '인304', '인305']) {
+      expect(find.text(room), findsOneWidget);
+    }
+  });
 }
