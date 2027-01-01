@@ -15,7 +15,7 @@ import '../timetable_colors.dart';
 import 'course_detail_dialog.dart' show CourseDetailDialog, enrollmentLabel;
 
 /// 학교가 준 시간 글자("화10:45-12:00,목10:45-12:00")를 읽기 쉽게 바꾼다
-/// ("화목 오전 10:45~12:00"). 못 읽는 글자는 그대로 돌려준다.
+/// ("화목 10:45~12:00"). 못 읽는 글자는 그대로 돌려준다.
 String scheduleLabel(String rawSchedule) {
   final days = <(int, int), String>{};
   for (final slot in parseRawSchedule(rawSchedule)) {
@@ -25,7 +25,7 @@ String scheduleLabel(String rawSchedule) {
   if (days.isEmpty) return rawSchedule.trim();
   return [
     for (final MapEntry(key: (start, end), value: day) in days.entries)
-      '$day ${koreanTimeRange(start, end)}',
+      '$day ${timeRange(start, end)}',
   ].join(', ');
 }
 

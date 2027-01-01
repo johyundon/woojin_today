@@ -188,7 +188,7 @@ class SearchFilterBar extends StatelessWidget {
         _ActiveChip(
           label:
               '$label요일 '
-              '${koreanTimeRange(pendingSlot!.startMinutes, pendingSlot!.endMinutes)}',
+              '${timeRange(pendingSlot!.startMinutes, pendingSlot!.endMinutes)}',
           onClear: onClearPendingSlot,
         ),
       );
@@ -406,7 +406,7 @@ class SearchFilterBar extends StatelessWidget {
           ),
         ),
         Text(
-          koreanTimeRange(
+          timeRange(
             filters.timeRange.start.toInt(),
             filters.timeRange.end.toInt(),
           ),

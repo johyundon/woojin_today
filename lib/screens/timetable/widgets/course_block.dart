@@ -72,7 +72,7 @@ class CourseBlock extends StatelessWidget {
   Widget _wideText(BuildContext context, double height, Color textColor) {
     final course = layout.course;
     final growth = textGrowth(context);
-    final time = koreanTimeRange(layout.startMinutes, layout.endMinutes);
+    final time = timeRange(layout.startMinutes, layout.endMinutes);
     final sub = TextStyle(
       color: textColor,
       fontSize: 14,
@@ -139,7 +139,7 @@ class CourseBlock extends StatelessWidget {
 
     final course = layout.course;
     final room = _room;
-    final timeStyle = TextStyle(
+    final startStyle = TextStyle(
       color: textColor,
       fontSize: 10.5,
       fontWeight: FontWeight.w600,
@@ -149,10 +149,14 @@ class CourseBlock extends StatelessWidget {
     final timeHeight = scaler.scale(10.5) * 1.25;
     final start = shortTime(layout.startMinutes);
     final range = '$start~${shortTime(layout.endMinutes)}';
-    final time = !removable && measure(range, timeStyle) <= width
-        ? range
-        : start;
-    final timeFits = measure(start, timeStyle) <= width - (removable ? 9 : 0);
+    // "13:30~14:59"는 좁은 칸에 빠듯해, 글자를 조금 줄이고 오른쪽 여백까지 쓴다.
+    final rangeStyle = [
+      startStyle,
+      startStyle.copyWith(fontSize: 10, letterSpacing: -0.5),
+    ].where((s) => !removable && measure(range, s) <= width + 3).firstOrNull;
+    final time = rangeStyle == null ? start : range;
+    final timeStyle = rangeStyle ?? startStyle;
+    final timeFits = measure(start, startStyle) <= width - (removable ? 9 : 0);
 
     final number = _roomNumber.firstMatch(room)?.group(0);
     final roomWords = [
@@ -249,9 +253,15 @@ class CourseBlock extends StatelessWidget {
         children: [
           if (chosen.time)
             Semantics(
-              label: koreanTimeRange(layout.startMinutes, layout.endMinutes),
+              label: timeRange(layout.startMinutes, layout.endMinutes),
               excludeSemantics: true,
-              child: Text(time, maxLines: 1, softWrap: false, style: timeStyle),
+              child: Text(
+                time,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+                style: timeStyle,
+              ),
             ),
           Flexible(
             child: Text(

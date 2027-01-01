@@ -668,8 +668,7 @@ class _LockedCourseBlock extends StatelessWidget {
             style: subStyle,
           ),
           Text(
-            '${formatMinutesAsTime(layout.startMinutes)}–'
-            '${formatMinutesAsTime(layout.endMinutes)}',
+            timeRange(layout.startMinutes, layout.endMinutes),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: subStyle,

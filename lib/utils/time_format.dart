@@ -6,26 +6,16 @@ String formatMinutesAsTime(int minutes) {
   return '$h:$m';
 }
 
-/// 자정부터 [minutes]분 지난 시각을 "오후 3시 20분", "오전 9시"처럼 적는다.
+/// 자정부터 [minutes]분 지난 시각을 "15시 20분", "9시"처럼 적는다. 시간표와
+/// 이어지는 화면은 모두 24시간으로 적는다(사용자 요청, 2027-01-01).
 String koreanTime(int minutes) {
-  final hour = minutes ~/ 60;
   final minute = minutes % 60;
-  final h = hour % 12 == 0 ? 12 : hour % 12;
-  return '${hour < 12 ? '오전' : '오후'} $h시${minute == 0 ? '' : ' $minute분'}';
+  return '${minutes ~/ 60}시${minute == 0 ? '' : ' $minute분'}';
 }
 
-/// 자정부터 [minutes]분 지난 시각을 12시간으로 짧게: "9:00", "1:30".
-String shortTime(int minutes) {
-  final hour = minutes ~/ 60 % 12;
-  final minute = (minutes % 60).toString().padLeft(2, '0');
-  return '${hour == 0 ? 12 : hour}:$minute';
-}
+/// 자정부터 [minutes]분 지난 시각을 짧게: "9:00", "13:30".
+String shortTime(int minutes) =>
+    '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}';
 
-/// 수업 시간을 "오후 1:30~2:59", "오전 11:30~오후 1:29"처럼 적는다.
-String koreanTimeRange(int start, int end) {
-  String half(int m) => m < 12 * 60 ? '오전' : '오후';
-  // 낮 12시에 끝나는 수업은 "오전 10:45~12:00"만으로 분명하다.
-  final same = half(start) == half(end) || end == 12 * 60;
-  return '${half(start)} ${shortTime(start)}~'
-      '${same ? '' : '${half(end)} '}${shortTime(end)}';
-}
+/// 수업 시간을 "13:30~14:59"처럼 적는다.
+String timeRange(int start, int end) => '${shortTime(start)}~${shortTime(end)}';

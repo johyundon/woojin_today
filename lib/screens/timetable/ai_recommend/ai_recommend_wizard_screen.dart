@@ -582,7 +582,7 @@ class _TimePreferenceStepState extends State<_TimePreferenceStep> {
     return _StepChrome(
       step: 3,
       title: '오전 수업, 오후 수업 중\n언제가 좋으세요?',
-      description: '오후 1시 전에 시작하면 오전 수업이에요.',
+      description: '13시 전에 시작하면 오전 수업이에요.',
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

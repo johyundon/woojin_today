@@ -52,8 +52,8 @@ class TimetableGrid extends StatelessWidget {
     this.fitClasses = false,
   });
 
-  /// true면 모든 수업이 보이게 칸을 조금 줄이고, 그래도 아래에 수업이 남으면
-  /// 몇 시까지 있는지 알려 준다. [scrollController]가 있어야 한다.
+  /// true면 모든 수업이 보이게 칸을 조금 줄이고, 아래 끝을 흐린다.
+  /// [scrollController]가 있어야 한다.
   final bool fitClasses;
 
   final List<PlannedCourse> courses;
@@ -148,17 +148,6 @@ class TimetableGrid extends StatelessWidget {
     double rowHeight,
     double gridHeight,
   ) {
-    // 처음 보이는 시각(9시나 이번 주 첫 수업)과 낮 12시.
-    final starts = [
-      for (final l in buildBlockLayouts(courses, weekdays: Weekday.values))
-        l.startMinutes ~/ 60,
-    ];
-    final halfDayHours = {
-      gridStartHour,
-      9,
-      if (starts.isNotEmpty) starts.reduce(math.min),
-      12,
-    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -177,13 +166,8 @@ class TimetableGrid extends StatelessWidget {
         const SizedBox(height: 6),
         SizedBox(
           height: gridHeight,
-          child: _MoreClassesBelow(
-            controller: fitClasses ? scrollController : null,
-            lastEndMinutes: layouts.fold(
-              0,
-              (end, l) => math.max(end, l.endMinutes),
-            ),
-            rowHeight: rowHeight,
+          child: _BottomFade(
+            enabled: fitClasses && scrollController != null,
             child: SingleChildScrollView(
               controller: scrollController,
               padding: EdgeInsets.only(bottom: fitClasses ? gridEndGap : 0),
@@ -196,7 +180,7 @@ class TimetableGrid extends StatelessWidget {
                         weekdays.length;
                     return Stack(
                       children: [
-                        _buildHourLabelsAndLines(rowHeight, halfDayHours),
+                        _buildHourLabelsAndLines(rowHeight),
                         Positioned(
                           left: _hourLabelColumnWidth,
                           top: 0,
@@ -263,7 +247,6 @@ class TimetableGrid extends StatelessWidget {
                               child: _NowLine(
                                 now: now,
                                 rowHeight: rowHeight,
-                                halfDayHours: halfDayHours,
                                 dotX: switch (today) {
                                   final day? when weekdays.contains(day) =>
                                     _hourLabelColumnWidth +
@@ -285,7 +268,7 @@ class TimetableGrid extends StatelessWidget {
     );
   }
 
-  Widget _buildHourLabelsAndLines(double rowHeight, Set<int> halfDayHours) {
+  Widget _buildHourLabelsAndLines(double rowHeight) {
     return Column(
       children: [
         for (var hour = gridStartHour; hour < gridEndHour; hour++)
@@ -296,19 +279,8 @@ class TimetableGrid extends StatelessWidget {
               children: [
                 SizedBox(
                   width: _hourLabelColumnWidth,
-                  child: Text.rich(
-                    // 13시부터는 1, 2, 3…으로 적고, 오전과 오후가 시작하는
-                    // 자리에 "오전", "오후"를 붙인다.
-                    TextSpan(
-                      text: '${hour > 12 ? hour - 12 : hour}시',
-                      children: [
-                        if (halfDayHours.contains(hour))
-                          TextSpan(
-                            text: '\n${hour < 12 ? '오전' : '오후'}',
-                            style: const TextStyle(fontSize: 11),
-                          ),
-                      ],
-                    ),
+                  child: Text(
+                    '$hour시',
                     style: const TextStyle(
                       color: UiColors.sub,
                       fontSize: 12,
@@ -602,7 +574,6 @@ class _NowLine extends StatefulWidget {
     required this.rowHeight,
     this.behind = false,
     this.dotX,
-    this.halfDayHours = const {},
   });
 
   final DateTime Function() now;
@@ -613,9 +584,6 @@ class _NowLine extends StatefulWidget {
 
   /// 오늘 칸의 왼쪽 끝. 여기에 점을 찍는다. 오늘 칸이 없으면 null.
   final double? dotX;
-
-  /// "오전", "오후"가 함께 적힌 시각들.
-  final Set<int> halfDayHours;
 
   @override
   State<_NowLine> createState() => _NowLineState();
@@ -666,17 +634,16 @@ class _NowLineState extends State<_NowLine> {
     }
     final labelHeight = 18 * textGrowth(context);
     final dotX = widget.dotX;
-    final tagged = widget.halfDayHours.contains(minutes ~/ 60);
     return Stack(
       key: const ValueKey('timetable-now-line'),
       children: [
         // 정각 무렵에는 옆의 시각 글자가 반쯤 삐져나와 가려 준다.
-        if (minutes % 60 < (tagged ? 40 : 25))
+        if (minutes % 60 < 25)
           Positioned(
             left: 0,
             top: y - minutes % 60 / 60 * widget.rowHeight,
             width: _hourLabelColumnWidth - 2,
-            height: (tagged ? 34 : 18) * textGrowth(context),
+            height: 18 * textGrowth(context),
             child: const ColoredBox(color: UiColors.page),
           ),
         if (dotX != null)
@@ -726,121 +693,39 @@ class _NowLineState extends State<_NowLine> {
   }
 }
 
-/// 격자 아래 끝을 흐려 시각 숫자가 뚝 잘려 보이지 않게 하고, 화면 아래에 수업이 더
-/// 있으면 몇 시까지인지 알려 준다. 누르면 마지막 수업까지 내려간다.
-class _MoreClassesBelow extends StatefulWidget {
-  const _MoreClassesBelow({
-    required this.controller,
-    required this.lastEndMinutes,
-    required this.rowHeight,
-    required this.child,
-  });
+/// 격자 아래 끝을 흐려 글자가 뚝 잘려 보이지 않게 하고, 아래로 더 밀 수 있다는
+/// 것을 보여 준다.
+class _BottomFade extends StatelessWidget {
+  const _BottomFade({required this.enabled, required this.child});
 
-  /// null이면 아무것도 덧붙이지 않는다.
-  final ScrollController? controller;
-  final int lastEndMinutes;
-  final double rowHeight;
+  final bool enabled;
   final Widget child;
 
   @override
-  State<_MoreClassesBelow> createState() => _MoreClassesBelowState();
-}
-
-class _MoreClassesBelowState extends State<_MoreClassesBelow> {
-  bool _more = false;
-
-  double get _lastEnd =>
-      (widget.lastEndMinutes / 60 - gridStartHour) * widget.rowHeight;
-
-  void _update() {
-    final controller = widget.controller;
-    if (!mounted || controller == null || !controller.hasClients) return;
-    final position = controller.position;
-    final more = _lastEnd > position.pixels + position.viewportDimension + 0.5;
-    if (more != _more) setState(() => _more = more);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final controller = widget.controller;
-    if (controller == null) return widget.child;
-    // 칸 높이나 과목이 바뀌었을 수 있으니 그린 뒤에 다시 잰다.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
-    return NotificationListener<ScrollNotification>(
-      onNotification: (_) {
-        _update();
-        return false;
-      },
-      child: Stack(
-        children: [
-          widget.child,
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: gridEndGap,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x00FFFFFF), UiColors.page],
-                    stops: [0, 0.8],
-                  ),
+    if (!enabled) return child;
+    return Stack(
+      children: [
+        child,
+        const Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: gridEndGap,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00FFFFFF), UiColors.page],
+                  stops: [0, 0.8],
                 ),
               ),
             ),
           ),
-          if (_more)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 6,
-              child: Center(
-                child: Pressable(
-                  key: const ValueKey('timetable-more-below'),
-                  onTap: () => controller.animateTo(
-                    (_lastEnd -
-                            controller.position.viewportDimension +
-                            gridEndGap)
-                        .clamp(0, controller.position.maxScrollExtent)
-                        .toDouble(),
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOut,
-                  ),
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
-                    decoration: BoxDecoration(
-                      color: UiColors.ink,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '${koreanTime(widget.lastEndMinutes)}까지 수업이 있어요',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            height: 1.35,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                        const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 18,
-                          color: Colors.white,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

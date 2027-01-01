@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:daejin_app/screens/timetable/course_name_breaks.dart';
 import 'package:daejin_app/screens/timetable/models/planned_course.dart';
+import 'package:daejin_app/screens/timetable/widgets/course_block.dart';
 import 'package:daejin_app/screens/timetable/widgets/course_result_tile.dart';
 import 'package:daejin_app/screens/timetable/widgets/timetable_grid.dart';
 import 'package:daejin_app/services/course_catalog_service.dart';
@@ -151,21 +152,45 @@ void main() {
     expect(find.text('1301'), findsOneWidget);
   });
 
+  testWidgets('휴대폰 폭에서 과목 칸에 시작과 끝 시각이 다 들어간다', (tester) async {
+    // 375, 390, 402 폭 화면의 격자.
+    for (final width in [355.0, 370.0, 382.0]) {
+      await pumpOne(
+        tester,
+        '컴퓨터네트워크및보안',
+        '공다B 401',
+        schedule: '월13:30-14:59',
+        width: width,
+      );
+      final time = find.text('13:30~14:59');
+      expect(time, findsOneWidget, reason: '$width');
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: time, matching: find.byType(RichText)),
+      );
+      final right = tester.getTopLeft(time).dx + text.getMaxIntrinsicWidth(100);
+      expect(
+        right,
+        lessThan(tester.getRect(find.byType(CourseBlock)).right - 2),
+        reason: '$width',
+      );
+    }
+  });
+
   testWidgets('칸이 넓은 태블릿에서는 시각과 강의실, 교수님을 함께 보여 준다', (tester) async {
     tester.view.physicalSize = const Size(1366, 1024);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await pumpOne(tester, '글쓰기와 표현', '인문학관 301', width: 1300);
     expect(find.text('글쓰기와 표현'), findsOneWidget);
-    expect(find.text('오전 10:00~11:15, 인문학관 301'), findsOneWidget);
+    expect(find.text('10:00~11:15, 인문학관 301'), findsOneWidget);
     expect(find.text('김가상 교수님'), findsOneWidget);
   });
 
   test('학교가 준 시간 글자를 읽기 쉽게 바꾼다', () {
-    expect(scheduleLabel('화10:45-12:00,목10:45-12:00'), '화목 오전 10:45~12:00');
+    expect(scheduleLabel('화10:45-12:00,목10:45-12:00'), '화목 10:45~12:00');
     expect(
       scheduleLabel('수13:00-14:15,금10:45-12:00'),
-      '수 오후 1:00~2:15, 금 오전 10:45~12:00',
+      '수 13:00~14:15, 금 10:45~12:00',
     );
     expect(scheduleLabel(' 미정 '), '미정');
   });
@@ -205,10 +230,10 @@ void main() {
     expect(wrapCourseName('가나다라마바', 5, (t) => t.length.toDouble()), isNull);
   });
 
-  test('수업 시간을 오전, 오후로 적는다', () {
-    expect(koreanTimeRange(690, 809), '오전 11:30~오후 1:29');
-    expect(koreanTimeRange(810, 899), '오후 1:30~2:59');
-    expect(koreanTimeRange(645, 720), '오전 10:45~12:00');
-    expect(koreanTimeRange(720, 770), '오후 12:00~12:50');
+  test('수업 시간을 24시간으로 적는다', () {
+    expect(timeRange(690, 809), '11:30~13:29');
+    expect(timeRange(810, 899), '13:30~14:59');
+    expect(timeRange(645, 720), '10:45~12:00');
+    expect(timeRange(720, 770), '12:00~12:50');
   });
 }

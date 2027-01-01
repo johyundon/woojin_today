@@ -239,7 +239,7 @@ void _otherSemesterTests() {
     expect(find.text('지금은 꺼져 있어요.'), findsOneWidget);
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
-    expect(find.text('다음 알림은 오늘 오전 9시 50분에 울려요.'), findsOneWidget);
+    expect(find.text('다음 알림은 오늘 9시 50분에 울려요.'), findsOneWidget);
     expect(_isOn(tester), isTrue);
   });
 

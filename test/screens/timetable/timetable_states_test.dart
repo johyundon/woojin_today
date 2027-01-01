@@ -154,7 +154,6 @@ void main() {
         ),
       ],
     );
-    const more = ValueKey('timetable-more-below');
     Rect block() => tester.getRect(find.byType(CourseBlock).last);
     double gridBottom() => tester.getRect(find.byType(TimetableGrid)).bottom;
 
@@ -164,7 +163,6 @@ void main() {
       _FakeMyTimetable(() => two('월15:30-18:45')),
       now: DateTime(2026, 11, 3, 11),
     );
-    expect(find.byKey(more), findsNothing);
     expect(block().bottom, lessThanOrEqualTo(gridBottom() - 20));
 
     await tester.pumpWidget(const SizedBox());
@@ -174,10 +172,10 @@ void main() {
       _FakeMyTimetable(() => two('월19:00-21:50')),
       now: DateTime(2026, 11, 3, 11),
     );
-    expect(find.text('오후 9시 50분까지 수업이 있어요'), findsOneWidget);
-    await tester.tap(find.byKey(more));
+    // 늦은 수업은 안내 버튼 없이 밀어서 본다.
+    expect(find.textContaining('까지 수업이'), findsNothing);
+    await tester.drag(find.byType(TimetableGrid), const Offset(0, -600));
     await tester.pumpAndSettle();
-    expect(find.byKey(more), findsNothing);
     expect(block().bottom, lessThanOrEqualTo(gridBottom() - 20));
   });
 
