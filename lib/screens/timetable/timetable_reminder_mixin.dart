@@ -43,31 +43,33 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
   /// 알림이 실제로 울리는 상태인지. 휴대폰 설정에서 막혔으면 꺼진 것으로 보여 준다.
   bool get _remindersActive => _notificationsEnabled && !_reminderBlocked;
 
+  /// 오늘이 방학이라 들을 수업이 없는지.
+  bool get _resting =>
+      SessionCache.breakCourses?.isEmpty ??
+      !isRegularClassPeriod(_reminderSchedule, _now());
+
   /// 알림 창에 적는 설명: 막혔으면 이유를, 켜졌으면 다음에 언제 울리는지.
+  /// 방학에는 글을 줄여 달라는 요청(2027-01-01)에 따라 켜짐과 꺼짐에 같은 글을
+  /// 짧게 쓴다.
   String get _reminderDetail {
     if (_reminderBlocked) return '폰 설정에서 이 앱의 알림이 막혀 있어요.';
-    final now = _now();
-    final resting =
-        SessionCache.breakCourses?.isEmpty ??
-        !isRegularClassPeriod(_reminderSchedule, now);
+    final resting = _resting;
     final plan = _reminderPlan;
-    // 새 학기 과목은 수강신청하는 달(2월, 8월)에 앱을 열어야 예약된다.
-    final openMonth = now.month >= 3 && now.month <= 8 ? 8 : 2;
-    final reopen = '$openMonth월에 수강신청을 마치고 앱을 한 번 열면 개강하고';
-    if (!_notificationsEnabled) {
-      if (!resting) return '지금은 꺼져 있어요.';
-      return plan.isEmpty
-          ? '지금은 방학이에요. 알림을 켜고, $reopen 울려요.'
-          : '지금은 방학이라, 켜 두면 ${_reminderTime(plan.first.at)}부터 울려요.';
+    // 꺼져 있는데 언제 울린다고 적으면 켜진 것으로 잘못 읽힌다.
+    if (!_notificationsEnabled && (!resting || plan.isNotEmpty)) {
+      return '지금은 꺼져 있어요.';
     }
-    if (plan.isEmpty) {
-      if (resting) return '지금은 방학이라 쉬어요. $reopen 다시 울려요.';
-      return _confirmedCourses.isEmpty
-          ? '시간표에 과목을 넣으면 그때부터 울려요.'
-          : '남은 수업이 없어 쉬어요. $reopen 다시 울려요.';
+    if (plan.isNotEmpty) {
+      final time = _reminderTime(plan.first.at);
+      return resting ? '$time부터 울려요.' : '다음 알림은 $time에 울려요.';
     }
-    final time = _reminderTime(plan.first.at);
-    return resting ? '지금은 방학이라 쉬고, $time부터 다시 울려요.' : '다음 알림은 $time에 울려요.';
+    if (!resting && _confirmedCourses.isEmpty) {
+      return '시간표에 과목을 넣으면 그때부터 울려요.';
+    }
+    // 새 학기 과목은 2월이나 8월에 앱을 열어야 예약된다.
+    final month = _now().month;
+    final open = '${month >= 3 && month <= 8 ? 8 : 2}월에 앱을 한 번 열어 주세요.';
+    return resting ? open : '남은 수업이 없어요. $open';
   }
 
   /// 알림 시각: "오늘 9시 50분", "수요일 9시 50분", "3월 2일 화요일 9시 50분".
@@ -89,6 +91,9 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
     state: () => (
       on: _remindersActive,
       blocked: _reminderBlocked,
+      title: _resting && !_reminderBlocked
+          ? '방학에는 울리지 않아요'
+          : '수업 $classReminderLeadMinutes분 전에 알려드려요',
       detail: _reminderDetail,
     ),
     onChanged: _onNotificationsToggled,

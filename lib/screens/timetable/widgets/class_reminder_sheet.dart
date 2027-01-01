@@ -5,7 +5,6 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/primary_button.dart';
 import '../../../widgets/word_text.dart';
-import '../services/class_reminder_planner.dart';
 import '../timetable_colors.dart';
 
 /// 시간표 맨 위 종 버튼을 누르면 뜨는 수업 알림 창. 언제 울리는지 알려 주고
@@ -35,7 +34,12 @@ Future<void> showClassReminderSheet(
 );
 
 /// 창에 보여 줄 지금 상태.
-typedef ClassReminderSheetState = ({bool on, bool blocked, String detail});
+typedef ClassReminderSheetState = ({
+  bool on,
+  bool blocked,
+  String title,
+  String detail,
+});
 
 class _ClassReminderSheet extends StatelessWidget {
   const _ClassReminderSheet({
@@ -73,10 +77,7 @@ class _ClassReminderSheet extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const WordText(
-                              '수업 $classReminderLeadMinutes분 전에 알려드려요',
-                              style: rowTitleStyle,
-                            ),
+                            WordText(state.title, style: rowTitleStyle),
                             const SizedBox(height: 2),
                             WordText(state.detail, style: rowSubStyle),
                           ],

@@ -212,16 +212,16 @@ void main() {
     await _pump(tester, notifications, now: DateTime(2027, 1, 4, 9));
 
     await _openSheet(tester);
-    expect(
-      find.text('지금은 방학이에요. 알림을 켜고, 2월에 수강신청을 마치고 앱을 한 번 열면 개강하고 울려요.'),
-      findsOneWidget,
-    );
+    void expectShort() {
+      expect(find.text('방학에는 울리지 않아요'), findsOneWidget);
+      expect(find.text('2월에 앱을 한 번 열어 주세요.'), findsOneWidget);
+      expect(find.text('수업 10분 전에 알려드려요'), findsNothing);
+    }
+
+    expectShort();
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
-    expect(
-      find.text('지금은 방학이라 쉬어요. 2월에 수강신청을 마치고 앱을 한 번 열면 개강하고 다시 울려요.'),
-      findsOneWidget,
-    );
+    expectShort();
     expect(notifications.calls, ['permission', 'cancelAll']);
   });
 
@@ -232,11 +232,12 @@ void main() {
     await _pump(tester, notifications, now: DateTime(2027, 2, 10, 9));
 
     await _openSheet(tester);
-    expect(
-      find.text('지금은 방학이라 쉬고, 3월 1일 월요일 9시 50분부터 다시 울려요.'),
-      findsOneWidget,
-    );
+    expect(find.text('3월 1일 월요일 9시 50분부터 울려요.'), findsOneWidget);
     expect(notifications.scheduled.first.at, DateTime(2027, 3, 1, 9, 50));
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text('지금은 꺼져 있어요.'), findsOneWidget);
   });
 
   testWidgets('저장된 켜짐 상태로 다시 열면 켜져 있고 불러온 시간표로 다시 예약한다', (tester) async {
