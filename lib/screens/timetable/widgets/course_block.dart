@@ -149,11 +149,25 @@ class CourseBlock extends StatelessWidget {
     final timeHeight = scaler.scale(10.5) * 1.25;
     final start = shortTime(layout.startMinutes);
     final range = '$start~${shortTime(layout.endMinutes)}';
-    // "13:30~14:59"는 좁은 칸에 빠듯해, 글자를 조금 줄이고 오른쪽 여백까지 쓴다.
-    final rangeStyle = [
-      startStyle,
-      startStyle.copyWith(fontSize: 10, letterSpacing: -0.5),
-    ].where((s) => !removable && measure(range, s) <= width + 3).firstOrNull;
+    // 시작과 끝이 양쪽 여백을 남기고 들어가게 글자를 조금 줄인다. 칸마다 크기가
+    // 달라 보이지 않게 긴 시각("13:30~14:50")이 들어가는 크기를 함께 쓴다.
+    final rangeStyles = [
+      for (final (size, spacing) in [
+        (10.5, -0.3),
+        (10.5, -0.5),
+        (10.0, -0.4),
+        (10.0, -0.6),
+        (9.5, -0.5),
+      ])
+        startStyle.copyWith(fontSize: size, letterSpacing: spacing),
+    ];
+    final fitting = rangeStyles.firstWhere(
+      (style) => measure('13:30~14:50', style) <= width,
+      orElse: () => rangeStyles.last,
+    );
+    final rangeStyle = !removable && measure(range, fitting) <= width
+        ? fitting
+        : null;
     final time = rangeStyle == null ? start : range;
     final timeStyle = rangeStyle ?? startStyle;
     final timeFits = measure(start, startStyle) <= width - (removable ? 9 : 0);
@@ -255,13 +269,7 @@ class CourseBlock extends StatelessWidget {
             Semantics(
               label: timeRange(layout.startMinutes, layout.endMinutes),
               excludeSemantics: true,
-              child: Text(
-                time,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.visible,
-                style: timeStyle,
-              ),
+              child: Text(time, maxLines: 1, softWrap: false, style: timeStyle),
             ),
           Flexible(
             child: Text(

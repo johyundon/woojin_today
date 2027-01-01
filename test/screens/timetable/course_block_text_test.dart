@@ -170,7 +170,10 @@ void main() {
       final right = tester.getTopLeft(time).dx + text.getMaxIntrinsicWidth(100);
       expect(
         right,
-        lessThan(tester.getRect(find.byType(CourseBlock)).right - 2),
+        lessThanOrEqualTo(
+          // 왼쪽과 같은 여백(바깥 2, 안쪽 4)이 남는다.
+          tester.getRect(find.byType(CourseBlock)).right - 6,
+        ),
         reason: '$width',
       );
     }
