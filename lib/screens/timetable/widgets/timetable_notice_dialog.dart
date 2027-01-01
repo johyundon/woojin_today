@@ -4,11 +4,11 @@ import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
 import '../timetable_colors.dart';
 
-/// 시간표 화면의 안내 팝업(아이콘 + 제목 + 설명 + "확인"). 모양은 캘린더의
+/// 시간표 화면의 안내 팝업(아이콘 + 제목 + 설명 + "확인"). [icon]이 없으면 글만 나온다. 모양은 캘린더의
 /// 안내 팝업(reminder_past_dialog.dart)과 같다.
 Future<void> showTimetableNoticeDialog(
   BuildContext context, {
-  required IconData icon,
+  IconData? icon,
   required String title,
   required String message,
 }) {
@@ -26,16 +26,18 @@ Future<void> showTimetableNoticeDialog(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: const BoxDecoration(
-                color: AppColors.blueSoft,
-                shape: BoxShape.circle,
+            if (icon != null) ...[
+              Container(
+                width: 56,
+                height: 56,
+                decoration: const BoxDecoration(
+                  color: AppColors.blueSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: AppColors.blue),
               ),
-              child: Icon(icon, color: AppColors.blue),
-            ),
-            const SizedBox(height: 14),
+              const SizedBox(height: 14),
+            ],
             Text(
               title,
               textAlign: TextAlign.center,

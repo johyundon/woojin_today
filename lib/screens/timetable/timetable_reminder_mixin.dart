@@ -48,29 +48,31 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
       SessionCache.breakCourses?.isEmpty ??
       !isRegularClassPeriod(_reminderSchedule, _now());
 
+  /// 새 학기 과목은 2월이나 8월에 앱을 열어야 예약된다.
+  String get _openAppText {
+    final month = _now().month;
+    return '${month >= 3 && month <= 8 ? 8 : 2}월에 앱을 한 번 열어 주세요.';
+  }
+
   /// 알림 창에 적는 설명: 막혔으면 이유를, 켜졌으면 다음에 언제 울리는지.
-  /// 방학에는 글을 줄여 달라는 요청(2027-01-01)에 따라 짧게
-  /// 쓴다.
   String get _reminderDetail {
     if (_reminderBlocked) return '폰 설정에서 이 앱의 알림이 막혀 있어요.';
-    final resting = _resting;
+    if (!_notificationsEnabled) return '지금은 꺼져 있어요.';
     final plan = _reminderPlan;
-    // 꺼져 있는데 언제 울린다고 적으면 켜진 것으로 잘못 읽힌다.
-    if (!_notificationsEnabled && (!resting || plan.isNotEmpty)) {
-      return '지금은 꺼져 있어요.';
-    }
-    if (plan.isNotEmpty) {
-      final time = _reminderTime(plan.first.at);
-      return resting ? '$time부터 울려요.' : '다음 알림은 $time에 울려요.';
-    }
-    if (!resting && _confirmedCourses.isEmpty) {
-      return '시간표에 과목을 넣으면 그때부터 울려요.';
-    }
-    // 새 학기 과목은 2월이나 8월에 앱을 열어야 예약된다.
-    final month = _now().month;
-    final open = '${month >= 3 && month <= 8 ? 8 : 2}월에 앱을 한 번 열어 주세요.';
-    if (!_notificationsEnabled) return '알림을 켜고 $open';
-    return resting ? open : '남은 수업이 없어요. $open';
+    if (plan.isNotEmpty) return '다음 알림은 ${_reminderTime(plan.first.at)}에 울려요.';
+    return _confirmedCourses.isEmpty
+        ? '시간표에 과목을 넣으면 그때부터 울려요.'
+        : '남은 수업이 없어요. $_openAppText';
+  }
+
+  /// 방학 팝업의 둘째 줄. 글을 줄여 달라는 요청(2027-01-01)이 있어 한 마디만 쓴다.
+  String get _restingDetail {
+    if (!_notificationsEnabled) return '개강하면 알림을 켤 수 있어요.';
+    if (_reminderBlocked) return '폰 설정에서 이 앱의 알림을 켜 주세요.';
+    final plan = _reminderPlan;
+    return plan.isEmpty
+        ? _openAppText
+        : '${_reminderTime(plan.first.at)}부터 울려요.';
   }
 
   /// 알림 시각: "오늘 9시 50분", "수요일 9시 50분", "3월 2일 화요일 9시 50분".
@@ -86,15 +88,22 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
     return '$day ${koreanTime(at.hour * 60 + at.minute)}';
   }
 
+  /// 종 버튼. 방학에는 켜고 끌 수 없고 안내 팝업만 뜬다(사용자 요청,
+  /// 2027-01-01). 켜 둔 설정은 그대로 남아 개강하면 다시 울린다.
+  void _onReminderTap() => _resting
+      ? showTimetableNoticeDialog(
+          context,
+          title: '방학에는 수업 알림이 안 울려요',
+          message: _restingDetail,
+        )
+      : _openReminderSheet();
+
   void _openReminderSheet() => showClassReminderSheet(
     context,
     refresh: _reminderChanged,
     state: () => (
       on: _remindersActive,
       blocked: _reminderBlocked,
-      title: _resting && !_reminderBlocked
-          ? '방학에는 울리지 않아요'
-          : '수업 $classReminderLeadMinutes분 전에 알려드려요',
       detail: _reminderDetail,
     ),
     onChanged: _onNotificationsToggled,
