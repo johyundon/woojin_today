@@ -26,6 +26,7 @@ import '../../widgets/top_banner.dart';
 import '../../widgets/woojin_notice.dart';
 import '../campus_map/campus_map_screen.dart';
 import '../graduation/graduation_credit_screen.dart';
+import '../graduation/models/graduation_credit.dart';
 import '../home/widgets/home_bottom_nav.dart';
 import 'ai_recommend/ai_recommend_result_screen.dart';
 import 'ai_recommend/ai_recommend_wizard_screen.dart';
@@ -37,6 +38,7 @@ import 'models/saved_timetable.dart';
 import 'services/ai_recommend_service.dart';
 import 'services/class_reminder_planner.dart';
 import 'services/class_reminder_settings.dart';
+import 'services/taken_courses.dart';
 import 'services/saved_timetable_storage.dart';
 import 'syllabus_screen.dart';
 import 'saved_timetables_screen.dart';
@@ -168,6 +170,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       setState(() {
         _earnedTotalCredits = summary.totalEarned;
         _requiredTotalCredits = summary.totalRequired;
+        _takenCourses = TakenCourses.fromSummary(summary);
       });
     } catch (e) {
       debugPrint('[Timetable] 전체 학점을 못 받았어요: $e');
@@ -208,15 +211,18 @@ class _TimetableScreenState extends State<TimetableScreen>
   final _expandedTileKey = GlobalKey();
 
   /// 시트가 낮으면(15%·25%) 펼친 과목의 버튼이 목록 아래로 밀려 안 보여서,
-  /// 펼친 줄 아래 끝이 보이게 목록을 살짝 올린다.
-  void _revealExpandedTile() {
+  /// 펼친 줄 아래 끝이 보이게 목록을 살짝 올린다. [fromTop]이면 누를 버튼보다
+  /// 과목명과 이유가 먼저라 펼친 줄의 위쪽을 맞춘다.
+  void _revealExpandedTile({bool fromTop = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final tile = _expandedTileKey.currentContext;
       if (!mounted || tile == null) return;
       Scrollable.ensureVisible(
         tile,
         duration: const Duration(milliseconds: 200),
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        alignmentPolicy: fromTop
+            ? ScrollPositionAlignmentPolicy.explicit
+            : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
       );
     });
   }
@@ -468,7 +474,7 @@ class _TimetableScreenState extends State<TimetableScreen>
 
     _loadSavedCount();
     _loadReminderSetting();
-    if (_useFigmaTopBar) _loadTotalCredits();
+    if (_useFigmaTopBar) _creditLoad = _loadTotalCredits();
     if (_hasSession) {
       _loadCatalog();
     }
@@ -608,6 +614,7 @@ class _TimetableScreenState extends State<TimetableScreen>
     final item = _previewCourse;
     if (!_addPanelOpen || item == null) return null;
     if (_expandedCourseKey != _courseKey(item) || _isAdded(item)) return null;
+    if (_takenRecordOf(item) != null) return null;
     return PlannedCourse.fromCatalogItem(item);
   }
 
@@ -626,7 +633,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       _expandedCourseKey = key;
       _previewCourse = item;
     });
-    _revealExpandedTile();
+    _revealExpandedTile(fromTop: _takenRecordOf(item) != null);
     _revealPreviewOnGrid();
   }
 
@@ -650,6 +657,7 @@ class _TimetableScreenState extends State<TimetableScreen>
   /// 과목을 담는다. 시간이 겹치는 과목이 있으면 확인창을 띄우고, "확인"이면
   /// 겹치는 기존 과목을 뺀 뒤 담는다. 담았으면 true.
   Future<bool> _addCourseResolvingConflicts(CourseCatalogItem item) async {
+    if (_takenRecordOf(item) != null) return false;
     final conflicts = _conflictsWith(item);
     if (conflicts.isNotEmpty) {
       final names = conflicts.map((c) => c.courseName).join(', ');
@@ -1254,6 +1262,7 @@ class _TimetableScreenState extends State<TimetableScreen>
             highlighted: pinnedKey == key,
             hasConflict: !added && _conflictsWith(item).isNotEmpty,
             area: _areaOf(item),
+            takenSemester: _takenRecordOf(item)?.semester,
             onTap: () => _onResultTileTap(item),
             onAdd: () => _addCourseResolvingConflicts(item),
             onViewSyllabus: () => _openSyllabus(item),
