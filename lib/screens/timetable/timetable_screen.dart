@@ -829,7 +829,7 @@ class _TimetableScreenState extends State<TimetableScreen>
                   reminderOn: _isViewingCurrentSemester
                       ? _remindersActive
                       : null,
-                  onReminderTap: _openReminderSheet,
+                  onReminderTap: _onReminderTap,
                 )
               else
                 TimetableHeader(

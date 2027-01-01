@@ -206,38 +206,57 @@ void main() {
     expect(await ClassReminderSettings().isEnabled(), isFalse);
   });
 
-  testWidgets('방학에 켜면 지난 학기 수업은 예약하지 않고 개강하면 알려 준다고 한다', (tester) async {
+  /// 방학 팝업에 [detail]만 있고 켜고 끄는 스위치가 없는지 보고 닫는다.
+  Future<void> expectNotice(WidgetTester tester, String detail) async {
+    await _openSheet(tester);
+    expect(find.text('방학에는 수업 알림이 안 울려요'), findsOneWidget);
+    expect(find.text(detail), findsOneWidget);
+    expect(find.byType(Switch), findsNothing);
+    await tester.tap(find.text('확인'));
+    await tester.pumpAndSettle();
+    expect(find.text('방학에는 수업 알림이 안 울려요'), findsNothing);
+  }
+
+  testWidgets('방학에 꺼져 있으면 안내만 하고, 개강하면 바로 켤 수 있다', (tester) async {
     SessionCache.breakCourses = const [];
     final notifications = _FakeNotifications();
     await _pump(tester, notifications, now: DateTime(2027, 1, 4, 9));
+    await expectNotice(tester, '개강하면 알림을 켤 수 있어요.');
+    expect(notifications.calls, isEmpty);
 
-    await _openSheet(tester);
-    void expectShort(String detail) {
-      expect(find.text('방학에는 울리지 않아요'), findsOneWidget);
-      expect(find.text(detail), findsOneWidget);
-      expect(find.text('수업 10분 전에 알려드려요'), findsNothing);
-    }
-
-    expectShort('알림을 켜고 2월에 앱을 한 번 열어 주세요.');
-    await tester.tap(find.byType(Switch));
-    await tester.pumpAndSettle();
-    expectShort('2월에 앱을 한 번 열어 주세요.');
-    expect(notifications.calls, ['permission', 'cancelAll']);
+    await tester.pumpWidget(const SizedBox());
+    SessionCache.clear();
+    await _pump(tester, notifications, now: DateTime(2027, 3, 2, 9));
+    await _tapToggle(tester);
+    expect(_isOn(tester), isTrue);
+    expect(notifications.scheduled.first.at, DateTime(2027, 3, 3, 9, 50));
   });
 
-  testWidgets('개강이 가까우면 언제부터 다시 울리는지 알려 준다', (tester) async {
+  testWidgets('방학에도 켜 둔 설정은 남고 지난 학기 수업은 예약하지 않는다', (tester) async {
+    SessionCache.breakCourses = const [];
+    await ClassReminderSettings().setEnabled(true);
+    final notifications = _FakeNotifications();
+    await _pump(tester, notifications, now: DateTime(2027, 1, 4, 9));
+    await expectNotice(tester, '2월에 앱을 한 번 열어 주세요.');
+    expect(_isOn(tester), isTrue);
+    expect(notifications.scheduled, isEmpty);
+    expect(await ClassReminderSettings().isEnabled(), isTrue);
+  });
+
+  testWidgets('개강이 가까우면 언제부터 울리는지 알려 준다', (tester) async {
     SessionCache.breakCourses = const [];
     await ClassReminderSettings().setEnabled(true);
     final notifications = _FakeNotifications();
     await _pump(tester, notifications, now: DateTime(2027, 2, 10, 9));
-
-    await _openSheet(tester);
-    expect(find.text('3월 1일 월요일 9시 50분부터 울려요.'), findsOneWidget);
+    await expectNotice(tester, '3월 1일 월요일 9시 50분부터 울려요.');
     expect(notifications.scheduled.first.at, DateTime(2027, 3, 1, 9, 50));
+  });
 
-    await tester.tap(find.byType(Switch));
-    await tester.pumpAndSettle();
-    expect(find.text('지금은 꺼져 있어요.'), findsOneWidget);
+  testWidgets('계절학기 수업을 들으면 방학에도 켤 수 있다', (tester) async {
+    SessionCache.breakCourses = const [_course];
+    await _pump(tester, _FakeNotifications(), now: DateTime(2027, 1, 4, 9));
+    await _tapToggle(tester);
+    expect(_isOn(tester), isTrue);
   });
 
   testWidgets('저장된 켜짐 상태로 다시 열면 켜져 있고 불러온 시간표로 다시 예약한다', (tester) async {
