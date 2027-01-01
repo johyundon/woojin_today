@@ -68,7 +68,7 @@ class CourseBlock extends StatelessWidget {
     );
   }
 
-  /// "오늘" 보기의 넓은 블록: 과목명, 시각과 강의실, 교수님.
+  /// 태블릿처럼 칸이 넓을 때의 블록: 과목명, 시각과 강의실, 교수님.
   Widget _wideText(BuildContext context, double height, Color textColor) {
     final course = layout.course;
     final growth = textGrowth(context);
@@ -110,7 +110,7 @@ class CourseBlock extends StatelessWidget {
     );
   }
 
-  /// 한 주 보기의 좁은 블록: 시각, 과목명, 강의실. 자리가 모자라면 글자를 조금
+  /// 휴대폰의 좁은 블록: 시각, 과목명, 강의실. 자리가 모자라면 글자를 조금
   /// 줄이고, 그래도 모자라면 시각부터 뺀다. 과목명은 되도록 낱말에서 줄을 바꾸고,
   /// 강의실은 찾아가는 데 꼭 필요한 호수를 남긴다.
   Widget _narrowText(BuildContext context, Size size, Color textColor) {

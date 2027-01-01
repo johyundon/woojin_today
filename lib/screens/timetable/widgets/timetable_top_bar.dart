@@ -6,10 +6,9 @@ import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/app_card.dart';
-import '../../../widgets/field_row.dart';
 
-/// 시간표 상단 두 줄. 첫 줄은 큰 제목, 학기 칩, 연필(과목 추가),
-/// 햄버거 메뉴이고, 둘째 줄은 "한 주/오늘" 전환이다.
+/// 시간표 맨 위 한 줄. 큰 제목, 학기 칩, 연필(과목 추가),
+/// 햄버거 메뉴다.
 ///
 /// 버튼 이름과 수업 안내 글은 적지 않는다(사용자 요청, 2027-01-01). 버튼 이름은
 /// 화면을 읽어 주는 기능에만 남긴다.
@@ -21,8 +20,6 @@ class TimetableTopBar extends StatelessWidget {
     required this.onSemesterTap,
     required this.onMoreTap,
     this.onEditTap,
-    this.todayOnly = false,
-    this.onTodayOnlyChanged,
     this.reminderOn,
     this.onReminderTap,
   });
@@ -42,136 +39,116 @@ class TimetableTopBar extends StatelessWidget {
   /// 있을 때는 "시간표 만들기" 버튼이 대신한다).
   final VoidCallback? onEditTap;
 
-  /// "오늘" 보기인지.
-  final bool todayOnly;
-
-  /// "한 주/오늘"을 바꿨을 때. null이면 전환 버튼을 숨긴다.
-  final ValueChanged<bool>? onTodayOnlyChanged;
-
   @override
   Widget build(BuildContext context) {
     final onEdit = onEditTap;
-    final onTodayOnly = onTodayOnlyChanged;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 12, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              const SizedBox(width: 10),
-              const Text('시간표', style: tabTitleStyle),
-              const SizedBox(width: 10),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) => Align(
-                    alignment: Alignment.centerLeft,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Pressable(
-                        key: semesterKey,
-                        onTap: onSemesterTap,
-                        child: Container(
-                          padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
-                          decoration: BoxDecoration(
-                            color: UiColors.card,
-                            borderRadius: BorderRadius.circular(18),
+          const SizedBox(width: 10),
+          const Text('시간표', style: tabTitleStyle),
+          const SizedBox(width: 10),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Pressable(
+                    key: semesterKey,
+                    onTap: onSemesterTap,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+                      decoration: BoxDecoration(
+                        color: UiColors.card,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            // 자리가 좁으면 글자를 줄이기 전에 "26년 2학기"로 적는다.
+                            box.maxWidth < 122 * textGrowth(context)
+                                ? semesterLabel.replaceFirst('20', '')
+                                : semesterLabel,
+                            style: const TextStyle(
+                              color: UiColors.ink,
+                              fontSize: 13,
+                              height: 1.35,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                // 자리가 좁으면 글자를 줄이기 전에 "26년 2학기"로 적는다.
-                                box.maxWidth < 122 * textGrowth(context)
-                                    ? semesterLabel.replaceFirst('20', '')
-                                    : semesterLabel,
-                                style: const TextStyle(
-                                  color: UiColors.ink,
-                                  fontSize: 13,
-                                  height: 1.35,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(width: 2),
-                              const Icon(
-                                Icons.expand_more_rounded,
-                                size: 17,
-                                color: UiColors.ink,
-                              ),
-                            ],
+                          const SizedBox(width: 2),
+                          const Icon(
+                            Icons.expand_more_rounded,
+                            size: 17,
+                            color: UiColors.ink,
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              // 홈의 종(공지)과 헷갈리지 않게, 꺼지면 빗금 친 종, 켜지면 울리는 색
-              // 종으로 보여 준다.
-              if (reminderOn case final on?)
-                Semantics(
-                  button: true,
-                  label: on ? '수업 알림 켜짐' : '수업 알림 꺼짐',
-                  child: Pressable.icon(
-                    key: const ValueKey('timetable-reminder'),
-                    onTap: onReminderTap,
-                    child: _TopIcon(
-                      Icon(
-                        on
-                            ? Icons.notifications_active_rounded
-                            : Icons.notifications_off_outlined,
-                        size: 23,
-                        color: on ? UiColors.blue : UiColors.ink,
-                      ),
-                    ),
-                  ),
-                ),
-              if (onEdit != null)
-                Semantics(
-                  button: true,
-                  label: '시간표 만들기',
-                  child: Pressable.icon(
-                    key: const ValueKey('timetable-edit'),
-                    onTap: onEdit,
-                    child: _TopIcon(
-                      // Material Symbols "edit_square"(네모는 테두리만, 연필은
-                      // 칠함). Flutter 기본 Icons.edit_square는 네모 안이 검게 칠해진
-                      // 옛 모양이라 쓰지 않는다(2026-11-16).
-                      SvgPicture.string(
-                        _editSquareSvg,
-                        width: 21,
-                        height: 21,
-                        colorFilter: const ColorFilter.mode(
-                          UiColors.ink,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              Semantics(
-                button: true,
-                label: '저장한 시간표',
-                child: Pressable.icon(
-                  key: const ValueKey('timetable-more'),
-                  onTap: onMoreTap,
-                  child: const _TopIcon(
-                    // ⋮ 대신 햄버거(줄 세 개) 아이콘(사용자 요청, 2026-11-16).
-                    Icon(Icons.menu_rounded, size: 23, color: UiColors.ink),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (onTodayOnly != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: _WeekTodaySwitch(
-                todayOnly: todayOnly,
-                onChanged: onTodayOnly,
               ),
             ),
+          ),
+          const SizedBox(width: 4),
+          // 홈의 종(공지)과 헷갈리지 않게, 꺼지면 빗금 친 종, 켜지면 울리는 색
+          // 종으로 보여 준다.
+          if (reminderOn case final on?)
+            Semantics(
+              button: true,
+              label: on ? '수업 알림 켜짐' : '수업 알림 꺼짐',
+              child: Pressable.icon(
+                key: const ValueKey('timetable-reminder'),
+                onTap: onReminderTap,
+                child: _TopIcon(
+                  Icon(
+                    on
+                        ? Icons.notifications_active_rounded
+                        : Icons.notifications_off_outlined,
+                    size: 23,
+                    color: on ? UiColors.blue : UiColors.ink,
+                  ),
+                ),
+              ),
+            ),
+          if (onEdit != null)
+            Semantics(
+              button: true,
+              label: '시간표 만들기',
+              child: Pressable.icon(
+                key: const ValueKey('timetable-edit'),
+                onTap: onEdit,
+                child: _TopIcon(
+                  // Material Symbols "edit_square"(네모는 테두리만, 연필은
+                  // 칠함). Flutter 기본 Icons.edit_square는 네모 안이 검게 칠해진
+                  // 옛 모양이라 쓰지 않는다(2026-11-16).
+                  SvgPicture.string(
+                    _editSquareSvg,
+                    width: 21,
+                    height: 21,
+                    colorFilter: const ColorFilter.mode(
+                      UiColors.ink,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Semantics(
+            button: true,
+            label: '저장한 시간표',
+            child: Pressable.icon(
+              key: const ValueKey('timetable-more'),
+              onTap: onMoreTap,
+              child: const _TopIcon(
+                // ⋮ 대신 햄버거(줄 세 개) 아이콘(사용자 요청, 2026-11-16).
+                Icon(Icons.menu_rounded, size: 23, color: UiColors.ink),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -192,31 +169,6 @@ class _TopIcon extends StatelessWidget {
     alignment: Alignment.center,
     child: icon,
   );
-}
-
-/// "한 주 | 오늘" 전환 버튼.
-class _WeekTodaySwitch extends StatelessWidget {
-  const _WeekTodaySwitch({required this.todayOnly, required this.onChanged});
-
-  final bool todayOnly;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final (label, value) in [('한 주', false), ('오늘', true)]) ...[
-          if (value) const SizedBox(width: 6),
-          PillButton(
-            label: label,
-            selected: value == todayOnly,
-            onTap: () => onChanged(value),
-          ),
-        ],
-      ],
-    );
-  }
 }
 
 /// ⋮ 메뉴에서 고를 수 있는 일.
