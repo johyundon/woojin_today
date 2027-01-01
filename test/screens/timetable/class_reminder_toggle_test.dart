@@ -212,16 +212,16 @@ void main() {
     await _pump(tester, notifications, now: DateTime(2027, 1, 4, 9));
 
     await _openSheet(tester);
-    void expectShort() {
+    void expectShort(String detail) {
       expect(find.text('방학에는 울리지 않아요'), findsOneWidget);
-      expect(find.text('2월에 앱을 한 번 열어 주세요.'), findsOneWidget);
+      expect(find.text(detail), findsOneWidget);
       expect(find.text('수업 10분 전에 알려드려요'), findsNothing);
     }
 
-    expectShort();
+    expectShort('알림을 켜고 2월에 앱을 한 번 열어 주세요.');
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
-    expectShort();
+    expectShort('2월에 앱을 한 번 열어 주세요.');
     expect(notifications.calls, ['permission', 'cancelAll']);
   });
 
