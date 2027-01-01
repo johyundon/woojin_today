@@ -448,7 +448,7 @@ void main() {
     expect(find.text('2학년'), findsOneWidget);
     expect(find.text('전공필수'), findsOneWidget);
     expect(find.text('월요일, 수요일'), findsOneWidget);
-    expect(find.text('오전 10:00~11:15'), findsOneWidget);
+    expect(find.text('10:00~11:15'), findsOneWidget);
   });
 
   test('학년은 "3학년"처럼, 모르면 "-"', () {

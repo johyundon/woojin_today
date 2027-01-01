@@ -128,7 +128,7 @@ typedef ClassMeeting = ({String days, String time, String room});
   final days = <({String time, String room}), List<String>>{};
   for (final slot in slots) {
     final key = (
-      time: koreanTimeRange(slot.startMinutes, slot.endMinutes),
+      time: timeRange(slot.startMinutes, slot.endMinutes),
       room: matched
           ? roomAtTime(
               room,
