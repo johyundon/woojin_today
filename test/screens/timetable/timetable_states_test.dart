@@ -87,14 +87,21 @@ void main() {
   });
   tearDown(SessionCache.clear);
 
-  testWidgets('방학에는 방학이라고 알리고, 오늘 보기와 지금 시각 줄은 없다', (tester) async {
+  testWidgets('방학에는 오늘 보기와 지금 시각 줄이 없고, 위쪽에 안내 글도 없다', (tester) async {
     SessionCache.breakCourses = const [];
     await _pump(
       tester,
       _FakeMyTimetable(_one),
       now: DateTime(2026, 12, 30, 11),
     );
-    expect(find.text('지금은 방학이에요'), findsOneWidget);
+    expect(find.textContaining('방학'), findsNothing);
+    // 버튼 이름은 화면에 적지 않고 읽어 주기용으로만 남긴다.
+    for (final name in ['알림', '만들기', '저장 목록']) {
+      expect(find.text(name), findsNothing);
+    }
+    for (final name in ['수업 알림 꺼짐', '시간표 만들기', '저장한 시간표']) {
+      expect(find.bySemanticsLabel(name), findsOneWidget);
+    }
     expect(find.text('오늘'), findsNothing);
     expect(find.byKey(const ValueKey('timetable-now-line')), findsNothing);
     expect(find.byType(TimetableGrid), findsOneWidget);

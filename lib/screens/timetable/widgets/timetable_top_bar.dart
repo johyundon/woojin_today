@@ -9,7 +9,10 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/field_row.dart';
 
 /// 시간표 상단 두 줄. 첫 줄은 큰 제목, 학기 칩, 연필(과목 추가),
-/// 햄버거 메뉴이고, 둘째 줄은 "한 주/오늘" 전환과 오늘 수업 안내다.
+/// 햄버거 메뉴이고, 둘째 줄은 "한 주/오늘" 전환이다.
+///
+/// 버튼 이름과 수업 안내 글은 적지 않는다(사용자 요청, 2027-01-01). 버튼 이름은
+/// 화면을 읽어 주는 기능에만 남긴다.
 class TimetableTopBar extends StatelessWidget {
   const TimetableTopBar({
     super.key,
@@ -20,7 +23,6 @@ class TimetableTopBar extends StatelessWidget {
     this.onEditTap,
     this.todayOnly = false,
     this.onTodayOnlyChanged,
-    this.message,
     this.reminderOn,
     this.onReminderTap,
   });
@@ -46,14 +48,10 @@ class TimetableTopBar extends StatelessWidget {
   /// "한 주/오늘"을 바꿨을 때. null이면 전환 버튼을 숨긴다.
   final ValueChanged<bool>? onTodayOnlyChanged;
 
-  /// 전환 버튼 옆 안내("다음 수업은 오후 1시 30분이에요"). null이면 없다.
-  final String? message;
-
   @override
   Widget build(BuildContext context) {
     final onEdit = onEditTap;
     final onTodayOnly = onTodayOnlyChanged;
-    final message = this.message;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 12, 6),
       child: Column(
@@ -118,10 +116,8 @@ class TimetableTopBar extends StatelessWidget {
                   child: Pressable.icon(
                     key: const ValueKey('timetable-reminder'),
                     onTap: onReminderTap,
-                    child: _LabeledIcon(
-                      label: '알림',
-                      color: on ? UiColors.blueText : UiColors.ink,
-                      icon: Icon(
+                    child: _TopIcon(
+                      Icon(
                         on
                             ? Icons.notifications_active_rounded
                             : Icons.notifications_off_outlined,
@@ -138,12 +134,11 @@ class TimetableTopBar extends StatelessWidget {
                   child: Pressable.icon(
                     key: const ValueKey('timetable-edit'),
                     onTap: onEdit,
-                    child: _LabeledIcon(
-                      label: '만들기',
+                    child: _TopIcon(
                       // Material Symbols "edit_square"(네모는 테두리만, 연필은
                       // 칠함). Flutter 기본 Icons.edit_square는 네모 안이 검게 칠해진
                       // 옛 모양이라 쓰지 않는다(2026-11-16).
-                      icon: SvgPicture.string(
+                      SvgPicture.string(
                         _editSquareSvg,
                         width: 21,
                         height: 21,
@@ -161,60 +156,20 @@ class TimetableTopBar extends StatelessWidget {
                 child: Pressable.icon(
                   key: const ValueKey('timetable-more'),
                   onTap: onMoreTap,
-                  child: const _LabeledIcon(
-                    label: '저장 목록',
+                  child: const _TopIcon(
                     // ⋮ 대신 햄버거(줄 세 개) 아이콘(사용자 요청, 2026-11-16).
-                    icon: Icon(
-                      Icons.menu_rounded,
-                      size: 23,
-                      color: UiColors.ink,
-                    ),
+                    Icon(Icons.menu_rounded, size: 23, color: UiColors.ink),
                   ),
                 ),
               ),
             ],
           ),
-          if (onTodayOnly != null || message != null)
+          if (onTodayOnly != null)
             Padding(
-              // 전환 버튼이 없으면 안내를 제목과 나란히 맞춘다.
-              padding: EdgeInsets.fromLTRB(
-                onTodayOnly == null ? 10 : 0,
-                6,
-                10,
-                0,
-              ),
-              child: Row(
-                children: [
-                  if (onTodayOnly != null) ...[
-                    _WeekTodaySwitch(
-                      todayOnly: todayOnly,
-                      onChanged: onTodayOnly,
-                    ),
-                    const SizedBox(width: 12),
-                  ],
-                  if (message != null)
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, box) => FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            // 좁으면 글자를 줄이지 않고 두 줄로 적는다.
-                            box.maxWidth < 185 * textGrowth(context)
-                                ? message.replaceFirst('수업은 ', '수업은\n')
-                                : message,
-                            style: const TextStyle(
-                              color: UiColors.ink,
-                              fontSize: 15,
-                              height: 1.3,
-                              letterSpacing: -0.4,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+              padding: const EdgeInsets.only(top: 6),
+              child: _WeekTodaySwitch(
+                todayOnly: todayOnly,
+                onChanged: onTodayOnly,
               ),
             ),
         ],
@@ -223,51 +178,20 @@ class TimetableTopBar extends StatelessWidget {
   }
 }
 
-/// 그림만으로는 무엇을 하는지 알기 어려워 아래에 짧은 이름을 붙인 버튼.
-class _LabeledIcon extends StatelessWidget {
-  const _LabeledIcon({
-    required this.label,
-    required this.icon,
-    this.color = UiColors.ink,
-  });
+/// 맨 위 그림 버튼 하나. 이름은 바깥 [Semantics]가 말한다.
+class _TopIcon extends StatelessWidget {
+  const _TopIcon(this.icon);
 
-  final String label;
   final Widget icon;
-  final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: Container(
-        width: 43,
-        height: 44,
-        color: Colors.transparent,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(height: 25, child: Center(child: icon)),
-            SizedBox(
-              height: 15,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 11,
-                    height: 1.3,
-                    letterSpacing: -0.4,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: 42,
+    height: 44,
+    color: Colors.transparent,
+    alignment: Alignment.center,
+    child: icon,
+  );
 }
 
 /// "한 주 | 오늘" 전환 버튼.

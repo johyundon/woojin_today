@@ -366,9 +366,11 @@ class _TimetableScreenState extends State<TimetableScreen>
       final position = _gridScroll.position;
       final morning = y(math.min(first, 9));
       final evening = y(end / 60) - position.viewportDimension + gridEndGap;
+      // 시각 글자가 맨 위에서 반쯤 잘리지 않게 정각에 맞춘다.
+      final eveningHour = (evening / row - 0.01).ceil() * row;
       position.jumpTo(
         math
-            .max(morning, math.min(y(first), evening))
+            .max(morning, math.min(y(first), eveningHour))
             .clamp(0, position.maxScrollExtent)
             .toDouble(),
       );
@@ -379,28 +381,6 @@ class _TimetableScreenState extends State<TimetableScreen>
   /// 숨긴다.
   bool get _showsNow =>
       _isViewingCurrentSemester && SessionCache.breakCourses == null;
-
-  /// 전환 버튼 옆 안내: "다음 수업은 오후 1시 30분이에요". 보여 줄 때가 아니면 null.
-  String? _todayMessage(DateTime now) {
-    if (_isViewingCurrentSemester &&
-        !_showsNow &&
-        _confirmedCourses.isNotEmpty) {
-      return '지금은 방학이에요';
-    }
-    if (!_showsNow || _confirmedCourses.isEmpty) return null;
-    final slots = _slotsOn(now.weekday);
-    if (slots.isEmpty) return '오늘은 수업이 없어요';
-    final minutes = now.hour * 60 + now.minute;
-    for (final (_, slot) in slots) {
-      if (minutes < slot.startMinutes) {
-        return '다음 수업은 ${koreanTime(slot.startMinutes)}이에요';
-      }
-      if (minutes < slot.endMinutes) {
-        return '지금 수업은 ${koreanTime(slot.endMinutes)}에 끝나요';
-      }
-    }
-    return '오늘 수업은 다 끝났어요';
-  }
 
   /// 시간표 격자. 보여 줄 시간표가 없으면 같은 자리에 [_gridNotice]를 띄운다.
   Widget _gridOrNotice(DateTime now, double viewportHeight) {
@@ -873,7 +853,6 @@ class _TimetableScreenState extends State<TimetableScreen>
                   onTodayOnlyChanged: _showsNow && _confirmedCourses.isNotEmpty
                       ? (value) => setState(() => _todayOnly = value)
                       : null,
-                  message: _todayMessage(now),
                   reminderOn: _isViewingCurrentSemester
                       ? _remindersActive
                       : null,
