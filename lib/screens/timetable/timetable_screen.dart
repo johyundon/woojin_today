@@ -347,11 +347,6 @@ class _TimetableScreenState extends State<TimetableScreen>
     });
   }
 
-  /// 이번 학기 수업이 지금 진행되는 때인지. 방학에는 지금 시각 줄과 오늘 안내를
-  /// 숨긴다.
-  bool get _showsNow =>
-      _isViewingCurrentSemester && SessionCache.breakCourses == null;
-
   /// 시간표 격자. 보여 줄 시간표가 없으면 같은 자리에 [_gridNotice]를 띄운다.
   Widget _gridOrNotice(DateTime now, double viewportHeight) {
     final notice = _gridNotice();
@@ -368,14 +363,15 @@ class _TimetableScreenState extends State<TimetableScreen>
       pendingSlot: _pendingSlot,
       onEmptyCellTap: _readOnlyNote != null ? (_, _) {} : _onEmptyCellTap,
       onCourseTap: (course) => _onGridCourseTap(course.toCatalogItem()),
-      today: _showsNow ? Weekday.values[now.weekday - 1] : null,
+      // 방학에도 오늘 요일과 지금 시각을 보여 준다(사용자 요청, 2027-01-01).
+      today: _isViewingCurrentSemester ? Weekday.values[now.weekday - 1] : null,
       viewportHeight: viewportHeight,
       onCourseRemove: _editMode ? _confirmRemoveCourse : null,
       previewCourse: _gridPreviewCourse,
       previewConflicts: _gridPreviewConflicts,
       scrollController: _gridScroll,
       fitClasses: _useFigmaTopBar && !_addPanelOpen,
-      now: _showsNow && !_editMode ? _now : null,
+      now: _isViewingCurrentSemester && !_editMode ? _now : null,
     );
   }
 
@@ -383,7 +379,9 @@ class _TimetableScreenState extends State<TimetableScreen>
   Widget _bottomBar() {
     final userId2 = widget.userId2;
     // 방학이나 다른 학기를 볼 때는 "이번 학기" 대신 몇 학기인지 적는다.
-    final semester = _showsNow ? '이번 학기' : '$_semester학기';
+    final inSession =
+        _isViewingCurrentSemester && SessionCache.breakCourses == null;
+    final semester = inSession ? '이번 학기' : '$_semester학기';
     return TimetableFooter(
       semesterCredits: _confirmedCourses.isEmpty
           ? null

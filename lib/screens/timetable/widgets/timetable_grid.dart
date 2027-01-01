@@ -166,102 +166,120 @@ class TimetableGrid extends StatelessWidget {
         const SizedBox(height: 6),
         SizedBox(
           height: gridHeight,
-          child: _BottomFade(
-            enabled: fitClasses && scrollController != null,
-            child: SingleChildScrollView(
-              controller: scrollController,
-              padding: EdgeInsets.only(bottom: fitClasses ? gridEndGap : 0),
-              child: SizedBox(
-                height: _hourCount * rowHeight,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final columnWidth =
-                        (constraints.maxWidth - _hourLabelColumnWidth) /
-                        weekdays.length;
-                    return Stack(
-                      children: [
-                        _buildHourLabelsAndLines(rowHeight),
-                        Positioned(
-                          left: _hourLabelColumnWidth,
-                          top: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.translucent,
-                            onTapUp: (details) => _handleTap(
-                              details.localPosition,
-                              columnWidth,
-                              rowHeight,
-                              layouts,
-                              weekdays,
-                            ),
-                          ),
-                        ),
-                        // 줄은 과목 뒤로 지나가게 해 글자를 가리지 않는다.
-                        if (now case final now?)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: _NowLine(
-                                now: now,
-                                rowHeight: rowHeight,
-                                behind: true,
+          child: Stack(
+            // 위에 붙은 지금 시각은 요일 줄 아래 틈으로 조금 나온다.
+            clipBehavior: Clip.none,
+            children: [
+              _BottomFade(
+                enabled: fitClasses && scrollController != null,
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  padding: EdgeInsets.only(bottom: fitClasses ? gridEndGap : 0),
+                  child: SizedBox(
+                    height: _hourCount * rowHeight,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final columnWidth =
+                            (constraints.maxWidth - _hourLabelColumnWidth) /
+                            weekdays.length;
+                        return Stack(
+                          children: [
+                            _buildHourLabelsAndLines(rowHeight),
+                            Positioned(
+                              left: _hourLabelColumnWidth,
+                              top: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.translucent,
+                                onTapUp: (details) => _handleTap(
+                                  details.localPosition,
+                                  columnWidth,
+                                  rowHeight,
+                                  layouts,
+                                  weekdays,
+                                ),
                               ),
                             ),
-                          ),
-                        for (final layout in layouts)
-                          _positionedBlock(
-                            layout,
-                            weekdays,
-                            colors[layout.course.key]!,
-                            columnWidth,
-                            rowHeight,
-                          ),
-                        if (onCourseRemove != null)
-                          for (final layout in layouts)
-                            _positionedRemoveButton(
-                              layout,
-                              weekdays,
-                              columnWidth,
-                              rowHeight,
-                            ),
-                        if (pendingSlot != null)
-                          _positionedPreview(
-                            pendingSlot!,
-                            weekdays,
-                            columnWidth,
-                            rowHeight,
-                          ),
-                        if (previewCourse != null)
-                          for (final layout in buildBlockLayouts([
-                            previewCourse!,
-                          ], weekdays: weekdays))
-                            _positionedCoursePreview(
-                              layout,
-                              weekdays,
-                              columnWidth,
-                              rowHeight,
-                            ),
-                        if (now case final now?)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: _NowLine(
-                                now: now,
-                                rowHeight: rowHeight,
-                                dotX: switch (today) {
-                                  final day? when weekdays.contains(day) =>
-                                    _hourLabelColumnWidth +
-                                        weekdays.indexOf(day) * columnWidth,
-                                  _ => null,
-                                },
+                            // 줄은 과목 뒤로 지나가게 해 글자를 가리지 않는다.
+                            if (now case final now?)
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: _NowLine(
+                                    now: now,
+                                    rowHeight: rowHeight,
+                                    behind: true,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                      ],
-                    );
-                  },
+                            for (final layout in layouts)
+                              _positionedBlock(
+                                layout,
+                                weekdays,
+                                colors[layout.course.key]!,
+                                columnWidth,
+                                rowHeight,
+                              ),
+                            if (onCourseRemove != null)
+                              for (final layout in layouts)
+                                _positionedRemoveButton(
+                                  layout,
+                                  weekdays,
+                                  columnWidth,
+                                  rowHeight,
+                                ),
+                            if (pendingSlot != null)
+                              _positionedPreview(
+                                pendingSlot!,
+                                weekdays,
+                                columnWidth,
+                                rowHeight,
+                              ),
+                            if (previewCourse != null)
+                              for (final layout in buildBlockLayouts([
+                                previewCourse!,
+                              ], weekdays: weekdays))
+                                _positionedCoursePreview(
+                                  layout,
+                                  weekdays,
+                                  columnWidth,
+                                  rowHeight,
+                                ),
+                            if (now case final now?)
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: _NowLine(
+                                    now: now,
+                                    rowHeight: rowHeight,
+                                    dotX: switch (today) {
+                                      final day? when weekdays.contains(day) =>
+                                        _hourLabelColumnWidth +
+                                            weekdays.indexOf(day) * columnWidth,
+                                      _ => null,
+                                    },
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
-            ),
+              if ((now, scrollController) case (final now?, final controller?)
+                  when fitClasses)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: _PinnedNowLine(
+                      now: now,
+                      controller: controller,
+                      rowHeight: rowHeight,
+                      height: gridHeight,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ],
@@ -570,31 +588,17 @@ class _WeekdayLabel extends StatelessWidget {
   }
 }
 
-/// 지금 시각의 빨간 줄. 왼쪽 끝에 "10:25"를 적고, 매 분 0초에 줄을 옮긴다.
-/// 과목 뒤에 까는 줄([behind])과, 과목 위에 놓는 시각과 점으로 나눠 그린다.
-/// 격자가 보여 주는 시간 밖이면 아무것도 그리지 않는다.
-class _NowLine extends StatefulWidget {
-  const _NowLine({
-    required this.now,
-    required this.rowHeight,
-    this.behind = false,
-    this.dotX,
-  });
+/// 매 분 0초에 다시 그린다.
+class _EveryMinute extends StatefulWidget {
+  const _EveryMinute({required this.builder});
 
-  final DateTime Function() now;
-  final double rowHeight;
-
-  /// 줄만 그릴지. false면 시각과 점만 그린다.
-  final bool behind;
-
-  /// 오늘 칸의 왼쪽 끝. 여기에 점을 찍는다. 오늘 칸이 없으면 null.
-  final double? dotX;
+  final WidgetBuilder builder;
 
   @override
-  State<_NowLine> createState() => _NowLineState();
+  State<_EveryMinute> createState() => _EveryMinuteState();
 }
 
-class _NowLineState extends State<_NowLine> {
+class _EveryMinuteState extends State<_EveryMinute> {
   Timer? _timer;
 
   @override
@@ -617,28 +621,41 @@ class _NowLineState extends State<_NowLine> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final now = widget.now();
+  Widget build(BuildContext context) => widget.builder(context);
+}
+
+/// 지금 시각의 빨간 줄. 왼쪽 끝에 "10:25"를 적고, 매 분 0초에 줄을 옮긴다.
+/// 과목 뒤에 까는 줄([behind])과, 과목 위에 놓는 시각과 점으로 나눠 그린다.
+/// 격자가 보여 주는 시간 밖이면 아무것도 그리지 않는다.
+class _NowLine extends StatelessWidget {
+  const _NowLine({
+    required this.now,
+    required this.rowHeight,
+    this.behind = false,
+    this.dotX,
+  });
+
+  final DateTime Function() now;
+  final double rowHeight;
+
+  /// 줄만 그릴지. false면 시각과 점만 그린다.
+  final bool behind;
+
+  /// 오늘 칸의 왼쪽 끝. 여기에 점을 찍는다. 오늘 칸이 없으면 null.
+  final double? dotX;
+
+  @override
+  Widget build(BuildContext context) => _EveryMinute(builder: _build);
+
+  Widget _build(BuildContext context) {
+    final now = this.now();
     final minutes = now.hour * 60 + now.minute;
     if (minutes < gridStartHour * 60 || minutes >= gridEndHour * 60) {
       return const SizedBox.shrink();
     }
-    final y = (minutes - gridStartHour * 60) / 60 * widget.rowHeight;
-    if (widget.behind) {
-      return Stack(
-        children: [
-          Positioned(
-            left: _hourLabelColumnWidth,
-            right: 0,
-            top: y - 1,
-            height: 2,
-            child: const ColoredBox(color: UiColors.red),
-          ),
-        ],
-      );
-    }
+    final y = (minutes - gridStartHour * 60) / 60 * rowHeight;
+    if (behind) return Stack(children: [_nowBar(y)]);
     final labelHeight = 18 * textGrowth(context);
-    final dotX = widget.dotX;
     return Stack(
       key: const ValueKey('timetable-now-line'),
       children: [
@@ -646,12 +663,12 @@ class _NowLineState extends State<_NowLine> {
         if (minutes % 60 < 25)
           Positioned(
             left: 0,
-            top: y - minutes % 60 / 60 * widget.rowHeight,
+            top: y - minutes % 60 / 60 * rowHeight,
             width: _hourLabelColumnWidth - 2,
             height: 18 * textGrowth(context),
             child: const ColoredBox(color: UiColors.page),
           ),
-        if (dotX != null)
+        if (dotX case final dotX?)
           Positioned(
             left: dotX - 3,
             top: y - 5,
@@ -665,34 +682,123 @@ class _NowLineState extends State<_NowLine> {
               ),
             ),
           ),
-        Positioned(
-          left: 0,
-          // 월요일 수업 글자를 가리지 않게 시각 칸 안에 머문다.
-          width: _hourLabelColumnWidth - 1,
-          top: math.max(0, y - labelHeight / 2),
-          height: labelHeight,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 1),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: UiColors.red,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                shortTime(minutes),
-                semanticsLabel: '지금 ${koreanTime(minutes)}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  height: 1.2,
-                  letterSpacing: -0.6,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+        _nowTag(minutes, math.max(0, y - labelHeight / 2), labelHeight),
+      ],
+    );
+  }
+}
+
+Widget _nowBar(double y) => Positioned(
+  left: _hourLabelColumnWidth,
+  right: 0,
+  top: y - 1,
+  height: 2,
+  child: const ColoredBox(color: UiColors.red),
+);
+
+/// 빨간 바탕에 적은 지금 시각. 월요일 수업 글자를 가리지 않게 시각 칸 안에 머문다.
+Widget _nowTag(int minutes, double top, double height) => Positioned(
+  left: 0,
+  width: _hourLabelColumnWidth - 1,
+  top: top,
+  height: height,
+  child: Container(
+    padding: const EdgeInsets.symmetric(horizontal: 1),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: UiColors.red,
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        shortTime(minutes),
+        semanticsLabel: '지금 ${koreanTime(minutes)}',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          height: 1.2,
+          letterSpacing: -0.6,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+  ),
+);
+
+/// 지금 시각이 보이는 시간보다 이르거나 늦을 때, 밀지 않아도 보이게 시간표의 위나
+/// 아래 끝에 붙여 두는 빨간 줄. 그 시각까지 밀면 사라지고 [_NowLine]이 제자리에
+/// 나온다.
+class _PinnedNowLine extends StatefulWidget {
+  const _PinnedNowLine({
+    required this.now,
+    required this.controller,
+    required this.rowHeight,
+    required this.height,
+  });
+
+  final DateTime Function() now;
+  final ScrollController controller;
+  final double rowHeight;
+
+  /// 보이는 격자의 높이.
+  final double height;
+
+  @override
+  State<_PinnedNowLine> createState() => _PinnedNowLineState();
+}
+
+class _PinnedNowLineState extends State<_PinnedNowLine> {
+  @override
+  void initState() {
+    super.initState();
+    // 격자가 자리를 잡은 뒤에야 어디까지 밀려 있는지 안다.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => _EveryMinute(
+    builder: (context) =>
+        ListenableBuilder(listenable: widget.controller, builder: _build),
+  );
+
+  Widget _build(BuildContext context, Widget? _) {
+    // 만들기 화면과 오갈 때는 잠깐 격자 둘이 함께 붙어 있다.
+    final position = widget.controller.positions.lastOrNull;
+    if (position == null || !position.hasPixels) return const SizedBox.shrink();
+    final now = widget.now();
+    final minutes = now.hour * 60 + now.minute;
+    final y =
+        (minutes - gridStartHour * 60) / 60 * widget.rowHeight -
+        position.pixels;
+    final tagHeight = 18 * textGrowth(context);
+    final bottom = widget.height - tagHeight / 2;
+    final above = y < 0;
+    // 격자에 없는 밤 시각은 끝까지 밀어도 붙어 있다.
+    if (!above && y <= bottom && minutes < gridEndHour * 60) {
+      return const SizedBox.shrink();
+    }
+    return Stack(
+      key: const ValueKey('timetable-now-pinned'),
+      clipBehavior: Clip.none,
+      children: [
+        // 바로 아래로 흐리게 비치는 제자리의 줄을 가린다.
+        if (!above)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: bottom,
+            bottom: 0,
+            child: const ColoredBox(color: UiColors.page),
           ),
+        _nowBar(above ? 0 : bottom),
+        // 위에서는 첫 시각 글자를 가리지 않게 줄 위로 올린다.
+        _nowTag(
+          minutes,
+          above ? 1 - tagHeight : bottom - tagHeight / 2,
+          tagHeight,
         ),
       ],
     );

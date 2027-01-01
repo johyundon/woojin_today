@@ -87,7 +87,7 @@ void main() {
   });
   tearDown(SessionCache.clear);
 
-  testWidgets('방학에는 오늘 보기와 지금 시각 줄이 없고, 위쪽에 안내 글도 없다', (tester) async {
+  testWidgets('방학에도 지금 시각 줄이 나오고, 위쪽에 안내 글은 없다', (tester) async {
     SessionCache.breakCourses = const [];
     await _pump(
       tester,
@@ -103,8 +103,81 @@ void main() {
       expect(find.bySemanticsLabel(name), findsOneWidget);
     }
     expect(find.text('오늘'), findsNothing);
-    expect(find.byKey(const ValueKey('timetable-now-line')), findsNothing);
+    expect(find.byKey(const ValueKey('timetable-now-line')), findsOneWidget);
+    expect(find.text('11:00'), findsOneWidget);
     expect(find.byType(TimetableGrid), findsOneWidget);
+  });
+
+  for (final (label, hour, minute) in [
+    ('저녁', 20, 30),
+    ('늦은 밤', 23, 10),
+    ('이른 아침', 7, 20),
+  ]) {
+    testWidgets('$label에는 밀지 않아도 지금 시각 줄이 시간표 끝에 보인다', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(
+        tester,
+        _FakeMyTimetable(
+          () async => MyTimetableResponse(
+            courses: [
+              _course,
+              for (final raw in ['수10:00-11:15', '목18:00-19:15'])
+                CourseCatalogItem(
+                  seq: 1,
+                  courseCode: raw,
+                  section: '01',
+                  courseName: '과목',
+                  courseType: '전필',
+                  credit: 3,
+                  targetGrade: '',
+                  professor: '',
+                  rawSchedule: raw,
+                  room: '',
+                  isClosed: false,
+                  capacity: 0,
+                  waitlistCount: 0,
+                  enrollmentRatio: '',
+                ),
+            ],
+          ),
+        ),
+        now: DateTime(2026, 11, 3, hour, minute),
+      );
+      final pinned = find.descendant(
+        of: find.byKey(const ValueKey('timetable-now-pinned')),
+        matching: find.text('$hour:$minute'),
+      );
+      expect(pinned, findsOneWidget);
+      final grid = tester.getRect(find.byType(TimetableGrid));
+      final tag = tester.getRect(pinned);
+      expect(grid.top <= tag.top && tag.bottom <= grid.bottom, isTrue);
+      // 격자에 있는 시각이면 그곳까지 밀었을 때 제자리의 줄로 바뀐다.
+      if (hour == 20) {
+        await tester.drag(find.byType(TimetableGrid), const Offset(0, -400));
+        await tester.pumpAndSettle();
+        expect(pinned, findsNothing);
+        expect(find.text("20:30"), findsOneWidget);
+        expect(
+          tester.getRect(find.text('20:30')).bottom,
+          lessThan(grid.bottom),
+        );
+      }
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('다른 학기를 보면 지금 시각 줄이 없다', (tester) async {
+    await _pump(tester, _FakeMyTimetable(_one), now: DateTime(2026, 11, 3, 11));
+    expect(find.text('11:00'), findsOneWidget);
+    await tester.tap(find.textContaining('26년 2학기'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('2026년 1학기').last);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('11:00'), findsNothing);
+    expect(find.byKey(const ValueKey('timetable-now-pinned')), findsNothing);
   });
 
   testWidgets('학기 중에도 늘 한 주를 보여 주고, 전환 버튼은 없다', (tester) async {
