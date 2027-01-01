@@ -91,7 +91,7 @@ void main() {
     String name,
     String room, {
     String schedule = '월10:00-11:15',
-    double width = 362,
+    double width = 356,
   }) async {
     final base = _course(schedule).toCatalogItem();
     await tester.pumpWidget(

@@ -15,7 +15,7 @@ import '../models/planned_course.dart';
 import '../timetable_colors.dart';
 import 'course_block.dart';
 
-const double _hourLabelColumnWidth = 32;
+const double _hourLabelColumnWidth = 26;
 
 /// 요일·시각이 없는 과목 줄의 높이(보통 글자 크기). 누르기 쉬운 44.
 const double _untimedRowHeight = 44;
@@ -277,10 +277,15 @@ class TimetableGrid extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
+                // 숫자만 적는다(사용자 요청, 2027-01-01). 지금 시각 표시와 가운데를
+                // 맞춘다.
+                Container(
                   width: _hourLabelColumnWidth,
+                  padding: const EdgeInsets.only(right: 1),
+                  alignment: Alignment.topCenter,
                   child: Text(
-                    '$hour시',
+                    '$hour',
+                    semanticsLabel: '$hour시',
                     style: const TextStyle(
                       color: UiColors.sub,
                       fontSize: 12,
@@ -667,7 +672,7 @@ class _NowLineState extends State<_NowLine> {
           top: math.max(0, y - labelHeight / 2),
           height: labelHeight,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 1),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: UiColors.red,
@@ -682,6 +687,7 @@ class _NowLineState extends State<_NowLine> {
                   color: Colors.white,
                   fontSize: 11,
                   height: 1.2,
+                  letterSpacing: -0.6,
                   fontWeight: FontWeight.w700,
                 ),
               ),

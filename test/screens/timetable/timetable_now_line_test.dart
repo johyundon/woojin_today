@@ -67,4 +67,11 @@ void main() {
     await tester.pump(const Duration(seconds: 61));
     expect(_line, findsNothing);
   });
+
+  testWidgets('시각 줄은 숫자만 적고, 읽어 줄 때는 "16시"라고 한다', (tester) async {
+    await _pump(tester);
+    expect(find.text('16'), findsOneWidget);
+    expect(find.text('16시'), findsNothing);
+    expect(tester.widget<Text>(find.text('16')).semanticsLabel, '16시');
+  });
 }

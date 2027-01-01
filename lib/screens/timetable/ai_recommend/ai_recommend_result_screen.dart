@@ -591,7 +591,11 @@ class _CandidateGrid extends StatelessWidget {
           left: 0,
           width: _hourLabelColumnWidth,
           top: (hour - startHour) * rowHeight - _labelOverhang,
-          child: Text('$hour', style: _hourLabelStyle),
+          child: Text(
+            '$hour',
+            semanticsLabel: '$hour시',
+            style: _hourLabelStyle,
+          ),
         ),
       ],
     ];
