@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/word_text.dart';
 import '../timetable_colors.dart';
 
 /// 시간표 화면의 안내 팝업(아이콘 + 제목 + 설명 + "확인"). [icon]이 없으면 글만 나온다. 모양은 캘린더의
@@ -38,7 +39,7 @@ Future<void> showTimetableNoticeDialog(
               ),
               const SizedBox(height: 14),
             ],
-            Text(
+            WordText(
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(

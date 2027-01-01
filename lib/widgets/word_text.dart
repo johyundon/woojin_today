@@ -15,12 +15,14 @@ class WordText extends StatelessWidget {
     this.style,
     this.maxLines,
     this.overflow,
+    this.textAlign,
   });
 
   final String text;
   final TextStyle? style;
   final int? maxLines;
   final TextOverflow? overflow;
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) => Text.rich(
@@ -28,6 +30,7 @@ class WordText extends StatelessWidget {
     style: style,
     maxLines: maxLines,
     overflow: overflow,
+    textAlign: textAlign,
   );
 }
 
