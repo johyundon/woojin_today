@@ -49,8 +49,8 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
       !isRegularClassPeriod(_reminderSchedule, _now());
 
   /// 알림 창에 적는 설명: 막혔으면 이유를, 켜졌으면 다음에 언제 울리는지.
-  /// 방학에는 글을 줄여 달라는 요청(2027-01-01)에 따라 켜짐과 꺼짐에 같은 글을
-  /// 짧게 쓴다.
+  /// 방학에는 글을 줄여 달라는 요청(2027-01-01)에 따라 짧게
+  /// 쓴다.
   String get _reminderDetail {
     if (_reminderBlocked) return '폰 설정에서 이 앱의 알림이 막혀 있어요.';
     final resting = _resting;
@@ -69,6 +69,7 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
     // 새 학기 과목은 2월이나 8월에 앱을 열어야 예약된다.
     final month = _now().month;
     final open = '${month >= 3 && month <= 8 ? 8 : 2}월에 앱을 한 번 열어 주세요.';
+    if (!_notificationsEnabled) return '알림을 켜고 $open';
     return resting ? open : '남은 수업이 없어요. $open';
   }
 
