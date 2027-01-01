@@ -10,9 +10,6 @@ class ClassReminderSettings {
 
   static const _enabledKey = 'class_reminder_enabled';
 
-  /// 방학이라 학기 알림을 잠시 지워 두었는지. 개강하면 홈이 다시 예약한다.
-  static const _pausedKey = 'class_reminder_paused';
-
   final SharedPreferencesAsync? _prefsArg;
 
   /// 처음 쓸 때 만든다. 저장소가 없는 환경(위젯 테스트 등)에서는 만들 때 예외가
@@ -29,16 +26,6 @@ class ClassReminderSettings {
   }
 
   Future<void> setEnabled(bool enabled) => _save(_enabledKey, enabled);
-
-  Future<bool> isPaused() async {
-    try {
-      return await _prefs.getBool(_pausedKey) ?? false;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> setPaused(bool paused) => _save(_pausedKey, paused);
 
   Future<void> _save(String key, bool value) async {
     try {

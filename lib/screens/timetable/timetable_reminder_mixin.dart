@@ -3,7 +3,8 @@ part of 'timetable_screen.dart';
 /// "강의시간 알림" 토글과 실제 로컬 알림 예약을 맡는다.
 ///
 /// 켜져 있는 동안은 그리드의 과목([_confirmedCourses])이 바뀔 때마다 강의시간
-/// 알림을 전부 취소하고 지금 과목으로 다시 예약한다(수업 10분 전, 매주 반복).
+/// 알림을 전부 취소하고 지금 과목으로 다시 예약한다(수업 10분 전, 수업이 있는
+/// 날마다 한 번씩. 방학과 공휴일은 뺀다).
 /// 예약은 OS가 들고 있어서 앱을 꺼도 계속 울린다.
 ///
 /// 이번 학기를 볼 때만 예약을 바꾼다. 지난·다음 학기를 보는 동안에는 이번
@@ -45,26 +46,32 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
   /// 알림 창에 적는 설명: 막혔으면 이유를, 켜졌으면 다음에 언제 울리는지.
   String get _reminderDetail {
     if (_reminderBlocked) return '폰 설정에서 이 앱의 알림이 막혀 있어요.';
-    final breakCourses = SessionCache.breakCourses;
-    final resting = breakCourses != null && breakCourses.isEmpty;
+    final now = _now();
+    final resting =
+        SessionCache.breakCourses?.isEmpty ??
+        !isRegularClassPeriod(_reminderSchedule, now);
     if (!_notificationsEnabled) {
       return resting ? '지금은 방학이라, 켜 두면 개강한 뒤부터 울려요.' : '지금은 꺼져 있어요.';
     }
-    if (resting) return '지금은 방학이라 쉬고, 개강하면 다시 울려요.';
-    final reminders = buildClassReminders(
-      breakCourses?.map(PlannedCourse.fromCatalogItem).toList() ??
-          _confirmedCourses,
-    );
-    if (reminders.isEmpty) return '시간표에 과목을 넣으면 그때부터 울려요.';
-    final now = _now();
-    DateTime at(ClassReminder r) =>
-        nextWeeklyOccurrence(now, r.weekday, r.minutesOfDay);
-    final next = reminders.reduce((a, b) => at(b).isBefore(at(a)) ? b : a);
-    final time = at(next);
-    final day = DateUtils.isSameDay(time, now)
+    final plan = _reminderPlan;
+    if (plan.isEmpty) {
+      if (resting) return '지금은 방학이라 쉬고, 개강하면 다시 울려요.';
+      return _confirmedCourses.isEmpty
+          ? '시간표에 과목을 넣으면 그때부터 울려요.'
+          : '남은 수업이 없어 쉬고, 개강하면 다시 울려요.';
+    }
+    final at = plan.first.at;
+    final weekday = '${weekdayLabelsMonFirst[at.weekday - 1]}요일';
+    final day = DateUtils.isSameDay(at, now)
         ? '오늘'
-        : '${weekdayLabelsMonFirst[next.weekday - 1]}요일';
-    return '다음 알림은 $day ${koreanTime(next.minutesOfDay)}에 울려요.';
+        // 일주일 넘게 남았으면 요일만으로는 언제인지 알 수 없다.
+        : at.difference(now).inDays < 6
+        ? weekday
+        : '${at.month}월 ${at.day}일 $weekday';
+    final time = koreanTime(at.hour * 60 + at.minute);
+    return resting
+        ? '지금은 방학이라 쉬고, $day $time부터 다시 울려요.'
+        : '다음 알림은 $day $time에 울려요.';
   }
 
   void _openReminderSheet() => showClassReminderSheet(
@@ -104,12 +111,35 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
     }
   }
 
-  /// 취소·예약을 순서대로 하나씩 처리하기 위한 대기열. 과목이 연달아 바뀌어도
-  /// 앞의 예약이 끝난 뒤 다음 예약을 하므로 결과가 섞이지 않는다.
-  Future<void> _reminderQueue = Future.value();
+  /// 이번 달과 다음 달 학사일정. 홈이 받아 둔 것만 읽고 학교에 묻지 않는다.
+  List<AcademicScheduleItem> _reminderSchedule = const [];
+
+  Future<void> _loadReminderSchedule() async {
+    final now = _now();
+    _reminderSchedule = [
+      for (final month in [now.month, now.month + 1])
+        ...?await AcademicScheduleService.readSaved(
+          DateTime(now.year, month).year,
+          DateTime(now.year, month).month,
+        ),
+    ];
+  }
+
+  /// 지금 과목으로 울릴 알림. 방학에는 홈이 받아 둔 계절학기 과목도 함께 본다.
+  List<PlannedClassReminder> get _reminderPlan => planClassReminders(
+    term: _confirmedCourses,
+    seasonal:
+        SessionCache.breakCourses
+            ?.map(PlannedCourse.fromCatalogItem)
+            .toList() ??
+        const [],
+    schedule: _reminderSchedule,
+    now: _now(),
+  );
 
   Future<void> _loadReminderSetting() async {
     _lifecycle; // 앱으로 돌아올 때를 듣기 시작한다.
+    await _loadReminderSchedule();
     final enabled = await _reminderSettings.isEnabled();
     if (!mounted || !enabled) return;
     final granted = await _hasPermission();
@@ -158,27 +188,14 @@ mixin TimetableReminderMixin on TimetableSessionMixin {
   }
 
   /// 강의시간 알림을 전부 취소하고, 켜져 있으면 지금 과목으로 다시 예약한다.
-  void _syncClassReminders() {
-    final enabled = _notificationsEnabled;
-    // 방학에는 화면에 보이는 지난 학기 과목 대신 계절학기 과목으로만 울린다.
-    final breakCourses = SessionCache.breakCourses;
-    final onBreak = breakCourses != null;
-    final courses =
-        breakCourses?.map(PlannedCourse.fromCatalogItem).toList() ??
-        _confirmedCourses;
-    final now = _now();
-    _reminderQueue = _reminderQueue.then((_) async {
-      try {
-        await rescheduleClassReminders(
-          _notificationService,
-          enabled ? courses : const [],
-          now,
-        );
-        // 방학에 켰으면 개강한 뒤 홈이 학기 과목으로 다시 예약하게 표시해 둔다.
-        if (enabled && onBreak) await _reminderSettings.setPaused(true);
-      } catch (e) {
-        debugPrint('[ClassReminder] 알림 예약 실패: $e');
-      }
-    });
+  Future<void> _syncClassReminders() async {
+    try {
+      await rescheduleClassReminders(
+        _notificationService,
+        _notificationsEnabled ? _reminderPlan : const [],
+      );
+    } catch (e) {
+      debugPrint('[ClassReminder] 알림 예약 실패: $e');
+    }
   }
 }

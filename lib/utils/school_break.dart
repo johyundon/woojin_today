@@ -45,6 +45,28 @@ SchoolBreak? schoolBreakOn(List<AcademicScheduleItem> items, DateTime date) {
   return vacation;
 }
 
+/// [date]가 정규 학기 수업을 하는 기간인지(공휴일은 따로 [holidayOn]으로 본다).
+/// 그 달 학사일정에 방학이 적혀 있지 않으면(못 받았거나 아직 안 올라왔으면)
+/// 보통 방학인 6월 22일~8월, 12월 21일~2월을 방학으로 본다.
+bool isRegularClassPeriod(List<AcademicScheduleItem> items, DateTime date) {
+  if (schoolBreakOn(items, date) != null) return false;
+  final first = DateTime(date.year, date.month);
+  final last = DateTime(date.year, date.month + 1, 0);
+  final known = items.any(
+    (i) =>
+        isBreakPeriod(i.title) &&
+        !i.start.isAfter(last) &&
+        !i.end.isBefore(first),
+  );
+  return known ||
+      switch (date.month) {
+        1 || 2 || 7 || 8 => false,
+        6 => date.day < 22,
+        12 => date.day < 21,
+        _ => true,
+      };
+}
+
 /// [date]가 수업을 쉬는 공휴일이면 그 이름. 근로자의 날은 수업이 있을 수 있어 뺀다.
 String? holidayOn(List<AcademicScheduleItem> items, DateTime date) {
   final day = DateTime(date.year, date.month, date.day);
@@ -59,7 +81,7 @@ String? holidayOn(List<AcademicScheduleItem> items, DateTime date) {
 
 /// 공휴일 이름인지.
 bool isHoliday(String title) =>
-    RegExp('^(신정|설날|추석|성탄절|크리스마스|.*공휴일|(삼일|광복|개천|현충|한글|근로자|어린이|석가탄신).*)')
+    RegExp('^(신정|설날|추석|성탄절|크리스마스|.*공휴일|(삼일|광복|개천|현충|한글|근로자|어린이|석가탄신|부처님).*)')
         .hasMatch(title);
 
 /// [date] 뒤에 시작하는 가장 가까운 방학의 첫날. 모르면 null.

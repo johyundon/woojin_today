@@ -13,6 +13,7 @@ import 'package:daejin_app/services/session_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -41,7 +42,7 @@ class _FakeNotifications implements NotificationService {
 
   bool granted;
   final calls = <String>[];
-  final scheduled = <({String title, DateTime firstAt})>[];
+  final scheduled = <({String title, DateTime at})>[];
 
   @override
   Future<bool> requestPermission() async {
@@ -56,14 +57,14 @@ class _FakeNotifications implements NotificationService {
   Future<void> cancelAllClassReminders() async => calls.add('cancelAll');
 
   @override
-  Future<void> scheduleWeeklyClassReminder({
+  Future<void> scheduleClassReminder({
     required String eventId,
     required String title,
     required String body,
-    required DateTime firstAt,
+    required DateTime at,
   }) async {
     calls.add('schedule');
-    scheduled.add((title: title, firstAt: firstAt));
+    scheduled.add((title: title, at: at));
   }
 
   @override
@@ -89,8 +90,9 @@ const _course = CourseCatalogItem(
 
 Future<void> _pump(
   WidgetTester tester,
-  _FakeNotifications notifications,
-) async {
+  _FakeNotifications notifications, {
+  DateTime? now,
+}) async {
   tester.view.physicalSize = const Size(780, 1688);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
@@ -105,7 +107,7 @@ Future<void> _pump(
         myTimetableService: _FakeMyTimetable(),
         savedTimetableStorage: _FakeStorage(),
         notificationService: notifications,
-        now: () => DateTime(2026, 10, 26, 9), // 월요일 9시
+        now: () => now ?? DateTime(2026, 10, 26, 9), // 월요일 9시
       ),
     ),
   );
@@ -144,6 +146,7 @@ bool _isOn(WidgetTester tester) => find
 void main() {
   setUp(() {
     SessionCache.clear();
+    SharedPreferences.setMockInitialValues({});
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
   });
@@ -165,13 +168,10 @@ void main() {
     await _tapToggle(tester);
 
     expect(_isOn(tester), isTrue);
-    expect(notifications.calls, [
-      'permission',
-      'cancelAll',
-      'schedule',
-      'schedule',
-    ]);
-    expect(notifications.scheduled.map((s) => s.firstAt), [
+    expect(notifications.calls.take(2), ['permission', 'cancelAll']);
+    // 다음 달 말까지 수업이 있는 날마다 한 번씩.
+    expect(notifications.scheduled, hasLength(11));
+    expect(notifications.scheduled.take(2).map((s) => s.at), [
       DateTime(2026, 10, 26, 9, 50), // 월 10:00 수업
       DateTime(2026, 10, 28, 9, 50), // 수 10:00 수업
     ]);
@@ -209,7 +209,7 @@ void main() {
   testWidgets('방학에 켜면 지난 학기 수업은 예약하지 않고 개강하면 알려 준다고 한다', (tester) async {
     SessionCache.breakCourses = const [];
     final notifications = _FakeNotifications();
-    await _pump(tester, notifications);
+    await _pump(tester, notifications, now: DateTime(2027, 1, 4, 9));
 
     await _openSheet(tester);
     expect(find.text('지금은 방학이라, 켜 두면 개강한 뒤부터 울려요.'), findsOneWidget);
@@ -217,7 +217,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('지금은 방학이라 쉬고, 개강하면 다시 울려요.'), findsOneWidget);
     expect(notifications.calls, ['permission', 'cancelAll']);
-    expect(await ClassReminderSettings().isPaused(), isTrue);
+  });
+
+  testWidgets('개강이 가까우면 언제부터 다시 울리는지 알려 준다', (tester) async {
+    SessionCache.breakCourses = const [];
+    await ClassReminderSettings().setEnabled(true);
+    final notifications = _FakeNotifications();
+    await _pump(tester, notifications, now: DateTime(2027, 2, 10, 9));
+
+    await _openSheet(tester);
+    expect(
+      find.text('지금은 방학이라 쉬고, 3월 1일 월요일 9시 50분부터 다시 울려요.'),
+      findsOneWidget,
+    );
+    expect(notifications.scheduled.first.at, DateTime(2027, 3, 1, 9, 50));
   });
 
   testWidgets('저장된 켜짐 상태로 다시 열면 켜져 있고 불러온 시간표로 다시 예약한다', (tester) async {
@@ -227,7 +240,8 @@ void main() {
 
     // 앱을 다시 연 것과 같다: 권한을 다시 묻지 않고, 불러온 시간표로 맞춘다.
     expect(_isOn(tester), isTrue);
-    expect(notifications.calls, ['cancelAll', 'schedule', 'schedule']);
+    expect(notifications.calls.first, 'cancelAll');
+    expect(notifications.calls.skip(1).toSet(), {'schedule'});
   });
 }
 
