@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../services/course_catalog_service.dart';
 import '../../../theme/app_colors.dart';
+import '../../../utils/course_type_name.dart';
 import '../../../utils/credit_format.dart';
 import '../../../widgets/pressable.dart';
 import '../timetable_colors.dart';
@@ -51,7 +52,7 @@ class CourseResultCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '${course.professor} · ${formatCredit(course.credit)}학점 · ${course.courseType}',
+                    '${course.professor} · ${formatCredit(course.credit)}학점 · ${courseTypeName(course.courseType)}',
                     style: const TextStyle(
                       color: AppColors.textSub,
                       fontSize: 12,

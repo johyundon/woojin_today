@@ -4,6 +4,7 @@ import '../../../services/course_catalog_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/ui_colors.dart';
 import '../../../services/class_schedule_parser.dart';
+import '../../../utils/course_type_name.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/time_format.dart';
 import '../../../utils/weekday_labels.dart';
@@ -180,7 +181,7 @@ class CourseResultTile extends StatelessWidget {
                                 if (course.professor.trim().isNotEmpty)
                                   '${course.professor.trim()} 교수님',
                                 '${formatCredit(course.credit)}학점',
-                                '${course.courseType}'
+                                '${courseTypeName(course.courseType)}'
                                     '${area == null ? '' : ' $area영역'}',
                               ].join(', '),
                               style: sub,

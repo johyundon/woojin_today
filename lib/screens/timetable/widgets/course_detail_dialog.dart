@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../services/class_schedule_parser.dart';
 import '../../../services/course_catalog_service.dart';
 import '../../../theme/ui_colors.dart';
+import '../../../utils/course_type_name.dart';
 import '../../../utils/credit_format.dart';
 import '../../../utils/time_format.dart';
 import '../../../utils/weekday_labels.dart';
@@ -165,7 +166,7 @@ class CourseDetailDialog extends StatelessWidget {
             const SizedBox(height: 14),
             if (professor.isNotEmpty) _Row('교수님', professor),
             if (course.courseType.trim().isNotEmpty)
-              _Row('과목 종류', course.courseType),
+              _Row('과목 종류', courseTypeName(course.courseType)),
             _Row('학점', '${formatCredit(course.credit)}학점'),
             if (course.targetGrade.trim().isNotEmpty)
               _Row('학년', gradeLabel(course.targetGrade)),

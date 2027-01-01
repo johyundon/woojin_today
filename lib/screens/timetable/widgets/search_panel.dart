@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../services/class_schedule_parser.dart';
+import '../../../utils/course_type_name.dart';
 import '../../../utils/time_format.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../theme/app_colors.dart';
@@ -220,7 +221,7 @@ class SearchFilterBar extends StatelessWidget {
     if (filters.courseType != null) {
       chips.add(
         _ActiveChip(
-          label: filters.courseType!,
+          label: courseTypeName(filters.courseType!),
           onClear: () {
             filters.courseType = null;
             onFiltersChanged();
@@ -298,10 +299,13 @@ class SearchFilterBar extends StatelessWidget {
           const SizedBox(width: 8),
           _FilterDropdownChip<String?>(
             label: '과목 종류',
-            selectedLabel: filters.courseType,
+            selectedLabel: filters.courseType == null
+                ? null
+                : courseTypeName(filters.courseType!),
             options: [
               const _DropdownOption(null, '전체'),
-              for (final t in availableCourseTypes) _DropdownOption(t, t),
+              for (final t in availableCourseTypes)
+                _DropdownOption(t, courseTypeName(t)),
             ],
             onSelected: (value) {
               filters.courseType = value;

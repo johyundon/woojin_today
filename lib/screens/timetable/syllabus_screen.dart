@@ -9,6 +9,7 @@ import '../../services/student_info_service.dart';
 import '../../services/syllabus_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ui_colors.dart';
+import '../../utils/course_type_name.dart';
 import '../../utils/credit_format.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/app_card.dart';
@@ -237,7 +238,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     ].where(filled);
     final cells = [
       _MetaCell('교수', _detail?.info('담당교수') ?? course.professor),
-      _MetaCell('과목 종류', course.courseType),
+      _MetaCell('과목 종류', courseTypeName(course.courseType)),
       if (department.isNotEmpty) _MetaCell('학과', department),
       _MetaCell('학년과 학점', _creditAndGrade(course)),
       if (course.capacity > 0) _MetaCell('정원', '${course.capacity}명'),
