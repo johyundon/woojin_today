@@ -175,7 +175,7 @@ void main() {
     // 칸 아래 "N 남음" 글자는 없다.
     expect(find.textContaining('남음'), findsNothing);
     expect(
-      tester.getTopLeft(find.text('전필')).dy,
+      tester.getTopLeft(find.text('전공필수')).dy,
       lessThan(tester.getTopLeft(find.text('1영역')).dy),
     );
     expect(find.text('2/1'), findsOneWidget);
@@ -234,7 +234,7 @@ void main() {
     expect(find.text('균형과목'), findsOneWidget);
     expect(find.text('영역없는과목'), findsOneWidget);
 
-    await tester.tap(find.text('교선1균형'));
+    await tester.tap(find.text('교양선택 1균형'));
     await tester.pumpAndSettle();
     expect(find.text('과목01'), findsNothing);
     expect(find.text('균형과목'), findsOneWidget);

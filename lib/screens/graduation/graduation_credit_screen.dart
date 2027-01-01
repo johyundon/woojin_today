@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../utils/course_type_name.dart';
 import '../../utils/text_scale.dart';
 import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
@@ -856,7 +857,8 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
                                 const SizedBox(height: 2),
                                 Text(
                                   [
-                                    if (course.area.isNotEmpty) course.area,
+                                    if (course.area.isNotEmpty)
+                                      courseTypeName(course.area),
                                     course.semester,
                                     '${course.credit}학점',
                                   ].join(' · '),
@@ -934,7 +936,10 @@ class _FilterRow extends StatelessWidget {
       child: Row(
         children: [
           chip(allLabel, null),
-          for (final o in options) ...[const SizedBox(width: 6), chip(o, o)],
+          for (final o in options) ...[
+            const SizedBox(width: 6),
+            chip(courseTypeName(o), o),
+          ],
         ],
       ),
     );
@@ -1018,20 +1023,22 @@ class _AreaTile extends StatelessWidget {
     // 학교 표의 영역 이름은 "1"~"9", "A"처럼 짧아서 숫자만 "N영역"으로 늘린다.
     final label = RegExp(r'^\d+$').hasMatch(area.label)
         ? '${area.label}영역'
-        : area.label;
+        : courseTypeName(area.label);
     final required = area.required;
     final done = required != null && area.earned >= required;
 
     return Column(
       children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppColors.textSub,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: const TextStyle(
+              color: AppColors.textSub,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         const SizedBox(height: 8),
