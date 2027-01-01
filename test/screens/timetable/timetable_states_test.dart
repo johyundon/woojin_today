@@ -107,12 +107,13 @@ void main() {
     expect(find.byType(TimetableGrid), findsOneWidget);
   });
 
-  testWidgets('수업이 없는 날 "오늘"을 누르면 다음 수업을 알려 준다', (tester) async {
+  testWidgets('학기 중에도 늘 한 주를 보여 주고, 전환 버튼은 없다', (tester) async {
     await _pump(tester, _FakeMyTimetable(_one), now: DateTime(2026, 11, 7, 11));
-    await tester.tap(find.text('오늘'));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('오늘은 쉬는 날이에요'), findsOneWidget);
-    expect(find.text('월요일 오전 10시에 가상자료구조 수업이 있어요'), findsOneWidget);
+    expect(find.text('오늘'), findsNothing);
+    expect(find.text('한 주'), findsNothing);
+    for (final day in ['월', '화', '수', '목', '금']) {
+      expect(find.text(day), findsOneWidget);
+    }
   });
 
   testWidgets('못 불러오면 다시 시도할 수 있고, 되면 시간표가 나온다', (tester) async {

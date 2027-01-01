@@ -5,7 +5,6 @@ import 'package:daejin_app/screens/timetable/course_name_breaks.dart';
 import 'package:daejin_app/screens/timetable/models/planned_course.dart';
 import 'package:daejin_app/screens/timetable/widgets/course_result_tile.dart';
 import 'package:daejin_app/screens/timetable/widgets/timetable_grid.dart';
-import 'package:daejin_app/services/class_schedule_parser.dart';
 import 'package:daejin_app/services/course_catalog_service.dart';
 import 'package:daejin_app/utils/time_format.dart';
 import 'package:flutter/material.dart';
@@ -91,7 +90,7 @@ void main() {
     String name,
     String room, {
     String schedule = '월10:00-11:15',
-    Weekday? onlyDay,
+    double width = 362,
   }) async {
     final base = _course(schedule).toCatalogItem();
     await tester.pumpWidget(
@@ -101,7 +100,7 @@ void main() {
           body: Align(
             alignment: Alignment.topCenter,
             child: SizedBox(
-              width: 362,
+              width: width,
               child: TimetableGrid(
                 courses: [
                   PlannedCourse.fromCatalogItem(
@@ -124,7 +123,6 @@ void main() {
                   ),
                 ],
                 pendingSlot: null,
-                onlyDay: onlyDay,
                 onEmptyCellTap: (_, _) {},
                 onCourseTap: (_) {},
               ),
@@ -153,8 +151,11 @@ void main() {
     expect(find.text('1301'), findsOneWidget);
   });
 
-  testWidgets('"오늘" 보기는 시각과 강의실, 교수님을 함께 보여 준다', (tester) async {
-    await pumpOne(tester, '글쓰기와 표현', '인문학관 301', onlyDay: Weekday.mon);
+  testWidgets('칸이 넓은 태블릿에서는 시각과 강의실, 교수님을 함께 보여 준다', (tester) async {
+    tester.view.physicalSize = const Size(1366, 1024);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpOne(tester, '글쓰기와 표현', '인문학관 301', width: 1300);
     expect(find.text('글쓰기와 표현'), findsOneWidget);
     expect(find.text('오전 10:00~11:15, 인문학관 301'), findsOneWidget);
     expect(find.text('김가상 교수님'), findsOneWidget);

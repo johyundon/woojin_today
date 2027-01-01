@@ -272,7 +272,7 @@ class _TimetableScreenState extends State<TimetableScreen>
   }
 
   /// 시간표 대신 가운데에 보여 줄 안내. 시간표를 보여 줄 수 있으면 null.
-  Widget? _gridNotice(DateTime now) {
+  Widget? _gridNotice() {
     if (!_useFigmaTopBar || _addPanelOpen || _pendingSlot != null) return null;
     if (_confirmedCourses.isEmpty) {
       if (_myTimetableLoading) {
@@ -299,38 +299,8 @@ class _TimetableScreenState extends State<TimetableScreen>
         onTap: () => _setAddPanelOpen(true),
       );
     }
-    if (_showsTodayOnly && _slotsOn(now.weekday).isEmpty) {
-      return WoojinNotice(title: '오늘은 쉬는 날이에요', detail: _nextClassText(now));
-    }
     return null;
   }
-
-  /// [weekday](월=1~일=7)에 있는 수업들을 이른 순서로.
-  List<(PlannedCourse, ClassTimeSlot)> _slotsOn(int weekday) => [
-    for (final course in _confirmedCourses)
-      for (final slot in parseRawSchedule(course.rawSchedule))
-        if (slot.day == Weekday.values[weekday - 1]) (course, slot),
-  ]..sort((a, b) => a.$2.startMinutes.compareTo(b.$2.startMinutes));
-
-  /// 다음에 수업이 있는 날의 첫 수업: "월요일 오후 3시에 데이터 이해 수업이 있어요".
-  String? _nextClassText(DateTime now) {
-    for (var ahead = 1; ahead <= 7; ahead++) {
-      final weekday = (now.weekday - 1 + ahead) % 7 + 1;
-      final slots = _slotsOn(weekday);
-      if (slots.isEmpty) continue;
-      final (course, slot) = slots.first;
-      final day = ahead == 1 ? '내일' : '${weekdayLabelsMonFirst[weekday - 1]}요일';
-      return '$day ${koreanTime(slot.startMinutes)}에 '
-          '${course.courseName} 수업이 있어요';
-    }
-    return null;
-  }
-
-  /// "오늘" 보기인지(기본은 한 주).
-  bool _todayOnly = false;
-
-  /// 지금 "오늘" 보기로 그리는지. 방학이나 다른 학기에서는 늘 한 주를 보여 준다.
-  bool get _showsTodayOnly => _todayOnly && !_addPanelOpen && _showsNow;
 
   /// 처음 한 번, 수업이 없는 이른 시각을 건너뛴 자리에서 보여 주려고 기억해 둔
   /// 과목 목록. 같은 목록이면 다시 옮기지 않는다.
@@ -384,7 +354,7 @@ class _TimetableScreenState extends State<TimetableScreen>
 
   /// 시간표 격자. 보여 줄 시간표가 없으면 같은 자리에 [_gridNotice]를 띄운다.
   Widget _gridOrNotice(DateTime now, double viewportHeight) {
-    final notice = _gridNotice(now);
+    final notice = _gridNotice();
     if (notice != null) {
       return SizedBox(
         height: viewportHeight,
@@ -405,7 +375,6 @@ class _TimetableScreenState extends State<TimetableScreen>
       previewConflicts: _gridPreviewConflicts,
       scrollController: _gridScroll,
       fitClasses: _useFigmaTopBar && !_addPanelOpen,
-      onlyDay: _showsTodayOnly ? Weekday.values[now.weekday - 1] : null,
       now: _showsNow && !_editMode ? _now : null,
     );
   }
@@ -849,10 +818,6 @@ class _TimetableScreenState extends State<TimetableScreen>
                   onEditTap: _confirmedCourses.isEmpty && !_addPanelOpen
                       ? null
                       : () => _setAddPanelOpen(!_addPanelOpen),
-                  todayOnly: _todayOnly,
-                  onTodayOnlyChanged: _showsNow && _confirmedCourses.isNotEmpty
-                      ? (value) => setState(() => _todayOnly = value)
-                      : null,
                   reminderOn: _isViewingCurrentSemester
                       ? _remindersActive
                       : null,
@@ -950,7 +915,7 @@ class _TimetableScreenState extends State<TimetableScreen>
                                 ),
                               ),
                             // 시간표가 비어 있으면 가운데 안내가 대신 알린다.
-                            if (_gridNotice(now) == null)
+                            if (_gridNotice() == null)
                               Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 22,

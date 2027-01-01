@@ -48,7 +48,6 @@ class TimetableGrid extends StatelessWidget {
     this.previewCourse,
     this.previewConflicts = false,
     this.scrollController,
-    this.onlyDay,
     this.now,
     this.fitClasses = false,
   });
@@ -90,9 +89,6 @@ class TimetableGrid extends StatelessWidget {
   /// 격자 세로 스크롤. 미리보기 자리로 스크롤을 옮길 때 화면이 쓴다.
   final ScrollController? scrollController;
 
-  /// 있으면 이 요일 하나만 넓게 보여 준다("오늘" 보기).
-  final Weekday? onlyDay;
-
   /// 있으면 지금 시각에 빨간 줄을 긋는다. 매 분 다시 불러 줄을 옮긴다.
   final DateTime Function()? now;
 
@@ -101,10 +97,7 @@ class TimetableGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final preview = previewCourse;
-    final only = onlyDay;
-    final weekdays = only == null
-        ? gridWeekdaysFor([...courses, ?preview])
-        : [only];
+    final weekdays = gridWeekdaysFor([...courses, ?preview]);
     final colors = assignCourseColors(courses.map((c) => c.key));
     final layouts = buildBlockLayouts(courses, weekdays: weekdays);
     final untimed = coursesWithoutTime(courses);
