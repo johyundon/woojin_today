@@ -7,7 +7,6 @@ import 'dart:convert';
 
 import 'package:daejin_app/main.dart';
 import 'package:daejin_app/screens/cafeteria/cafeteria_screen.dart';
-import 'package:daejin_app/screens/cafeteria/models/cafeteria_menu.dart';
 import 'package:daejin_app/screens/calendar/calendar_screen.dart';
 import 'package:daejin_app/screens/calendar/event_edit_screen.dart';
 import 'package:daejin_app/screens/calendar/widgets/time_pick_sheet.dart';
@@ -17,7 +16,6 @@ import 'package:daejin_app/screens/collection_screen.dart';
 import 'package:daejin_app/screens/graduation/graduation_credit_screen.dart';
 import 'package:daejin_app/screens/graduation/models/graduation_credit.dart';
 import 'package:daejin_app/screens/home/rank/department_rank_screen.dart';
-import 'package:daejin_app/screens/home/widgets/cafeteria_menu_card.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/login_privacy_notice.dart';
 import 'package:daejin_app/screens/login_screen.dart';
@@ -35,7 +33,6 @@ import 'package:daejin_app/screens/timetable/widgets/timetable_grid.dart';
 import 'package:daejin_app/screens/weather/weather_page.dart';
 import 'package:daejin_app/services/academic_schedule_service.dart';
 import 'package:daejin_app/services/air_quality_service.dart';
-import 'package:daejin_app/services/cafeteria_menu_service.dart';
 import 'package:daejin_app/services/fakes/fake_cafeteria_menu_service.dart';
 import 'package:daejin_app/services/fakes/fake_my_timetable_service.dart';
 import 'package:daejin_app/services/fakes/fake_student_info_service.dart';
@@ -79,13 +76,6 @@ class _Schedule implements AcademicScheduleServiceBase {
         title: title,
       ),
   ];
-}
-
-/// 메뉴가 없는 날. 홈 카드에 안내 문구가 나온다.
-class _NoMenu implements CafeteriaMenuServiceBase {
-  @override
-  Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async =>
-      throw const CafeteriaMenuException('없음');
 }
 
 class _Graduation implements GraduationCreditServiceBase {
@@ -217,13 +207,13 @@ Widget _weather() => WeatherPage(
 
 final _now = DateTime(2026, 11, 18, 9, 20);
 
-HomeScreen _home([CafeteriaMenuServiceBase? menu]) => HomeScreen(
+HomeScreen _home() => HomeScreen(
   jsessionId: 'j',
   wmonid: 'w',
   userId2: 'u',
   myTimetableService: FakeMyTimetableService(),
   studentInfoService: FakeStudentInfoService(),
-  cafeteriaMenuService: menu ?? FakeCafeteriaMenuService(),
+  cafeteriaMenuService: FakeCafeteriaMenuService(),
   scheduleService: _Schedule(),
   now: () => _now,
 );
@@ -232,10 +222,9 @@ Future<({String userId, String userPwd})?> _account() async =>
     (userId: '20240001', userPwd: 'pw');
 
 final _screens = <String, Widget Function()>{
-  '홈': _home,
-  '홈(학식 없음)': () => _home(_NoMenu()),
-  '모아보기': () => const CollectionScreen(),
-  '캘린더': () => CalendarScreen(scheduleService: _Schedule()),
+  '오늘': _home,
+  '나': () => const CollectionScreen(),
+  '챙길 것': () => CalendarScreen(scheduleService: _Schedule()),
   '일정 수정': () => EventEditScreen(initialDate: DateTime(2026, 12, 24)),
   '학식': () => CafeteriaScreen(service: FakeCafeteriaMenuService()),
   '시간표 격자': () => Scaffold(
@@ -314,10 +303,15 @@ List<String> _cutTexts(WidgetTester tester) => [
 void main() {
   setUpAll(() async {
     final loader = FontLoader('Pretendard');
-    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    for (final w in ['Medium', 'SemiBold', 'Bold']) {
       loader.addFont(rootBundle.load('assets/fonts/Pretendard-$w.otf'));
     }
     await loader.load();
+    final home = FontLoader('Pretendard');
+    for (final w in ['Medium', 'SemiBold', 'Bold']) {
+      home.addFont(rootBundle.load('assets/fonts/Pretendard-$w.otf'));
+    }
+    await home.load();
   });
 
   setUp(() {
@@ -385,19 +379,6 @@ void main() {
       await _close(tester);
     });
   }
-
-  testWidgets('홈 학식 카드 안내 문구는 1.3배에서도 "…"로 줄지 않는다', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    await _pump(tester, _home(_NoMenu()));
-    final card = find.descendant(
-      of: find.byType(CafeteriaMenuCard),
-      matching: find.byType(RichText),
-    );
-    for (final p in tester.renderObjectList<RenderParagraph>(card)) {
-      expect(p.didExceedMaxLines, isFalse, reason: p.text.toPlainText());
-    }
-    await _close(tester);
-  });
 
   for (final (setting, inApp) in [(0.85, 0.85), (1.3, 1.3), (2.0, 1.3)]) {
     testWidgets('휴대폰 글자가 $setting배면 앱에서는 $inApp배다', (tester) async {

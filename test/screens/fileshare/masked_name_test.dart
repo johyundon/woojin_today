@@ -21,10 +21,7 @@ void main() {
 
   group('maskedPeerLabel', () {
     test('가린 이름 뒤에 학번 끝 4자리를 붙인다', () {
-      expect(
-        maskedPeerLabel(name: '조현돈', studentId: '20201234'),
-        '조*돈 · 1234',
-      );
+      expect(maskedPeerLabel(name: '조현돈', studentId: '20201234'), '조*돈 · 1234');
     });
 
     test('학번이 없거나 너무 짧으면 이름만', () {

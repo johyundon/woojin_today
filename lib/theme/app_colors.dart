@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ui_colors.dart';
+
 /// Figma 노드(6:3, 6:4, 6:5)가 스크린샷으로 평탄화되어 있어 정확한 hex 값을
 /// 추출할 수 없었다. 스크린샷을 눈으로 보고 근사한 다크 테마 + 오렌지 포인트
 /// 컬러 팔레트.
@@ -24,42 +26,43 @@ class AppColors {
   static const Color cobaltDeep = Color(0xFF173EBB);
   static const Color lime = Color(0xFFD2F66B);
   static const Color blushPink = Color(0xFFFFACBE);
-  static const Color ink = Color(0xFF121212);
+  static const Color ink = UiColors.ink;
 
-  // "우진이의 하루 v7" 팔레트. 연한 배경에 파랑은 핵심 정보에만 쓰고 그림자는
-  // 옅게 둔다. 디자인 보드(v7 standalone.html)를 브라우저에서 열어 계산된
-  // 스타일 값을 그대로 옮겼다. 화면을 v7로 바꿀 때 이 쪽을 쓴다(위 값은 아직
-  // 바꾸지 않은 화면을 위해 그대로 둔다).
-  static const Color blue = Color(0xFF0A78E6);
-  static const Color blueDeep = Color(0xFF0A5FC0);
-  static const Color blueSoft = Color(0xFFEAF1FD);
-  static const Color blueSoftLine = Color(0xFFD3E2F8);
+  // 화면들이 함께 쓰는 색. 2026-12-31 "위젯" 메인에 맞췄다(같은 색이 [UiColors]에도 있다).
+  static const Color blue = UiColors.blue;
+  static const Color blueDeep = Color(0xFF2A1FC9);
+
+  /// 태그와 고른 항목의 바탕.
+  static const Color blueSoft = UiColors.blueSoft;
+  static const Color blueSoftLine = UiColors.outline;
 
   /// 선택된 탭 같은 파란 글자·아이콘.
-  static const Color blueText = Color(0xFF0A66C8);
+  static const Color blueText = UiColors.blueText;
 
   /// 화면 바탕.
-  static const Color canvas = Color(0xFFFCFCFD);
+  static const Color canvas = UiColors.background;
 
-  /// 남색 섞인 진한 색(스와치 "잉크"). 어두운 카드 바탕 등에 쓴다.
-  static const Color inkNavy = Color(0xFF3E4057);
+  /// 어두운 카드 바탕, 고른 칩.
+  static const Color inkDark = UiColors.ink;
 
-  static const Color textStrong = Color(0xFF1F2024);
-  static const Color textBody = Color(0xFF4B5056);
-  static const Color textSub = Color(0xFF5F6368);
-  static const Color textMuted = Color(0xFFA0A4AB);
+  static const Color textStrong = UiColors.ink;
+  static const Color textBody = Color(0xFF3F444B);
+  static const Color textSub = UiColors.sub;
 
-  /// 입력칸·옅은 상자 바탕.
-  static const Color fill = Color(0xFFF3F4F6);
+  /// 안내 글자·꺼진 아이콘. 흰 카드와 회색 바탕 위에서 모두 읽히는 진하기.
+  static const Color textMuted = Color(0xFF62636B);
+
+  /// 시트와 칸 안의 입력칸과 옅은 상자 바탕.
+  static const Color fill = Color(0xFFE3E5EB);
 
   /// 비활성 버튼 바탕.
-  static const Color fillDisabled = Color(0xFFE5E7EB);
+  static const Color fillDisabled = Color(0xFFD9DBE2);
 
-  static const Color line = Color(0xFFE3E6EB);
-  static const Color checkLine = Color(0xFFCFD3D9);
+  static const Color line = UiColors.line;
+  static const Color checkLine = Color(0xFFC4C9D1);
 
-  /// 카드 그림자(검정 6%, 아래로 2, 번짐 14).
+  /// 지도나 다른 내용 위에 뜨는 것의 옅은 그림자. 바탕 위 카드에는 쓰지 않는다.
   static const List<BoxShadow> cardShadow = [
-    BoxShadow(color: Color(0x0F000000), offset: Offset(0, 2), blurRadius: 14),
+    BoxShadow(color: Color(0x0F14171A), offset: Offset(0, 2), blurRadius: 8),
   ];
 }

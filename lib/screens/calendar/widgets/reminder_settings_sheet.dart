@@ -31,7 +31,7 @@ Future<({List<int> days, TimeOfDay? time})?> showReminderSettingsSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) =>
         _ReminderSettingsBody(event: event, now: now ?? DateTime.now()),
@@ -156,7 +156,7 @@ class _ReminderSettingsBodyState extends State<_ReminderSettingsBody> {
             .difference(DateTime(date.year, date.month, date.day))
             .inDays;
         if (_isPast(d)) {
-          _error = '오늘 알림 시각이 이미 지난 날은 뺐어요';
+          _error = '알림 시간이 이미 지난 날짜는 뺐어요';
           continue;
         }
         _days.add(d);
@@ -187,7 +187,7 @@ class _ReminderSettingsBodyState extends State<_ReminderSettingsBody> {
             style: TextStyle(
               color: AppColors.textStrong,
               fontSize: 19,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),
@@ -219,7 +219,7 @@ class _ReminderSettingsBodyState extends State<_ReminderSettingsBody> {
           Container(
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.fill, width: 1.5),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -319,7 +319,7 @@ class _DayRow extends StatelessWidget {
                   style: TextStyle(
                     color: selected ? AppColors.blueText : AppColors.textStrong,
                     fontSize: 15,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -411,7 +411,7 @@ class _AddDateRow extends StatelessWidget {
               style: TextStyle(
                 color: AppColors.blueText,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             Spacer(),
@@ -453,7 +453,7 @@ class _TimeRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
         decoration: BoxDecoration(
           color: AppColors.fill,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           children: [
@@ -468,7 +468,7 @@ class _TimeRow extends StatelessWidget {
               style: TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const Spacer(),
@@ -477,7 +477,7 @@ class _TimeRow extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.blueText,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(width: 2),

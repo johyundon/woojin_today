@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/mascot_sticker.dart';
 import '../../../widgets/pressable.dart';
 import '../timetable_colors.dart';
@@ -120,7 +122,7 @@ class TimetableHeader extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     height: 1.4,
                   ),
                 ),
@@ -140,7 +142,7 @@ class TimetableHeader extends StatelessWidget {
           style: const TextStyle(
             color: AppColors.textStrong,
             fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             height: 1.4,
           ),
         ),
@@ -152,9 +154,9 @@ class TimetableHeader extends StatelessWidget {
             child: const Text(
               '저장',
               style: TextStyle(
-                color: AppColors.blue,
+                color: AppColors.blueText,
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 height: 1.4,
               ),
             ),
@@ -194,7 +196,7 @@ class TimetableHeader extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 9,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -215,7 +217,7 @@ class TimetableHeader extends StatelessWidget {
           style: TextStyle(
             color: AppColors.textStrong,
             fontSize: 27,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: -1.08,
             height: 1.4,
           ),
@@ -251,7 +253,7 @@ class TimetableHeader extends StatelessWidget {
                         style: TextStyle(
                           color: TimetableColors.headerButtonText,
                           fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           height: 1.4,
                         ),
                       ),
@@ -280,7 +282,7 @@ class TimetableHeader extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textSub,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     height: 1.4,
                   ),
                 ),
@@ -293,8 +295,7 @@ class TimetableHeader extends StatelessWidget {
   }
 }
 
-/// "자동 생성" 버튼. 파랑→보라→분홍 그라데이션 테두리(1.5) 안에 흰 바탕,
-/// 반짝이 아이콘도 같은 그라데이션으로 칠한다.
+/// "자동 생성" 버튼. 보라 바탕에 반짝이 아이콘.
 class TimetableAutoFillButton extends StatelessWidget {
   const TimetableAutoFillButton({super.key, required this.onTap});
 
@@ -306,42 +307,24 @@ class TimetableAutoFillButton extends StatelessWidget {
       pressedScale: 0.93,
       onTap: onTap,
       child: Container(
-        height: 38,
-        padding: const EdgeInsets.all(1.5),
-        decoration: BoxDecoration(
-          gradient: TimetableColors.aiGradient,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 13.5),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(6.5),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ShaderMask(
-                blendMode: BlendMode.srcIn,
-                shaderCallback: TimetableColors.aiGradient.createShader,
-                child: const Icon(
-                  Icons.auto_awesome_rounded,
-                  color: Colors.white,
-                  size: 15,
-                ),
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: colorBox(UiColors.indigo, radius: 13),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 16),
+            SizedBox(width: 5),
+            Text(
+              '자동 생성',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                letterSpacing: -0.3,
+                fontWeight: FontWeight.w700,
               ),
-              const SizedBox(width: 4),
-              const Text(
-                '자동 생성',
-                style: TextStyle(
-                  color: TimetableColors.headerButtonText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  height: 1.4,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

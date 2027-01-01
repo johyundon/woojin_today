@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
+import '../theme/ui_colors.dart';
+import '../widgets/app_card.dart';
 
 import '../services/screen_view_observer.dart';
 import '../services/terms_acceptance_storage.dart';
@@ -71,192 +73,125 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
   }
 
   /// 전체 동의 아래 구분선(디자인 값, 팔레트의 line보다 조금 옅다).
-  static const _dividerColor = Color(0xFFE8EAEE);
+  static const _dividerColor = Color(0x0F14171A);
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    // 파란 머리 화면이라 상태 표시줄 글자(시계·배터리)를 흰색으로 그린다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: AppColors.blue,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              SizedBox(
-                width: double.infinity,
-                height: 242,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // 마스코트 → 글자 순서로 겹친다.
-                    const Positioned(
-                      right: 6,
-                      top: 8,
-                      child: MascotSticker(width: 156, angle: 0.1222),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(28, 42, 24, 0),
+    return AppScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 32, 16, 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(child: Text('이용약관에\n동의해 주세요', style: headlineStyle)),
+                  MascotSticker(width: 110),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 8, 16, bottomInset + 20),
+                // 안내 상자를 펼쳐 화면이 모자라면 흰 칸 안이 스크롤된다.
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: box.maxHeight),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.blueSoft,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Text(
-                              '시작하기',
-                              style: TextStyle(
-                                color: AppColors.blue,
-                                fontSize: 12,
-                                height: 1.4,
-                                fontWeight: FontWeight.w800,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 4),
+                                child: Text(
+                                  '서비스 이용을 위해 아래 약관을 확인하고 모두 동의해 주세요',
+                                  style: TextStyle(
+                                    color: UiColors.sub,
+                                    fontSize: 16,
+                                    height: 1.45,
+                                  ),
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 16),
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 150),
+                                decoration: BoxDecoration(
+                                  color: _allChecked
+                                      ? Colors.white
+                                      : UiColors.card,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: AppCheckboxRow(
+                                  label: '전체 동의합니다',
+                                  checked: _allChecked,
+                                  onChanged: _toggleAll,
+                                  padding: const EdgeInsets.all(18),
+                                  labelStyle: TextStyle(
+                                    color: _allChecked
+                                        ? AppColors.textStrong
+                                        : AppColors.textBody,
+                                    fontSize: 16,
+                                    height: 1.4,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              const Divider(color: _dividerColor, height: 1),
+                              const SizedBox(height: 10),
+                              AppCheckboxRow(
+                                label: '이용약관 동의 (필수)',
+                                checked: _termsChecked,
+                                onChanged: (v) =>
+                                    setState(() => _termsChecked = v),
+                                padding: _itemPadding,
+                                labelStyle: _itemLabelStyle,
+                                onViewPressed: () => _openDetail(
+                                  '이용약관',
+                                  TermsDetailScreen.termsOfServiceBody,
+                                ),
+                              ),
+                              AppCheckboxRow(
+                                label: '개인정보 처리방침 동의 (필수)',
+                                checked: _privacyChecked,
+                                onChanged: (v) =>
+                                    setState(() => _privacyChecked = v),
+                                padding: _itemPadding,
+                                labelStyle: _itemLabelStyle,
+                                onViewPressed: () => _openDetail(
+                                  '개인정보 처리방침',
+                                  TermsDetailScreen.privacyPolicyBody,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            '이용약관에\n동의해 주세요',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 29,
-                              height: 1.4,
-                              letterSpacing: -1.16,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          Column(
+                            children: [
+                              const SizedBox(height: 24),
+                              const _OnDeviceNotice(),
+                              const SizedBox(height: 14),
+                              PrimaryButton(
+                                label: '동의하고 시작하기',
+                                enabled: _allChecked,
+                                onPressed: _onSubmit,
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.fromLTRB(
-                    22,
-                    28,
-                    22,
-                    bottomInset + 10 > 44 ? bottomInset + 10 : 44,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(36),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0x0F000000),
-                        offset: Offset(0, -4),
-                        blurRadius: 20,
-                      ),
-                    ],
-                  ),
-                  // 안내 상자를 펼쳐 화면이 모자라면 흰 칸 안이 스크롤된다.
-                  child: LayoutBuilder(
-                    builder: (context, box) => SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: box.maxHeight),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 4),
-                                  child: Text(
-                                    '서비스 이용을 위해 아래 약관을 확인하고 모두 동의해 주세요',
-                                    style: TextStyle(
-                                      color: AppColors.textSub,
-                                      fontSize: 13,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 150),
-                                  decoration: BoxDecoration(
-                                    color: _allChecked
-                                        ? AppColors.blue.withValues(alpha: 0.1)
-                                        : AppColors.fill,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: AppCheckboxRow(
-                                    label: '전체 동의합니다',
-                                    checked: _allChecked,
-                                    onChanged: _toggleAll,
-                                    padding: const EdgeInsets.all(18),
-                                    labelStyle: TextStyle(
-                                      color: _allChecked
-                                          ? AppColors.textStrong
-                                          : AppColors.textBody,
-                                      fontSize: 15,
-                                      height: 1.4,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                const Divider(color: _dividerColor, height: 1),
-                                const SizedBox(height: 10),
-                                AppCheckboxRow(
-                                  label: '이용약관 동의 (필수)',
-                                  checked: _termsChecked,
-                                  onChanged: (v) =>
-                                      setState(() => _termsChecked = v),
-                                  padding: _itemPadding,
-                                  labelStyle: _itemLabelStyle,
-                                  onViewPressed: () => _openDetail(
-                                    '이용약관',
-                                    TermsDetailScreen.termsOfServiceBody,
-                                  ),
-                                ),
-                                AppCheckboxRow(
-                                  label: '개인정보 처리방침 동의 (필수)',
-                                  checked: _privacyChecked,
-                                  onChanged: (v) =>
-                                      setState(() => _privacyChecked = v),
-                                  padding: _itemPadding,
-                                  labelStyle: _itemLabelStyle,
-                                  onViewPressed: () => _openDetail(
-                                    '개인정보 처리방침',
-                                    TermsDetailScreen.privacyPolicyBody,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Column(
-                              children: [
-                                const SizedBox(height: 24),
-                                const _OnDeviceNotice(),
-                                const SizedBox(height: 14),
-                                PrimaryButton(
-                                  label: '동의하고 시작하기',
-                                  enabled: _allChecked,
-                                  onPressed: _onSubmit,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -265,7 +200,7 @@ class _TermsAgreementScreenState extends State<TermsAgreementScreen> {
   static const _itemPadding = EdgeInsets.symmetric(horizontal: 4, vertical: 6);
   static const _itemLabelStyle = TextStyle(
     color: AppColors.textStrong,
-    fontSize: 15,
+    fontSize: 16,
     height: 1.4,
     fontWeight: FontWeight.w600,
   );
@@ -294,11 +229,7 @@ class _OnDeviceNoticeState extends State<_OnDeviceNotice> {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.line),
-      ),
+      decoration: appCardBox(),
       clipBehavior: Clip.antiAlias,
       child: AnimatedSize(
         duration: const Duration(milliseconds: 200),
@@ -321,9 +252,9 @@ class _OnDeviceNoticeState extends State<_OnDeviceNotice> {
                           _OnDeviceNotice.title,
                           style: TextStyle(
                             color: AppColors.textBody,
-                            fontSize: 15,
+                            fontSize: 16,
                             height: 1.4,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -349,7 +280,7 @@ class _OnDeviceNoticeState extends State<_OnDeviceNotice> {
                   _OnDeviceNotice.body,
                   style: TextStyle(
                     color: AppColors.textSub,
-                    fontSize: 13,
+                    fontSize: 14,
                     height: 1.6,
                   ),
                 ),

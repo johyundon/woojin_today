@@ -38,6 +38,7 @@ class SyllabusSection {
     this.competencies,
     this.weeks,
     this.evaluations,
+    this.records,
   });
 
   final String title;
@@ -53,6 +54,10 @@ class SyllabusSection {
 
   /// "7." 절일 때만.
   final List<SyllabusEvaluation>? evaluations;
+
+  /// 칸 이름이 있는 표(수업방법, 교재, 과제)를 한 건씩 읽은 것. 한 건은 "칸 이름 → 값" 목록
+  /// 이고 줄 번호와 빈칸은 뺀다.
+  final List<List<SyllabusInfo>>? records;
 }
 
 class SyllabusDetail {
@@ -152,7 +157,10 @@ class SyllabusService implements SyllabusServiceBase {
   /// 열 때마다 다시 묻게 된다.
   static const emptyCacheDuration = Duration(hours: 1);
   static const _listPrefsPrefix = 'syllabus_list_';
-  static const _detailPrefsPrefix = 'syllabus_detail_';
+
+  /// 상세를 읽는 방법이 바뀌면 뒤 번호를 올린다. 예전 방법으로 읽어 기기에 저장한
+  /// 결과를 다시 쓰지 않기 위해서다(5: 표를 한 건씩 묶어 읽음).
+  static const _detailPrefsPrefix = 'syllabus_detail5_';
 
   static const _base = 'https://dreams2.daejin.ac.kr/sugang/center/';
   static const _userAgent = kMobileUserAgent;
@@ -433,6 +441,13 @@ class SyllabusService implements SyllabusServiceBase {
             'e': [
               for (final e in s.evaluations!) [e.name, e.ratio, e.detail],
             ],
+          if (s.records != null)
+            'r': [
+              for (final record in s.records!)
+                [
+                  for (final f in record) [f.label, f.value],
+                ],
+            ],
         },
     ],
   };
@@ -473,6 +488,15 @@ class SyllabusService implements SyllabusServiceBase {
                     for (final r in s['e'] as List<dynamic>)
                       (name: row(r)[0], ratio: row(r)[1], detail: row(r)[2]),
                   ],
+            records: s['r'] == null
+                ? null
+                : [
+                    for (final record in s['r'] as List<dynamic>)
+                      [
+                        for (final f in record as List<dynamic>)
+                          (label: row(f)[0], value: row(f)[1]),
+                      ],
+                  ],
           ),
       ],
     );
@@ -507,9 +531,28 @@ class SyllabusService implements SyllabusServiceBase {
     }
     try {
       return cp949.decode(bytes);
+    } catch (_) {}
+    try {
+      return utf8.decode(bytes);
     } catch (_) {
-      return utf8.decode(bytes, allowMalformed: true);
+      // 읽을 수 없는 글자가 하나 섞였다고 전체가 깨지지 않게, 그 글자만 버린다.
+      return _decodeSkippingInvalid(bytes);
     }
+  }
+
+  static String _decodeSkippingInvalid(List<int> bytes) {
+    final out = StringBuffer();
+    for (var i = 0; i < bytes.length;) {
+      final length = bytes[i] < 0x80 ? 1 : 2;
+      if (i + length > bytes.length) break;
+      try {
+        out.write(cp949.decode(bytes.sublist(i, i + length)));
+        i += length;
+      } catch (_) {
+        i++;
+      }
+    }
+    return out.toString();
   }
 
   static final _detailLink = RegExp(r'Blsn020303\.jsp\?', caseSensitive: false);
@@ -562,7 +605,8 @@ class SyllabusService implements SyllabusServiceBase {
   static List<SyllabusSection> _parseSections(dom.Document document) {
     dom.Element? firstTitle;
     for (final b in document.querySelectorAll('b')) {
-      if (_sectionTitle.hasMatch(_oneLine(b.text))) {
+      if (_sectionTitle.hasMatch(_oneLine(b.text)) &&
+          !_hasTable(_closest(b, 'tr'))) {
         firstTitle = b;
         break;
       }
@@ -577,6 +621,7 @@ class SyllabusService implements SyllabusServiceBase {
     List<SyllabusCompetency>? competencies;
     List<SyllabusWeek>? weeks;
     List<SyllabusEvaluation>? evaluations;
+    List<List<SyllabusInfo>>? records;
 
     void flush() {
       if (title != null &&
@@ -591,6 +636,7 @@ class SyllabusService implements SyllabusServiceBase {
             competencies: competencies,
             weeks: weeks,
             evaluations: evaluations,
+            records: records,
           ),
         );
       }
@@ -598,12 +644,14 @@ class SyllabusService implements SyllabusServiceBase {
       competencies = null;
       weeks = null;
       evaluations = null;
+      records = null;
     }
 
     for (final row in rowParent.children.where((e) => e.localName == 'tr')) {
       final b = row.querySelector('b');
       final bText = b == null ? '' : _oneLine(b.text);
-      if (_sectionTitle.hasMatch(bText)) {
+      // 본문은 안쪽 표에 들어 있다. 교수가 본문에 굵게 쓴 "1. ..."은 제목이 아니다.
+      if (_sectionTitle.hasMatch(bText) && !_hasTable(row)) {
         flush();
         title = bText;
         continue;
@@ -611,37 +659,285 @@ class SyllabusService implements SyllabusServiceBase {
       final current = title;
       if (current == null) continue;
 
-      lines.addAll(_lines(row.text));
+      // 고르는 표(수업형태·수업방법·수업매체)는 ●가 있는 것만 읽는다.
+      final chosen = RegExp(r'^[456]\.').hasMatch(current)
+          ? _parseChoices(row)
+          : null;
+      lines.addAll(chosen ?? _tableLines(row));
+      if (chosen != null && current.startsWith('5.')) {
+        (records ??= []).addAll([
+          for (final [name, ...description] in chosen.map((c) => c.split('\n')))
+            [
+              (label: '방법', value: name),
+              if (description.isNotEmpty)
+                (label: '설명', value: description.join(' ')),
+            ],
+        ]);
+      }
+      // 표에서 한 줄도 못 읽었으면 null로 두어 화면이 본문을 대신 보여주게 한다.
       if (current.startsWith('10.')) {
-        (weeks ??= []).addAll(_parseWeeks(row));
+        final parsed = _parseWeeks(row);
+        if (parsed.isNotEmpty) (weeks ??= []).addAll(parsed);
       } else if (current.startsWith('7.')) {
-        (evaluations ??= []).addAll(_parseEvaluations(row));
+        final parsed = _parseEvaluations(row);
+        if (parsed.isNotEmpty) (evaluations ??= []).addAll(parsed);
       } else if (current.startsWith('3-1)') || current.startsWith('3-2)')) {
-        (competencies ??= []).addAll(_parseCompetencies(row));
+        final parsed = _parseCompetencies(row);
+        if (parsed.isNotEmpty) (competencies ??= []).addAll(parsed);
+      } else if (current.startsWith('8.') || current.startsWith('9.')) {
+        final parsed = _parseRecords(row);
+        if (parsed.isNotEmpty) (records ??= []).addAll(parsed);
       }
     }
     flush();
     return sections;
   }
 
+  static bool _hasTable(dom.Element? e) => e?.querySelector('table') != null;
+
+  /// 고른 칸의 표시. 학교는 ●를 쓴다.
+  static final _strongMark = RegExp(r'^[●◎◉■◆★✓✔√☑]$');
+
+  /// ●가 하나도 없을 때만 고른 표시로 보는 글자.
+  static final _weakMark = RegExp(r'^[○OoVvㅇ]$');
+  static final _markInParens = RegExp(r'([^()\n]+)\(([^()\n]*)\)');
+
+  /// 고르는 표에서 고른 것만 한 줄씩. 고르는 표가 아니면 null.
+  ///
+  /// 모양이 세 가지다. "이론수업( ● ) 실습( )"처럼 괄호 안에 표시하거나(수업형태),
+  /// 이름 옆 칸에 표시하거나(수업방법, 다음 칸은 설명), 이름 아랫줄에
+  /// 표시한다(수업매체).
+  static List<String>? _parseChoices(dom.Element row) {
+    final rows = _innerRows(row);
+    final cellTexts = [
+      for (final cells in rows) [for (final c in cells) _oneLine(c.text)],
+    ];
+    final all = cellTexts.expand((c) => c);
+
+    final pairs = [
+      for (final text in all)
+        for (final m in _markInParens.allMatches(text))
+          (name: m.group(1)!.trim(), inner: m.group(2)!.trim()),
+    ];
+    final candidates = [...all, ...pairs.map((p) => p.inner)];
+    final mark = candidates.any(_strongMark.hasMatch) ? _strongMark : _weakMark;
+    if (pairs.any((p) => mark.hasMatch(p.inner))) {
+      return [
+        for (final p in pairs)
+          if (mark.hasMatch(p.inner))
+            p.name
+          else if (p.name.startsWith('기타') && p.inner.isNotEmpty)
+            '${p.name}: ${p.inner}',
+      ];
+    }
+    if (!all.any(mark.hasMatch)) {
+      // 표인데 표시가 하나도 없으면, 고를 수 있는 것을 전부 늘어놓지 않는다.
+      return rows.any((cells) => cells.length > 1) ? ['표시된 항목이 없어요.'] : null;
+    }
+
+    final result = <String>[];
+    // 이름 줄(표시가 없는 바로 윗줄)의 칸 시작 위치 → 이름.
+    var above = <int, String>{};
+    for (var r = 0; r < rows.length; r++) {
+      final texts = cellTexts[r];
+      final starts = _columnStarts(rows[r]);
+      bool isMarkOrEmpty(String t) => t.isEmpty || mark.hasMatch(t);
+      // 이름이 윗줄에 있는 줄: 표시만 있거나, 첫 칸만 "사용"처럼 줄 이름이다.
+      final namesAbove =
+          texts.every(isMarkOrEmpty) ||
+          (texts.length > 2 &&
+              texts.skip(1).every(isMarkOrEmpty) &&
+              [
+                for (var i = 0; i < texts.length; i++)
+                  if (mark.hasMatch(texts[i])) above[starts[i]] ?? '',
+              ].every((name) => !isMarkOrEmpty(name)));
+      for (var i = 0; i < texts.length; i++) {
+        if (!mark.hasMatch(texts[i])) continue;
+        final name = namesAbove
+            ? above[starts[i]]
+            : (i > 0 ? texts[i - 1] : '');
+        if (name == null || name.isEmpty) continue;
+        final last = i == texts.length - 2 && !namesAbove ? texts.last : '';
+        result.add(last.isEmpty ? name : '$name\n$last');
+      }
+      // 직접 적은 매체: "기타1 | 태블릿".
+      for (var i = 0; i + 1 < texts.length; i++) {
+        final typed = texts[i + 1];
+        if (_etc.hasMatch(texts[i]) &&
+            !isMarkOrEmpty(typed) &&
+            !_etc.hasMatch(typed)) {
+          result.add(typed);
+        }
+      }
+      if (!namesAbove) {
+        above = {for (var i = 0; i < texts.length; i++) starts[i]: texts[i]};
+      }
+    }
+    return result.isEmpty ? null : result;
+  }
+
+  static final _etc = RegExp(r'^기타\s*\d*$');
+
+  /// 학교 자료에 "A / B / A / B"처럼 같은 말이 두 번 이어진 것을 한 번으로 줄인다.
+  static String _withoutRepeat(String text) {
+    final parts = text.split(RegExp(r'\s+/\s+|\n'));
+    final half = parts.length ~/ 2;
+    if (parts.length.isOdd ||
+        !listEquals(parts.sublist(0, half), parts.sublist(half))) {
+      return text;
+    }
+    return parts.sublist(0, half).join(text.contains('\n') ? '\n' : ' / ');
+  }
+
+  /// 칸마다 표에서 몇 번째 열에서 시작하는지(colspan을 센다).
+  static List<int> _columnStarts(List<dom.Element> cells) {
+    final starts = <int>[];
+    var at = 0;
+    for (final c in cells) {
+      starts.add(at);
+      at += int.tryParse(c.attributes['colspan'] ?? '') ?? 1;
+    }
+    return starts;
+  }
+
+  /// 절 안에서 표를 품지 않은 가장 안쪽 줄들의 칸.
+  static List<List<dom.Element>> _innerRows(dom.Element row) => [
+    for (final tr in [row, ...row.querySelectorAll('tr')])
+      if (!_hasTable(tr)) _tds(tr),
+  ];
+
+  static bool _isHeaderCell(dom.Element td) =>
+      td.classes.contains('tr_chrm3_n') ||
+      (td.parent?.classes.contains('tr_chrm3_n') ?? false);
+
+  /// 표를 사람이 읽을 줄로 바꾼다. 칸이 하나면 그 글을 그대로 쓰고, 칸이 여럿이면
+  /// 한 건을 한 묶음으로 쓴다(교재: "주교재 · 가상 자바 · 김가상"). 이름만 있는
+  /// 머리 줄과 빈칸은 뺀다. 묶음 사이에는 빈 줄을 하나 둔다.
+  static List<String> _tableLines(dom.Element row) {
+    final result = <String>[];
+    List<String>? header;
+    for (final cells in _innerRows(row)) {
+      final filled = cells.where((c) => _oneLine(c.text).isNotEmpty).toList();
+      if (filled.isEmpty) continue;
+      if (cells.length == 1) {
+        result.addAll(_lines(_blockText(cells.single)));
+        continue;
+      }
+      if (cells.every((c) => _oneLine(c.text).isEmpty || _isHeaderCell(c))) {
+        header = [for (final c in cells) _oneLine(c.text).replaceAll(' ', '')];
+        continue;
+      }
+      final record = _record(cells, header);
+      if (record.isEmpty) continue;
+      if (result.isNotEmpty) result.add('');
+      result.addAll(record);
+    }
+    return result;
+  }
+
+  /// 여러 칸짜리 한 줄을 묶음 하나로. 짧은 칸은 첫 줄에 "·"로 잇고, 여러 줄이거나
+  /// 긴 칸은 아래에 따로 쓴다.
+  static List<String> _record(List<dom.Element> cells, List<String>? header) {
+    final short = <String>[];
+    final long = <String>[];
+    final names = header?.length == cells.length ? header : null;
+    for (var i = 0; i < cells.length; i++) {
+      final lines = _lines(_blockText(cells[i]));
+      final text = lines.join(' ');
+      final name = names?[i] ?? '';
+      // "월 일"처럼 숫자를 안 적은 날짜 칸과 줄 번호는 내용이 아니다.
+      if (text.isEmpty || _blankForm.hasMatch(text)) continue;
+      if (_rowNumberName.hasMatch(name) && text.length <= 3) continue;
+      if (_dueName.hasMatch(name)) {
+        long.add('$name: ${_date(text)}');
+      } else if (lines.length > 1 || text.length > 40) {
+        long.addAll(lines);
+      } else {
+        short.add(text);
+      }
+    }
+    return [if (short.isNotEmpty) short.join(' · '), ...long];
+  }
+
+  /// "09월01일" → "9월 1일"
+  static String _date(String text) => text.replaceAllMapped(
+    RegExp(r'0?(\d+)\s*월\s*0?(\d+)\s*일'),
+    (m) => '${m[1]}월 ${m[2]}일',
+  );
+
+  /// 머리 줄에 칸 이름이 있는 표를 한 건씩. 머리 줄이 없거나 표가 아닌 줄에 글이
+  /// 있으면 빈 목록(이때는 화면이 본문을 보여준다).
+  static List<List<SyllabusInfo>> _parseRecords(dom.Element row) {
+    final result = <List<SyllabusInfo>>[];
+    List<String>? header;
+    for (final cells in _innerRows(row)) {
+      final texts = [for (final c in cells) _oneLine(_blockText(c))];
+      if (texts.every((t) => t.isEmpty)) continue;
+      if (cells.length > 1 &&
+          [
+            for (var i = 0; i < cells.length; i++)
+              texts[i].isEmpty || _isHeaderCell(cells[i]),
+          ].every((isHeader) => isHeader)) {
+        header = [for (final t in texts) t.replaceAll(' ', '')];
+        continue;
+      }
+      if (header == null || header.length != cells.length) return const [];
+      final record = <SyllabusInfo>[
+        for (var i = 0; i < cells.length; i++)
+          if (!_blankForm.hasMatch(texts[i]) &&
+              !(_rowNumberName.hasMatch(header[i]) && texts[i].length <= 3))
+            (
+              label: header[i],
+              value: _dueName.hasMatch(header[i])
+                  ? _date(texts[i])
+                  : _lines(_blockText(cells[i])).join('\n'),
+            ),
+      ];
+      if (record.isNotEmpty) result.add(record);
+    }
+    return result;
+  }
+
+  static final _blankForm = RegExp(r'^[\s년월일시분~\-./:()]*$');
+  static final _rowNumberName = RegExp(r'^(번호|순번|연번|No\.?)$');
+  static final _dueName = RegExp(r'(기한|마감|일자|날짜|제출일)');
+
+  /// 문단이나 목록이 나뉜 곳에 줄바꿈을 넣은 글. `text`만 쓰면 `<p>가</p><p>나</p>`가
+  /// "가나"로 붙는다.
+  static String _blockText(dom.Node node) {
+    if (node is dom.Text) return node.text;
+    final text = node.nodes.map(_blockText).join();
+    const blocks = {'p', 'div', 'li', 'tr', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4'};
+    return node is dom.Element && blocks.contains(node.localName)
+        ? '\n$text\n'
+        : text;
+  }
+
+  /// "1", "1주", "15주차", "1~2", "15-16주".
+  static final _week = RegExp(r'^(\d+(?:\s*[~\-,]\s*\d+)?)\s*(?:주차?)?$');
+
   static List<SyllabusWeek> _parseWeeks(dom.Element row) {
     final result = <SyllabusWeek>[];
     for (final tr in row.querySelectorAll('tr')) {
       final cells = _tds(tr);
       if (cells.length < 4) continue;
-      final week = _oneLine(cells[0].text);
-      if (int.tryParse(week) == null) continue;
+      final week = _week.firstMatch(_oneLine(cells[0].text))?.group(1);
+      if (week == null) continue;
+      final topic = _oneLine(_blockText(cells[1]));
+      final content = _withoutRepeat(_lines(_blockText(cells[2])).join('\n'));
+      // 주차 번호만 있고 비어 있는 줄은 뺀다.
+      if (topic.isEmpty && content.isEmpty) continue;
       result.add((
-        week: week,
-        topic: _oneLine(cells[1].text),
-        content: _lines(cells[2].text).join('\n'),
+        week: week.replaceAll(' ', ''),
+        topic: topic,
+        content: content,
         method: _oneLine(cells[3].text),
       ));
     }
     return result;
   }
 
-  static final _ratio = RegExp(r'^\d+(\.\d+)?%$');
+  static final _ratio = RegExp(r'^(\d+(?:\.\d+)?)\s*%?$');
 
   /// rowspan으로 묶인 그룹(예: "학습태도" 아래 발표/토의...)은 다음 행에
   /// 그룹 칸이 없으므로, 남은 rowspan 수만큼 그룹 이름을 이어받는다.
@@ -670,9 +966,10 @@ class SyllabusService implements SyllabusServiceBase {
       }
       result.add((
         name: name,
-        ratio: _oneLine(cells[ratioIndex].text),
+        ratio:
+            '${_ratio.firstMatch(_oneLine(cells[ratioIndex].text))!.group(1)}%',
         detail: ratioIndex + 1 < cells.length
-            ? _oneLine(cells[ratioIndex + 1].text)
+            ? _oneLine(_blockText(cells[ratioIndex + 1]))
             : '',
       ));
     }
@@ -689,9 +986,10 @@ class SyllabusService implements SyllabusServiceBase {
       final ratio = _oneLine(cells[1].text);
       if (!ratio.contains('%')) continue;
       result.add((
-        name: _oneLine(cells[0].text),
+        // 전공역량 이름 끝에 학교가 붙여 둔 %는 뺀다("웹개발%").
+        name: _oneLine(cells[0].text).replaceFirst(RegExp(r'\s*%$'), ''),
         ratio: ratio,
-        goal: _oneLine(cells[2].text),
+        goal: _oneLine(_blockText(cells[2])),
       ));
     }
     return result;
@@ -709,7 +1007,12 @@ class SyllabusService implements SyllabusServiceBase {
   }
 
   /// 줄 단위로 나눠 공백을 정리하고 빈 줄을 버린다.
+  ///
+  /// 한글 문서에서 붙여 넣은 글머리표(사용자 정의 글자)는 휴대폰에서 네모로 나와
+  /// "•"로 바꾸고, 보이지 않는 글자는 지운다.
   static List<String> _lines(String text) => text
+      .replaceAll(RegExp('[\uE000-\uF8FF]'), '• ')
+      .replaceAll(RegExp('[\u200B-\u200D\uFEFF]'), '')
       .replaceAll(' ', ' ')
       .split('\n')
       .map((l) => l.replaceAll(RegExp(r'\s+'), ' ').trim())

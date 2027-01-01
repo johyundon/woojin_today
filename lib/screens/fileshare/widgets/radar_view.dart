@@ -111,7 +111,7 @@ class RadarView extends StatelessWidget {
           style: TextStyle(
             color: avatarForeground(color),
             fontSize: 12,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),

@@ -30,7 +30,7 @@ Future<DateTime?> showDatePickSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) => _DatePickSheet(
       title: title,
@@ -118,7 +118,7 @@ class _DatePickSheetState extends State<_DatePickSheet> {
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 16),
@@ -135,7 +135,7 @@ class _DatePickSheetState extends State<_DatePickSheet> {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -189,7 +189,7 @@ Future<List<DateTime>?> showMultiDatePickSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) => _MultiDatePickSheet(
       title: title,
@@ -316,7 +316,7 @@ class _MultiDatePickSheetState extends State<_MultiDatePickSheet> {
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),
@@ -348,7 +348,7 @@ class _MultiDatePickSheetState extends State<_MultiDatePickSheet> {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -401,7 +401,7 @@ Future<DateTimeRange?> showDateRangePickSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) => _DateRangePickSheet(
       initialStart: initialStart,
@@ -477,16 +477,16 @@ class _DateRangePickSheetState extends State<_DateRangePickSheet> {
             style: TextStyle(
               color: AppColors.textStrong,
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             summary,
             style: TextStyle(
-              color: end == null ? AppColors.blue : AppColors.textSub,
+              color: end == null ? AppColors.blueText : AppColors.textSub,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 16),
@@ -503,7 +503,7 @@ class _DateRangePickSheetState extends State<_DateRangePickSheet> {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

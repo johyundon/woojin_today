@@ -33,13 +33,29 @@ mixin TimetableSessionMixin on State<TimetableScreen> {
   /// 저장하면 지금 목록으로 바꾼다.
   List<PlannedCourse> _editStartCourses = const [];
 
+  /// 이미 들은 과목. 졸업 학점 자료를 못 받으면 비어 있고, 아무것도 막지 않는다.
+  TakenCourses _takenCourses = TakenCourses.none;
+
+  /// 졸업 학점 자료를 받는 중인 요청. 자동 생성이 이 값을 잠깐 기다린다.
+  Future<void>? _creditLoad;
+
+  /// 이미 들어서 담을 수 없는 과목이면 그 기록. 지금 시간표나 만들기를 시작할 때
+  /// 있던 과목은 본인이 이미 넣은 것이라 막지 않는다.
+  GraduationCourseRecord? _takenRecordOf(CourseCatalogItem item) {
+    bool isMine(PlannedCourse c) => c.courseCode == item.courseCode;
+    if (_confirmedCourses.any(isMine) || _editStartCourses.any(isMine)) {
+      return null;
+    }
+    return _takenCourses.find(item, year: _year, semester: _semester);
+  }
+
   /// [TimetableReminderMixin]이 구현한다.
   void _onConfirmedCoursesChanged();
   List<CourseCatalogItem> _catalog = [];
   bool _catalogLoading = false;
   String? _catalogError;
 
-  /// 지금 학기 개설과목을 불러오기까지 끝냈는지(성공한 경우만 true).
+  /// 지금 학기 학교 과목 목록을 불러오기까지 끝냈는지(성공한 경우만 true).
   bool _catalogLoaded = false;
 
   /// 개설과목을 불러왔는데 비어 있다 = 학교가 그 학기 시간표를 아직 올리지

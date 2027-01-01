@@ -40,7 +40,7 @@ class IncomingOfferDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
         child: Column(
@@ -52,7 +52,7 @@ class IncomingOfferDialog extends StatelessWidget {
               style: TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
@@ -78,7 +78,7 @@ class IncomingOfferDialog extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.textStrong,
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -151,7 +151,7 @@ class _DialogButton extends StatelessWidget {
           style: TextStyle(
             color: foreground,
             fontSize: 15,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),

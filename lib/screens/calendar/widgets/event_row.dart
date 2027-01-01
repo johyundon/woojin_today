@@ -1,26 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../theme/app_colors.dart';
-import '../../../utils/text_scale.dart';
+import '../../../theme/ui_colors.dart';
+import '../../../utils/school_break.dart';
+import '../../home/widgets/home_object.dart';
+import '../../home/widgets/upcoming_events.dart';
+import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/color_tile.dart';
+import '../../../widgets/field_row.dart';
 import '../models/calendar_event.dart';
-import 'calendar_colors.dart';
+import 'calendar_circle_grid.dart';
 import 'ringing_bell.dart';
+import '../../../widgets/word_text.dart';
 
-/// 선택한 날짜의 일정 한 줄 — 왼쪽 시간(시작 시간과 끝 시간. 시간이 없는 일정은
-/// 이 칸 없이 바로 막대부터), 일정 색 세로 막대, 라벨 칩/제목/장소(없으면 기간)가 든 카드, 오른쪽의
-/// 둥근 사각 알림 종 버튼. 카드를 누르면 상세 팝업이 열리고, 종 버튼을 누르면 알림 설정
-/// 창이 열린다(캘린더 화면이 처리).
+/// 일정 한 줄: 일정 색 위의 날짜, 제목과 날짜(장소가 있으면 장소), 남은 날("D-2"), 알림 종. 줄을
+/// 누르면 상세 팝업이 열리고, 종을 누르면 알림 설정 창이 열린다(일정 화면이 처리).
+/// 바탕 카드는 쓰는 쪽에서 깐다.
 class EventRow extends StatelessWidget {
-  /// 카드 왼쪽 시간 칸(시작/끝 시간)을 보일지. 숨겨 둔 상태다.
-  static const _showTimeColumn = false;
-
   const EventRow({
     required this.event,
     required this.onReminderToggled,
     required this.onTap,
     this.now,
+    this.featured = false,
     super.key,
   });
 
@@ -35,23 +39,30 @@ class EventRow extends StatelessWidget {
   /// "지금"(테스트에서 고정할 수 있게). null이면 실제 현재 시각.
   final DateTime? now;
 
+  /// 줄 대신 남보라 큰 칸으로 그린다(가장 가까운 일정 하나).
+  final bool featured;
+
   /// 아직 안 울린 알림 시각들(이른 것부터).
   List<DateTime> get _upcomingReminders {
     final current = now ?? DateTime.now();
     return event.reminderAts.where((t) => t.isAfter(current)).toList()..sort();
   }
 
-  String get _periodText {
-    String md(DateTime d) =>
-        '${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
-    final sameDay =
-        event.startDate.year == event.endDate.year &&
-        event.startDate.month == event.endDate.month &&
-        event.startDate.day == event.endDate.day;
-    return sameDay
-        ? md(event.startDate)
-        : '${md(event.startDate)} ~ ${md(event.endDate)}';
-  }
+  bool _isOver(DateTime today) =>
+      DateTime(
+        event.endDate.year,
+        event.endDate.month,
+        event.endDate.day + 1,
+      ).compareTo(today) <=
+      0;
+
+  /// 끝난 일정이면 기간 그대로("12월 11일부터 17일까지"), 아니면 홈과 같은 말로
+  /// 적는다(진행 중이면 "12월 17일까지").
+  String get _periodText => periodText(
+    event.startDate,
+    event.endDate,
+    _isOver(now ?? DateTime.now()) ? event.startDate : now ?? DateTime.now(),
+  );
 
   /// 장소가 있으면 장소, 없으면 기간.
   String get _subtitle {
@@ -62,199 +73,150 @@ class EventRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final upcoming = _upcomingReminders;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // 시간이 없는 일정(학사일정 등)은 "종일" 글자와 그 칸을 빼서 카드를 왼쪽으로
-          // 붙인다(사용자 요청, 2026-10-31). 시간이 있는 일정의 시간 칸도 지금은
-          // 숨긴다(사용자 요청, 2026-11-14 — 코드는 남겨 둠, [_showTimeColumn]).
-          if (_showTimeColumn && event.startTime != null) ...[
-            SizedBox(
-              width: 44,
-              // 시작 시간은 위, 끝 시간은 아래 끝에 둔다(v7).
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _formatTime(event.startTime!),
-                      style: const TextStyle(
-                        color: AppColors.textStrong,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
+    final current = now ?? DateTime.now();
+    final start = event.startDate;
+    final end = event.endDate;
+    final over = _isOver(current);
+    // 색 칸의 날짜: 진행 중이면 끝나는 날, 끝난 일정은 시작한 날.
+    final day = over ? start : shownDay(start, end, current);
+    // 이미 시작한 방학은 서두를 일이 아니라 빨갛게 알리지 않는다.
+    final dday = over ? '끝남' : ddayLabel(start, end, current);
+    if (featured) return _tile(dday, upcoming);
+    final due =
+        !over &&
+        isDueSoon(start, end, current) &&
+        !(isBreakPeriod(event.title) && start.isBefore(current));
+    return Pressable(
+      onTap: onTap,
+      pressedOpacity: 0.75,
+      child: Container(
+        // 빈 곳도 눌리게 투명 바탕을 깐다.
+        color: Colors.transparent,
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: Row(
+          children: [
+            FieldBubble.date(
+              field: UiField(event.color, onEventColor(event.color)),
+              day: day.day,
+              weekday: weekdayLabelsMonFirst[day.weekday - 1],
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 길어도 자르지 않고 끝까지 보여 준다.
+                  WordText(event.title, style: rowTitleStyle),
+                  const SizedBox(height: 2),
+                  WordText(_subtitle, style: rowSubStyle),
+                  if (upcoming.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    _NextReminderChip(
+                      next: upcoming.first,
+                      more: upcoming.length - 1,
                     ),
-                    if (event.endTime != null)
-                      Text(
-                        _formatTime(event.endTime!),
-                        style: const TextStyle(
-                          color: AppColors.textSub,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
                   ],
-                ),
+                ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
+            DdayTag(label: dday, due: due),
+            _bell(UiColors.blue, UiColors.navOff),
           ],
-          Container(
-            width: 5,
-            margin: const EdgeInsets.only(right: 12),
-            decoration: BoxDecoration(
-              color: event.color,
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ),
-          Expanded(
-            child: Pressable(
-              onTap: onTap,
-              pressedOpacity: 0.75,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 13, 12, 13),
-                decoration: BoxDecoration(
-                  color: AppColors.fill,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              event.label,
-                              style: const TextStyle(
-                                color: AppColors.blue,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            event.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textStrong,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          // 기간/장소 줄 오른쪽에 다음 알림 칩을 붙인다 — 줄을 새로
-                          // 늘리지 않아 카드 길이가 그대로다(사용자 결정, 2026-11-14).
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  _subtitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.textSub,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              if (upcoming.isNotEmpty) ...[
-                                const SizedBox(width: 6),
-                                _NextReminderChip(
-                                  next: upcoming.first,
-                                  more: upcoming.length - 1,
-                                  // 좁은 화면이면 시간은 빼고 날짜만(카드가
-                                  // IntrinsicHeight 안이라 LayoutBuilder를 못 쓴다).
-                                  // 글자를 키우면 그만큼 좁은 화면과 같다.
-                                  showTime:
-                                      MediaQuery.sizeOf(context).width >=
-                                      360 * textGrowth(context),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    // 알림 켜짐: 남색 칸 + 흰 종 / 꺼짐: 흰 칸(테두리) + 회색 종.
-                    Pressable(
-                      onTap: () => onReminderToggled(!event.hasReminder),
-                      pressedScale: 0.88,
-                      haptic: HapticFeedback.lightImpact,
-                      // 손을 떼면 살짝 커졌다가 제자리로 튕기듯 돌아온다.
-                      releaseCurve: Curves.easeOutBack,
-                      releaseDuration: const Duration(milliseconds: 260),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeOut,
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: event.hasReminder
-                              ? AppColors.inkNavy
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(9),
-                          border: event.hasReminder
-                              ? null
-                              : Border.all(color: CalendarColors.bellOffLine),
-                        ),
-                        child: Center(
-                          child: RingingBell(
-                            active: event.hasReminder,
-                            size: 16,
-                            activeColor: Colors.white,
-                            inactiveColor: CalendarColors.bellOffIcon,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _bell(Color on, Color off) => Pressable(
+    onTap: () => onReminderToggled(!event.hasReminder),
+    pressedScale: 0.88,
+    haptic: HapticFeedback.lightImpact,
+    // 손을 떼면 살짝 커졌다가 제자리로 튕기듯 돌아온다.
+    releaseCurve: Curves.easeOutBack,
+    releaseDuration: const Duration(milliseconds: 260),
+    child: Container(
+      width: 44,
+      height: 44,
+      color: Colors.transparent,
+      alignment: Alignment.center,
+      child: RingingBell(
+        active: event.hasReminder,
+        size: 22,
+        activeColor: on,
+        inactiveColor: off,
+      ),
+    ),
+  );
+
+  /// 홈의 작은 칸과 같은 남보라 칸: 남은 날, 제목, 날짜, 종과 그림.
+  Widget _tile(String dday, List<DateTime> upcoming) => ColorTile(
+    vivid: true,
+    object: HomeObject.forEvent(event.title),
+    objectSize: 78,
+    onTap: onTap,
+    child: Stack(
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: 110,
+            minWidth: double.infinity,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(dday, style: tileLabelStyle.copyWith(color: onIndigoSoft)),
+              const SizedBox(height: 2),
+              Padding(
+                padding: const EdgeInsets.only(right: 48),
+                child: FitTitle(
+                  event.title,
+                  style: tileTitleStyle.copyWith(
+                    color: Colors.white,
+                    fontSize: event.title.length > 14 ? 19 : 23,
+                    letterSpacing: -0.7,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Padding(
+                padding: const EdgeInsets.only(right: 92),
+                child: WordText(
+                  _subtitle,
+                  style: rowSubStyle.copyWith(color: onIndigoSoft),
+                ),
+              ),
+              if (upcoming.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.only(right: 92),
+                  child: _NextReminderChip(
+                    next: upcoming.first,
+                    more: upcoming.length - 1,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        // 44x44 종이 칸 모서리에 붙어 보이게 안쪽 여백만큼 밖으로 민다.
+        Positioned(
+          right: -8,
+          top: -8,
+          child: _bell(Colors.white, Colors.white),
+        ),
+      ],
+    ),
+  );
 }
 
-String _formatTime(TimeOfDay time) {
-  final h = time.hour.toString().padLeft(2, '0');
-  final m = time.minute.toString().padLeft(2, '0');
-  return '$h:$m';
-}
-
-/// 카드 아래 줄의 "🔔 11.18 오후 10시 +2" 칩. 다음에 울릴 알림 하나와, 그 뒤로
+/// 날짜 아래의 "🔔 11.18 오후 10시 +2" 칩. 다음에 울릴 알림 하나와, 그 뒤로
 /// 남은 알림 수를 보여준다.
 class _NextReminderChip extends StatelessWidget {
-  const _NextReminderChip({
-    required this.next,
-    required this.more,
-    required this.showTime,
-  });
+  const _NextReminderChip({required this.next, required this.more});
 
   final DateTime next;
   final int more;
-  final bool showTime;
 
   String get _text {
     final date = '${next.month}.${next.day}';
@@ -263,7 +225,7 @@ class _NextReminderChip extends StatelessWidget {
         '${next.hour < 12 ? '오전' : '오후'} $hour시'
         '${next.minute == 0 ? '' : ' ${next.minute}분'}';
     final extra = more > 0 ? ' +$more' : '';
-    return showTime ? '$date $time$extra' : '$date$extra';
+    return '$date $time$extra';
   }
 
   @override
@@ -271,27 +233,31 @@ class _NextReminderChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.blueSoft,
+        color: UiColors.chip,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.notifications_rounded,
-            size: 11,
-            color: AppColors.blueText,
-          ),
-          const SizedBox(width: 3),
-          Text(
-            _text,
-            style: const TextStyle(
-              color: AppColors.blueText,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+      // 글자를 키워 자리가 모자라면 자르지 않고 줄인다.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.notifications_rounded,
+              size: 11,
+              color: UiColors.blue,
             ),
-          ),
-        ],
+            const SizedBox(width: 3),
+            Text(
+              _text,
+              style: const TextStyle(
+                color: UiColors.blueText,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -7,7 +7,7 @@ import '../../../widgets/pressable.dart';
 const Color _weekendRed = Color(0xFFE5484D);
 const Color _disabledText = Color(0xFFCFD3D9);
 
-/// 방문 상담 날짜를 고르는 미니 월간 캘린더(v7: 고른 날짜는 연파랑 바탕 +
+/// 방문 상담 날짜를 고르는 미니 월간 캘린더(v7: 고른 날짜는 옅은 파란 바탕 +
 /// 파란 테두리 원, 일정 점 표시 없이 날짜 선택만 한다).
 /// [minDate]~[maxDate] 범위 밖 날짜는 눌러도 반응하지 않고 흐리게 보이며,
 /// 그 범위를 벗어나는 달로는 화살표로도 못 넘어간다.
@@ -86,7 +86,7 @@ class _AdvisorVisitCalendarState extends State<AdvisorVisitCalendar> {
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const Spacer(),
@@ -114,7 +114,7 @@ class _AdvisorVisitCalendarState extends State<AdvisorVisitCalendar> {
                     style: TextStyle(
                       color: i >= 5 ? _weekendRed : AppColors.textSub,
                       fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -198,7 +198,7 @@ class _AdvisorVisitCalendarState extends State<AdvisorVisitCalendar> {
                     ? AppColors.textStrong
                     : _disabledText,
                 fontSize: 13,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
               ),
             ),
           ),

@@ -189,7 +189,7 @@ class FakeDepartmentRankService {
           DepartmentRankEntry(rank: i + 1, gpa: gpas[i]),
       ],
       subjects: [
-        // 내 등수에 비례해 과목별 석차를 지어낸다(등급 순서대로 좋은 석차부터).
+        // 내 등수에 비례해 과목별 등수를 지어낸다(등급 순서대로 좋은 석차부터).
         _subject('컴퓨터개론', 'A+', config.myRank * 0.25, n),
         _subject('이산수학', 'A0', config.myRank * 0.75, n),
         _subject('대학영어', 'B+', config.myRank * 2.6, n),

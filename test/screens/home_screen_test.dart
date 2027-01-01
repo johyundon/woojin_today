@@ -1,4 +1,4 @@
-// 홈 화면의 인사말/다음 수업 카드가 오늘 남은 수업 여부에 따라 바뀌는 로직과
+// 오늘 화면의 수업 장이 오늘 남은 수업 여부에 따라 바뀌는 로직과
 // "내 정보" 다이얼로그를 검증한다.
 // 실제 네트워크 호출 없이 MyTimetableService 등에 http.testing.MockClient를 주입해서 각 상태로 분기시킨다.
 
@@ -15,6 +15,8 @@ import 'package:http/testing.dart';
 import 'package:daejin_app/screens/home/widgets/home_top_icon_button.dart';
 import 'package:daejin_app/screens/home_screen.dart';
 import 'package:daejin_app/screens/notice/models/notice_item.dart';
+import 'package:daejin_app/screens/cafeteria/models/cafeteria_menu.dart';
+import 'package:daejin_app/services/cafeteria_menu_service.dart';
 import 'package:daejin_app/services/notice_service.dart';
 import 'package:daejin_app/services/notice_watcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,6 +26,10 @@ import 'package:daejin_app/services/my_timetable_service.dart';
 import 'package:daejin_app/services/session_cache.dart';
 import 'package:daejin_app/services/student_info_service.dart';
 import 'package:daejin_app/services/fakes/fake_cafeteria_menu_service.dart';
+
+/// 내 정보 창 안의 글자(뒤의 나 화면에도 이름이 있다).
+Finder _inDialog(String text) =>
+    find.descendant(of: find.byType(Dialog), matching: find.text(text));
 
 void main() {
   // 여러 테스트가 같은 jsessionId/wmonid/userId2 값을 재사용하면서 서로 다른
@@ -35,7 +41,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('인사말(오늘은 수업 N개 남았어요!/오늘 하루도 파이팅이에요!)', () {
+  group('남은 시간과 인사말', () {
     // "내 정보"는 이 그룹의 관심사가 아니므로, userId2를 쓰는 테스트마다
     // 실제 네트워크를 타지 않도록 항상 mock StudentInfoService를 주입한다.
     StudentInfoService fakeStudentInfoService() => StudentInfoService(
@@ -67,9 +73,7 @@ void main() {
       return cp949.encode(html);
     }
 
-    testWidgets('세션이 있고 오늘 남은 수업이 있으면 "오늘은 수업 N개 남았어요!"와 다음 수업 카드를 보여준다', (
-      tester,
-    ) async {
+    testWidgets('세션이 있고 지금 수업 중이면 끝날 때까지 남은 시간과 수업 카드를 보여준다', (tester) async {
       final timetableClient = MockClient(
         (request) async => http.Response.bytes(timetableFixtureBytes(), 200),
       );
@@ -88,12 +92,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘은\n수업 1개 남았어요!'), findsOneWidget);
-      expect(find.text('자료구조'), findsOneWidget);
-      expect(find.text('오늘 하루도\n파이팅이에요!'), findsNothing);
+      expect(find.text('50분', findRichText: true), findsOneWidget);
+      expect(find.text('시간표를 못 불러왔어요'), findsNothing);
     });
 
-    testWidgets('다음 수업 강의실 건물을 못 찾으면 걷는 거리 대신 교수님 이름을 보여준다', (tester) async {
+    testWidgets('다음 수업 강의실 건물을 못 찾으면 걷는 시간을 보여주지 않는다', (tester) async {
       // 9:00 인문학관 → 10:00 공학관201(기본 행) → 10:30 사회과학관.
       // 9:55에는 다음 수업이 10:00 공학관201인데, "공학관"은 건물 목록에 없다.
       const rows =
@@ -122,12 +125,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('공학관201'), findsOneWidget);
-      expect(find.text('홍길동 교수님'), findsOneWidget);
+      expect(find.text('공학관201호'), findsOneWidget);
+      expect(find.text('길찾기'), findsOneWidget);
       expect(find.textContaining('걸어서'), findsNothing);
     });
 
-    testWidgets('바로 앞 수업 건물에서 다음 수업 건물까지 걸어서 N분 · Mm를 보여준다', (tester) async {
+    testWidgets('바로 앞 수업 건물에서 다음 수업 건물까지 걸어서 N분을 보여준다', (tester) async {
       const rows =
           '<tr><td>HUM101</td><td>글쓰기</td><td>01</td><td>교필</td>'
           '<td>1</td><td>김교수</td><td>화11:00-11:50</td><td>인문관301</td>'
@@ -160,29 +163,65 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      expect(find.text('사회학개론'), findsOneWidget);
-      expect(find.text('사회과학관202'), findsOneWidget);
-      expect(find.textContaining(RegExp(r'^걸어서 \d+분 · \d+m$')), findsOneWidget);
-      expect(find.text('이교수 교수님'), findsNothing);
+      expect(find.text('사회과학관202호'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'걸어서 \d+분')), findsOneWidget);
     });
 
-    testWidgets('왼쪽 작은 카드는 셔틀버스 대신 "다가오는 일정"이다', (tester) async {
-      await tester.pumpWidget(MaterialApp(home: HomeScreen()));
+    testWidgets('지금 수업 하나만 보여 주고, 누르면 쉬운 설명이 뜬다', (tester) async {
+      const rows =
+          '<tr><td>SOC201</td><td>사회학개론</td><td>01</td><td>전선</td>'
+          '<td>3</td><td>이교수</td><td>화13:00-14:15</td><td>사회과학관202</td>'
+          '<td>사회학과</td><td></td></tr>';
+      var now = DateTime(2026, 10, 6, 10, 0);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HomeScreen(
+            jsessionId: 'JSESSION123',
+            wmonid: 'WMONID123',
+            userId2: 'REAL_USER_UID',
+            myTimetableService: MyTimetableService(
+              client: MockClient(
+                (request) async => http.Response.bytes(
+                  timetableFixtureBytes(extraRows: rows),
+                  200,
+                ),
+              ),
+            ),
+            studentInfoService: fakeStudentInfoService(),
+            cafeteriaMenuService: FakeCafeteriaMenuService(),
+            now: () => now,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
-      expect(find.text('다가오는 일정'), findsOneWidget);
-      expect(find.text('셔틀버스'), findsNothing);
-      expect(find.text('학과 등수'), findsNothing);
-    });
+      expect(find.textContaining('자료구조'), findsOneWidget);
+      expect(find.textContaining('사회학개론'), findsNothing);
+      expect(find.text('지금 수업 중, 남은 시간'), findsOneWidget);
 
-    testWidgets('세션이 없으면(jsessionId/wmonid/userId2 중 하나라도 null) 원래 문구 그대로다', (
-      tester,
-    ) async {
-      await tester.pumpWidget(MaterialApp(home: HomeScreen()));
+      // 첫 수업이 끝나면 다음 수업으로 바뀐다.
+      now = DateTime(2026, 10, 6, 10, 55);
+      await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
+      expect(find.textContaining('자료구조'), findsNothing);
+      expect(find.text('지금은 공강, 다음 수업 2시간 5분 뒤 시작'), findsOneWidget);
 
-      expect(find.text('오늘 하루도\n파이팅이에요!'), findsOneWidget);
+      await tester.tap(find.textContaining('사회학개론'));
+      await tester.pumpAndSettle();
+      expect(find.text('2층에 있어요'), findsOneWidget);
+      expect(find.text('전선 과목이에요'), findsOneWidget);
+      expect(find.text('이교수 교수님'), findsOneWidget);
     });
+
+    testWidgets(
+      '세션이 없으면(jsessionId/wmonid/userId2 중 하나라도 null) 시간표를 못 받았다고 알려 준다',
+      (tester) async {
+        await tester.pumpWidget(MaterialApp(home: HomeScreen()));
+        await tester.pumpAndSettle();
+
+        expect(find.text('시간표를 못 불러왔어요'), findsOneWidget);
+      },
+    );
 
     testWidgets('세션은 있지만 오늘 수업이 모두 끝났으면 그 안내 문구를 보여준다', (tester) async {
       final timetableClient = MockClient(
@@ -203,12 +242,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘도\n수고했어요!'), findsOneWidget);
+      expect(find.text('오늘 수업은 끝났어요. 다음 수업은'), findsOneWidget);
+      expect(find.text('화요일 10시'), findsOneWidget);
     });
 
-    testWidgets('시간표를 받았는데 오늘 수업이 없으면 공강 인사말과 "수업 없음" 카드를 보여준다', (
-      tester,
-    ) async {
+    testWidgets('시간표를 받았는데 오늘 수업이 없으면 수업이 없다고 알려 준다', (tester) async {
       final timetableClient = MockClient(
         (request) async => http.Response.bytes(timetableFixtureBytes(), 200),
       );
@@ -229,12 +267,51 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘은\n공강이에요!'), findsOneWidget);
-      expect(find.text('수업 없음'), findsOneWidget);
-      expect(find.text('오늘 하루 푹 쉬어요.'), findsOneWidget);
+      expect(find.text('오늘은 수업이 없어요. 다음 수업은'), findsOneWidget);
+      expect(find.text('화요일 10시'), findsOneWidget);
+      expect(find.textContaining('자료구조'), findsOneWidget);
     });
 
-    testWidgets('서비스 호출 중 예외가 발생해도 앱이 죽지 않고 원래 문구로 폴백한다', (tester) async {
+    testWidgets('학식은 평일에만 묻고, 없거나 못 받으면 챙길 일정으로 채운다', (tester) async {
+      Future<int> pump(DateTime now, {bool fail = false}) async {
+        final menu = _Menu(fail: fail);
+        SessionCache.clear();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: HomeScreen(
+              key: UniqueKey(),
+              jsessionId: 'JSESSION123',
+              wmonid: 'WMONID123',
+              userId2: 'REAL_USER_UID',
+              myTimetableService: MyTimetableService(
+                client: MockClient(
+                  (_) async =>
+                      http.Response.bytes(timetableFixtureBytes(), 200),
+                ),
+              ),
+              studentInfoService: fakeStudentInfoService(),
+              cafeteriaMenuService: menu,
+              now: () => now,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return menu.asked;
+      }
+
+      expect(await pump(matchingNow), 1);
+      expect(find.text('오늘 점심 학식'), findsOneWidget);
+      expect(find.text('카레라이스'), findsOneWidget);
+      // 저녁 메뉴가 없으면 점심때가 지난 뒤 학식 칸이 사라진다.
+      expect(await pump(DateTime(2026, 10, 6, 15)), 1);
+      expect(find.text('카레라이스'), findsNothing);
+      expect(await pump(DateTime(2026, 10, 11, 11)), 0);
+      expect(await pump(matchingNow, fail: true), 1);
+      expect(find.text('오늘 점심 학식'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('서비스 호출 중 예외가 발생해도 앱이 죽지 않고 못 받았다고 알려 준다', (tester) async {
       final timetableClient = MockClient(
         (request) async => http.Response('Internal Server Error', 500),
       );
@@ -253,7 +330,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('오늘 하루도\n파이팅이에요!'), findsOneWidget);
+      expect(find.text('시간표를 못 불러왔어요'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -278,17 +355,18 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('20분 남음'), findsOneWidget);
+      expect(find.text('첫 수업 20분 뒤 시작'), findsOneWidget);
 
       // 시각이 흐르고 다음 "분"이 되면 앱을 다시 열지 않아도 화면이 바뀐다.
       now = DateTime(2026, 10, 6, 9, 50);
       await tester.pump(const Duration(seconds: 61));
-      expect(find.text('10분 남음'), findsOneWidget);
-      expect(find.text('20분 남음'), findsNothing);
+      expect(find.text('첫 수업 10분 뒤 시작'), findsOneWidget);
+      expect(find.text('첫 수업 20분 뒤 시작'), findsNothing);
 
       now = DateTime(2026, 10, 6, 10, 1);
       await tester.pump(const Duration(seconds: 61));
-      expect(find.text('수업 중'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('지금 수업 중, 남은 시간'), findsOneWidget);
     });
   });
 
@@ -309,7 +387,7 @@ void main() {
       return cp949.encode(html);
     }
 
-    // 하단 탭 바의 MY 탭을 눌러 메뉴를 띄우고 "내 정보"를 눌러 다이얼로그를 연다.
+    // 하단 탭 바의 나 탭을 누르고 내 정보 줄을 눌러 다이얼로그를 연다.
     // [settleAfterOpen]은 기본 true. 로딩 중(스피너가 떠 있는) 상태를
     // 검증하는 테스트에서는 false로 넘겨야 한다 — CircularProgressIndicator는
     // 계속 애니메이션 프레임을 요청해서 pumpAndSettle이 끝나지 않는다.
@@ -317,15 +395,14 @@ void main() {
       WidgetTester tester, {
       bool settleAfterOpen = true,
     }) async {
-      await tester.tap(find.text('MY'));
+      await tester.tap(find.text('전체'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('내 정보'));
+      await tester.ensureVisible(find.byKey(const ValueKey('my-info-card')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('my-info-card')));
       if (settleAfterOpen) {
         await tester.pumpAndSettle();
       } else {
-        // 메뉴 칸이 눌린 모습을 잠깐 보여준 뒤 닫히므로(0.12초), 그만큼 시간을
-        // 흘려보낸 다음 다이얼로그가 막 열린 프레임을 본다.
-        await tester.pump(const Duration(milliseconds: 150));
         await tester.pump();
       }
     }
@@ -354,7 +431,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('테스트학생'), findsOneWidget);
+      expect(_inDialog('테스트학생'), findsOneWidget);
     });
 
     testWidgets('조회 성공 시 실제 이름/학과/학년을 보여주고, 없는 필드는 "정보 없음"으로 보여준다', (
@@ -379,8 +456,8 @@ void main() {
 
       await openMyInfoDialog(tester);
 
-      expect(find.text('테스트학생'), findsOneWidget);
-      expect(find.text('2학년'), findsOneWidget);
+      expect(_inDialog('테스트학생'), findsOneWidget);
+      expect(_inDialog('2학년'), findsOneWidget);
       expect(find.text('정보 없음'), findsOneWidget);
     });
 
@@ -422,7 +499,7 @@ void main() {
       await tester.tap(find.text('다시 시도'));
       await tester.pumpAndSettle();
 
-      expect(find.text('테스트학생'), findsOneWidget);
+      expect(_inDialog('테스트학생'), findsOneWidget);
       expect(find.text('네트워크 연결을 확인해 주세요.'), findsNothing);
     });
   });
@@ -438,8 +515,7 @@ void main() {
     );
     final bell = find.byWidgetPredicate(
       (w) =>
-          w is HomeV7IconButton &&
-          w.asset == HomeV7IconButton.notificationsAsset,
+          w is HomeV7IconButton && w.icon == HomeV7IconButton.notificationsIcon,
     );
     bool bellDot() => tester.widget<HomeV7IconButton>(bell).dot;
 
@@ -482,8 +558,7 @@ void main() {
     );
     final bell = find.byWidgetPredicate(
       (w) =>
-          w is HomeV7IconButton &&
-          w.asset == HomeV7IconButton.notificationsAsset,
+          w is HomeV7IconButton && w.icon == HomeV7IconButton.notificationsIcon,
     );
     bool bellDot() => tester.widget<HomeV7IconButton>(bell).dot;
 
@@ -512,6 +587,28 @@ NoticeItem _notice(String title) => NoticeItem(
   viewCount: 0,
   tag: NoticeTag.academic,
 );
+
+class _Menu implements CafeteriaMenuServiceBase {
+  _Menu({required this.fail});
+
+  final bool fail;
+  int asked = 0;
+
+  @override
+  Future<DailyCafeteriaMenu> fetchMenu(DateTime date) async {
+    asked++;
+    if (fail) throw const CafeteriaMenuException('x');
+    return const DailyCafeteriaMenu(
+      lunch: [
+        CafeteriaMenuItem(
+          restaurant: '데일리밥',
+          dishes: ['배추김치', '카레라이스'],
+          price: 5000,
+        ),
+      ],
+    );
+  }
+}
 
 class _FakeNotices implements NoticeServiceBase {
   List<NoticeItem> items = [_notice('기존 공지')];

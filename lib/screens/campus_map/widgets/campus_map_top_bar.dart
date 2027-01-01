@@ -83,11 +83,11 @@ class CampusMapTopBar extends StatelessWidget {
           onTap: onTapSearch,
           pressedScale: 0.98,
           child: Container(
-            height: 44,
-            padding: const EdgeInsets.only(left: 12, right: 10),
+            height: 50,
+            padding: const EdgeInsets.only(left: 18, right: 14),
             decoration: BoxDecoration(
               color: AppColors.fill,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: const Row(
               children: [
@@ -100,8 +100,8 @@ class CampusMapTopBar extends StatelessWidget {
                       maxLines: 1,
                       style: TextStyle(
                         color: AppColors.textSub,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -156,9 +156,9 @@ class CampusMapTitleRow extends StatelessWidget {
             title,
             style: TextStyle(
               color: AppColors.textStrong,
-              fontSize: 18,
+              fontSize: 20,
               fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
+              letterSpacing: -0.5,
             ),
           ),
           Align(
@@ -207,8 +207,8 @@ class _CategoryChip extends StatelessWidget {
         height: 38,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: selected ? AppColors.inkNavy : AppColors.fill,
-          borderRadius: BorderRadius.circular(12),
+          color: selected ? AppColors.inkDark : AppColors.fill,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -220,7 +220,7 @@ class _CategoryChip extends StatelessWidget {
               style: TextStyle(
                 color: foreground,
                 fontSize: 14,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w600,
                 letterSpacing: -0.3,
               ),
             ),

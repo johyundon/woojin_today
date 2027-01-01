@@ -40,7 +40,7 @@ class CalendarMonthGrid extends StatelessWidget {
   final ValueChanged<int> onDaySelected;
 
   /// 기간 선택 표시(날짜 고르기 시트에서만 씀). 둘 다 있으면 시작~끝을 파란 원으로,
-  /// 그 사이를 연한 파란 띠로 잇는다. 메인 캘린더는 넘기지 않아 모양이 그대로다.
+  /// 그 사이를 옅은 파란 띠로 잇는다. 메인 캘린더는 넘기지 않아 모양이 그대로다.
   final DateTime? rangeStart;
   final DateTime? rangeEnd;
 
@@ -113,7 +113,7 @@ class CalendarMonthGrid extends StatelessWidget {
                           ? CalendarColors.weekendRed
                           : AppColors.textSub,
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -271,7 +271,7 @@ class CalendarMonthGrid extends StatelessWidget {
                           : AppColors.textMuted.withValues(alpha: 0.5),
                       fontSize: 14,
                       fontWeight: selected || isToday
-                          ? FontWeight.w800
+                          ? FontWeight.w700
                           : FontWeight.w600,
                     ),
                   ),

@@ -17,14 +17,16 @@ const _fixtureJson = '''
     "apparent_temperature": 17.9,
     "precipitation": 0.0,
     "weather_code": 3,
-    "wind_speed_10m": 4.2
+    "wind_speed_10m": 4.2,
+    "is_day": 0
   },
   "hourly": {
     "time": ["2026-10-06T00:00", "2026-10-06T01:00"],
     "temperature_2m": [15.0, 14.5],
     "precipitation": [0.0, 0.1],
     "precipitation_probability": [10, 20],
-    "weather_code": [1, 2]
+    "weather_code": [1, 2],
+    "is_day": [0, 1]
   },
   "daily": {
     "time": ["2026-10-06", "2026-10-07"],
@@ -54,6 +56,8 @@ void main() {
       expect(result.currentTemp, 18.5);
       expect(result.currentWeatherCode, 3);
       expect(result.currentPrecipitation, 0.0);
+      expect(result.isDay, isFalse);
+      expect(result.hourly.map((h) => h.isDay), [false, true]);
 
       expect(result.hourly, hasLength(2));
       expect(result.hourly[0].time, '2026-10-06T00:00');
@@ -89,12 +93,12 @@ void main() {
       expect(
         query['current'],
         'temperature_2m,relative_humidity_2m,apparent_temperature,'
-        'precipitation,weather_code,wind_speed_10m',
+        'precipitation,weather_code,wind_speed_10m,is_day',
       );
       expect(
         query['hourly'],
         'temperature_2m,precipitation,precipitation_probability,'
-        'weather_code',
+        'weather_code,is_day',
       );
       expect(
         query['daily'],

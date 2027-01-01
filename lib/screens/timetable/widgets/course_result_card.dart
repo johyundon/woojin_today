@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../services/course_catalog_service.dart';
 import '../../../theme/app_colors.dart';
+import '../../../utils/course_type_name.dart';
 import '../../../utils/credit_format.dart';
 import '../../../widgets/pressable.dart';
 import '../timetable_colors.dart';
@@ -45,13 +46,13 @@ class CourseResultCard extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.textStrong,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       height: 1.4,
                     ),
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '${course.professor} · ${formatCredit(course.credit)}학점 · ${course.courseType}',
+                    '${course.professor} · ${formatCredit(course.credit)}학점 · ${courseTypeName(course.courseType)}',
                     style: const TextStyle(
                       color: AppColors.textSub,
                       fontSize: 12,
@@ -77,11 +78,11 @@ class CourseResultCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '담은 인원 ${enrollmentLabel(course)}',
+                  '담은 학생 ${enrollmentLabel(course)}',
                   style: const TextStyle(
                     color: AppColors.textSub,
                     fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     height: 1.4,
                   ),
                 ),
@@ -101,9 +102,9 @@ class CourseResultCard extends StatelessWidget {
                     child: const Text(
                       '담기',
                       style: TextStyle(
-                        color: AppColors.blue,
+                        color: AppColors.blueText,
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         height: 1.4,
                       ),
                     ),

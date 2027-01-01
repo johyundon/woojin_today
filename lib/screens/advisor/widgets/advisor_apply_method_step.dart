@@ -6,8 +6,8 @@ import '../models/advisor_consultation_models.dart';
 import 'advisor_apply_common.dart';
 import 'advisor_apply_visit_schedule_picker.dart';
 
-const Color _methodBorder = Color(0xFFD5D9E0);
-const Color _methodText = Color(0xFF3F4558);
+const Color _methodBorder = AppColors.checkLine;
+const Color _methodText = AppColors.textStrong;
 
 /// 1단계: 상담교수 방식 선택(온라인/방문). 온라인 흐름에서만 쓰인다 —
 /// 방문이면 [AdvisorMethodAndScheduleStep]이 같은 자리에서 시간 선택까지
@@ -117,8 +117,8 @@ class AdvisorMethodAndScheduleStep extends StatelessWidget {
           '상담 시간',
           style: TextStyle(
             color: AppColors.textSub,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 10),
@@ -204,8 +204,8 @@ class _MethodButton extends StatelessWidget {
           method.label,
           style: TextStyle(
             color: selected ? AppColors.blueText : _methodText,
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

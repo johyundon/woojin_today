@@ -48,7 +48,7 @@ class PrivacyNotice extends StatelessWidget {
                           color: AppColors.blueText,
                           fontSize: 12,
                           height: 1.4,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           decoration: TextDecoration.underline,
                           decorationColor: AppColors.blueText,
                         ),
@@ -77,7 +77,7 @@ Future<void> showPrivacyDetailsSheet(BuildContext context) {
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
     builder: (_) => const PrivacyDetailsSheet(),
   );
@@ -120,7 +120,7 @@ class PrivacyDetailsSheet extends StatelessWidget {
                         color: AppColors.textStrong,
                         fontSize: 18,
                         height: 1.4,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     SizedBox(height: 4),
@@ -186,7 +186,7 @@ class PrivacyDetailsSheet extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.blue,
+                      backgroundColor: AppColors.ink,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: const StadiumBorder(),
@@ -195,7 +195,7 @@ class PrivacyDetailsSheet extends StatelessWidget {
                       '확인',
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -247,7 +247,7 @@ class _Section extends StatelessWidget {
                     color: AppColors.textStrong,
                     fontSize: 14,
                     height: 1.4,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),

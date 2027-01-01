@@ -45,7 +45,7 @@ class BuildingSheet extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
       decoration: BoxDecoration(
         color: CampusMapColors.surface,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: CampusMapColors.sheetShadow,
       ),
       child: Column(
@@ -73,7 +73,7 @@ class BuildingSheet extends StatelessWidget {
                     color: CampusMapColors.buildingName,
                     fontSize: 24,
                     height: 1.3,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.9,
                   ),
                 ),
@@ -93,7 +93,7 @@ class BuildingSheet extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.blueText,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -150,7 +150,7 @@ class BuildingSheet extends StatelessWidget {
                 flex: 3,
                 child: _SheetButton(
                   label: '길 찾기',
-                  background: AppColors.blue,
+                  background: AppColors.ink,
                   foreground: Colors.white,
                   trailingIcon: Icons.arrow_forward_rounded,
                   onTap: onDirections,
@@ -189,7 +189,7 @@ class _SheetButton extends StatelessWidget {
         height: 52,
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -199,7 +199,7 @@ class _SheetButton extends StatelessWidget {
               style: TextStyle(
                 color: foreground,
                 fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             if (trailingIcon != null) ...[

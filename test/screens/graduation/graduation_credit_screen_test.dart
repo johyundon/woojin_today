@@ -138,7 +138,7 @@ void main() {
     expect(groups.map((g) => g.label), ['주전공', '교양']);
   });
 
-  testWidgets('총 이수학점·졸업평점·구분 칩·영역별 이수현황·안내문을 보여준다', (tester) async {
+  testWidgets('총 이수학점·졸업평점·구분 칩·영역별로 들은 학점·안내문을 보여준다', (tester) async {
     await tester.pumpWidget(_app(_FakeService([_summary])));
     await tester.pumpAndSettle();
 
@@ -146,7 +146,7 @@ void main() {
     expect(find.text('졸업까지\n19학점 남았어요'), findsOneWidget);
     expect(find.text('107/126'), findsOneWidget);
     expect(find.text('3.50'), findsOneWidget);
-    expect(find.text('/ 2.00'), findsOneWidget);
+    expect(find.text('졸업 기준 2.00'), findsOneWidget);
     expect(find.text('주전공'), findsOneWidget);
     expect(find.text('복수전공'), findsOneWidget);
     expect(find.text('교양'), findsOneWidget);
@@ -168,14 +168,14 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     // 이수구분 줄(교필·교선·전필·전선)이 교양 영역 줄 위에 있다.
-    expect(find.text('이수구분'), findsOneWidget);
+    expect(find.text('과목 종류'), findsOneWidget);
     expect(find.text('교양 영역'), findsOneWidget);
     expect(find.text('13/12'), findsOneWidget);
     expect(find.text('6/12'), findsOneWidget);
     // 칸 아래 "N 남음" 글자는 없다.
     expect(find.textContaining('남음'), findsNothing);
     expect(
-      tester.getTopLeft(find.text('전필')).dy,
+      tester.getTopLeft(find.text('전공필수')).dy,
       lessThan(tester.getTopLeft(find.text('1영역')).dy),
     );
     expect(find.text('2/1'), findsOneWidget);
@@ -234,7 +234,7 @@ void main() {
     expect(find.text('균형과목'), findsOneWidget);
     expect(find.text('영역없는과목'), findsOneWidget);
 
-    await tester.tap(find.text('교선1균형'));
+    await tester.tap(find.text('교양선택 1균형'));
     await tester.pumpAndSettle();
     expect(find.text('과목01'), findsNothing);
     expect(find.text('균형과목'), findsOneWidget);
@@ -269,7 +269,7 @@ void main() {
 
   testWidgets('불러오는 동안 안내를 보여준다', (tester) async {
     await tester.pumpWidget(_app(_FakeService([_summary])));
-    expect(find.text('학교에서 이수구분표를 불러오고 있어요'), findsOneWidget);
+    expect(find.text('학교에서 학점 기록을 불러오고 있어요'), findsOneWidget);
     await tester.pumpAndSettle();
   });
 
@@ -317,11 +317,11 @@ void main() {
 
     await tester.tap(find.text('열기'));
     await tester.pumpAndSettle();
-    expect(find.text('총 이수학점'), findsOneWidget);
+    expect(find.text('지금까지 들은 학점'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('총 이수학점'), findsNothing);
+    expect(find.text('지금까지 들은 학점'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

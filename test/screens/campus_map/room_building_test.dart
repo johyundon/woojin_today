@@ -65,4 +65,20 @@ void main() {
       expect(roomForSlot(classAt(raw, room, 1)), '사회과학관202');
     });
   });
+
+  test('강의실마다 나누고, 방 이름 안의 /일 수 있으면 나누지 않는다', () {
+    expect(splitRooms('공다A 414 - VR실습실 / 인102'), ['공다A 414 - VR실습실', '인102']);
+    expect(splitRooms('온라인/인102'), ['온라인', '인102']);
+    expect(splitRooms('공다A 411 - 강의/실습실'), ['공다A 411 - 강의/실습실']);
+    expect(splitRooms(''), isEmpty);
+  });
+
+  test('찾아가는 데 필요한 번호만 남기고 방 이름은 뺀다', () {
+    expect(shortRoom('공다A 411 - 강의실(공용)'), '공다A 411');
+    expect(shortRoom('공다A 414 - VR실습실/공다B 412 - 실습실'), '공다A 414, 공다B 412');
+    // 번호 안의 "-"는 그대로 둔다.
+    expect(shortRoom('인119-1 - 일반강의실'), '인119-1');
+    expect(shortRoom('인문학관 301'), '인문학관 301');
+    expect(shortRoom(''), '');
+  });
 }

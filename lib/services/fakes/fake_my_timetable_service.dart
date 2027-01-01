@@ -30,7 +30,9 @@ class FakeMyTimetableService implements MyTimetableServiceBase {
     await Future.delayed(const Duration(milliseconds: 400));
     return MyTimetableResponse(
       courses: FakeCourseCatalogService.fakeCatalog
-          .where((c) => fakeEnrolledCodes.contains('${c.courseCode}-${c.section}'))
+          .where(
+            (c) => fakeEnrolledCodes.contains('${c.courseCode}-${c.section}'),
+          )
           .toList(),
     );
   }

@@ -36,7 +36,11 @@ final _candidateA = [
 ];
 
 final _candidateB = [
-  _course(courseCode: 'B201', courseName: '데이터베이스', rawSchedule: '수09:00-11:30'),
+  _course(
+    courseCode: 'B201',
+    courseName: '데이터베이스',
+    rawSchedule: '수09:00-11:30',
+  ),
 ];
 
 void main() {

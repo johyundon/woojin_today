@@ -11,12 +11,17 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:daejin_app/screens/calendar/calendar_screen.dart';
+import 'package:daejin_app/screens/calendar/event_edit_screen.dart';
 import 'package:daejin_app/screens/calendar/models/calendar_event.dart';
 import 'package:daejin_app/screens/calendar/services/calendar_event_storage.dart';
+import 'package:daejin_app/screens/calendar/widgets/calendar_circle_grid.dart';
 import 'package:daejin_app/screens/calendar/widgets/calendar_expanded_grid.dart';
 import 'package:daejin_app/screens/calendar/widgets/event_row.dart';
 import 'package:daejin_app/screens/calendar/widgets/ringing_bell.dart';
+import 'package:daejin_app/screens/notice/models/notice_item.dart';
 import 'package:daejin_app/services/academic_schedule_service.dart';
+import 'package:daejin_app/services/notice_service.dart';
+import 'package:daejin_app/widgets/app_card.dart';
 
 /// 테스트에는 알림 플러그인이 없어서, 권한 요청이 "Android/iOS가 아닌 플랫폼"
 /// 분기(항상 허용)로 가도록 아무 구현도 없는 가짜 플랫폼을 꽂아 둔다.
@@ -25,9 +30,16 @@ class _FakeNotificationsPlatform extends FlutterLocalNotificationsPlatform {
   Future<void> cancel({required int id}) async {}
 }
 
+/// 달력 아래 목록의 [target]이 보이게 내린 뒤 누른다.
+Future<void> _tapInList(WidgetTester tester, Finder target) async {
+  await tester.ensureVisible(target);
+  await tester.pump();
+  await tester.tap(target);
+}
+
 /// 종 버튼으로 알림 설정 창을 열고, 기본값(당일) 그대로 저장한다.
 Future<void> _saveDefaultReminder(WidgetTester tester) async {
-  await tester.tap(find.byIcon(Icons.notifications_none));
+  await _tapInList(tester, find.byIcon(Icons.notifications_none));
   await tester.pumpAndSettle();
   expect(find.text('언제 알려 드릴까요?'), findsOneWidget);
   await tester.tap(find.text('저장'));
@@ -140,7 +152,11 @@ List<AcademicScheduleItem> _thisMonthSchedule() {
   ];
 }
 
-/// 아래 일정 영역의 카드 제목. 위쪽 막대 달력에도 같은 제목의 막대가 있어서
+/// 맨 위 제목: 올해면 "11월", 아니면 "2027년 1월".
+String _monthTitle(DateTime d) =>
+    d.year == DateTime.now().year ? '${d.month}월' : '${d.year}년 ${d.month}월';
+
+/// 아래 일정 영역의 카드 제목. 상세 팝업에도 같은 제목이 있어서
 /// 카드([EventRow]) 안의 글자만 찾는다.
 Finder _card(String title) =>
     find.descendant(of: find.byType(EventRow), matching: find.text(title));
@@ -148,8 +164,15 @@ Finder _card(String title) =>
 /// 지금 보이는 달의 [day]일 칸. 달력 앞줄에는 지난달 끝 날짜(23일 이후)가,
 /// 뒷줄에는 다음 달 첫 날짜(14일 이전)가 함께 보여서 `.first`만 쓰면 지난달
 /// 칸을 누를 수 있다(12-10에 12-30 대신 11-30을 눌러 실패했다).
-Finder _dayInMonth(int day) =>
-    day > 15 ? find.text('$day').last : find.text('$day').first;
+///
+/// 아래 일정 줄에도 날짜가 적혀 있어 달력 안에서만 찾는다.
+Finder _dayInMonth(int day) {
+  final cells = find.descendant(
+    of: find.byType(CalendarCircleGrid),
+    matching: find.text('$day'),
+  );
+  return day > 15 ? cells.last : cells.first;
+}
 
 Future<void> _pump(WidgetTester tester, {_FakeSchedule? schedule}) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
@@ -185,8 +208,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // "일정 N개" 제목이 달력 아래가 아니라 오른쪽 위에 있다.
-    final dayTitle = tester.getTopLeft(find.textContaining('일정 ').first);
+    // 목록 제목이 달력 아래가 아니라 오른쪽 위에 있다.
+    final dayTitle = tester.getTopLeft(find.text('다가오는 일정'));
     expect(dayTitle.dx, greaterThan(951 * 0.55));
     expect(dayTitle.dy, lessThan(669 / 2));
     expect(tester.takeException(), isNull);
@@ -197,11 +220,11 @@ void main() {
     final now = DateTime.now();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('${now.year}년 ${now.month}월'), findsOneWidget);
+    expect(find.text(_monthTitle(now)), findsOneWidget);
     for (final label in ['월', '화', '수', '목', '금', '토', '일']) {
       expect(find.text(label), findsWidgets);
     }
-    expect(find.textContaining('일정 '), findsWidgets); // "일정 N개"
+    expect(find.text('다가오는 일정'), findsOneWidget);
     expect(find.byIcon(Icons.add_rounded), findsOneWidget);
   });
 
@@ -214,7 +237,6 @@ void main() {
 
     expect(_card('왕방축제'), findsOneWidget);
     expect(find.text('일정 1개'), findsOneWidget);
-    expect(find.text('학사일정'), findsOneWidget);
     // 시간이 없는 학사일정은 "종일" 글자 없이 보인다.
     expect(find.text('종일'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -228,87 +250,139 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('이 날은 일정이 없어요'), findsOneWidget);
-    expect(find.text('일정 0개'), findsOneWidget);
+    // 바로 적을 수 있게 추가 버튼을 함께 둔다.
+    await _tapInList(tester, find.text('일정 추가하기'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EventEditScreen), findsOneWidget);
   });
 
-  testWidgets('월 이동 버튼으로 이전/다음 달로 넘어가고 그 달 날짜가 선택된다', (tester) async {
+  testWidgets('월 이동 버튼으로 이전/다음 달로 넘어가고 그 달 일정이 보인다', (tester) async {
     await _pump(tester);
     final now = DateTime.now();
     final next = DateTime(now.year, now.month + 1);
 
     await tester.tap(find.byIcon(Icons.chevron_right_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('${next.year}년 ${next.month}월'), findsOneWidget);
-    expect(find.textContaining('${next.month}월 1일'), findsOneWidget);
+    expect(find.text(_monthTitle(next)), findsOneWidget);
+    expect(find.text('${next.month}월 일정'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byIcon(Icons.chevron_left_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('${now.year}년 ${now.month}월'), findsOneWidget);
+    expect(find.text(_monthTitle(now)), findsOneWidget);
   });
 
   testWidgets('달력을 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달로 넘어간다', (tester) async {
     await _pump(tester);
     final now = DateTime.now();
     final next = DateTime(now.year, now.month + 1);
-    final grid = find.byType(CalendarExpandedGrid);
+    final grid = find.byType(CalendarCircleGrid);
 
     await tester.fling(grid, const Offset(-300, 0), 1000);
     await tester.pumpAndSettle();
-    expect(find.text('${next.year}년 ${next.month}월'), findsOneWidget);
+    expect(find.text(_monthTitle(next)), findsOneWidget);
 
     await tester.fling(grid, const Offset(300, 0), 1000);
     await tester.pumpAndSettle();
-    expect(find.text('${now.year}년 ${now.month}월'), findsOneWidget);
+    expect(find.text(_monthTitle(now)), findsOneWidget);
 
     // 살짝 천천히 끌기만 하면 달이 바뀌지 않는다.
     await tester.drag(grid, const Offset(-40, 0));
     await tester.pumpAndSettle();
-    expect(find.text('${now.year}년 ${now.month}월'), findsOneWidget);
+    expect(find.text(_monthTitle(now)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('날짜를 누르면 고르기만 하고, 일정 막대를 누르면 그날 일정 영역으로 내려간다', (tester) async {
-    await _pump(tester, schedule: _FakeSchedule(_thisMonthSchedule()));
-    expect(find.text('캘린더'), findsWidgets);
-    // 위쪽 달력 칸 안에 일정 막대(제목)가 보인다.
-    expect(find.byType(CalendarExpandedGrid), findsOneWidget);
-    expect(find.text('왕방축제'), findsWidgets);
-
-    // 날짜 칸(28일, 일정 있음)을 누르면 그날이 골라지지만 화면은 그대로다.
-    final header28 = find.textContaining('월 28일');
-    await tester.tap(find.text('28').first);
-    await tester.pumpAndSettle();
-    expect(header28, findsOneWidget);
-    expect(tester.getTopLeft(header28).dy, greaterThan(400));
-
-    // 21일의 "수업평가 참여 기간" 막대를 누르면 21일을 고르고 일정 영역으로 내려간다.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(CalendarExpandedGrid),
-        matching: find.text('수업평가 참여 기간'),
+  testWidgets('공지를 누르면 그때 최근 공지를 받아 보여 주고, 못 받으면 다시 시도하게 한다', (tester) async {
+    final notices = _FakeNotices();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CalendarScreen(
+          scheduleService: _FakeSchedule(_thisMonthSchedule()),
+          noticeService: notices,
+        ),
       ),
     );
     await tester.pumpAndSettle();
-    final header21 = find.textContaining('월 21일');
-    expect(header21, findsOneWidget);
-    expect(tester.getTopLeft(header21).dy, lessThan(250));
-    expect(_card('수업평가 참여 기간'), findsOneWidget);
-    // 상세 팝업은 열리지 않는다(카드를 눌러야 열림).
-    expect(find.text('닫기'), findsNothing);
-    expect(tester.takeException(), isNull);
+    expect(notices.calls, 0);
+
+    await tester.tap(find.text('공지'));
+    await tester.pumpAndSettle();
+    expect(find.text('공지를 불러오지 못했어요'), findsOneWidget);
+
+    notices.fail = false;
+    await _tapInList(tester, find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.text('수강 정정 안내'), findsWidgets);
+    expect(find.text('공지 모두 보기'), findsOneWidget);
+    expect(find.text('다가오는 일정'), findsNothing);
+
+    // 일정으로 돌아갔다 와도 다시 받지 않는다.
+    final calls = notices.calls;
+    await _tapInList(tester, find.text('일정').first);
+    await tester.pumpAndSettle();
+    expect(find.text('다가오는 일정'), findsOneWidget);
+    await _tapInList(tester, find.text('공지'));
+    await tester.pumpAndSettle();
+    expect(notices.calls, calls);
   });
 
-  testWidgets('스크롤로도 아래 일정 영역을 볼 수 있다', (tester) async {
+  testWidgets('날짜를 누르면 그날 일정이, 다시 누르면 다가오는 일정이 보인다', (tester) async {
     await _pump(tester, schedule: _FakeSchedule(_thisMonthSchedule()));
-    final header = find.textContaining('일정 ');
-    final before = tester.getTopLeft(header.first).dy;
+    expect(find.text('다가오는 일정'), findsOneWidget);
 
-    await tester.drag(find.byType(CalendarExpandedGrid), const Offset(0, -400));
+    await tester.tap(find.text('21').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('월 21일 '), findsWidgets);
+    expect(find.text('일정 2개'), findsOneWidget);
+    expect(_card('수업평가 참여 기간'), findsOneWidget);
+    expect(find.text('다가오는 일정'), findsNothing);
+
+    await tester.tap(find.text('21').first);
+    await tester.pumpAndSettle();
+    expect(find.text('다가오는 일정'), findsOneWidget);
+  });
+
+  testWidgets('다가오는 일정은 가까운 순서이고, 지난 일정은 빠지며, 이틀 안의 일정만 강조한다', (tester) async {
+    final now = DateTime.now();
+    AcademicScheduleItem item(int from, int to, String title) =>
+        AcademicScheduleItem(
+          start: DateTime(now.year, now.month, now.day + from),
+          end: DateTime(now.year, now.month, now.day + to),
+          title: title,
+        );
+    await CalendarEventStorage().saveAll([
+      for (final i in [
+        item(-9, 60, '긴 방학'),
+        item(5, 5, '닷새 뒤'),
+        item(2, 3, '모레'),
+        item(-3, -1, '지난 일정'),
+      ])
+        CalendarEvent(
+          id: 'local-${i.title}',
+          startDate: i.start,
+          endDate: i.end,
+          label: '내 일정',
+          title: i.title,
+          color: Colors.blue,
+        ),
+    ]);
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(home: CalendarScreen(scheduleService: _FakeSchedule())),
+    );
     await tester.pumpAndSettle();
 
-    expect(tester.getTopLeft(header.first).dy, lessThan(before - 300));
-    expect(tester.takeException(), isNull);
+    final rows = tester.widgetList<EventRow>(find.byType(EventRow)).toList();
+    expect([for (final r in rows) r.event.title], ['모레', '닷새 뒤', '긴 방학']);
+    final tags = tester.widgetList<DdayTag>(find.byType(DdayTag));
+    // 가장 가까운 일정은 남보라 큰 칸이고, 나머지는 빨갛게 강조하지 않는다.
+    expect([for (final r in rows) r.featured], [true, false, false]);
+    expect([for (final t in tags) t.due], [false, false]);
+    expect(find.text('D-2'), findsOneWidget);
+    expect(find.text('진행 중'), findsOneWidget);
   });
 
   testWidgets('달력을 아래로 끌면 펼쳐져 일정 막대가 보이고, 날짜를 누르면 접힌다', (tester) async {
@@ -335,32 +409,6 @@ void main() {
     // 시안대로 한 장 스크롤 화면으로 바꾸면서 끌어서 펼치기·손잡이·첫 안내는
     // 숨겼다(코드는 남김, 2026-11-15). 다시 켜면 이 테스트도 다시 켠다.
   }, skip: true);
-
-  testWidgets('달력의 일정 막대를 누르면 그날 일정 목록이 나오고, 카드를 누르면 상세 팝업이 뜬다', (
-    tester,
-  ) async {
-    await _pump(tester, schedule: _FakeSchedule(_thisMonthSchedule()));
-    expect(find.byType(CalendarExpandedGrid), findsOneWidget);
-
-    // 막대를 누르면 팝업 대신 그날(14일)을 고르고 아래 일정 목록으로 내려간다
-    // (47a1213). 오늘 날짜와 상관없이 같은 결과가 나오도록 막대를 직접 누른다.
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(CalendarExpandedGrid),
-            matching: find.text('왕방축제'),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('일정 1개'), findsOneWidget);
-    expect(_card('왕방축제'), findsOneWidget);
-
-    await tester.tap(_card('왕방축제'));
-    await tester.pumpAndSettle();
-    expect(find.text('학교에서 등록한 일정은 수정, 삭제할 수 없어요'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
 
   testWidgets('손잡이를 누르면 펼쳐지고, 다시 누르면 접힌다', (tester) async {
     await _pump(tester, schedule: _FakeSchedule(_thisMonthSchedule()));
@@ -418,7 +466,7 @@ void main() {
 
     await tester.tap(find.text('14').first);
     await tester.pumpAndSettle();
-    await tester.tap(_card('왕방축제'));
+    await _tapInList(tester, _card('왕방축제'));
     await tester.pumpAndSettle();
 
     expect(find.text('날짜'), findsOneWidget);
@@ -520,6 +568,83 @@ void main() {
   });
 
   group('학사일정 연결', () {
+    testWidgets('이번 달에 남은 일정이 적으면 다음 달까지 받고, 넉넉하면 더 묻지 않는다', (tester) async {
+      final now = DateTime.now();
+      final next = DateTime(now.year, now.month + 1);
+      final few = _FakeSchedule([
+        AcademicScheduleItem(
+          start: DateTime(next.year, next.month, 6),
+          end: DateTime(next.year, next.month, 8),
+          title: '성적 정정 기간',
+        ),
+      ]);
+      await _pump(tester, schedule: few);
+      expect(few.requested, [
+        '${now.year}-${now.month}',
+        '${next.year}-${next.month}',
+      ]);
+      expect(_card('성적 정정 기간'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      final today = DateTime(now.year, now.month, now.day);
+      final many = _FakeSchedule([
+        for (var i = 0; i < 3; i++)
+          AcademicScheduleItem(start: today, end: today, title: '일정 $i'),
+      ]);
+      await _pump(tester, schedule: many);
+      expect(many.requested, ['${now.year}-${now.month}']);
+    });
+
+    testWidgets('보여 줄 일정도 없이 못 받으면 목록 자리에서 다시 시도하게 한다', (tester) async {
+      final schedule = _FakeSchedule(const [], true);
+      await _pump(tester, schedule: schedule);
+      expect(find.text('학사일정을 불러오지 못했어요'), findsOneWidget);
+      expect(find.text('다가오는 일정이 없어요'), findsNothing);
+      expect(schedule.requested.length, 1);
+
+      await _tapInList(tester, find.text('다시 시도'));
+      await tester.pumpAndSettle();
+      expect(schedule.requested.length, 2);
+    });
+
+    testWidgets('이미 시작한 방학은 챙길 것으로 세지 않는다', (tester) async {
+      final now = DateTime.now();
+      DateTime day(int d) => DateTime(now.year, now.month, now.day + d);
+      await _pump(
+        tester,
+        schedule: _FakeSchedule([
+          AcademicScheduleItem(start: day(-3), end: day(1), title: '겨울방학'),
+          AcademicScheduleItem(start: day(0), end: day(0), title: '성적 확인'),
+        ]),
+      );
+      expect(find.textContaining('남은 일정 1개'), findsOneWidget);
+      final tags = tester.widgetList<DdayTag>(find.byType(DdayTag));
+      expect([for (final t in tags) (t.label, t.due)], [('내일까지', false)]);
+      // 오늘 일정은 큰 칸에 나온다.
+      expect(
+        tester.widget<EventRow>(find.byType(EventRow).first).event.title,
+        '성적 확인',
+      );
+    });
+  });
+
+  testWidgets('다른 달이나 고른 날에서 오늘 버튼으로 돌아온다', (tester) async {
+    await _pump(tester);
+    final back = find.byKey(const ValueKey('calendar-today'));
+    expect(back, findsNothing);
+
+    await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(_dayInMonth(9));
+    await tester.pumpAndSettle();
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(find.text(_monthTitle(DateTime.now())), findsOneWidget);
+    expect(find.text('다가오는 일정'), findsOneWidget);
+    expect(back, findsNothing);
+  });
+
+  group('학사일정 저장', () {
     testWidgets('저장된 샘플 일정은 빠지고 받아온 학사일정이 저장된다', (tester) async {
       final now = DateTime.now();
       await CalendarEventStorage().saveAll([
@@ -535,7 +660,7 @@ void main() {
       final schedule = _FakeSchedule(_thisMonthSchedule());
       await _pump(tester, schedule: schedule);
 
-      expect(schedule.requested, ['${now.year}-${now.month}']);
+      expect(schedule.requested.first, '${now.year}-${now.month}');
       await tester.tap(find.text('12').first);
       await tester.pumpAndSettle();
       expect(_card('가짜 샘플 일정'), findsNothing);
@@ -658,7 +783,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // 상세 팝업에는 고른 날만 짧게 "시작일"로 보인다.
-        await tester.tap(_card('수강신청 변경 기간'));
+        await _tapInList(tester, _card('수강신청 변경 기간'));
         await tester.pumpAndSettle();
         expect(find.text('시작일'), findsOneWidget);
         expect(find.text('삭제하기'), findsNothing); // 학사일정은 알림만 된다
@@ -672,7 +797,7 @@ void main() {
       await _withIosPlatform(() async {
         await pumpWithAcademicEvent(tester, start: day(-1), end: day(1));
 
-        await tester.tap(find.byIcon(Icons.notifications_none));
+        await _tapInList(tester, find.byIcon(Icons.notifications_none));
         await tester.pumpAndSettle();
         expect(find.text('아래 날짜 추가로 알림 받을 날을 골라 주세요'), findsOneWidget);
         await tester.tap(find.text('저장'));
@@ -754,7 +879,7 @@ void main() {
       expect(find.text('15:00'), findsNothing);
       expect(find.text('도서관 3층'), findsOneWidget);
 
-      await tester.tap(_card('팀플 회의'));
+      await _tapInList(tester, _card('팀플 회의'));
       await tester.pumpAndSettle();
 
       expect(find.text('15:00'), findsOneWidget); // 팝업의 시간 줄
@@ -768,7 +893,7 @@ void main() {
     testWidgets('삭제하기 → 확인창에서 취소하면 그대로, 삭제하면 사라지고 저장도 지워진다', (tester) async {
       await pumpWithMyEvent(tester);
 
-      await tester.tap(_card('팀플 회의'));
+      await _tapInList(tester, _card('팀플 회의'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('삭제하기'));
       await tester.pumpAndSettle();
@@ -779,7 +904,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_card('팀플 회의'), findsOneWidget);
 
-      await tester.tap(_card('팀플 회의'));
+      await _tapInList(tester, _card('팀플 회의'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('삭제하기'));
       await tester.pumpAndSettle();
@@ -787,7 +912,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_card('팀플 회의'), findsNothing);
-      expect(find.text('이 날은 일정이 없어요'), findsOneWidget);
+      expect(find.text('다가오는 일정이 없어요'), findsOneWidget);
       final saved = await CalendarEventStorage().loadAll();
       expect(saved.any((e) => e.id == 'local-1'), isFalse);
       expect(tester.takeException(), isNull);
@@ -808,7 +933,7 @@ void main() {
             .entry(1, 0);
 
         expect(bellAngle(), 0);
-        await tester.tap(find.byIcon(Icons.notifications_none));
+        await _tapInList(tester, find.byIcon(Icons.notifications_none));
         await tester.pumpAndSettle(); // 알림 설정 창
         await tester.tap(find.text('저장'));
         await tester.pump(); // 알림 켜짐 반영
@@ -842,7 +967,7 @@ void main() {
         start: const TimeOfDay(hour: 0, minute: 0),
       );
 
-      await tester.tap(find.byIcon(Icons.notifications_none));
+      await _tapInList(tester, find.byIcon(Icons.notifications_none));
       await tester.pumpAndSettle();
       expect(find.text('당일'), findsNothing);
       await tester.tap(find.text('저장'));
@@ -859,7 +984,7 @@ void main() {
       if (DateTime.now().hour < 9) return;
       await pumpWithMyEvent(tester, start: const TimeOfDay(hour: 0, minute: 0));
 
-      await tester.tap(_card('팀플 회의'));
+      await _tapInList(tester, _card('팀플 회의'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('수정하기'));
       await tester.pumpAndSettle();
@@ -902,7 +1027,7 @@ void main() {
       await pumpWithMyEvent(tester, daysAhead: 1);
 
       // 체크를 모두 풀고 저장하면 꺼진다.
-      await tester.tap(find.byIcon(Icons.notifications_active));
+      await _tapInList(tester, find.byIcon(Icons.notifications_active));
       await tester.pumpAndSettle();
       await tester.tap(find.text('당일'));
       await tester.pumpAndSettle();
@@ -923,7 +1048,7 @@ void main() {
           daysAhead: 1,
         );
 
-        await tester.tap(_card('팀플 회의'));
+        await _tapInList(tester, _card('팀플 회의'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('수정하기'));
         await tester.pumpAndSettle();
@@ -957,7 +1082,7 @@ void main() {
         // 날짜가 지나 알림이 꺼지지 않게 넉넉히 뒤 일정으로 한다.
         await pumpWithMyEvent(tester, days: const [7, 1], daysAhead: 20);
 
-        await tester.tap(_card('팀플 회의'));
+        await _tapInList(tester, _card('팀플 회의'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('수정하기'));
         await tester.pumpAndSettle();
@@ -989,7 +1114,7 @@ void main() {
         DateTime at(int daysBefore) =>
             DateTime(today.year, today.month, today.day + 2 - daysBefore, 9);
 
-        await tester.tap(find.byIcon(Icons.notifications_none));
+        await _tapInList(tester, find.byIcon(Icons.notifications_none));
         await tester.pumpAndSettle();
         // 처음엔 당일만 골라져 있다.
         bool selected(String label) =>
@@ -1038,7 +1163,7 @@ void main() {
       FlutterLocalNotificationsPlatform.instance = platform;
       await _withIosPlatform(() async {
         await pumpWithMyEvent(tester, days: const [], daysAhead: 20);
-        await tester.tap(find.byIcon(Icons.notifications_none));
+        await _tapInList(tester, find.byIcon(Icons.notifications_none));
         await tester.pumpAndSettle();
         await tester.tap(find.text('2주 전'));
         await tester.pumpAndSettle();
@@ -1063,7 +1188,7 @@ void main() {
         expect(platform.active.length, 3); // 내일(19일 전), 2주 전, 당일
 
         // 상세 팝업에는 짧게 보이고, "설정"으로 같은 창이 열린다.
-        await tester.tap(_card('팀플 회의'));
+        await _tapInList(tester, _card('팀플 회의'));
         await tester.pumpAndSettle();
         expect(find.text('$todayLabel 외 2개'), findsOneWidget);
         await tester.tap(find.text('설정'));
@@ -1087,7 +1212,7 @@ void main() {
       FlutterLocalNotificationsPlatform.instance = platform;
       await _withIosPlatform(() async {
         await pumpWithMyEvent(tester, days: const [], daysAhead: 20);
-        await tester.tap(find.byIcon(Icons.notifications_none));
+        await _tapInList(tester, find.byIcon(Icons.notifications_none));
         await tester.pumpAndSettle();
         await tester.tap(find.text('2주 전'));
         await tester.pumpAndSettle();
@@ -1095,7 +1220,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(platform.active.length, 2);
 
-        await tester.tap(_card('팀플 회의'));
+        await _tapInList(tester, _card('팀플 회의'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('삭제하기'));
         await tester.pumpAndSettle();
@@ -1117,7 +1242,7 @@ void main() {
         expect(before, hasLength(1));
 
         platform.granted = false;
-        await tester.tap(find.byIcon(Icons.notifications_active));
+        await _tapInList(tester, find.byIcon(Icons.notifications_active));
         await tester.pumpAndSettle();
         await tester.tap(find.text('1일 전'));
         await tester.pumpAndSettle();
@@ -1158,17 +1283,17 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(_card('스터디'), findsOneWidget);
-        expect(schedule.requested, [
+        expect(schedule.requested.toSet(), {
           '${now.year}-${now.month}',
           '${next.year}-${next.month}',
-        ]);
+        });
       });
     });
 
     testWidgets('X로 닫으면 아무것도 바뀌지 않는다', (tester) async {
       await pumpWithMyEvent(tester);
 
-      await tester.tap(_card('팀플 회의'));
+      await _tapInList(tester, _card('팀플 회의'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('수정하기'));
       await tester.pumpAndSettle();
@@ -1267,7 +1392,7 @@ void main() {
 
       await tester.tap(find.text('14').first);
       await tester.pumpAndSettle();
-      await tester.tap(_card('왕방축제'));
+      await _tapInList(tester, _card('왕방축제'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.tapAt(const Offset(10, 10)); // 팝업 닫기
@@ -1278,4 +1403,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+}
+
+class _FakeNotices implements NoticeServiceBase {
+  bool fail = true;
+  int calls = 0;
+
+  @override
+  Future<List<NoticeItem>> fetchNotices(
+    NoticeBoard board, {
+    bool forceRefresh = false,
+  }) async {
+    calls++;
+    if (fail) throw Exception('x');
+    return const [
+      NoticeItem(
+        title: '수강 정정 안내',
+        author: '학사팀',
+        date: '2026.11.06',
+        viewCount: 1,
+        tag: NoticeTag.academic,
+      ),
+    ];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

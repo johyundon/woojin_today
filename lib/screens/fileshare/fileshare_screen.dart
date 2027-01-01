@@ -561,9 +561,9 @@ class _FileShareScreenState extends State<FileShareScreen> {
                                 child: const Text(
                                   '파일공유',
                                   style: TextStyle(
-                                    color: AppColors.blue,
+                                    color: AppColors.blueText,
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -576,7 +576,7 @@ class _FileShareScreenState extends State<FileShareScreen> {
                                 style: const TextStyle(
                                   color: AppColors.textStrong,
                                   fontSize: 26,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   letterSpacing: -1.04,
                                   height: 1.4,
                                 ),
@@ -648,7 +648,7 @@ class _FileShareScreenState extends State<FileShareScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: _enabled ? AppColors.blueSoft : AppColors.fill,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -680,7 +680,7 @@ class _FileShareScreenState extends State<FileShareScreen> {
                       style: const TextStyle(
                         color: AppColors.textStrong,
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -730,7 +730,7 @@ class _FileShareScreenState extends State<FileShareScreen> {
       width: double.infinity,
       height: 60,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: _enabled ? AppColors.cardShadow : null,
       ),
       child: Pressable.effect(
@@ -739,19 +739,19 @@ class _FileShareScreenState extends State<FileShareScreen> {
         child: ElevatedButton.icon(
           onPressed: _enabled ? _sendFile : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.blue,
+            backgroundColor: AppColors.ink,
             foregroundColor: Colors.white,
             disabledBackgroundColor: AppColors.fillDisabled,
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
           icon: const Icon(Icons.ios_share_rounded, size: 17),
           label: const Text(
             '내 파일 보내기',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),
       ),
@@ -790,7 +790,7 @@ class _FileShareScreenState extends State<FileShareScreen> {
           style: TextStyle(
             color: AppColors.textSub,
             fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -885,7 +885,7 @@ class _FileShareScreenState extends State<FileShareScreen> {
                 style: const TextStyle(
                   color: AppColors.textBody,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
-import '../cafeteria_colors.dart';
 import '../models/cafeteria_menu.dart';
 
-/// 전체/학생식당/생활관식당/교직원식당 탭. [selected]가 null이면 "전체"다. 선택한 탭은
-/// 남색 바탕에 흰 글자, 나머지는 연한 회색(디자인 "07 학식").
+/// 전체/학생식당/생활관식당/교직원식당 탭. [selected]가 null이면 "전체"다. 날짜·끼니
+/// 단추와 헷갈리지 않게 고른 것만 검고 굵은 글자로 표시하고, 폭이 모자라면 줄인다.
 class CafeteriaVenueTabs extends StatelessWidget {
   const CafeteriaVenueTabs({
     required this.selected,
@@ -22,39 +21,42 @@ class CafeteriaVenueTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          _tab(null, '전체'),
-          for (final venue in CafeteriaVenue.values)
-            if (!hidden.contains(venue)) ...[
-              const SizedBox(width: 8),
-              _tab(venue, venue.label),
-            ],
-        ],
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.bottomLeft,
+        child: Row(
+          children: [
+            _tab(null, '전체'),
+            for (final venue in CafeteriaVenue.values)
+              if (!hidden.contains(venue)) _tab(venue, venue.label),
+          ],
+        ),
       ),
     );
   }
 
   Widget _tab(CafeteriaVenue? venue, String label) {
-    final isSelected = venue == selected;
-    return Pressable(
-      onTap: () => onChanged(venue),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.inkNavy : AppColors.fill,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : CafeteriaColors.tabText,
-            fontSize: 14,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            height: 1.2,
+    final on = venue == selected;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: Pressable(
+        onTap: () => onChanged(venue),
+        child: Container(
+          color: Colors.transparent,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: on ? UiColors.ink : const Color(0xFF85868F),
+              fontSize: 16,
+              height: 1.3,
+              letterSpacing: -0.4,
+              fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
         ),
       ),

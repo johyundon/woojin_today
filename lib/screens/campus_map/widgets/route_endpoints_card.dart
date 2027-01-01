@@ -68,7 +68,7 @@ class RouteEndpointsCard extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               color: AppColors.fill,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.swap_vert_rounded,
@@ -134,7 +134,7 @@ class _EndpointRow extends StatelessWidget {
                           ? AppColors.textMuted
                           : CampusMapColors.textPrimary,
                       fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.5,
                     ),
                   ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:daejin_app/screens/home/rank/department_rank_screen.dart';
+import 'package:daejin_app/screens/home/rank/widgets/rank_hero_card.dart';
 import 'package:daejin_app/services/twin_rank_service.dart';
 
 class _FakeTwin implements TwinRankServiceBase {
@@ -86,9 +87,9 @@ void main() {
     expect(find.text('학과 평균 3.23'), findsOneWidget);
     expect(find.textContaining('학과 평균보다'), findsNothing);
 
-    // 실제 데이터가 없는 장학·과목별 석차 카드는 보이지 않는다.
+    // 실제 데이터가 없는 장학·과목별 등수 카드는 보이지 않는다.
     expect(find.text('장학'), findsNothing);
-    expect(find.text('과목별 석차'), findsNothing);
+    expect(find.text('과목별 등수'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -144,7 +145,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('학번과 비밀번호가 필요해요'), findsOneWidget);
-    expect(find.textContaining('T-WIN 로그인에 실패했어요'), findsOneWidget);
+    expect(find.textContaining('(T-WIN) 로그인에 실패했어요'), findsOneWidget);
   });
 
   testWidgets('통신 실패면 안내와 다시 시도 버튼을 보여준다', (tester) async {
@@ -163,7 +164,7 @@ void main() {
     await _pump(tester, service: service, department: '없는학과');
 
     expect(service.calls, isEmpty);
-    expect(find.textContaining('학과코드를 몰라요'), findsOneWidget);
+    expect(find.textContaining('등수를 바로 찾을 수 없어요'), findsOneWidget);
     expect(find.text('학과 고르기'), findsOneWidget);
   });
 
@@ -184,7 +185,7 @@ void main() {
     final service = _FakeTwin();
     await _pump(tester, service: service);
 
-    await tester.fling(find.text('저 몇 등이에요?'), const Offset(0, 400), 1000);
+    await tester.fling(find.byType(RankHeroCard), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
 
     expect(service.calls.last['forceRefresh'], true);
@@ -195,11 +196,11 @@ void main() {
     await _pump(tester, service: service);
 
     service.failure = TwinRankFailure.network;
-    await tester.fling(find.text('저 몇 등이에요?'), const Offset(0, 400), 1000);
+    await tester.fling(find.byType(RankHeroCard), const Offset(0, 400), 1000);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('새로 불러오지 못했어요'), findsOneWidget);
+    expect(find.text('최신 정보를 불러오지 못했어요'), findsOneWidget);
     expect(find.text('학과 6명 중'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3)); // 배너가 사라질 때까지
     await tester.pumpAndSettle();

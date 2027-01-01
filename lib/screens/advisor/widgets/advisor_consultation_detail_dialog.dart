@@ -21,7 +21,7 @@ Future<void> showAdvisorConsultationDetailSheet(
     backgroundColor: Colors.white,
     barrierColor: _barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) => _AdvisorConsultationDetailSheet(loadDetail: loadDetail),
   );
@@ -72,7 +72,7 @@ class _AdvisorConsultationDetailSheetState
             style: TextStyle(
               color: AppColors.textStrong,
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 13),
@@ -117,7 +117,7 @@ class _AdvisorConsultationDetailSheetState
             width: double.infinity,
             height: 52,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
               boxShadow: AppColors.cardShadow,
             ),
             child: Pressable.effect(
@@ -125,16 +125,16 @@ class _AdvisorConsultationDetailSheetState
               child: ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.blue,
+                  backgroundColor: AppColors.ink,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: const Text(
                   '확인',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -164,7 +164,7 @@ class _AdvisorConsultationDetailSheetState
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 14,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

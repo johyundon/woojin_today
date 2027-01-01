@@ -55,8 +55,8 @@ Future<bool> showAppConfirmModal(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 46),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 30),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
         child: Column(
@@ -75,7 +75,7 @@ Future<bool> showAppConfirmModal(
                 style: TextStyle(
                   color: _RemoveDialogColors.alertRed,
                   fontSize: 24,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   height: 1,
                 ),
               ),
@@ -87,7 +87,7 @@ Future<bool> showAppConfirmModal(
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.4,
               ),
             ),
@@ -98,7 +98,7 @@ Future<bool> showAppConfirmModal(
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: AppColors.textSub,
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -115,7 +115,7 @@ Future<bool> showAppConfirmModal(
                     onTap: () => Navigator.of(dialogContext).pop(false),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
                   child: _RemoveDialogButton(
                     key: confirmKey,
@@ -135,12 +135,12 @@ Future<bool> showAppConfirmModal(
   return result ?? false;
 }
 
-/// 캡처에서 눈으로 옮긴 색.
+/// 확인창에 쓰는 색.
 abstract final class _RemoveDialogColors {
-  static const Color alertRed = Color(0xFFEC615A);
-  static const Color alertSoft = Color(0xFFFCEAE9);
-  static const Color cancelFill = Color(0xFFEAD9DD);
-  static const Color cancelText = Color(0xFF6B5560);
+  static const Color alertRed = Color(0xFFE0303A);
+  static const Color alertSoft = Color(0xFFFDEBEC);
+  static const Color cancelFill = AppColors.fill;
+  static const Color cancelText = AppColors.textStrong;
 }
 
 class _RemoveDialogButton extends StatelessWidget {
@@ -162,18 +162,18 @@ class _RemoveDialogButton extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       child: Container(
-        height: 48,
+        height: 52,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: foreground,
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),

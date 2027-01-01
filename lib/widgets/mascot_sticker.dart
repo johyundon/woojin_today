@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../theme/ui_colors.dart';
+
 /// 마스코트("우진이")를 다이컷 스티커처럼 보여주는 위젯.
 ///
 /// 그림자(아래쪽으로 은은하게) → 흰 테두리(실루엣을 8방향으로 살짝씩 겹쳐
@@ -98,4 +100,55 @@ class MascotImage extends StatelessWidget {
       excludeFromSemantics: true,
     );
   }
+}
+
+/// 둘레에 빈 곳이 없는 마스코트. [height]가 실제로 보이는 키다. 로그인 화면의
+/// 원래 캐릭터 그림에서 바탕만 지운 것이라 선이 또렷하다.
+class MascotFigure extends StatelessWidget {
+  const MascotFigure({super.key, required this.height});
+
+  final double height;
+
+  static const _ratio = 436 / 664;
+
+  @override
+  Widget build(BuildContext context) {
+    final pixels = (height * MediaQuery.devicePixelRatioOf(context)).ceil();
+    return Image.asset(
+      'assets/images/woojin.png',
+      height: height,
+      // 그림을 읽기 전에도 자리가 잡혀 있게 폭을 정해 둔다.
+      width: height * _ratio,
+      cacheHeight: pixels < 664 ? pixels : null,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+    );
+  }
+}
+
+/// 동그란 파란 바탕에 담은 마스코트 얼굴.
+class MascotFace extends StatelessWidget {
+  const MascotFace({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    clipBehavior: Clip.antiAlias,
+    decoration: const BoxDecoration(
+      color: UiColors.blue,
+      shape: BoxShape.circle,
+    ),
+    child: OverflowBox(
+      alignment: Alignment.topCenter,
+      maxWidth: double.infinity,
+      maxHeight: double.infinity,
+      child: Padding(
+        padding: EdgeInsets.only(top: size * 0.06),
+        child: MascotFigure(height: size * 1.7),
+      ),
+    ),
+  );
 }

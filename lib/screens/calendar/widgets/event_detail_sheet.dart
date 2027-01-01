@@ -6,6 +6,7 @@ import '../../../widgets/pressable.dart';
 import '../models/calendar_event.dart';
 import 'calendar_colors.dart';
 import 'sheet_header.dart';
+import '../../../widgets/word_text.dart';
 
 /// 상세 팝업에서 사용자가 고른 동작.
 enum EventDetailAction { edit, delete }
@@ -26,7 +27,7 @@ Future<EventDetailAction?> showEventDetailSheet(
     backgroundColor: Colors.white,
     barrierColor: CalendarColors.barrier,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) =>
         _EventDetailBody(event: event, onReminderTap: onReminderTap),
@@ -106,17 +107,17 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                 style: const TextStyle(
                   color: AppColors.blueText,
                   fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            WordText(
               event.title,
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 21,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.63,
               ),
             ),
@@ -159,7 +160,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                     style: TextStyle(
                       color: AppColors.textStrong,
                       fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -210,7 +211,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                       background: CalendarColors.deleteSoft,
                       foreground: CalendarColors.deleteRed,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       onPressed: () =>
                           Navigator.of(context).pop(EventDetailAction.delete),
                     ),
@@ -223,7 +224,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                       background: AppColors.blue,
                       foreground: Colors.white,
                       fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       onPressed: () =>
                           Navigator.of(context).pop(EventDetailAction.edit),
                     ),
@@ -238,7 +239,7 @@ class _EventDetailBodyState extends State<_EventDetailBody> {
                   background: AppColors.blue,
                   foreground: Colors.white,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
@@ -282,7 +283,7 @@ class _SheetButton extends StatelessWidget {
     final style = ElevatedButton.styleFrom(
       backgroundColor: background,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     );
     return SizedBox(
       height: 52,
@@ -347,7 +348,7 @@ class _InfoRow extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

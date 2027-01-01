@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../services/file_transfer.dart' show sanitizeFileName;
@@ -9,12 +8,10 @@ import '../../services/notice_service.dart';
 import '../../services/service_factory.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/top_banner.dart';
 import 'models/notice_item.dart';
-
-/// v7 시안의 본문 글자색과 구분선 색.
-const _bodyText = Color(0xFF35343F);
-const _divider = Color(0xFFEAECEF);
+import '../../widgets/word_text.dart';
 
 /// 공지 상세 화면(v7) — 흰 바탕에 회색 네모 뒤로가기, "학사 공지" 배지(필독이면
 /// "필독" 배지도), 제목, 작성일·작성 부서·조회수 한 줄, 구분선, 본문, (있으면)
@@ -126,110 +123,82 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final detail = _detail;
-    // 흰 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.only(
-              bottom: 24 + MediaQuery.paddingOf(context).bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-                  child: Pressable.icon(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.fill,
-                        borderRadius: BorderRadius.circular(12),
+    return AppScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: 24 + MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppPageBar(title: '${notice.tag.label} 공지'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (notice.isRequired) ...[
+                      const _Badge(
+                        label: '필독',
+                        background: AppColors.blue,
+                        foreground: Colors.white,
                       ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
+                      const SizedBox(height: 10),
+                    ],
+                    WordText(
+                      notice.title,
+                      style: const TextStyle(
                         color: AppColors.textStrong,
-                        size: 15,
-                        semanticLabel: '뒤로',
+                        fontSize: 24,
+                        height: 1.4,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.88,
                       ),
                     ),
-                  ),
+                  ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          if (notice.isRequired)
-                            const _Badge(
-                              label: '필독',
-                              background: AppColors.blue,
-                              foreground: Colors.white,
-                            ),
-                          _Badge(
-                            label: '${notice.tag.label} 공지',
-                            background: AppColors.blueSoft,
-                            foreground: AppColors.blue,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        notice.title,
-                        style: const TextStyle(
-                          color: AppColors.textStrong,
-                          fontSize: 22,
-                          height: 1.4,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.88,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 14,
+                      runSpacing: 6,
+                      children: [
+                        _MetaItem(
+                          icon: Icons.calendar_today_rounded,
+                          text: detail?.date ?? notice.date,
                         ),
-                      ),
-                    ],
-                  ),
+                        _MetaItem(
+                          icon: Icons.apartment_rounded,
+                          text: detail?.author ?? notice.author,
+                        ),
+                        _MetaItem(
+                          icon: Icons.visibility_rounded,
+                          text: _withCommas(
+                            detail?.viewCount ?? notice.viewCount,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+                child: AppCard(
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: 14,
-                        runSpacing: 6,
-                        children: [
-                          _MetaItem(
-                            icon: Icons.calendar_today_rounded,
-                            text: detail?.date ?? notice.date,
-                          ),
-                          _MetaItem(
-                            icon: Icons.apartment_rounded,
-                            text: detail?.author ?? notice.author,
-                          ),
-                          _MetaItem(
-                            icon: Icons.visibility_rounded,
-                            text: _withCommas(
-                              detail?.viewCount ?? notice.viewCount,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 17),
-                      const Divider(height: 1, thickness: 1, color: _divider),
-                      const SizedBox(height: 16),
-                      ..._content(detail),
-                    ],
+                    children: _content(detail),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -262,7 +231,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
           style: const TextStyle(
             color: AppColors.textStrong,
             fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 12),
@@ -270,7 +239,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
           child: FilledButton(
             onPressed: _load,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.blue,
+              backgroundColor: AppColors.ink,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -278,7 +247,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
             ),
             child: const Text(
               '다시 시도',
-              style: TextStyle(fontWeight: FontWeight.w700),
+              style: TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -296,10 +265,10 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
       SelectableText(
         body,
         style: const TextStyle(
-          color: _bodyText,
-          fontSize: 14,
-          height: 1.4,
-          letterSpacing: -0.14,
+          color: AppColors.textStrong,
+          fontSize: 16,
+          height: 1.6,
+          letterSpacing: -0.2,
         ),
       ),
       for (final a in attachments) ...[
@@ -344,9 +313,9 @@ class _Badge extends StatelessWidget {
         label,
         style: TextStyle(
           color: foreground,
-          fontSize: 12,
+          fontSize: 14,
           height: 1.4,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -365,13 +334,13 @@ class _MetaItem extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: AppColors.textSub),
+        Icon(icon, size: 16, color: AppColors.textSub),
         const SizedBox(width: 4),
         Text(
           text,
           style: const TextStyle(
             color: AppColors.textSub,
-            fontSize: 12,
+            fontSize: 14,
             height: 1.4,
             fontWeight: FontWeight.w600,
           ),
@@ -432,7 +401,7 @@ class _AttachmentRow extends StatelessWidget {
                   color: AppColors.textStrong,
                   fontSize: 13,
                   height: 1.4,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),

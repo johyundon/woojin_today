@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
+import '../../../utils/text_scale.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/app_card.dart';
 
-/// 시간표 상단 한 줄(Figma 2152-1429 "05 시간표", 2026-11-16).
-/// 왼쪽 "시간표" 제목과 연한 파란 학기 칩, 오른쪽 연필(과목 추가)과 햄버거 메뉴.
-/// 예전 [TimetableHeader](뒤로가기·"내 시간표" 제목·마스코트·버튼 줄)를
-/// 대신한다.
+/// 시간표 맨 위 한 줄. 큰 제목, 학기 칩, 연필(과목 추가),
+/// 햄버거 메뉴다.
+///
+/// 버튼 이름과 수업 안내 글은 적지 않는다(사용자 요청, 2027-01-01). 버튼 이름은
+/// 화면을 읽어 주는 기능에만 남긴다.
 class TimetableTopBar extends StatelessWidget {
   const TimetableTopBar({
     super.key,
@@ -16,7 +20,13 @@ class TimetableTopBar extends StatelessWidget {
     required this.onSemesterTap,
     required this.onMoreTap,
     this.onEditTap,
+    this.reminderOn,
+    this.onReminderTap,
   });
+
+  /// 수업 알림이 켜져 있는지. null이면(이번 학기가 아니면) 종 버튼을 숨긴다.
+  final bool? reminderOn;
+  final VoidCallback? onReminderTap;
 
   final String semesterLabel;
 
@@ -33,88 +43,109 @@ class TimetableTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final onEdit = onEditTap;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 10, 4),
+      padding: const EdgeInsets.fromLTRB(16, 4, 12, 6),
       child: Row(
         children: [
-          // 시안 캡처 비율(제목 약 18, 학기 칩 글자 약 12.5)에 맞춰 줄임
-          // (사용자 요청, 2026-11-16).
-          const Text(
-            '시간표',
-            style: TextStyle(
-              color: AppColors.textStrong,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.6,
-            ),
-          ),
           const SizedBox(width: 10),
-          Pressable(
-            key: semesterKey,
-            onTap: onSemesterTap,
-            child: Container(
-              height: 32,
-              padding: const EdgeInsets.only(left: 12, right: 8),
-              decoration: BoxDecoration(
-                color: AppColors.blueSoft,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    semesterLabel,
-                    style: const TextStyle(
-                      color: AppColors.blueText,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
+          const Text('시간표', style: tabTitleStyle),
+          const SizedBox(width: 10),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Pressable(
+                    key: semesterKey,
+                    onTap: onSemesterTap,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+                      decoration: BoxDecoration(
+                        color: UiColors.card,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            // 자리가 좁으면 글자를 줄이기 전에 "26년 2학기"로 적는다.
+                            box.maxWidth < 122 * textGrowth(context)
+                                ? semesterLabel.replaceFirst('20', '')
+                                : semesterLabel,
+                            style: const TextStyle(
+                              color: UiColors.ink,
+                              fontSize: 13,
+                              height: 1.35,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          const Icon(
+                            Icons.expand_more_rounded,
+                            size: 17,
+                            color: UiColors.ink,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 2),
-                  const Icon(
-                    Icons.expand_more_rounded,
-                    size: 16,
-                    color: AppColors.blueText,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 4),
+          // 홈의 종(공지)과 헷갈리지 않게, 꺼지면 빗금 친 종, 켜지면 울리는 색
+          // 종으로 보여 준다.
+          if (reminderOn case final on?)
+            Semantics(
+              button: true,
+              label: on ? '수업 알림 켜짐' : '수업 알림 꺼짐',
+              child: Pressable.icon(
+                key: const ValueKey('timetable-reminder'),
+                onTap: onReminderTap,
+                child: _TopIcon(
+                  Icon(
+                    on
+                        ? Icons.notifications_active_rounded
+                        : Icons.notifications_off_outlined,
+                    size: 23,
+                    color: on ? UiColors.blue : UiColors.ink,
+                  ),
+                ),
+              ),
+            ),
           if (onEdit != null)
-            Pressable.icon(
-              key: const ValueKey('timetable-edit'),
-              onTap: onEdit,
-              // 시안(2152-1429 "만든 후 상태")의 연필: 테두리만 있는 둥근 네모 위에
-              // 꽉 찬 연필이 걸친 모양, 짙은 회색(2026-11-16). 누르는 범위는 40.
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: Center(
-                  // 시안과 같은 Material Symbols "edit_square"(네모는 테두리만, 연필은
+            Semantics(
+              button: true,
+              label: '시간표 만들기',
+              child: Pressable.icon(
+                key: const ValueKey('timetable-edit'),
+                onTap: onEdit,
+                child: _TopIcon(
+                  // Material Symbols "edit_square"(네모는 테두리만, 연필은
                   // 칠함). Flutter 기본 Icons.edit_square는 네모 안이 검게 칠해진
                   // 옛 모양이라 쓰지 않는다(2026-11-16).
-                  child: SvgPicture.string(
+                  SvgPicture.string(
                     _editSquareSvg,
-                    width: 22,
-                    height: 22,
+                    width: 21,
+                    height: 21,
                     colorFilter: const ColorFilter.mode(
-                      AppColors.textBody,
+                      UiColors.ink,
                       BlendMode.srcIn,
                     ),
                   ),
                 ),
               ),
             ),
-          Pressable.icon(
-            key: const ValueKey('timetable-more'),
-            onTap: onMoreTap,
-            child: const Padding(
-              padding: EdgeInsets.all(8),
-              // ⋮ 대신 햄버거(줄 세 개) 아이콘(사용자 요청, 2026-11-16).
-              child: Icon(
-                Icons.menu_rounded,
-                size: 24,
-                color: AppColors.textStrong,
+          Semantics(
+            button: true,
+            label: '저장한 시간표',
+            child: Pressable.icon(
+              key: const ValueKey('timetable-more'),
+              onTap: onMoreTap,
+              child: const _TopIcon(
+                // ⋮ 대신 햄버거(줄 세 개) 아이콘(사용자 요청, 2026-11-16).
+                Icon(Icons.menu_rounded, size: 23, color: UiColors.ink),
               ),
             ),
           ),
@@ -122,6 +153,22 @@ class TimetableTopBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 맨 위 그림 버튼 하나. 이름은 바깥 [Semantics]가 말한다.
+class _TopIcon extends StatelessWidget {
+  const _TopIcon(this.icon);
+
+  final Widget icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 42,
+    height: 44,
+    color: Colors.transparent,
+    alignment: Alignment.center,
+    child: icon,
+  );
 }
 
 /// ⋮ 메뉴에서 고를 수 있는 일.
@@ -155,7 +202,7 @@ Future<TimetableMoreAction?> showTimetableMoreSheet(
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -168,7 +215,7 @@ Future<TimetableMoreAction?> showTimetableMoreSheet(
     context: context,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
     builder: (sheetContext) => SafeArea(
       child: Padding(

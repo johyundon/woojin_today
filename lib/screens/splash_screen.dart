@@ -2,20 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../theme/ui_colors.dart';
+import '../widgets/app_card.dart';
+
 import '../services/credential_storage.dart';
 import '../services/portal_login_service.dart';
 import '../services/screen_view_observer.dart';
 import '../services/service_factory.dart';
 import '../services/session_cache.dart';
 import '../services/terms_acceptance_storage.dart';
-import '../theme/app_colors.dart';
 import '../widgets/mascot_sticker.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
 import 'post_login_route.dart';
 
-/// 스플래시 화면 ("우진이의 하루" v7 디자인 00).
-/// 파란 그라데이션 배경 + 마스코트를 최소 1초 보여주는 동안, 저장된 로그인 자격증명이
+/// 스플래시 화면 ("우진이의 하루").
+/// 회색 배경 + 마스코트를 최소 1초 보여주는 동안, 저장된 로그인 자격증명이
 /// 있으면 조용히 재로그인을 시도한다. 성공하면 로그인 화면을 거치지
 /// 않고 로그인 후 화면(post_login_route.dart)으로, 재로그인에 실패하면 로그인 화면으로
 /// 이동한다. 저장된 값이 없으면 로그인 화면으로 가되, 이 기기에서 온보딩을 아직
@@ -171,108 +173,82 @@ class _SplashScreenState extends State<SplashScreen> {
     super.dispose();
   }
 
-  // v7 디자인 00: 위에서 아래로 연한 하늘색 → 파랑으로 바뀌는 바탕.
-  static const _gradientTop = Color(0xFF8CC2F7);
-  static const _gradientMid = Color(0xFF3E93EE);
-  static const _footerText = Color(0xFFE6F0FF);
-
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [_gradientTop, _gradientMid, AppColors.blue],
-          ),
-        ),
-        child: Stack(
-          children: [
-            Center(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(
-                      width: 300,
-                      height: 300,
-                      child: Center(
-                        child: MascotSticker(width: 225, angle: -0.1047),
-                      ),
+    return AppScaffold(
+      body: Stack(
+        children: [
+          Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(
+                    width: 300,
+                    height: 300,
+                    child: Center(
+                      child: MascotSticker(width: 225, angle: -0.1047),
                     ),
-                    const SizedBox(height: 26),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.blueSoft,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Text(
-                        '대진대 새내기 가이드',
-                        style: TextStyle(
-                          color: AppColors.blueText,
-                          fontSize: 13,
-                          height: 1.4,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      '우진이의 하루',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 44,
-                        height: 1.4,
-                        letterSpacing: -1.98,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // 디자인에는 없지만 자동 로그인을 기다리는 중임을 알리던 표시는 남긴다.
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 52 + 17 + 20,
-              child: const Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: Colors.white70,
                   ),
+                  const SizedBox(height: 26),
+                  const Text(
+                    '대진대 새내기 가이드',
+                    style: TextStyle(
+                      color: UiColors.sub,
+                      fontSize: 17,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  const Text(
+                    '우진이의 하루',
+                    style: TextStyle(
+                      color: UiColors.ink,
+                      fontSize: 44,
+                      height: 1.4,
+                      letterSpacing: -1.98,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // 디자인에는 없지만 자동 로그인을 기다리는 중임을 알리던 표시는 남긴다.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 52 + 17 + 20,
+            child: const Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: UiColors.sub,
                 ),
               ),
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: bottomInset > 52 ? bottomInset : 52,
-              child: const Text(
-                'DAEJIN UNIVERSITY',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: _footerText,
-                  fontSize: 12,
-                  height: 1.4,
-                  letterSpacing: 2.16,
-                  fontWeight: FontWeight.w700,
-                ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: bottomInset > 52 ? bottomInset : 52,
+            child: const Text(
+              'DAEJIN UNIVERSITY',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: UiColors.sub,
+                fontSize: 13,
+                height: 1.4,
+                letterSpacing: 2.16,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

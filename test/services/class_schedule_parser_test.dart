@@ -39,7 +39,11 @@ void main() {
       final slots = parseRawSchedule('월09:30-11:30');
 
       expect(slots, [
-        const ClassTimeSlot(day: Weekday.mon, startMinutes: 570, endMinutes: 690),
+        const ClassTimeSlot(
+          day: Weekday.mon,
+          startMinutes: 570,
+          endMinutes: 690,
+        ),
       ]);
     });
 
@@ -47,8 +51,16 @@ void main() {
       final slots = parseRawSchedule('월09:30-11:30목09:30-11:30');
 
       expect(slots, [
-        const ClassTimeSlot(day: Weekday.mon, startMinutes: 570, endMinutes: 690),
-        const ClassTimeSlot(day: Weekday.thu, startMinutes: 570, endMinutes: 690),
+        const ClassTimeSlot(
+          day: Weekday.mon,
+          startMinutes: 570,
+          endMinutes: 690,
+        ),
+        const ClassTimeSlot(
+          day: Weekday.thu,
+          startMinutes: 570,
+          endMinutes: 690,
+        ),
       ]);
     });
 
@@ -56,8 +68,16 @@ void main() {
       final slots = parseRawSchedule('월09:00-09:50 화10:00-10:50');
 
       expect(slots, [
-        const ClassTimeSlot(day: Weekday.mon, startMinutes: 540, endMinutes: 590),
-        const ClassTimeSlot(day: Weekday.tue, startMinutes: 600, endMinutes: 650),
+        const ClassTimeSlot(
+          day: Weekday.mon,
+          startMinutes: 540,
+          endMinutes: 590,
+        ),
+        const ClassTimeSlot(
+          day: Weekday.tue,
+          startMinutes: 600,
+          endMinutes: 650,
+        ),
       ]);
     });
 
@@ -65,8 +85,16 @@ void main() {
       final slots = parseRawSchedule('토09:00-09:50일10:00-10:50');
 
       expect(slots, [
-        const ClassTimeSlot(day: Weekday.sat, startMinutes: 540, endMinutes: 590),
-        const ClassTimeSlot(day: Weekday.sun, startMinutes: 600, endMinutes: 650),
+        const ClassTimeSlot(
+          day: Weekday.sat,
+          startMinutes: 540,
+          endMinutes: 590,
+        ),
+        const ClassTimeSlot(
+          day: Weekday.sun,
+          startMinutes: 600,
+          endMinutes: 650,
+        ),
       ]);
     });
 

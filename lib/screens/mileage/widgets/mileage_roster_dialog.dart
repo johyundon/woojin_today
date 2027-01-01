@@ -58,7 +58,7 @@ class _MileageRosterDialogState extends State<_MileageRosterDialog> {
     return Dialog(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
       child: ConstrainedBox(
         // 그리드를 고정 높이(360)로 두면 화면이 낮을 때(작은 기기, 테스트
@@ -78,7 +78,7 @@ class _MileageRosterDialogState extends State<_MileageRosterDialog> {
                 style: const TextStyle(
                   color: AppColors.textStrong,
                   fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 14),
@@ -170,7 +170,7 @@ class _MileageRosterDialogState extends State<_MileageRosterDialog> {
                       '닫기',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

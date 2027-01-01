@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/app_card.dart';
 import '../models/mileage_models.dart';
 
 /// 장학 대상자 공지 카드 하나 — 제목/작성자·날짜·조회수 + "대상자 확인" 버튼.
@@ -21,11 +22,7 @@ class MileageNoticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: appCardBox(),
       child: Row(
         children: [
           Expanded(
@@ -40,7 +37,7 @@ class MileageNoticeCard extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -71,7 +68,7 @@ class MileageNoticeCard extends StatelessWidget {
               ),
               child: const Text(
                 '대상자 확인',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
             ),
           ),

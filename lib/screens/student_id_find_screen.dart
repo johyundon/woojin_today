@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/app_card.dart';
+
 import 'package:flutter/services.dart';
 
 import '../services/screen_view_observer.dart';
@@ -111,7 +114,7 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -135,7 +138,7 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.textStrong,
-                fontSize: 15,
+                fontSize: 16,
                 height: 1.4,
               ),
             ),
@@ -148,14 +151,14 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
+                    backgroundColor: AppColors.ink,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: const StadiumBorder(),
                   ),
                   child: const Text(
                     '확인',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -248,166 +251,147 @@ class _StudentIdFindScreenState extends State<StudentIdFindScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    // 파란 머리 화면이라 상태 표시줄 글자(시계·배터리)를 흰색으로 그린다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        // 키보드 양옆 둥근 모서리 틈으로 Scaffold 바탕이 비쳐 파랑이 보이지
-        // 않도록, 바탕은 흰색으로 두고 파랑은 body 영역에만 깐다.
-        backgroundColor: Colors.white,
-        body: ColoredBox(
-          color: AppColors.blue,
-          child: SafeArea(
-            bottom: false,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => FocusScope.of(context).unfocus(),
-              // 파란 제목 영역과 흰 카드를 한 스크롤 안에 둔다. 키보드가 올라와
-              // 화면이 줄어도 버튼까지 스크롤해서 닿을 수 있고, 화면이 충분히
-              // 크면 minHeight 덕에 카드가 화면 맨 아래에 붙는다.
-              child: LayoutBuilder(
-                builder: (context, constraints) => SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const StudentIdHeader(
-                          badge: '학번 찾기',
-                          title: '학번을\n찾아드릴게요!',
-                        ),
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.fromLTRB(
-                            22,
-                            28,
-                            22,
-                            bottomInset + 10 > 44 ? bottomInset + 10 : 44,
+    return AppScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => FocusScope.of(context).unfocus(),
+          // 파란 제목 영역과 흰 카드를 한 스크롤 안에 둔다. 키보드가 올라와
+          // 화면이 줄어도 버튼까지 스크롤해서 닿을 수 있고, 화면이 충분히
+          // 크면 minHeight 덕에 카드가 화면 맨 아래에 붙는다.
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const StudentIdHeader(title: '학번을\n찾아드릴게요!'),
+                    Container(
+                      width: double.infinity,
+                      margin: EdgeInsets.fromLTRB(16, 0, 16, bottomInset + 16),
+                      padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
+                      decoration: studentIdCardDecoration,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const _FieldLabel(
+                            icon: Icons.person_rounded,
+                            text: '이름',
                           ),
-                          decoration: studentIdCardDecoration,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                          const SizedBox(height: 8),
+                          _FindTextField(
+                            controller: _nameController,
+                            hintText: '이름을 입력해 주세요',
+                          ),
+                          const SizedBox(height: 18),
+                          const _FieldLabel(
+                            icon: Icons.smartphone_rounded,
+                            text: '휴대폰 번호',
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
                             children: [
-                              const _FieldLabel(
-                                icon: Icons.person_rounded,
-                                text: '이름',
-                              ),
-                              const SizedBox(height: 8),
-                              _FindTextField(
-                                controller: _nameController,
-                                hintText: '이름을 입력해 주세요',
-                              ),
-                              const SizedBox(height: 18),
-                              const _FieldLabel(
-                                icon: Icons.smartphone_rounded,
-                                text: '휴대폰 번호',
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  SizedBox(
-                                    width: 86,
-                                    child: _PhoneSegmentField(
-                                      controller: _phonePrefixController,
-                                      maxLength: 3,
-                                    ),
-                                  ),
-                                  const _PhoneDash(),
-                                  Expanded(
-                                    child: _PhoneSegmentField(
-                                      controller: _phoneMiddleController,
-                                      maxLength: 4,
-                                    ),
-                                  ),
-                                  const _PhoneDash(),
-                                  Expanded(
-                                    child: _PhoneSegmentField(
-                                      controller: _phoneLastController,
-                                      maxLength: 4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 18),
-                              const _FieldLabel(
-                                icon: Icons.cake_rounded,
-                                text: '생년월일',
-                              ),
-                              const SizedBox(height: 7),
-                              _BirthdayWheel(
-                                children: [
-                                  _WheelColumn(
-                                    controller: _yearController,
-                                    values: _years,
-                                    suffix: '년',
-                                    selectedValue: _selectedYear,
-                                    onChanged: (v) => setState(() {
-                                      _selectedYear = v;
-                                      _clampSelectedDay();
-                                    }),
-                                  ),
-                                  _WheelColumn(
-                                    controller: _monthController,
-                                    values: _months,
-                                    suffix: '월',
-                                    selectedValue: _selectedMonth,
-                                    onChanged: (v) => setState(() {
-                                      _selectedMonth = v;
-                                      _clampSelectedDay();
-                                    }),
-                                  ),
-                                  _WheelColumn(
-                                    controller: _dayController,
-                                    values: _days,
-                                    suffix: '일',
-                                    selectedValue: _selectedDay,
-                                    onChanged: (v) =>
-                                        setState(() => _selectedDay = v),
-                                  ),
-                                ],
-                              ),
-                              if (_resultError != null) ...[
-                                const SizedBox(height: 14),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.error_rounded,
-                                      size: 15,
-                                      color: studentIdErrorRed,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      child: Text(
-                                        _resultError!,
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: studentIdErrorRed,
-                                          fontSize: 12,
-                                          height: 1.4,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                              SizedBox(
+                                width: 86,
+                                child: _PhoneSegmentField(
+                                  controller: _phonePrefixController,
+                                  maxLength: 3,
                                 ),
-                                const SizedBox(height: 26),
-                              ] else
-                                const SizedBox(height: 9),
-                              StudentIdBlueButton(
-                                label: _isLoading ? '조회 중...' : '학번 찾기',
-                                showArrow: !_isLoading,
-                                looksEnabled: _inputFilled && !_isLoading,
-                                onPressed: _isLoading ? null : _onSubmit,
+                              ),
+                              const _PhoneDash(),
+                              Expanded(
+                                child: _PhoneSegmentField(
+                                  controller: _phoneMiddleController,
+                                  maxLength: 4,
+                                ),
+                              ),
+                              const _PhoneDash(),
+                              Expanded(
+                                child: _PhoneSegmentField(
+                                  controller: _phoneLastController,
+                                  maxLength: 4,
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 18),
+                          const _FieldLabel(
+                            icon: Icons.cake_rounded,
+                            text: '생년월일',
+                          ),
+                          const SizedBox(height: 7),
+                          _BirthdayWheel(
+                            children: [
+                              _WheelColumn(
+                                controller: _yearController,
+                                values: _years,
+                                suffix: '년',
+                                selectedValue: _selectedYear,
+                                onChanged: (v) => setState(() {
+                                  _selectedYear = v;
+                                  _clampSelectedDay();
+                                }),
+                              ),
+                              _WheelColumn(
+                                controller: _monthController,
+                                values: _months,
+                                suffix: '월',
+                                selectedValue: _selectedMonth,
+                                onChanged: (v) => setState(() {
+                                  _selectedMonth = v;
+                                  _clampSelectedDay();
+                                }),
+                              ),
+                              _WheelColumn(
+                                controller: _dayController,
+                                values: _days,
+                                suffix: '일',
+                                selectedValue: _selectedDay,
+                                onChanged: (v) =>
+                                    setState(() => _selectedDay = v),
+                              ),
+                            ],
+                          ),
+                          if (_resultError != null) ...[
+                            const SizedBox(height: 14),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.error_rounded,
+                                  size: 15,
+                                  color: studentIdErrorRed,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    _resultError!,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: studentIdErrorRed,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 26),
+                          ] else
+                            const SizedBox(height: 9),
+                          StudentIdWideButton(
+                            label: _isLoading ? '조회 중...' : '학번 찾기',
+                            showArrow: !_isLoading,
+                            looksEnabled: _inputFilled && !_isLoading,
+                            onPressed: _isLoading ? null : _onSubmit,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -439,9 +423,9 @@ class _FieldLabel extends StatelessWidget {
               text,
               style: const TextStyle(
                 color: AppColors.textSub,
-                fontSize: 12,
+                fontSize: 14,
                 height: 1.4,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -452,14 +436,14 @@ class _FieldLabel extends StatelessWidget {
 }
 
 /// 입력 칸 힌트 글자색(디자인 05 값).
-const _hintColor = Color(0xFFB8B7C4);
+const _hintColor = Color(0xFF7A818C);
 
 const _inputTextStyle = TextStyle(
   color: AppColors.textStrong,
-  fontSize: 15,
+  fontSize: 16,
   height: 1.4,
   letterSpacing: -0.15,
-  fontWeight: FontWeight.w700,
+  fontWeight: FontWeight.w600,
 );
 
 /// 회색 입력 칸 바탕. 입력 중에는 파란 테두리를 두른다(두께 2는 항상 유지해
@@ -634,7 +618,7 @@ class _BirthdayWheel extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.fill,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Stack(
         children: [
@@ -647,7 +631,7 @@ class _BirthdayWheel extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                     boxShadow: AppColors.cardShadow,
                   ),
                 ),
@@ -716,15 +700,15 @@ class _WheelColumn extends StatelessWidget {
           final TextStyle style;
           if (distance == 0) {
             style = const TextStyle(
-              color: AppColors.blue,
+              color: AppColors.blueText,
               fontSize: 17,
               letterSpacing: -0.34,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             );
           } else if (distance == 1) {
             style = TextStyle(
               color: AppColors.textStrong.withValues(alpha: 0.45),
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: FontWeight.w600,
             );
           } else {

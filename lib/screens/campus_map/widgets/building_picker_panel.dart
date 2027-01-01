@@ -48,7 +48,7 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
       constraints: const BoxConstraints(maxHeight: 520),
       decoration: BoxDecoration(
         color: CampusMapColors.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: AppColors.cardShadow,
       ),
       child: Column(
@@ -63,7 +63,7 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
                 style: TextStyle(
                   color: CampusMapColors.textPrimary,
                   fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.6,
                 ),
               ),
@@ -76,7 +76,7 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
                 color: AppColors.fill,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 children: [
@@ -135,7 +135,7 @@ class _BuildingPickerPanelState extends State<BuildingPickerPanel> {
                         style: TextStyle(
                           color: AppColors.blueText,
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../services/credential_storage.dart';
 import '../../../services/screen_view_observer.dart';
@@ -7,7 +6,9 @@ import '../../../services/service_factory.dart';
 import '../../../services/session_cache.dart';
 import '../../../services/twin_rank_service.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/top_banner.dart';
 import '../../../widgets/twin_credentials_form.dart';
 import '../../../services/department_codes.dart' show fixDepartmentName;
@@ -149,7 +150,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
         _loading = false;
         _error = department == null
             ? '학과 정보를 불러오지 못했어요. 학과를 직접 골라 주세요.'
-            : '"$department"의 학과코드를 몰라요. 학과를 직접 골라 주세요.';
+            : '"$department"의 등수를 바로 찾을 수 없어요. 학과를 직접 골라 주세요.';
       });
       return;
     }
@@ -179,7 +180,8 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
     } on TwinRankException catch (e) {
       if (!mounted) return;
       final message = switch (e.failure) {
-        TwinRankFailure.loginFailed => 'T-WIN 로그인에 실패했어요. 학번·비밀번호를 확인해 주세요.',
+        TwinRankFailure.loginFailed =>
+          '학교 사이트(T-WIN) 로그인에 실패했어요. 학번·비밀번호를 확인해 주세요.',
         TwinRankFailure.noData => '성적 정보를 찾지 못했어요. 잠시 후 다시 시도해 주세요.',
         TwinRankFailure.network => '네트워크 연결을 확인해 주세요.',
       };
@@ -188,7 +190,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
         setState(() => _loading = false);
         showTopBanner(
           context,
-          title: '새로 불러오지 못했어요',
+          title: '최신 정보를 불러오지 못했어요',
           message: message,
           icon: Icons.error_outline_rounded,
         );
@@ -244,7 +246,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (sheetContext) => SafeArea(
         child: Column(
@@ -257,7 +259,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
                   '$g학년',
                   style: TextStyle(
                     color: AppColors.textStrong,
-                    fontWeight: g == _grade ? FontWeight.w800 : FontWeight.w500,
+                    fontWeight: g == _grade ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
                 trailing: g == _grade
@@ -280,77 +282,49 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          child: RefreshIndicator(
-            color: AppColors.blue,
-            backgroundColor: Colors.white,
-            onRefresh: () => _load(forceRefresh: true),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Pressable.icon(
-                        onTap: () => Navigator.of(context).pop(),
-                        child: Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: AppColors.cardShadow,
-                          ),
-                          child: const Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            color: AppColors.textStrong,
-                            size: 15,
-                            semanticLabel: '뒤로',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      if (_credentials != null) ...[
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
+    return AppScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const AppPageBar(title: '학과 등수'),
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.blue,
+                backgroundColor: Colors.white,
+                onRefresh: () => _load(forceRefresh: true),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    4,
+                    16,
+                    24 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  children: [
+                    if (_credentials != null) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 14),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
                           children: [
                             _Chip(
-                              icon: Icons.leaderboard_rounded,
                               label: _department ?? '학과 선택',
                               onTap: _changeDepartment,
                             ),
                             _Chip(label: '$_grade학년', onTap: _changeGrade),
                           ],
                         ),
-                        const SizedBox(height: 10),
-                      ],
-                      const Text(
-                        '저 몇 등이에요?',
-                        style: TextStyle(
-                          color: AppColors.textStrong,
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          height: 1.4,
-                          letterSpacing: -1.04,
-                        ),
                       ),
                     ],
-                  ),
+
+                    ..._body(),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                ..._body(),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -369,7 +343,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
           idController: _idController,
           pwController: _pwController,
           error: _error,
-          description: '등수는 T-WIN에 따로 로그인해서 가져와요. 입력한 값은 저장하지 않아요.',
+          description: '등수는 학교 사이트(T-WIN)에 따로 로그인해서 가져와요. 입력한 값은 저장하지 않아요.',
           buttonLabel: '등수 보기',
           onSubmit: _submitCredentials,
         ),
@@ -394,7 +368,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
     return [
       RankHeroCard(data: data),
       const SizedBox(height: 10),
-      // 장학 카드(RankSummaryCards.showScholarship)와 과목별 석차 카드
+      // 장학 카드(RankSummaryCards.showScholarship)와 과목별 등수 카드
       // (SubjectRankCard)는 실제 데이터가 없어 숨겨 둔다. 코드는 남겨 두었다.
       RankSummaryCards(data: data),
       const SizedBox(height: 10),
@@ -404,9 +378,7 @@ class _DepartmentRankScreenState extends State<DepartmentRankScreen> {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.onTap, this.icon});
-
-  final IconData? icon;
+  const _Chip({required this.label, required this.onTap});
   final String label;
   final VoidCallback onTap;
 
@@ -416,31 +388,27 @@ class _Chip extends StatelessWidget {
       onTap: onTap,
       pressedScale: 0.92,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: AppColors.blueSoft,
-          borderRadius: BorderRadius.circular(8),
+          color: UiColors.card,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[
-              Icon(icon, size: 13, color: AppColors.blue),
-              const SizedBox(width: 3),
-            ],
             Text(
               label,
               style: const TextStyle(
-                color: AppColors.blue,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
+                color: UiColors.ink,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(width: 2),
             const Icon(
               Icons.keyboard_arrow_down_rounded,
-              size: 15,
-              color: AppColors.blue,
+              size: 18,
+              color: UiColors.ink,
             ),
           ],
         ),
@@ -464,11 +432,7 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -477,7 +441,7 @@ class _Message extends StatelessWidget {
             style: const TextStyle(
               color: AppColors.textStrong,
               fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               height: 1.4,
             ),
           ),
@@ -487,7 +451,7 @@ class _Message extends StatelessWidget {
             child: FilledButton(
               onPressed: onPressed,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.blue,
+                backgroundColor: AppColors.ink,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
@@ -496,7 +460,7 @@ class _Message extends StatelessWidget {
               ),
               child: Text(
                 buttonLabel,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ),

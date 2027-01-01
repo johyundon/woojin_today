@@ -52,41 +52,41 @@ class TimetableColors {
   static const Color headerButtonText = Color(0xFF3F4558);
 }
 
-/// 강의 블록 색상 팔레트(과목마다 순환). v7 디자인 시간표 블록 색(oklch 값을
-/// sRGB로 바꾼 값)과 각 색 위의 글자색.
+/// 강의 블록 색상 팔레트. 흰 글자가 잘 읽히는 진한 색으로 서로 멀리 벌려 골랐다
+/// (노랑과 귤색만 어두운 글자). 파스텔톤은 쓰지 않는다.
 const List<Color> timetableBlockPalette = [
-  Color(0xFF5376EA), // oklch(0.6 0.18 268) 남보라
-  Color(0xFFF2A359), // oklch(0.78 0.13 62) 주황
-  Color(0xFF88D9A5), // oklch(0.82 0.11 155) 연두
-  AppColors.blue,
-  Color(0xFF7B57C8), // oklch(0.55 0.17 295) 보라
-  Color(0xFF64D1D7), // oklch(0.8 0.1 200) 청록
+  Color(0xFF4A3BFF), // 남보라
+  Color(0xFFD63A17), // 주황빨강
+  Color(0xFFFFCD0A), // 노랑
+  Color(0xFF0A73C9), // 하늘
+  Color(0xFFC21E78), // 자주
+  Color(0xFF221A66), // 남색
+  Color(0xFF007C85), // 청록
+  Color(0xFFFF8A1F), // 귤
 ];
 
-final Map<Color, Color> _blockTextColors = {
-  Color(0xFFF2A359): Color(0xFF2F3347),
-  Color(0xFF88D9A5): Color(0xFF14452A),
-  Color(0xFF64D1D7): Color(0xFF0F3F4A),
-};
-
-/// 같은 과목(courseCode-section)은 항상 같은 색을 쓰도록 키 해시로 팔레트
-/// 인덱스를 고정한다.
-Color colorForCourseKey(String key) {
-  final index = key.hashCode.abs() % timetableBlockPalette.length;
-  return timetableBlockPalette[index];
+/// 한 시간표 안의 과목마다 색을 정한다. 같은 과목은 되도록 늘 같은 색이 되게 키
+/// 해시로 고르되, 이미 다른 과목이 쓴 색이면 남은 색 중 다음 것을 준다(과목이
+/// 팔레트보다 많을 때만 색이 겹친다).
+Map<String, Color> assignCourseColors(Iterable<String> keys) {
+  const palette = timetableBlockPalette;
+  final colors = <String, Color>{};
+  for (final key in keys) {
+    if (colors.containsKey(key)) continue;
+    var index = key.hashCode.abs() % palette.length;
+    if (colors.length < palette.length) {
+      while (colors.containsValue(palette[index])) {
+        index = (index + 1) % palette.length;
+      }
+    }
+    colors[key] = palette[index];
+  }
+  return colors;
 }
 
-/// [timetableBlockPalette] 색상 위에 올릴 텍스트 색. 디자인이 밝은 블록에는
-/// 그 색의 진한 글자색을, 나머지에는 흰색을 쓴다. 팔레트 밖 색이면 밝기로
-/// 고른다.
-Color textColorOnBlock(Color background) {
-  final mapped = _blockTextColors[background];
-  if (mapped != null) return mapped;
-  if (timetableBlockPalette.contains(background)) return Colors.white;
-  return background.computeLuminance() > 0.5
-      ? AppColors.textStrong
-      : Colors.white;
-}
+/// [timetableBlockPalette] 색상 위에 올릴 글자색. 밝은 색 위에는 어두운 글자를 쓴다.
+Color textColorOnBlock(Color background) =>
+    background.computeLuminance() > 0.35 ? AppColors.textStrong : Colors.white;
 
 /// 강의계획서 화면(v7 디자인 26) 전용 색.
 class SyllabusColors {
@@ -101,18 +101,18 @@ class AiRecommendColors {
   AiRecommendColors._();
 
   /// 진행바의 아직 안 간 칸 rgb(209, 213, 219).
-  static const Color progressTrack = Color(0xFFD1D5DB);
+  static const Color progressTrack = Color(0xFFD9DDE2);
 
-  /// 슬라이더 손잡이 그림자(파랑 28% 아래로 3 번짐 8 + 검정 16% 아래로 1 번짐 3).
+  /// 슬라이더 손잡이 그림자(검정 12% 아래로 3 번짐 8 + 16% 아래로 1 번짐 3).
   static const List<BoxShadow> thumbShadow = [
-    BoxShadow(color: Color(0x470A78E6), offset: Offset(0, 3), blurRadius: 8),
+    BoxShadow(color: Color(0x1F000000), offset: Offset(0, 3), blurRadius: 8),
     BoxShadow(color: Color(0x29000000), offset: Offset(0, 1), blurRadius: 3),
   ];
 
-  /// "이 시간표 할래요" 버튼 그라데이션 rgb(43, 140, 240) → rgb(10, 120, 230).
+  /// "이 시간표 할래요" 버튼 색(한 가지 검정).
   static const LinearGradient confirmGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF2B8CF0), Color(0xFF0A78E6)],
+    colors: [AppColors.ink, AppColors.ink],
   );
 }

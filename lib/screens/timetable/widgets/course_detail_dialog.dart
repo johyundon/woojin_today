@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../../services/course_catalog_service.dart';
+import '../../../theme/ui_colors.dart';
+import '../../../utils/course_type_name.dart';
+import '../../../utils/credit_format.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/pressable.dart';
+import '../../../widgets/word_text.dart';
 import '../../campus_map/models/campus_rooms.dart';
 import '../../campus_map/models/room_building.dart';
-import '../../../theme/app_colors.dart';
-import '../../../utils/credit_format.dart';
-import '../../../widgets/pressable.dart';
-import '../timetable_colors.dart';
+import '../course_filters.dart';
 
-/// 과목 상세 팝업(v7 디자인 25). "닫기"(파랑) / "강의계획서 보기"(회색 바탕) 두 버튼.
-/// [onShowOnMap]을 주면 강의실 줄 아래에 건물마다 "지도에서 보기"를 붙인다.
-///
-/// 원본 디자인(상태 6)의 "학과" 행은 개설학과([CourseCatalogItem.department])가
-/// 있을 때만 보여준다. 내 시간표에서 불러온 과목에만 있고, 개설과목 검색 결과나
-/// 예전에 저장한 시간표에는 없다 — 없는 데이터를 지어내지 않기 위함.
-/// 담은 인원을 "14/15명"처럼(담은 사람/정원). 정원을 모르면 "-".
-String enrollmentLabel(CourseCatalogItem course) =>
-    course.capacity > 0 ? '${course.waitlistCount}/${course.capacity}명' : '-';
+/// 담은 인원을 "14명 / 정원 15명"처럼. 정원을 모르면 "-".
+String enrollmentLabel(CourseCatalogItem course) => course.capacity > 0
+    ? '${course.waitlistCount}명 / 정원 ${course.capacity}명'
+    : '-';
 
 /// 학년을 "3학년"처럼(학교 데이터는 숫자 하나). 이미 "3학년"이면 그대로,
 /// 모르면 "-".
@@ -26,6 +24,9 @@ String gradeLabel(String targetGrade) {
   return RegExp(r'^\d$').hasMatch(g) ? '$g학년' : g;
 }
 
+/// 시간표에서 수업을 누르면 아래에서 올라오는 수업 정보 창(사용자 결정 2026-12-31).
+/// 시각과 강의실을 먼저 보여 주고, [onShowOnMap]을 주면 건물마다 지도 버튼을
+/// 붙인다. 학교가 주지 않은 값의 줄은 숨긴다.
 class CourseDetailDialog extends StatelessWidget {
   const CourseDetailDialog({
     super.key,
@@ -64,75 +65,102 @@ class CourseDetailDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+    final (:meetings, :unmatchedRooms) = classMeetings(
+      course.room,
+      course.rawSchedule,
+    );
+    final professor = course.professor.trim();
+    final note = course.note?.trim() ?? '';
+    final show = onShowOnMap;
+    final buildings = show == null
+        ? const <String>[]
+        : buildingsForRooms(course.room);
+    return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              course.courseName,
-              style: const TextStyle(
-                color: AppColors.textStrong,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.54,
-                height: 1.4,
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: WordText(course.courseName, style: _nameStyle),
+                  ),
+                ),
+                AppBarButton(
+                  icon: Icons.close_rounded,
+                  label: '닫기',
+                  onTap: () => Navigator.of(context).pop(),
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              '${course.courseCode}-${course.section}',
-              style: const TextStyle(
-                color: AppColors.textSub,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                height: 1.4,
+            const SizedBox(height: 12),
+            // 가장 궁금한 언제, 어디서를 먼저 크게 보여 준다.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+              decoration: appCardBox(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (meetings.isEmpty) ...[
+                    Text(
+                      looksOnline(course.room) ? '온라인 수업이에요' : '정해진 수업 시간이 없어요',
+                      style: _mainStyle,
+                    ),
+                    if (course.room.trim().isNotEmpty &&
+                        !looksOnline(course.room))
+                      Text(unmatchedRooms.join('\n'), style: _subStyle),
+                  ],
+                  for (final (i, m) in meetings.indexed) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    Text(m.days, style: _subStyle),
+                    Text(m.time, style: _mainStyle),
+                    if (m.room.isNotEmpty)
+                      Text('강의실 ${m.room}', style: _roomStyle),
+                  ],
+                  // 어느 요일의 강의실인지 모르면 강의실만 한 줄씩 적는다.
+                  if (meetings.isNotEmpty && unmatchedRooms.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    const Text('강의실', style: _subStyle),
+                    for (final room in unmatchedRooms)
+                      Text(room, style: _roomStyle),
+                  ],
+                ],
               ),
             ),
             const SizedBox(height: 10),
-            _Row('교수', course.professor),
-            _Row('이수구분', course.courseType),
-            if (course.department case final department?
-                when department.isNotEmpty)
-              _Row('학과', department),
-            _Row('학점', formatCredit(course.credit)),
-            _Row('학년', gradeLabel(course.targetGrade)),
-            _Row('시간', course.rawSchedule),
-            _Row('강의실', course.room),
-            if (onShowOnMap case final show?)
-              for (final name in buildingsForRooms(course.room))
-                _MapLink(buildingName: name, onTap: () => show(name)),
-            _Row('담은 인원', enrollmentLabel(course)),
-            _Row('비고', course.note ?? '-'),
-            const SizedBox(height: 13),
-            _DialogButton(
-              label: '닫기',
-              background: AppColors.blue,
-              textStyle: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+            for (final name in buildings) ...[
+              _SheetButton(
+                label: '$name 지도에서 보기',
+                icon: Icons.location_on_rounded,
+                filled: true,
+                onTap: () => show!(name),
               ),
-              onTap: () => Navigator.of(context).pop(),
-            ),
-            const SizedBox(height: 8),
-            _DialogButton(
+              const SizedBox(height: 8),
+            ],
+            _SheetButton(
               label: '강의계획서 보기',
-              background: AppColors.fill,
-              textStyle: const TextStyle(
-                color: AppColors.blue,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-              ),
+              filled: false,
               onTap: onViewSyllabus,
             ),
+            const SizedBox(height: 14),
+            if (professor.isNotEmpty) _Row('교수님', professor),
+            if (course.courseType.trim().isNotEmpty)
+              _Row('과목 종류', courseTypeName(course.courseType)),
+            _Row('학점', '${formatCredit(course.credit)}학점'),
+            if (course.targetGrade.trim().isNotEmpty)
+              _Row('학년', gradeLabel(course.targetGrade)),
+            if (course.department?.trim() case final department?
+                when department.isNotEmpty)
+              _Row('학과', department),
+            if (course.capacity > 0) _Row('담은 학생', enrollmentLabel(course)),
+            _Row('과목 코드', '${course.courseCode}-${course.section}'),
+            if (note.isNotEmpty) _Row('참고 사항', note),
           ],
         ),
       ),
@@ -140,43 +168,76 @@ class CourseDetailDialog extends StatelessWidget {
   }
 }
 
-/// 강의실 줄 아래 오른쪽의 파란 "📍 건물 지도에서 보기" 작은 버튼.
-class _MapLink extends StatelessWidget {
-  const _MapLink({required this.buildingName, required this.onTap});
+const _nameStyle = TextStyle(
+  color: UiColors.ink,
+  fontSize: 21,
+  fontWeight: FontWeight.w700,
+  letterSpacing: -0.6,
+  height: 1.35,
+);
+const _mainStyle = TextStyle(
+  color: UiColors.ink,
+  fontSize: 18,
+  fontWeight: FontWeight.w700,
+  letterSpacing: -0.4,
+  height: 1.4,
+);
+const _subStyle = TextStyle(
+  color: UiColors.sub,
+  fontSize: 14,
+  fontWeight: FontWeight.w600,
+  height: 1.45,
+);
+const _roomStyle = TextStyle(
+  color: UiColors.ink,
+  fontSize: 15,
+  fontWeight: FontWeight.w600,
+  height: 1.45,
+);
 
-  final String buildingName;
+/// 창의 큰 버튼. 지도 보기는 검게 채우고, 강의계획서는 회색.
+class _SheetButton extends StatelessWidget {
+  const _SheetButton({
+    required this.label,
+    required this.filled,
+    required this.onTap,
+    this.icon,
+  });
+
+  final String label;
+  final bool filled;
   final VoidCallback onTap;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Pressable(
-        pressedScale: 0.96,
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.only(top: 6),
-          padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
-          decoration: BoxDecoration(
-            color: AppColors.blueSoft,
-            borderRadius: BorderRadius.circular(8),
-          ),
+    final color = filled ? Colors.white : UiColors.ink;
+    return Pressable(
+      pressedScale: 0.97,
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.center,
+        decoration: filled
+            ? colorBox(UiColors.dark, radius: 16)
+            : quietBox(radius: 16),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.location_on_rounded,
-                color: AppColors.blue,
-                size: 15,
-              ),
-              const SizedBox(width: 3),
+              if (icon case final icon?) ...[
+                Icon(icon, color: color, size: 19),
+                const SizedBox(width: 5),
+              ],
               Text(
-                '$buildingName 지도에서 보기',
-                style: const TextStyle(
-                  color: AppColors.blue,
-                  fontSize: 12,
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  height: 1.4,
                 ),
               ),
             ],
@@ -187,40 +248,7 @@ class _MapLink extends StatelessWidget {
   }
 }
 
-/// 팝업 아래 큰 버튼(높이 52, 모서리 16).
-class _DialogButton extends StatelessWidget {
-  const _DialogButton({
-    required this.label,
-    required this.background,
-    required this.textStyle,
-    required this.onTap,
-  });
-
-  final String label;
-  final Color background;
-  final TextStyle textStyle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Pressable(
-      pressedScale: 0.97,
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        height: 52,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Text(label, style: textStyle),
-      ),
-    );
-  }
-}
-
-/// 표 한 줄: 왼쪽 이름(12/600 회색) · 오른쪽 값(12/700 진한 글자), 아래 옅은 줄.
+/// 표 한 줄: 왼쪽 이름, 오른쪽 값.
 class _Row extends StatelessWidget {
   const _Row(this.label, this.value);
 
@@ -229,37 +257,18 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(top: 2),
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: TimetableColors.detailRowLine),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              color: AppColors.textSub,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              height: 1.4,
-            ),
-          ),
+          Text(label, style: _subStyle),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: const TextStyle(
-                color: AppColors.textStrong,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                height: 1.4,
-              ),
+              style: _subStyle.copyWith(color: UiColors.ink),
             ),
           ),
         ],

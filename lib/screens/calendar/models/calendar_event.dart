@@ -293,7 +293,7 @@ class CalendarEvent {
       endDate: DateTime.parse(json['endDate'] as String),
       label: json['label'] as String,
       title: json['title'] as String,
-      color: Color(json['color'] as int),
+      color: _currentEventColor(json['color'] as int),
       startTime: startTime,
       endTime: time('endHour', 'endMinute'),
       location: json['location'] as String?,
@@ -303,17 +303,22 @@ class CalendarEvent {
   }
 }
 
-/// 날짜 칸 요약 바 / 카드 점 색상 팔레트.
-///
-/// Figma 노드(6:39 "캘린더")가 스크린샷 7장으로 평탄화돼 있어 실제 hex 값을
-/// 뽑을 수 없었다 — 스크린샷을 눈으로 보고 근사했다(파랑/보라/주황/초록/핑크).
+/// 일정 점과 날짜 칸의 색. 순서(뜻)로 학사일정 색 규칙(수강=파랑, 시험=주황,
+/// 방학=청록)을 정한다. 파스텔톤은 쓰지 않는다.
 const List<Color> calendarEventPalette = [
-  // 시안(Figma 2242-14759)의 부드러운 톤으로 맞춤(2026-11-15). 빨강·주황·초록은
-  // 시안에서 잰 대략값이고, 시안에 없는 파랑·보라는 같은 톤으로 맞춰 넣었다.
-  // 순서(뜻)는 그대로라 학사일정 색 규칙(수강=파랑, 시험=주황, 방학=초록)이 유지된다.
-  Color(0xFF5B8DEF), // 파랑
-  Color(0xFF9B7FE0), // 보라
-  Color(0xFFF2A06A), // 주황
-  Color(0xFF5DA845), // 초록
-  Color(0xFFEE6461), // 빨강(예전 핑크 자리)
+  Color(0xFF1463FF), // 파랑
+  Color(0xFF7A3FF2), // 보라
+  Color(0xFFFF5A1F), // 주황
+  Color(0xFF007C94), // 청록
+  Color(0xFFD91E4A), // 빨강
 ];
+
+/// 예전 앱이 저장해 둔 옅은 색을 같은 뜻의 새 색으로 바꾼다.
+Color _currentEventColor(int stored) => switch (stored) {
+  0xFF5B8DEF => calendarEventPalette[0],
+  0xFF9B7FE0 => calendarEventPalette[1],
+  0xFFF2A06A => calendarEventPalette[2],
+  0xFF5DA845 => calendarEventPalette[3],
+  0xFFEE6461 => calendarEventPalette[4],
+  _ => Color(stored),
+};

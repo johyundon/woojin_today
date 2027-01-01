@@ -923,7 +923,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
                 decoration: const BoxDecoration(
                   color: CampusMapColors.surface,
                   borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(24),
+                    bottom: Radius.circular(16),
                   ),
                   boxShadow: CampusMapColors.headerShadow,
                 ),

@@ -32,17 +32,22 @@ class GraduationCourseRecord {
     required this.credit,
     required this.grade,
     this.area = '',
+    this.code = '',
   });
 
   /// 학교 표의 이수영역 칸 그대로(예: 교필, 교선4균형, 전선). 없으면 빈 문자열.
   final String area;
   final String name;
+
+  /// 분반을 뺀 과목코드(예: 001411). 이 값을 읽기 전에 기기에 저장한 자료에는
+  /// 없어서 빈 문자열이다.
+  final String code;
   final String semester;
   final int credit;
   final String grade;
 }
 
-/// "영역별 이수현황"에 쓰이는 작은 항목(예: 교양 1영역) 하나.
+/// "영역별로 들은 학점"에 쓰이는 작은 항목(예: 교양 1영역) 하나.
 class GraduationAreaProgress {
   const GraduationAreaProgress({
     required this.label,
@@ -110,6 +115,7 @@ class GraduationCreditSummary {
                 'credit': r.credit,
                 'grade': r.grade,
                 'area': r.area,
+                'code': r.code,
               },
           ],
         },
@@ -142,6 +148,7 @@ class GraduationCreditSummary {
                     credit: r['credit'] as int,
                     grade: r['grade'] as String,
                     area: r['area'] as String? ?? '',
+                    code: r['code'] as String? ?? '',
                   ),
               ],
             ),

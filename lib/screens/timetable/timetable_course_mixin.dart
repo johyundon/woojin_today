@@ -12,6 +12,7 @@ mixin TimetableCourseMixin on TimetableSessionMixin {
   }
 
   void _addCourse(CourseCatalogItem item) {
+    if (_takenRecordOf(item) != null) return;
     final planned = PlannedCourse.fromCatalogItem(item);
     setState(() {
       // 분반(시간대)만 다르고 과목코드가 같으면 같은 과목이다 — 새로 고른
@@ -58,7 +59,7 @@ mixin TimetableCourseMixin on TimetableSessionMixin {
       await showTimetableNoticeDialog(
         stepContext,
         icon: Icons.hourglass_top_rounded,
-        title: '개설과목을 불러오는 중이에요',
+        title: '학교 과목 목록을 불러오는 중이에요',
         message: '잠시 후 다시\n시간표 만들기를 눌러 주세요.',
       );
       return;
@@ -67,7 +68,7 @@ mixin TimetableCourseMixin on TimetableSessionMixin {
       await showTimetableNoticeDialog(
         stepContext,
         icon: Icons.error_outline_rounded,
-        title: '개설과목을 불러오지 못했어요',
+        title: '학교 과목 목록을 불러오지 못했어요',
         message: '인터넷 연결을 확인한 뒤\n다시 시도해 주세요.',
       );
       return;
@@ -82,20 +83,28 @@ mixin TimetableCourseMixin on TimetableSessionMixin {
     }
 
     final profile = await _loadAiRecommendProfile(answers);
+    // 들은 과목을 빼려면 졸업 학점 자료가 있어야 한다. 늦으면 빼지 않고 만든다.
+    await _creditLoad?.timeout(const Duration(seconds: 5), onTimeout: () {});
     if (!stepContext.mounted) return;
+    // 지금 시간표와 상관없이 새로 짜므로, 담긴 과목도 들은 적이 있으면 뺀다.
+    final catalog = _takenCourses.without(
+      _catalog,
+      year: _year,
+      semester: _semester,
+    );
 
     await Navigator.of(stepContext).push(
       MaterialPageRoute(
         settings: const RouteSettings(name: ScreenNames.autoTimetableResult),
         builder: (_) => AiRecommendResultScreen(
           candidates: generateTimetableCandidates(
-            catalog: _catalog,
+            catalog: catalog,
             answers: answers,
             profile: profile,
           ),
           answers: answers,
           onRegenerate: () async => generateTimetableCandidates(
-            catalog: _catalog,
+            catalog: catalog,
             answers: answers,
             profile: profile,
           ),

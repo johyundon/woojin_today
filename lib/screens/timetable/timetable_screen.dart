@@ -2,11 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart' show Geolocator;
 
 import '../../services/screen_view_observer.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../utils/current_semester.dart';
+import '../../services/academic_schedule_service.dart';
 import '../../services/class_schedule_parser.dart';
+import '../../utils/school_break.dart';
 import '../../services/course_catalog_service.dart';
 import '../../services/graduation_credit_service.dart';
 import '../../services/department_codes.dart';
@@ -16,9 +20,15 @@ import '../../services/service_factory.dart';
 import '../../services/session_cache.dart';
 import '../../services/student_info_service.dart';
 import '../../services/syllabus_service.dart';
+import '../../utils/time_format.dart';
+import '../../utils/weekday_labels.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/top_banner.dart';
+import '../../widgets/woojin_notice.dart';
 import '../campus_map/campus_map_screen.dart';
+import '../graduation/graduation_credit_screen.dart';
+import '../graduation/models/graduation_credit.dart';
 import '../home/widgets/home_bottom_nav.dart';
 import 'ai_recommend/ai_recommend_result_screen.dart';
 import 'ai_recommend/ai_recommend_wizard_screen.dart';
@@ -30,10 +40,12 @@ import 'models/saved_timetable.dart';
 import 'services/ai_recommend_service.dart';
 import 'services/class_reminder_planner.dart';
 import 'services/class_reminder_settings.dart';
+import 'services/taken_courses.dart';
 import 'services/saved_timetable_storage.dart';
 import 'syllabus_screen.dart';
 import 'saved_timetables_screen.dart';
 import 'timetable_colors.dart';
+import 'widgets/class_reminder_sheet.dart';
 import 'widgets/course_add_panel.dart';
 import 'widgets/course_detail_dialog.dart';
 import 'widgets/course_remove_dialog.dart';
@@ -47,6 +59,7 @@ import 'widgets/timetable_grid.dart';
 import 'widgets/timetable_header.dart';
 import 'widgets/timetable_notice_dialog.dart';
 import 'widgets/timetable_edit_bar.dart';
+import 'widgets/timetable_footer.dart';
 import 'widgets/timetable_top_bar.dart';
 
 part 'timetable_session_mixin.dart';
@@ -159,6 +172,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       setState(() {
         _earnedTotalCredits = summary.totalEarned;
         _requiredTotalCredits = summary.totalRequired;
+        _takenCourses = TakenCourses.fromSummary(summary);
       });
     } catch (e) {
       debugPrint('[Timetable] 전체 학점을 못 받았어요: $e');
@@ -199,15 +213,18 @@ class _TimetableScreenState extends State<TimetableScreen>
   final _expandedTileKey = GlobalKey();
 
   /// 시트가 낮으면(15%·25%) 펼친 과목의 버튼이 목록 아래로 밀려 안 보여서,
-  /// 펼친 줄 아래 끝이 보이게 목록을 살짝 올린다.
-  void _revealExpandedTile() {
+  /// 펼친 줄 아래 끝이 보이게 목록을 살짝 올린다. [fromTop]이면 누를 버튼보다
+  /// 과목명과 이유가 먼저라 펼친 줄의 위쪽을 맞춘다.
+  void _revealExpandedTile({bool fromTop = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final tile = _expandedTileKey.currentContext;
       if (!mounted || tile == null) return;
       Scrollable.ensureVisible(
         tile,
         duration: const Duration(milliseconds: 200),
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        alignmentPolicy: fromTop
+            ? ScrollPositionAlignmentPolicy.explicit
+            : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
       );
     });
   }
@@ -262,136 +279,134 @@ class _TimetableScreenState extends State<TimetableScreen>
     }
   }
 
-  /// 시간표가 비어 있을 때 격자 가운데 뜨는 안내와 "시간표 만들기" 버튼(시안).
-  Widget _emptyTimetablePrompt() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // 시안 캡처 크기(안내 약 13, 버튼 약 120x38)에 맞춤(2026-11-16).
-        const Text(
-          '시간표를 만들어 주세요',
-          style: TextStyle(
-            color: AppColors.textSub,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Pressable(
-          key: const ValueKey('timetable-create'),
-          onTap: () => _setAddPanelOpen(true),
-          child: Container(
-            width: 120,
-            height: 38,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.blue,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Text(
-              '시간표 만들기',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-      ],
+  /// 시간표 대신 가운데에 보여 줄 안내. 시간표를 보여 줄 수 있으면 null.
+  Widget? _gridNotice() {
+    if (!_useFigmaTopBar || _addPanelOpen || _pendingSlot != null) return null;
+    if (_confirmedCourses.isEmpty) {
+      if (_myTimetableLoading) {
+        return const WoojinNotice(title: '시간표를 불러오는 중이에요', loading: true);
+      }
+      if (_myTimetableStatus == MyTimetableStatus.failed) {
+        return WoojinNotice(
+          title: '내 시간표를 불러오지 못했어요.',
+          detail: '잠시 뒤 다시 시도해 주세요.',
+          buttonLabel: '다시 시도',
+          onTap: _loadMyTimetable,
+          secondLabel: '직접 만들기',
+          secondKey: const ValueKey('timetable-create'),
+          onSecondTap: () => _setAddPanelOpen(true),
+        );
+      }
+      return WoojinNotice(
+        title: _myTimetableStatus == MyTimetableStatus.empty
+            ? '$_semesterWord에 수강신청한 과목이 없어요.'
+            : '아직 시간표가 없어요',
+        detail: '듣고 싶은 과목을 골라 만들어 보세요.',
+        buttonLabel: '시간표 만들기',
+        buttonKey: const ValueKey('timetable-create'),
+        onTap: () => _setAddPanelOpen(true),
+      );
+    }
+    return null;
+  }
+
+  /// 처음 한 번, 수업이 없는 이른 시각을 건너뛴 자리에서 보여 주려고 기억해 둔
+  /// 과목 목록. 같은 목록이면 다시 옮기지 않는다.
+  List<PlannedCourse>? _scrolledFor;
+  double _scrolledHeight = 0;
+
+  /// 첫 수업이 9시 뒤면 8시 칸을 건너뛰고, 그래도 늦은 수업이 화면 밖이면 첫
+  /// 수업 시각까지 내린다.
+  void _scrollToFirstClass(double viewportHeight) {
+    final courses = _confirmedCourses;
+    // 편집 중에 과목을 담거나 뺄 때는 보던 자리를 그대로 둔다.
+    bool done() =>
+        (identical(_scrolledFor, courses) &&
+            (_scrolledHeight - viewportHeight).abs() < 1) ||
+        (_addPanelOpen && _scrolledFor != null);
+    if (done()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_gridScroll.hasClients || done()) return;
+      _scrolledFor = courses;
+      _scrolledHeight = viewportHeight;
+      final layouts = buildBlockLayouts(courses, weekdays: Weekday.values);
+      if (layouts.isEmpty) return;
+      final first = layouts.map((l) => l.startMinutes).reduce(math.min) ~/ 60;
+      final end = layouts.map((l) => l.endMinutes).reduce(math.max);
+      final row = _addPanelOpen
+          ? gridHourRowHeightOf(context)
+          : fittedHourRowHeight(
+              context,
+              courses,
+              _gridScroll.position.viewportDimension,
+            );
+      double y(num hour) => (hour - gridStartHour) * row;
+      final position = _gridScroll.position;
+      final morning = y(math.min(first, 9));
+      final evening = y(end / 60) - position.viewportDimension + gridEndGap;
+      // 시각 글자가 맨 위에서 반쯤 잘리지 않게 정각에 맞춘다.
+      final eveningHour = (evening / row - 0.01).ceil() * row;
+      position.jumpTo(
+        math
+            .max(morning, math.min(y(first), eveningHour))
+            .clamp(0, position.maxScrollExtent)
+            .toDouble(),
+      );
+    });
+  }
+
+  /// 시간표 격자. 보여 줄 시간표가 없으면 같은 자리에 [_gridNotice]를 띄운다.
+  Widget _gridOrNotice(DateTime now, double viewportHeight) {
+    final notice = _gridNotice();
+    if (notice != null) {
+      return SizedBox(
+        height: viewportHeight,
+        width: double.infinity,
+        child: Center(child: SingleChildScrollView(child: notice)),
+      );
+    }
+    _scrollToFirstClass(viewportHeight);
+    return TimetableGrid(
+      courses: _confirmedCourses,
+      pendingSlot: _pendingSlot,
+      onEmptyCellTap: _readOnlyNote != null ? (_, _) {} : _onEmptyCellTap,
+      onCourseTap: (course) => _onGridCourseTap(course.toCatalogItem()),
+      // 방학에도 오늘 요일과 지금 시각을 보여 준다(사용자 요청, 2027-01-01).
+      today: _isViewingCurrentSemester ? Weekday.values[now.weekday - 1] : null,
+      viewportHeight: viewportHeight,
+      onCourseRemove: _editMode ? _confirmRemoveCourse : null,
+      previewCourse: _gridPreviewCourse,
+      previewConflicts: _gridPreviewConflicts,
+      scrollController: _gridScroll,
+      fitClasses: _useFigmaTopBar && !_addPanelOpen,
+      now: _isViewingCurrentSemester && !_editMode ? _now : null,
     );
   }
 
-  /// 시간표 격자. 시간표가 비어 있으면(새 화면에서) 가로줄 없이 가운데에
-  /// "시간표를 만들어 주세요" 안내를 띄운다(시안).
-  Widget _gridWithEmptyPrompt(DateTime now, double viewportHeight) {
-    final empty =
-        _useFigmaTopBar &&
-        _confirmedCourses.isEmpty &&
-        _pendingSlot == null &&
-        !_myTimetableLoading &&
-        !_addPanelOpen;
-    return Stack(
-      children: [
-        TimetableGrid(
-          courses: _confirmedCourses,
-          pendingSlot: _pendingSlot,
-          onEmptyCellTap: _readOnlyNote != null ? (_, _) {} : _onEmptyCellTap,
-          onCourseTap: (course) => _onGridCourseTap(course.toCatalogItem()),
-          today: Weekday.values[now.weekday - 1],
-          viewportHeight: viewportHeight,
-          showHourLines: !empty,
-          onCourseRemove: _editMode ? _confirmRemoveCourse : null,
-          previewCourse: _gridPreviewCourse,
-          previewConflicts: _gridPreviewConflicts,
-          scrollController: _gridScroll,
-        ),
-        if (empty)
-          Positioned.fill(child: Center(child: _emptyTimetablePrompt())),
-      ],
-    );
-  }
-
-  /// 맨 아래 "이번 학기 15 학점 | 전체 학점 52 / 128" 줄(시안).
-  Widget _creditSummaryBar() {
-    final credits = _totalCredits;
-    final thisSemester = credits == credits.roundToDouble()
-        ? credits.toInt().toString()
-        : credits.toString();
-    const label = TextStyle(
-      color: AppColors.textSub,
-      fontSize: 13,
-      fontWeight: FontWeight.w600,
-    );
-    const value = TextStyle(
-      color: AppColors.textStrong,
-      fontSize: 15,
-      fontWeight: FontWeight.w800,
-    );
-    final earned = _earnedTotalCredits;
-    final required = _requiredTotalCredits;
-    return Container(
-      key: const ValueKey('timetable-credit-bar'),
-      height: 44,
-      margin: const EdgeInsets.fromLTRB(18, 10, 18, 0),
-      decoration: BoxDecoration(
-        color: AppColors.fill,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      // 판 한가운데(가로·세로 모두)에 놓는다(사용자 요청, 2026-11-16). 글자들은
-      // 한 덩어리 글(Text.rich)로 묶어 아랫선이 맞게 한다.
-      alignment: Alignment.center,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                const TextSpan(text: '이번 학기 ', style: label),
-                TextSpan(text: '$thisSemester 학점', style: value),
-              ],
-            ),
-          ),
-          if (earned != null) ...[
-            Container(
-              width: 1,
-              height: 12,
-              margin: const EdgeInsets.symmetric(horizontal: 14),
-              color: AppColors.checkLine,
-            ),
-            Text.rich(
-              TextSpan(
-                children: [
-                  const TextSpan(text: '전체 학점 ', style: label),
-                  TextSpan(text: '$earned', style: value),
-                  if (required != null)
-                    TextSpan(text: ' / $required', style: label),
-                ],
+  /// 맨 아래 학점 줄. 누르면 졸업 학점 화면이 열린다.
+  Widget _bottomBar() {
+    final userId2 = widget.userId2;
+    // 방학이나 다른 학기를 볼 때는 "이번 학기" 대신 몇 학기인지 적는다.
+    final inSession =
+        _isViewingCurrentSemester && SessionCache.breakCourses == null;
+    final semester = inSession ? '이번 학기' : '$_semester학기';
+    return TimetableFooter(
+      semesterCredits: _confirmedCourses.isEmpty
+          ? null
+          : '$semester $_creditsText학점',
+      earned: _earnedTotalCredits,
+      required: _requiredTotalCredits,
+      onTap: userId2 == null
+          ? null
+          : () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                settings: const RouteSettings(name: ScreenNames.graduation),
+                builder: (_) => GraduationCreditScreen(
+                  userId2: userId2,
+                  service: widget.graduationCreditService,
+                ),
               ),
             ),
-          ],
-        ],
-      ),
     );
   }
 
@@ -399,6 +414,7 @@ class _TimetableScreenState extends State<TimetableScreen>
     final wasOpen = _addPanelOpen;
     setState(() {
       _addPanelOpen = open;
+      if (open != wasOpen) _scrolledFor = null;
       if (open) {
         _sheetFraction = _sheetStartFraction;
         if (!wasOpen) _editStartCourses = _confirmedCourses;
@@ -460,7 +476,7 @@ class _TimetableScreenState extends State<TimetableScreen>
 
     _loadSavedCount();
     _loadReminderSetting();
-    if (_useFigmaTopBar) _loadTotalCredits();
+    if (_useFigmaTopBar) _creditLoad = _loadTotalCredits();
     if (_hasSession) {
       _loadCatalog();
     }
@@ -474,6 +490,7 @@ class _TimetableScreenState extends State<TimetableScreen>
     _addPanelController.dispose();
     _resultsScroll.dispose();
     _gridScroll.dispose();
+    _disposeReminder();
     _sheetFractionNotifier.dispose();
     super.dispose();
   }
@@ -497,9 +514,15 @@ class _TimetableScreenState extends State<TimetableScreen>
 
   Future<void> _showCourseDetail(CourseCatalogItem item) async {
     item = _withCatalogEnrollment(item);
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
       barrierColor: TimetableColors.barrier,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
       builder: (_) => CourseDetailDialog(
         course: item,
         onViewSyllabus: () {
@@ -593,6 +616,7 @@ class _TimetableScreenState extends State<TimetableScreen>
     final item = _previewCourse;
     if (!_addPanelOpen || item == null) return null;
     if (_expandedCourseKey != _courseKey(item) || _isAdded(item)) return null;
+    if (_takenRecordOf(item) != null) return null;
     return PlannedCourse.fromCatalogItem(item);
   }
 
@@ -611,7 +635,7 @@ class _TimetableScreenState extends State<TimetableScreen>
       _expandedCourseKey = key;
       _previewCourse = item;
     });
-    _revealExpandedTile();
+    _revealExpandedTile(fromTop: _takenRecordOf(item) != null);
     _revealPreviewOnGrid();
   }
 
@@ -635,6 +659,7 @@ class _TimetableScreenState extends State<TimetableScreen>
   /// 과목을 담는다. 시간이 겹치는 과목이 있으면 확인창을 띄우고, "확인"이면
   /// 겹치는 기존 과목을 뺀 뒤 담는다. 담았으면 true.
   Future<bool> _addCourseResolvingConflicts(CourseCatalogItem item) async {
+    if (_takenRecordOf(item) != null) return false;
     final conflicts = _conflictsWith(item);
     if (conflicts.isNotEmpty) {
       final names = conflicts.map((c) => c.courseName).join(', ');
@@ -704,16 +729,14 @@ class _TimetableScreenState extends State<TimetableScreen>
     (c) => c.courseCode == item.courseCode && c.section == item.section,
   );
 
-  /// 시간표 격자의 과목을 눌렀을 때. 팝업 대신 "시간표 만들기"(편집 화면)를
-  /// 열고 아래 시트 맨 위에 그 과목을 펼쳐 보여 준다(일반 화면에서 눌러도 같음,
-  /// 사용자 요청 2026-11-16). 예전 화면([_useFigmaTopBar]가 false)은 팝업 그대로.
+  /// 시간표 격자의 과목을 눌렀을 때. 보통은 수업 정보 창을 띄우고(사용자 결정
+  /// 2026-12-31), "시간표 만들기"에서는 아래 시트 맨 위에 그 과목을 펼친다.
   void _onGridCourseTap(CourseCatalogItem item) {
-    if (!_useFigmaTopBar) {
+    if (!_useFigmaTopBar || !_addPanelOpen) {
       _showCourseDetail(item);
       return;
     }
     item = _withCatalogEnrollment(item);
-    if (!_addPanelOpen) _setAddPanelOpen(true);
     setState(() {
       _pinnedCourse = item;
       _expandedCourseKey = _courseKey(item);
@@ -775,11 +798,11 @@ class _TimetableScreenState extends State<TimetableScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: AppColors.canvas,
+        backgroundColor: UiColors.page,
         extendBody: true,
         bottomNavigationBar: _addPanelShown
             ? null
-            : HomeBottomNav(selectedIndex: 0, onTap: _onTabTap),
+            : HomeBottomNav(selectedIndex: HomeTab.timetable, onTap: _onTabTap),
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -803,6 +826,10 @@ class _TimetableScreenState extends State<TimetableScreen>
                   onEditTap: _confirmedCourses.isEmpty && !_addPanelOpen
                       ? null
                       : () => _setAddPanelOpen(!_addPanelOpen),
+                  reminderOn: _isViewingCurrentSemester
+                      ? _remindersActive
+                      : null,
+                  onReminderTap: _onReminderTap,
                 )
               else
                 TimetableHeader(
@@ -841,9 +868,13 @@ class _TimetableScreenState extends State<TimetableScreen>
                     final reserveHeight = _useFigmaTopBar
                         ? screenHeight * _sheetMinFraction
                         : panelHeight(_sheetFraction);
+                    // 하단 탭 바(extendBody라 아래 여백에 들어 있다)와 그 위 틈.
+                    final navReserve =
+                        MediaQuery.paddingOf(context).bottom + 10;
                     final displayedGridHeight = _computedMaxGridViewportHeight(
                       filterPanelOpen: false,
-                      extraReserve: _addPanelOpen ? reserveHeight : 0,
+                      extraReserve: _addPanelOpen ? reserveHeight : navReserve,
+                      minHeight: _addPanelOpen ? null : 120,
                     );
                     _scheduleChromeMeasurement(displayedGridHeight);
 
@@ -871,22 +902,19 @@ class _TimetableScreenState extends State<TimetableScreen>
                                   onAutoFill: _openAiRecommendWizard,
                                 ),
                               )
-                            else
+                            else if (!_useFigmaTopBar)
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(
-                                  22,
-                                  14,
-                                  22,
+                                  24,
+                                  4,
+                                  20,
                                   0,
                                 ),
                                 child: QuickActionsRow(
                                   loading: _myTimetableLoading,
                                   onLoadMyTimetable: () =>
                                       _loadMyTimetable(announce: true),
-                                  // 새 상단에서는 "내 시간표 불러오기"가 ⋮ 메뉴로
-                                  // 옮겨 가서, 이 줄엔 알림 스위치만 남는다.
-                                  showLoadButton:
-                                      !_useFigmaTopBar && !_catalogNotReady,
+                                  showLoadButton: !_catalogNotReady,
                                   showNotificationToggle:
                                       _isViewingCurrentSemester,
                                   notificationsEnabled: _notificationsEnabled,
@@ -894,38 +922,27 @@ class _TimetableScreenState extends State<TimetableScreen>
                                       _onNotificationsToggled,
                                 ),
                               ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 22,
+                            // 시간표가 비어 있으면 가운데 안내가 대신 알린다.
+                            if (_gridNotice() == null)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 22,
+                                ),
+                                child: MyTimetableStatusBar(
+                                  status: _myTimetableStatus,
+                                  onRetry: _loadMyTimetable,
+                                  semesterWord: _semesterWord,
+                                ),
                               ),
-                              child: MyTimetableStatusBar(
-                                status: _myTimetableStatus,
-                                onRetry: _loadMyTimetable,
-                                semesterWord: _semesterWord,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 8),
                           ],
                         ),
                         if (_useFigmaTopBar && !_editMode)
-                          // 시안(2152-1429): 격자를 화면 폭 전체의 흰 판(위쪽만 크게
-                          // 둥글게)에 담고, 학점 줄도 그 판 안 아래쪽에 둔다.
+                          // 격자와 학점 줄을 하단 탭 바 위에서 끝낸다.
                           Expanded(
                             child: Container(
                               width: double.infinity,
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(32),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Color(0x0F000000),
-                                    offset: Offset(0, -4),
-                                    blurRadius: 20,
-                                  ),
-                                ],
-                              ),
+                              margin: EdgeInsets.fromLTRB(8, 0, 8, navReserve),
                               // 편집 화면에서 돌아온 첫 프레임엔 높이 실측이 한 박자
                               // 늦어 내용이 잠깐 넘칠 수 있어, 넘침 경고 대신 잘라 보인다.
                               child: SingleChildScrollView(
@@ -936,12 +953,12 @@ class _TimetableScreenState extends State<TimetableScreen>
                                     Padding(
                                       key: _gridWrapperKey,
                                       padding: const EdgeInsets.fromLTRB(
-                                        14,
-                                        20,
-                                        14,
+                                        6,
+                                        6,
+                                        6,
                                         0,
                                       ),
-                                      child: _gridWithEmptyPrompt(
+                                      child: _gridOrNotice(
                                         now,
                                         displayedGridHeight,
                                       ),
@@ -950,10 +967,8 @@ class _TimetableScreenState extends State<TimetableScreen>
                                       key: _chromeBelowGridKey,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        if (!_addPanelOpen) _creditSummaryBar(),
-                                        SizedBox(
-                                          height: _addPanelOpen ? 0 : 100,
-                                        ),
+                                        if (!_addPanelOpen) _bottomBar(),
+                                        const SizedBox(height: 2),
                                       ],
                                     ),
                                   ],
@@ -962,7 +977,7 @@ class _TimetableScreenState extends State<TimetableScreen>
                             ),
                           )
                         else ...[
-                          // 디자인 23처럼 그리드를 흰 카드(모서리 16, 옅은 그림자)에 담는다.
+                          // 편집 화면의 그리드.
                           Padding(
                             key: _gridWrapperKey,
                             padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -973,15 +988,8 @@ class _TimetableScreenState extends State<TimetableScreen>
                                 10,
                                 10,
                               ),
-                              decoration: BoxDecoration(
-                                color: TimetableColors.panelBackground,
-                                borderRadius: BorderRadius.circular(16),
-                                boxShadow: AppColors.cardShadow,
-                              ),
-                              child: _gridWithEmptyPrompt(
-                                now,
-                                displayedGridHeight,
-                              ),
+                              color: UiColors.page,
+                              child: _gridOrNotice(now, displayedGridHeight),
                             ),
                           ),
                           // 하단 탭 바(extendBody)에 그리드가 가려지지 않도록 남기는
@@ -1113,6 +1121,17 @@ class _TimetableScreenState extends State<TimetableScreen>
   String? _areaOf(CourseCatalogItem item) =>
       _filters.areaByCourse['${item.courseCode}-${item.section}'];
 
+  /// 검색어와 필터, 고른 빈 시간을 모두 지워 전체 과목을 다시 보여 준다.
+  void _resetSearch() {
+    _searchController.clear();
+    _searchFocusNode.unfocus();
+    setState(() {
+      _query = '';
+      _filters.clear();
+      _pendingSlot = null;
+    });
+  }
+
   /// 과목 목록 대신 보여 줄 것(불러오는 중·실패·결과 없음). 목록을 보여 줄 수
   /// 있으면 null.
   Widget? _buildResultsStatus() {
@@ -1121,7 +1140,7 @@ class _TimetableScreenState extends State<TimetableScreen>
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            '로그인 세션이 없어 과목을 검색할 수 없어요.\n다시 로그인해 주세요.',
+            '로그인 정보가 없어 과목을 검색할 수 없어요.\n다시 로그인해 주세요.',
             textAlign: TextAlign.center,
             style: TextStyle(color: TimetableColors.textSecondary),
           ),
@@ -1136,22 +1155,25 @@ class _TimetableScreenState extends State<TimetableScreen>
     }
 
     if (_catalogError != null) {
+      // 작은 폰에서 글자를 키우면 자리가 모자라 스크롤되게 한다.
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _catalogError!,
-              style: const TextStyle(color: TimetableColors.textSecondary),
-            ),
-            const SizedBox(height: 8),
-            Pressable.effect(
-              child: TextButton(
-                onPressed: () => _loadCatalog(forceRefresh: true),
-                child: const Text('다시 시도'),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _catalogError!,
+                style: const TextStyle(color: TimetableColors.textSecondary),
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              Pressable.effect(
+                child: TextButton(
+                  onPressed: () => _loadCatalog(forceRefresh: true),
+                  child: const Text('다시 시도'),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -1164,10 +1186,41 @@ class _TimetableScreenState extends State<TimetableScreen>
     }
 
     if (_filteredResults.isEmpty) {
-      return const Center(
-        child: Text(
-          '검색 결과가 없어요',
-          style: TextStyle(color: TimetableColors.textSecondary),
+      return Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                '조건에 맞는 과목이 없어요',
+                style: TextStyle(
+                  color: UiColors.ink,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Pressable(
+                key: const ValueKey('timetable-search-reset'),
+                onTap: _resetSearch,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  decoration: quietBox(radius: 13),
+                  child: const Text(
+                    '전체 과목 보기',
+                    style: TextStyle(
+                      color: UiColors.ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -1211,6 +1264,7 @@ class _TimetableScreenState extends State<TimetableScreen>
             highlighted: pinnedKey == key,
             hasConflict: !added && _conflictsWith(item).isNotEmpty,
             area: _areaOf(item),
+            takenSemester: _takenRecordOf(item)?.semester,
             onTap: () => _onResultTileTap(item),
             onAdd: () => _addCourseResolvingConflicts(item),
             onViewSyllabus: () => _openSyllabus(item),

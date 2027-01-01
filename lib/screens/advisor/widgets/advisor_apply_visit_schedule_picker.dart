@@ -122,7 +122,7 @@ class _TimeChip extends StatelessWidget {
           style: TextStyle(
             color: selected ? AppColors.blueText : AppColors.textStrong,
             fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -158,7 +158,7 @@ class AdvisorNoVisitSlotsNotice extends StatelessWidget {
             style: TextStyle(
               color: AppColors.textSub,
               fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

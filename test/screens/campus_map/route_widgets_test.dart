@@ -87,7 +87,7 @@ void main() {
     );
 
     await tester.pumpWidget(sheet(8));
-    expect(find.text('여유 시간 8분'), findsOneWidget);
+    expect(find.text('도착 후 남는 시간 8분'), findsOneWidget);
     expect(find.text('걸어서 7분 · 480m · 12:22 도착 예정'), findsOneWidget);
 
     await tester.tap(find.text('안내 시작'));
@@ -95,6 +95,6 @@ void main() {
     expect(starts, 1);
 
     await tester.pumpWidget(sheet(null));
-    expect(find.textContaining('여유 시간'), findsNothing);
+    expect(find.textContaining('남는 시간'), findsNothing);
   });
 }

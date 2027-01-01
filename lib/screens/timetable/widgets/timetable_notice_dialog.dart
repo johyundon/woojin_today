@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/word_text.dart';
 import '../timetable_colors.dart';
 
-/// 시간표 화면의 안내 팝업(아이콘 + 제목 + 설명 + "확인"). 모양은 캘린더의
+/// 시간표 화면의 안내 팝업(아이콘 + 제목 + 설명 + "확인"). [icon]이 없으면 글만 나온다. 모양은 캘린더의
 /// 안내 팝업(reminder_past_dialog.dart)과 같다.
 Future<void> showTimetableNoticeDialog(
   BuildContext context, {
-  required IconData icon,
+  IconData? icon,
   required String title,
   required String message,
 }) {
@@ -20,29 +21,31 @@ Future<void> showTimetableNoticeDialog(
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: const BoxDecoration(
-                color: AppColors.blueSoft,
-                shape: BoxShape.circle,
+            if (icon != null) ...[
+              Container(
+                width: 56,
+                height: 56,
+                decoration: const BoxDecoration(
+                  color: AppColors.blueSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: AppColors.blue),
               ),
-              child: Icon(icon, color: AppColors.blue),
-            ),
-            const SizedBox(height: 14),
-            Text(
+              const SizedBox(height: 14),
+            ],
+            WordText(
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.51,
               ),
             ),
@@ -65,10 +68,10 @@ Future<void> showTimetableNoticeDialog(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
+                    backgroundColor: AppColors.ink,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: const Text(
@@ -76,7 +79,7 @@ Future<void> showTimetableNoticeDialog(
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

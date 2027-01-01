@@ -2,26 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/app_card.dart';
 import '../timetable_colors.dart';
 
-/// AI 설문·결과 화면 왼쪽 위의 흰 네모 닫기(X) 버튼(v7 디자인 17~22).
+/// AI 설문·결과 화면 왼쪽 위의 닫기(X) 버튼.
 class AiCloseButton extends StatelessWidget {
   const AiCloseButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Pressable.icon(
+    return AppBarButton(
+      icon: Icons.close_rounded,
+      label: '닫기',
       onTap: () => Navigator.of(context).pop(),
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: AppColors.cardShadow,
-        ),
-        child: const Icon(Icons.close, color: AppColors.textStrong, size: 15),
-      ),
     );
   }
 }
@@ -39,11 +32,10 @@ class AiBackButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: 92,
-        height: 60,
+        height: 52,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: AppColors.cardShadow,
+          color: const Color(0xFFE6E8EC),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -59,7 +51,7 @@ class AiBackButton extends StatelessWidget {
               style: TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -69,13 +61,13 @@ class AiBackButton extends StatelessWidget {
   }
 }
 
-/// v7 슬라이더 모양: 높이 8 연파랑 트랙 + 흰 바탕에 파란 5px 테두리의 둥근
-/// 네모 손잡이(28x28). 트랙은 슬라이더 폭을 꽉 채운다.
+/// v7 슬라이더 모양: 높이 8 옅은 파란 트랙 + 흰 바탕에 파란 5px 테두리의 둥근
+/// 손잡이(28x28). 트랙은 슬라이더 폭을 꽉 채운다.
 SliderThemeData aiSliderTheme(BuildContext context) {
   return SliderTheme.of(context).copyWith(
     trackHeight: 8,
-    activeTrackColor: AppColors.blue,
-    inactiveTrackColor: AppColors.blueSoft,
+    activeTrackColor: AppColors.blueText,
+    inactiveTrackColor: const Color(0xFFD9DBE2),
     thumbColor: Colors.white,
     overlayShape: SliderComponentShape.noOverlay,
     thumbShape: const _SquareThumbShape(),
@@ -159,7 +151,7 @@ class _SquareThumbShape extends SliderComponentShape {
   const _SquareThumbShape();
 
   static const double _size = 28;
-  static const double _radius = 8;
+  static const double _radius = 14;
   static const double _border = 5;
 
   @override

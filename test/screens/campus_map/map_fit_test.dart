@@ -20,7 +20,10 @@ void main() {
       right: 48,
     );
     expect((box.southWest.lat + box.northEast.lat) / 2, closeTo(37.872, 1e-9));
-    expect((box.southWest.lng + box.northEast.lng) / 2, closeTo(127.1575, 1e-9));
+    expect(
+      (box.southWest.lng + box.northEast.lng) / 2,
+      closeTo(127.1575, 1e-9),
+    );
   });
 
   test('위 여백이 크면 사각형이 북쪽으로 더 늘어나 길이 화면 아래쪽 빈 곳에 온다', () {
@@ -49,7 +52,10 @@ void main() {
       right: 48,
     );
     // 길 0.004도가 빈 곳 556픽셀에 맞으니, 사각형은 956픽셀만큼이다.
-    expect(box.northEast.lat - box.southWest.lat, closeTo(0.004 * 956 / 556, 1e-9));
+    expect(
+      box.northEast.lat - box.southWest.lat,
+      closeTo(0.004 * 956 / 556, 1e-9),
+    );
   });
 
   test('점이 하나여도 크기가 있는 사각형을 만든다', () {

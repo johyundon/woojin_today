@@ -66,7 +66,7 @@ class ShuttleScreen extends StatelessWidget {
                               color: Colors.white,
                               fontSize: 32,
                               height: 1.22,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -119,7 +119,7 @@ class ShuttleScreen extends StatelessWidget {
                       style: TextStyle(
                         color: AppColors.ink,
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -149,7 +149,7 @@ class ShuttleScreen extends StatelessWidget {
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),

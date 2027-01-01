@@ -107,7 +107,7 @@ class _BuildingEndpointSheetState extends State<BuildingEndpointSheet> {
         ),
         _SheetButton(
           label: '도착지',
-          background: AppColors.blue,
+          background: AppColors.ink,
           foreground: Colors.white,
           onTap: widget.onSetDestination,
         ),
@@ -248,7 +248,7 @@ class _CampusBottomSheet extends StatelessWidget {
                   style: const TextStyle(
                     color: CampusMapColors.buildingName,
                     fontSize: 22,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.4,
                   ),
                 ),
@@ -308,7 +308,7 @@ class _CampusBottomSheet extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
       decoration: const BoxDecoration(
         color: CampusMapColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         boxShadow: CampusMapColors.sheetShadow,
       ),
       child: Column(
@@ -421,7 +421,7 @@ class _RoomList extends StatelessWidget {
       key: const ValueKey('building-room-list'),
       decoration: BoxDecoration(
         color: AppColors.fill,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: ListView(
         // 줄마다 좌우 8을 두어(찾는 강의실 바탕이 들어갈 자리) 글자 위치는
@@ -487,7 +487,7 @@ class _HighlightedRoomRow extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 11,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -514,9 +514,9 @@ class _RoomRowText extends StatelessWidget {
           child: Text(
             room.code,
             style: TextStyle(
-              color: highlighted ? AppColors.blue : AppColors.textStrong,
+              color: highlighted ? AppColors.blueText : AppColors.textStrong,
               fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.2,
             ),
           ),
@@ -527,7 +527,7 @@ class _RoomRowText extends StatelessWidget {
             style: TextStyle(
               color: highlighted ? AppColors.blueText : AppColors.textBody,
               fontSize: 15,
-              fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+              fontWeight: highlighted ? FontWeight.w600 : FontWeight.w500,
               letterSpacing: -0.2,
             ),
           ),

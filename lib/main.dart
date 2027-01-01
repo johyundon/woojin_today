@@ -63,7 +63,7 @@ class MyApp extends StatelessWidget {
       title: '우진이의 하루',
       debugShowCheckedModeBanner: false,
       navigatorObservers: [_screenViews],
-      // v7: 밝은 바탕에 파랑 포인트. 화면마다 색을 직접 정해 두었고, 테마는
+      // v7: 밝은 바탕에 파란 포인트. 화면마다 색을 직접 정해 두었고, 테마는
       // 따로 정하지 않은 글자·입력칸·팝업·글자 선택 손잡이의 기본값을 맞춘다.
       theme: ThemeData(
         useMaterial3: true,

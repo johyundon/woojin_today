@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../services/notice_service.dart';
 import '../../services/screen_view_observer.dart';
@@ -7,6 +6,7 @@ import '../../services/service_factory.dart';
 import '../../services/session_cache.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/app_card.dart';
 import '../campus_map/campus_map_screen.dart';
 import '../campus_map/models/campus_building.dart';
 import '../campus_map/models/room_building.dart';
@@ -166,126 +166,106 @@ class _SearchScreenState extends State<SearchScreen> {
         notices.isEmpty &&
         places.isEmpty &&
         !_noticesLoading;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
-                child: Row(
-                  children: [
-                    Pressable.icon(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: AppColors.cardShadow,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: AppColors.textStrong,
-                          size: 15,
-                          semanticLabel: '뒤로',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(child: _searchField()),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: ListView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(
-                    0,
-                    18,
-                    0,
-                    24 + MediaQuery.paddingOf(context).bottom,
+    return AppScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+              child: Row(
+                children: [
+                  AppBarButton(
+                    label: '뒤로',
+                    onTap: () => Navigator.of(context).pop(),
                   ),
-                  children: [
-                    if (nothingFound)
-                      _EmptyResult(query: _query.trim())
-                    else ...[
-                      if (!searching || features.isNotEmpty) ...[
+                  const SizedBox(width: 10),
+                  Expanded(child: _searchField()),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.fromLTRB(
+                  0,
+                  18,
+                  0,
+                  24 + MediaQuery.paddingOf(context).bottom,
+                ),
+                children: [
+                  if (nothingFound)
+                    _EmptyResult(query: _query.trim())
+                  else ...[
+                    if (!searching || features.isNotEmpty) ...[
+                      SearchSectionHeading(
+                        label: searching ? '기능' : '이런 걸 찾을 수 있어요',
+                        count: searching ? features.length : null,
+                      ),
+                      const SizedBox(height: 10),
+                      SearchResultCard(
+                        children: [
+                          for (final (i, f) in features.indexed)
+                            SearchResultRow(
+                              icon: f.icon,
+                              iconColor: f.color,
+                              title: f.label,
+                              subtitle: f.description,
+                              showDivider: i < features.length - 1,
+                              onTap: () => _openFeature(f),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 26),
+                    ],
+                    if (searching) ...[
+                      if (notices.isNotEmpty) ...[
                         SearchSectionHeading(
-                          label: searching ? '기능' : '이런 걸 찾을 수 있어요',
-                          count: searching ? features.length : null,
+                          label: '공지',
+                          count: notices.length,
                         ),
                         const SizedBox(height: 10),
                         SearchResultCard(
                           children: [
-                            for (final (i, f) in features.indexed)
+                            for (final (i, n) in notices.indexed)
                               SearchResultRow(
-                                icon: f.icon,
-                                title: f.label,
-                                subtitle: f.description,
-                                showDivider: i < features.length - 1,
-                                onTap: () => _openFeature(f),
+                                icon: Icons.campaign_rounded,
+                                title: n.title,
+                                titleMaxLines: 2,
+                                subtitle:
+                                    '${n.tag.label} · ${_shortDate(n.date)}'
+                                    ' · ${n.author}',
+                                showDivider: i < notices.length - 1,
+                                onTap: () => _openNotice(n),
                               ),
                           ],
                         ),
                         const SizedBox(height: 26),
-                      ],
-                      if (searching) ...[
-                        if (notices.isNotEmpty) ...[
-                          SearchSectionHeading(
-                            label: '공지',
-                            count: notices.length,
-                          ),
-                          const SizedBox(height: 10),
-                          SearchResultCard(
-                            children: [
-                              for (final (i, n) in notices.indexed)
-                                SearchResultRow(
-                                  icon: Icons.campaign_rounded,
-                                  title: n.title,
-                                  titleMaxLines: 2,
-                                  subtitle:
-                                      '${n.tag.label} · ${_shortDate(n.date)}'
-                                      ' · ${n.author}',
-                                  showDivider: i < notices.length - 1,
-                                  onTap: () => _openNotice(n),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 26),
-                        ] else if (_noticesLoading || _noticesFailed)
-                          _NoticeStatus(loading: _noticesLoading),
-                        if (places.isNotEmpty) ...[
-                          SearchSectionHeading(
-                            label: '장소',
-                            count: places.length,
-                          ),
-                          const SizedBox(height: 10),
-                          SearchResultCard(
-                            children: [
-                              for (final (i, b) in places.indexed)
-                                SearchResultRow(
-                                  icon: Icons.location_on_rounded,
-                                  title: b.name,
-                                  subtitle: '캠퍼스 지도에서 보기',
-                                  showDivider: i < places.length - 1,
-                                  onTap: () => _openPlace(b),
-                                ),
-                            ],
-                          ),
-                        ],
+                      ] else if (_noticesLoading || _noticesFailed)
+                        _NoticeStatus(loading: _noticesLoading),
+                      if (places.isNotEmpty) ...[
+                        SearchSectionHeading(label: '장소', count: places.length),
+                        const SizedBox(height: 10),
+                        SearchResultCard(
+                          children: [
+                            for (final (i, b) in places.indexed)
+                              SearchResultRow(
+                                icon: Icons.location_on_rounded,
+                                title: b.name,
+                                subtitle: '캠퍼스 지도에서 보기',
+                                showDivider: i < places.length - 1,
+                                onTap: () => _openPlace(b),
+                              ),
+                          ],
+                        ),
                       ],
                     ],
                   ],
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -295,10 +275,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return Container(
       height: 52,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.fill,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: fieldBox(),
       child: TextField(
         controller: _controller,
         autofocus: true,
@@ -307,7 +284,7 @@ class _SearchScreenState extends State<SearchScreen> {
         cursorColor: AppColors.blue,
         style: const TextStyle(
           color: AppColors.textStrong,
-          fontSize: 14,
+          fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
         decoration: InputDecoration(
@@ -341,7 +318,7 @@ class _SearchScreenState extends State<SearchScreen> {
           hintText: '기능, 공지, 건물 검색',
           hintStyle: const TextStyle(
             color: AppColors.textMuted,
-            fontSize: 14,
+            fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
           border: InputBorder.none,
@@ -369,7 +346,7 @@ class _EmptyResult extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: const BoxDecoration(
-              color: AppColors.blueSoft,
+              color: Colors.white,
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -386,7 +363,7 @@ class _EmptyResult extends StatelessWidget {
               color: AppColors.textStrong,
               fontSize: 16,
               height: 1.4,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),

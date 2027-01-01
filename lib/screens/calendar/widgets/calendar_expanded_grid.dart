@@ -100,7 +100,7 @@ class CalendarExpandedGrid extends StatelessWidget {
                           ? CalendarColors.weekendRed
                           : AppColors.textSub,
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -338,11 +338,11 @@ class CalendarExpandedGrid extends StatelessWidget {
                       color: selected
                           ? Colors.white
                           : isToday
-                          ? AppColors.blue
+                          ? AppColors.blueText
                           : AppColors.textSub,
                       fontSize: 12,
                       fontWeight: selected || isToday
-                          ? FontWeight.w800
+                          ? FontWeight.w700
                           : FontWeight.w500,
                     ),
                   ),
@@ -362,7 +362,7 @@ class CalendarExpandedGrid extends StatelessWidget {
                       color: AppColors.textSub,
                       // 사용자 요청으로 11 → 9.5(2026-11-15).
                       fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

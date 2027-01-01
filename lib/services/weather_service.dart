@@ -18,6 +18,7 @@ class WeatherResponse {
     required this.hourly,
     required this.daily,
     this.currentApparentTemp,
+    this.isDay = true,
   });
 
   final double currentTemp;
@@ -26,6 +27,9 @@ class WeatherResponse {
 
   /// 체감온도(°C). 응답에 없으면 null.
   final double? currentApparentTemp;
+
+  /// 지금 해가 떠 있는지. 응답에 없으면 낮으로 본다.
+  final bool isDay;
 
   final List<HourlyWeather> hourly;
   final List<DailyWeather> daily;
@@ -38,6 +42,7 @@ class WeatherResponse {
     final hourlyTime = hourly['time'] as List<dynamic>;
     final hourlyTemp = hourly['temperature_2m'] as List<dynamic>;
     final hourlyCode = hourly['weather_code'] as List<dynamic>;
+    final hourlyIsDay = hourly['is_day'] as List<dynamic>?;
     // 시간별 비 올 확률. 응답에 없거나 값이 비어 있으면 0%로 본다.
     final hourlyRain = hourly['precipitation_probability'] as List<dynamic>?;
 
@@ -55,6 +60,7 @@ class WeatherResponse {
       currentPrecipitation: (current['precipitation'] as num).toDouble(),
       currentApparentTemp: (current['apparent_temperature'] as num?)
           ?.toDouble(),
+      isDay: current['is_day'] != 0,
       // 값이 빈 시각은 건너뛴다. 빈칸 하나 때문에 화면 전체가 실패하지 않게 한다.
       hourly: [
         for (var i = 0; i < hourlyTime.length; i++)
@@ -64,6 +70,7 @@ class WeatherResponse {
               temperature: (hourlyTemp[i] as num).toDouble(),
               weatherCode: (hourlyCode[i] as num).toInt(),
               precipitationProbability: (hourlyRain?[i] as num?)?.toInt() ?? 0,
+              isDay: hourlyIsDay?[i] != 0,
             ),
       ],
       daily: List.generate(
@@ -89,6 +96,7 @@ class HourlyWeather {
     required this.temperature,
     required this.weatherCode,
     this.precipitationProbability = 0,
+    this.isDay = true,
   });
 
   final String time;
@@ -97,6 +105,9 @@ class HourlyWeather {
 
   /// 그 시각의 비 올 확률(%). 날씨 화면은 지금부터 오늘 밤까지의 값만 본다.
   final int precipitationProbability;
+
+  /// 그 시각에 해가 떠 있는지.
+  final bool isDay;
 }
 
 /// daily 응답 하루치 데이터. 요청한 5개 필드를 전부 사용한다. 응답에서 빈 값은
@@ -161,10 +172,10 @@ class WeatherService {
     'longitude': campusLongitude,
     'current':
         'temperature_2m,relative_humidity_2m,apparent_temperature,'
-        'precipitation,weather_code,wind_speed_10m',
+        'precipitation,weather_code,wind_speed_10m,is_day',
     'hourly':
         'temperature_2m,precipitation,precipitation_probability,'
-        'weather_code',
+        'weather_code,is_day',
     'daily':
         'temperature_2m_max,temperature_2m_min,precipitation_sum,'
         'precipitation_probability_max,weather_code',

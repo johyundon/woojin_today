@@ -169,7 +169,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('학번과 비밀번호가 필요해요'), findsOneWidget);
-    expect(find.textContaining('T-WIN 로그인에 실패했어요'), findsOneWidget);
+    expect(find.textContaining('(T-WIN) 로그인에 실패했어요'), findsOneWidget);
   });
 
   testWidgets('통신이 실패하면 안내와 다시 시도 버튼을 보여준다', (tester) async {
@@ -189,7 +189,7 @@ void main() {
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
 
-    await tester.fling(find.text('마일리지'), const Offset(0, 400), 1000);
+    await tester.fling(find.text('1,240'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
 
     expect(service.calls.map((c) => c.forceRefresh), [false, true]);
@@ -201,11 +201,11 @@ void main() {
     await tester.pumpAndSettle();
 
     service.failure = TwinFailure.network;
-    await tester.fling(find.text('마일리지'), const Offset(0, 400), 1000);
+    await tester.fling(find.text('1,240'), const Offset(0, 400), 1000);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('새로 불러오지 못했어요'), findsOneWidget);
+    expect(find.text('최신 정보를 불러오지 못했어요'), findsOneWidget);
     expect(find.text('1,240'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3)); // 배너가 사라질 때까지
     await tester.pumpAndSettle();
@@ -225,7 +225,7 @@ void main() {
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('장학 대상자'));
+    await tester.tap(find.text('장학 대상자 확인'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('대상자 확인'), findsNWidgets(2));

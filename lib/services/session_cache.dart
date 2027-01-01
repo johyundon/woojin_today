@@ -15,7 +15,7 @@ import 'student_info_service.dart';
 /// 보내지 않고 진행 중인 요청의 결과를 함께 기다린다.
 ///
 /// 로그아웃하면 다른 학생이 같은 기기로 재로그인할 수 있으므로, 로그아웃
-/// 처리 지점([home_screen.dart]의 `AvatarMenuAction.logout` 분기)에서 반드시
+/// 처리 지점([home_screen.dart]의 `_logout`)에서 반드시
 /// [clear]를 호출해 캐시를 비워야 한다.
 class SessionCache {
   SessionCache._();

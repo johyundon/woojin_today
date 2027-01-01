@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/app_card.dart';
 
 /// 진행 막대의 아직 안 간 칸, 입력칸 테두리(포커스 없을 때).
-const Color advisorFieldBorder = Color(0xFFE2E4E8);
+const Color advisorFieldBorder = AppColors.checkLine;
 
 /// 입력칸 바탕.
-const Color advisorFieldBackground = Color(0xFFFAFAFD);
+const Color advisorFieldBackground = Colors.white;
 
 /// "상담 신청" 탭의 단계 카드들이 공통으로 쓰는 뼈대 위젯 모음(흰 카드,
 /// 진행 점, 단계 헤더, 파란 주 버튼, 이전/다음 버튼이 달린 입력형 단계).
@@ -21,11 +22,7 @@ class AdvisorApplyCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: children,
@@ -50,10 +47,10 @@ class AdvisorApplyPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // v7 시안: 켜졌을 때는 파랑(모서리 16·그림자), 꺼졌을 때는 옅은 회색
     // (모서리 12·그림자 없음·글자 15/800).
-    final radius = BorderRadius.circular(enabled ? 16 : 12);
+    final radius = BorderRadius.circular(14);
     return Container(
       width: double.infinity,
-      height: 52,
+      height: 56,
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: enabled ? AppColors.cardShadow : null,
@@ -64,9 +61,9 @@ class AdvisorApplyPrimaryButton extends StatelessWidget {
         child: ElevatedButton(
           onPressed: enabled ? onTap : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.blue,
+            backgroundColor: AppColors.ink,
             foregroundColor: Colors.white,
-            disabledBackgroundColor: AppColors.fill,
+            disabledBackgroundColor: AppColors.fillDisabled,
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
             shape: RoundedRectangleBorder(borderRadius: radius),
@@ -75,7 +72,7 @@ class AdvisorApplyPrimaryButton extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: enabled ? 16 : 15,
-              fontWeight: enabled ? FontWeight.w700 : FontWeight.w800,
+              fontWeight: enabled ? FontWeight.w600 : FontWeight.w700,
             ),
           ),
         ),
@@ -137,9 +134,9 @@ class AdvisorApplyStepHeader extends StatelessWidget {
             title,
             style: const TextStyle(
               color: AppColors.textStrong,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.32,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
             ),
           ),
         ),
@@ -147,8 +144,8 @@ class AdvisorApplyStepHeader extends StatelessWidget {
           '${step + 1} / $totalSteps',
           style: const TextStyle(
             color: AppColors.textSub,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -200,18 +197,18 @@ class AdvisorApplyFormStep extends StatelessWidget {
               onTap: onBack,
               child: Container(
                 width: 84,
-                height: 52,
+                height: 56,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.fill,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Text(
                   '이전',
                   style: TextStyle(
                     color: AppColors.textStrong,
                     fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

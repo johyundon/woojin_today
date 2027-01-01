@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/app_card.dart';
 import '../models/advisor_consultation_models.dart';
 import 'advisor_load_states.dart';
 
@@ -58,11 +59,7 @@ class AdvisorProfessorSearchCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -151,9 +148,9 @@ class AdvisorProfessorSearchCard extends StatelessWidget {
                     child: const Text(
                       '더 보기',
                       style: TextStyle(
-                        color: AppColors.blue,
+                        color: AppColors.blueText,
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -198,9 +195,9 @@ class _ProfessorRow extends StatelessWidget {
               Text(
                 professor.name,
                 style: TextStyle(
-                  color: isSelected ? AppColors.blue : AppColors.textStrong,
+                  color: isSelected ? AppColors.blueText : AppColors.textStrong,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(width: 8),
@@ -209,9 +206,9 @@ class _ProfessorRow extends StatelessWidget {
                   professor.isAdvisor ? '지도교수' : professor.department,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSelected ? AppColors.blue : AppColors.textSub,
+                    color: isSelected ? AppColors.blueText : AppColors.textSub,
                     fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

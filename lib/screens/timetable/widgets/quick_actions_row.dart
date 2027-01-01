@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../widgets/pressable.dart';
 
-/// 헤더 바로 아래 줄(v7 디자인 23): "내 시간표 불러오기" 연파랑 버튼 +
+/// 헤더 바로 아래 줄(v7 디자인 23): "내 시간표 불러오기" 옅은 파란 버튼 +
 /// "강의시간 알림" 토글.
 class QuickActionsRow extends StatelessWidget {
   const QuickActionsRow({
@@ -43,7 +44,7 @@ class QuickActionsRow extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AppColors.blueSoft,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(19),
               ),
               child: loading
                   ? const SizedBox(
@@ -57,9 +58,9 @@ class QuickActionsRow extends StatelessWidget {
                   : const Text(
                       '내 시간표 불러오기',
                       style: TextStyle(
-                        color: AppColors.blue,
+                        color: AppColors.blueText,
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         height: 1.4,
                       ),
                     ),
@@ -69,31 +70,57 @@ class QuickActionsRow extends StatelessWidget {
           // 버튼이 없어도 줄 높이(33)는 그대로 둬서 아래 시간표가 들썩이지 않게 한다.
           const SizedBox(height: 33),
         const Spacer(),
-        if (showNotificationToggle) ...[
+        if (showNotificationToggle)
+          ClassReminderToggle(
+            enabled: notificationsEnabled,
+            onChanged: onNotificationsChanged,
+          ),
+      ],
+    );
+  }
+}
+
+/// "강의시간 알림" 글자와 스위치.
+class ClassReminderToggle extends StatelessWidget {
+  const ClassReminderToggle({
+    super.key,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final bool enabled;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
           const Text(
             '강의시간 알림',
             style: TextStyle(
-              color: AppColors.textStrong,
-              fontSize: 12,
+              color: UiColors.ink,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
               height: 1.4,
             ),
           ),
           const SizedBox(width: 8),
-          // 디자인 토글은 46x26(손잡이 20). 머티리얼 Switch(52x32)를 그 크기로
-          // 줄여 쓴다 — 켜짐: 연파랑 바탕 + 파란 손잡이.
+          // 머티리얼 Switch(52x32)를 46x28로 줄여 쓴다.
           SizedBox(
             width: 46,
-            height: 26,
+            height: 28,
             child: FittedBox(
               child: Switch(
-                value: notificationsEnabled,
-                onChanged: onNotificationsChanged,
+                value: enabled,
+                onChanged: onChanged,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                activeThumbColor: AppColors.blue,
-                activeTrackColor: AppColors.blueSoft,
+                activeThumbColor: Colors.white,
+                activeTrackColor: UiColors.blue,
                 inactiveThumbColor: Colors.white,
-                inactiveTrackColor: AppColors.fillDisabled,
+                inactiveTrackColor: const Color(0xFFB4BAC5),
                 trackOutlineColor: const WidgetStatePropertyAll(
                   Colors.transparent,
                 ),
@@ -101,7 +128,7 @@ class QuickActionsRow extends StatelessWidget {
             ),
           ),
         ],
-      ],
+      ),
     );
   }
 }

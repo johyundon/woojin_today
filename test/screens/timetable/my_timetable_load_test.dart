@@ -178,6 +178,11 @@ Future<void> _closeMore(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// 격자의 과목 칸. 칸 안의 과목명은 폭에 맞춰 줄이 나뉘어 이름으로 찾는다.
+Finder _block(String name) => find.byWidgetPredicate(
+  (w) => w is CourseBlock && w.layout.course.courseName == name,
+);
+
 void main() {
   setUp(SessionCache.clear);
 
@@ -189,7 +194,7 @@ void main() {
     await _pump(tester, service);
 
     expect(service.calls, 1);
-    expect(find.text('가상자료구조'), findsWidgets);
+    expect(_block('가상자료구조'), findsWidgets);
     expect(find.text('내 시간표를 불러오지 못했어요.'), findsNothing);
     expect(find.text('이번 학기에 수강신청한 과목이 없어요.'), findsNothing);
   });
@@ -266,11 +271,11 @@ void main() {
     await _openMore(tester);
     await tester.tap(find.text('저장'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('확인'));
+    await tester.tap(find.text('저장').last);
     await tester.pumpAndSettle();
 
     expect(find.text('시간표를 저장했어요'), findsOneWidget);
-    expect(find.text('"시간표1" · 2026년 2학기 1과목'), findsOneWidget);
+    expect(find.text('"시간표1", 2026년 2학기 1과목'), findsOneWidget);
 
     // 배너가 저절로 사라질 때까지 기다려 남은 타이머를 비운다.
     await tester.pump(const Duration(seconds: 4));
@@ -374,10 +379,7 @@ void main() {
       ]),
     );
 
-    final block = find.ancestor(
-      of: find.text('가상자료구조').first,
-      matching: find.byType(CourseBlock),
-    );
+    final block = _block('가상자료구조');
     expect(block, findsWidgets);
     expect(
       find.descendant(of: block.first, matching: find.byIcon(Icons.close)),
@@ -402,14 +404,14 @@ void main() {
     await _pump(tester, service);
 
     expect(find.text('내 시간표를 불러오지 못했어요.'), findsOneWidget);
-    expect(find.text('가상자료구조'), findsNothing);
+    expect(_block('가상자료구조'), findsNothing);
 
     await tester.tap(find.text('다시 시도'));
     await tester.pumpAndSettle();
 
     expect(service.calls, 2);
     expect(find.text('내 시간표를 불러오지 못했어요.'), findsNothing);
-    expect(find.text('가상자료구조'), findsWidgets);
+    expect(_block('가상자료구조'), findsWidgets);
   });
 
   testWidgets('과목 상세의 담은 인원·학년은 개설과목 목록 값으로 채운다', (tester) async {
@@ -438,11 +440,15 @@ void main() {
       ]),
     );
 
-    // 블록을 누르면 팝업 대신 "시간표 만들기" 시트 맨 위에 펼쳐진다(2026-11-16).
-    await tester.tap(find.text('자료구조').first);
+    // 블록을 누르면 수업 정보 창이 뜬다.
+    await tester.tap(_block('자료구조').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('담은 인원 2/40명'), findsOneWidget);
+    expect(find.text('2명 / 정원 40명'), findsOneWidget);
+    expect(find.text('2학년'), findsOneWidget);
+    expect(find.text('전공필수'), findsOneWidget);
+    expect(find.text('월요일, 수요일'), findsOneWidget);
+    expect(find.text('10:00~11:15'), findsOneWidget);
   });
 
   test('학년은 "3학년"처럼, 모르면 "-"', () {
@@ -453,10 +459,10 @@ void main() {
 
   group('시간표 과목 → 상세보기 → 강의계획서', () {
     Future<void> openSyllabus(WidgetTester tester) async {
-      // 블록을 누르면 "시간표 만들기" 시트에 펼쳐지고, 거기서 강의계획서를 연다.
-      await tester.tap(find.text('가상자료구조').first);
+      // 블록을 누르면 수업 정보 창이 뜨고, 거기서 강의계획서를 연다.
+      await tester.tap(_block('가상자료구조').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('강의계획서'));
+      await tester.tap(find.text('강의계획서 보기'));
       await tester.pumpAndSettle();
     }
 

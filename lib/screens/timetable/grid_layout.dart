@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../services/class_schedule_parser.dart';
@@ -8,8 +10,9 @@ import 'models/planned_course.dart';
 const int gridStartHour = 8;
 const int gridEndHour = 22;
 
-/// 그리드 한 시간(60분) 칸의 높이(px). v7 디자인 16의 줄 간격 50.
-const double gridHourRowHeight = 50;
+/// 그리드 한 시간(60분) 칸의 높이(px). 1시간 15분 수업에 과목명 두 줄과 강의실
+/// 두 줄이 들어가는 높이.
+const double gridHourRowHeight = 60;
 
 /// 글자 크기에 맞춘 한 시간 칸의 높이. 요일 칸 폭은 못 늘려서 글자가 커지면
 /// 과목명이 더 여러 줄로 접히므로, 글자보다 조금 더 많이 늘린다.
@@ -96,4 +99,23 @@ List<CourseBlockLayout> buildBlockLayouts(
   }
 
   return layouts;
+}
+
+/// 격자 맨 아래의 빈 틈. 끝을 흐려도 마지막 수업이 가려지지 않게 한다.
+const double gridEndGap = 22;
+
+/// 첫 수업부터 마지막 수업까지 [viewport] 높이에 다 들어가게 조금 줄인 한 시간
+/// 칸의 높이. 글자가 잘릴 만큼 줄여야 하면 줄이지 않는다(내려서 본다).
+double fittedHourRowHeight(
+  BuildContext context,
+  List<PlannedCourse> courses,
+  double viewport,
+) {
+  final base = gridHourRowHeightOf(context);
+  final layouts = buildBlockLayouts(courses, weekdays: Weekday.values);
+  if (layouts.isEmpty) return base;
+  final first = layouts.map((l) => l.startMinutes).reduce(math.min) ~/ 60;
+  final end = layouts.map((l) => l.endMinutes).reduce(math.max) / 60;
+  final fit = (viewport - gridEndGap) / (end - first);
+  return fit >= base * 0.85 ? math.min(base, fit) : base;
 }

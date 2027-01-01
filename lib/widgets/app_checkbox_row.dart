@@ -43,7 +43,7 @@ class AppCheckboxRow extends StatelessWidget {
                     const TextStyle(
                       color: AppColors.textBody,
                       fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
               ),
             ),
@@ -53,11 +53,11 @@ class AppCheckboxRow extends StatelessWidget {
                 child: const Text(
                   '보기',
                   style: TextStyle(
-                    color: AppColors.blue,
+                    color: AppColors.blueText,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     decoration: TextDecoration.underline,
-                    decorationColor: AppColors.blue,
+                    decorationColor: AppColors.blueText,
                   ),
                 ),
               ),

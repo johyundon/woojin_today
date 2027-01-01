@@ -250,7 +250,7 @@ void main() {
     await _pump(tester, _FakeNotices());
 
     expect(tester.takeException(), isNull);
-    expect(find.text('놓치면 안 되는 공지'), findsOneWidget);
+    expect(find.text('공지사항'), findsOneWidget);
     expect(find.text('새 글 2개'), findsOneWidget);
     final labels = ['전체', '일반', '학사', '장학', '취업'];
     for (final label in labels) {
@@ -365,7 +365,7 @@ void main() {
     expect(find.text('붙임 1 안내문.xlsx'), findsOneWidget);
     expect(find.text('붙임 2 서식.hwp'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
     await tester.pumpAndSettle();
     expect(find.text('새 글 1개'), findsOneWidget);
 

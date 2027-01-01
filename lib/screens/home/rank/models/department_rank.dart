@@ -8,7 +8,7 @@ class DepartmentRankEntry {
   final double gpa;
 }
 
-/// 과목별 석차 한 줄("컴퓨터개론 A+ 3/84").
+/// 과목별 등수 한 줄("컴퓨터개론 A+ 3/84").
 class SubjectRank {
   const SubjectRank({
     required this.name,
@@ -70,6 +70,6 @@ class DepartmentRank {
   /// 1위부터 등수 오름차순으로 정렬된 전체 분포.
   final List<DepartmentRankEntry> distribution;
 
-  /// 과목별 석차(목업만. 실제 API에는 과목별 성적이 없다).
+  /// 과목별 등수(목업만. 실제 API에는 과목별 성적이 없다).
   final List<SubjectRank> subjects;
 }

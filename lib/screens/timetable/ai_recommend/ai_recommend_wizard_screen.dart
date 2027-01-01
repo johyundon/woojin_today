@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../services/class_schedule_parser.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/weekday_labels.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/primary_button.dart';
 import '../models/ai_recommend_answers.dart';
 import '../timetable_colors.dart';
@@ -21,7 +22,7 @@ const List<Weekday> _weekdayValues = [
 
 /// "AI 시간표 자동 생성" 5단계 설문 (v7 디자인 17~21 ai_step1~5).
 ///
-/// 거의 흰 바탕 위에 X 닫기·진행바, "n/5" 배지, 제목, 흰 카드 선택지, 하단
+/// 거의 흰 바탕 위에 X 닫기·진행바, "n/5", 제목, 흰 카드 선택지, 하단
 /// "이전"/"다음" 버튼을 둔다. 6번째 화면(결과 미리보기)은 이 위젯의 범위 밖이다 — [onSubmit]이 호출된 뒤 어디로
 /// 이동할지는 호출부가 결정한다.
 class AiRecommendWizardScreen extends StatefulWidget {
@@ -95,24 +96,18 @@ class _AiRecommendWizardScreenState extends State<AiRecommendWizardScreen> {
       ),
       _ExtraOptionStep(answers: _answers, onSubmit: _submit, onBack: _goBack),
     ];
-
-    // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다(앱 테마는 아직 어두운 테마).
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: KeyedSubtree(key: ValueKey(_step), child: steps[_step]),
-          ),
+    return AppScaffold(
+      body: SafeArea(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: KeyedSubtree(key: ValueKey(_step), child: steps[_step]),
         ),
       ),
     );
   }
 }
 
-/// 5개 단계 화면 전부가 공유하는 뼈대: X 닫기 + 진행바, "n/5" 배지, 제목,
+/// 5개 단계 화면 전부가 공유하는 뼈대: X 닫기 + 진행바, "n/5", 제목,
 /// 회색 설명, 내용, 하단 버튼.
 class _StepChrome extends StatelessWidget {
   const _StepChrome({
@@ -138,7 +133,7 @@ class _StepChrome extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
+          padding: const EdgeInsets.fromLTRB(16, 6, 22, 0),
           child: Row(
             children: [
               const AiCloseButton(),
@@ -150,7 +145,7 @@ class _StepChrome extends StatelessWidget {
                       if (i > 0) const SizedBox(width: 4),
                       Expanded(
                         child: Container(
-                          height: 4,
+                          height: 5,
                           decoration: BoxDecoration(
                             color: i < step
                                 ? AppColors.blue
@@ -171,42 +166,23 @@ class _StepChrome extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.blueSoft,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '$step/5',
-                  style: const TextStyle(
-                    color: AppColors.blue,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
               Text(
-                title,
+                '$step/5',
                 style: const TextStyle(
-                  color: AppColors.textStrong,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
+                  color: UiColors.blueText,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                   height: 1.4,
-                  letterSpacing: -1.04,
                 ),
               ),
+              const SizedBox(height: 6),
+              Text(title, style: headlineStyle),
               const SizedBox(height: 8),
               Text(
                 description,
                 style: const TextStyle(
-                  color: AppColors.textSub,
-                  fontSize: 14,
+                  color: UiColors.sub,
+                  fontSize: 16,
                   fontWeight: FontWeight.w500,
                   height: 1.5,
                 ),
@@ -263,30 +239,21 @@ class _StepBottomBar extends StatelessWidget {
   }
 }
 
-/// 흰 카드 모양 선택 버튼의 바탕. 선택되면 연파랑 바탕 + 파란 1px 테두리.
+/// 흰 카드 모양 선택 버튼의 바탕. 선택되면 파란 바탕 + 흰 글자.
 BoxDecoration _choiceDecoration(bool selected) {
-  return BoxDecoration(
-    color: selected ? AppColors.blueSoft : Colors.white,
-    borderRadius: BorderRadius.circular(12),
-    border: selected ? Border.all(color: AppColors.blue) : null,
-    boxShadow: selected ? null : AppColors.cardShadow,
-  );
+  return selected ? colorBox(UiColors.dark) : quietBox();
 }
 
 TextStyle _choiceTextStyle(bool selected) {
   return TextStyle(
-    color: selected ? AppColors.blueText : AppColors.textStrong,
-    fontSize: 15,
-    fontWeight: FontWeight.w800,
+    color: selected ? Colors.white : UiColors.ink,
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
   );
 }
 
 /// 설문 화면의 흰 카드(학점·비율 슬라이더 상자).
-BoxDecoration get _cardDecoration => BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(16),
-  boxShadow: AppColors.cardShadow,
-);
+BoxDecoration get _cardDecoration => appCardBox();
 
 /// "상관없어요" 위의 옅은 가로줄(좌우 2씩 안쪽).
 const Widget _divider = Padding(
@@ -294,7 +261,7 @@ const Widget _divider = Padding(
   child: SizedBox(
     height: 1,
     width: double.infinity,
-    child: ColoredBox(color: AppColors.fillDisabled),
+    child: ColoredBox(color: Color(0x0F14171A)),
   ),
 );
 
@@ -344,8 +311,8 @@ class _CreditStep extends StatefulWidget {
 class _CreditStepState extends State<_CreditStep> {
   static const _rangeLabelStyle = TextStyle(
     color: AppColors.textSub,
-    fontSize: 12,
-    fontWeight: FontWeight.w700,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
   );
 
   @override
@@ -368,9 +335,9 @@ class _CreditStepState extends State<_CreditStep> {
                 Text(
                   '${widget.answers.credit.round()}',
                   style: const TextStyle(
-                    color: AppColors.blue,
-                    fontSize: 35,
-                    fontWeight: FontWeight.w800,
+                    color: AppColors.blueText,
+                    fontSize: 56,
+                    fontWeight: FontWeight.w700,
                     height: 1.4,
                     letterSpacing: -1.4,
                   ),
@@ -380,8 +347,8 @@ class _CreditStepState extends State<_CreditStep> {
                   '학점',
                   style: TextStyle(
                     color: TimetableColors.headerButtonText,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -1.4,
                   ),
                 ),
@@ -433,7 +400,7 @@ class _FreeDayStepState extends State<_FreeDayStep> {
   static const _rowTextStyle = TextStyle(
     color: AppColors.textStrong,
     fontSize: 14,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
   );
 
   void _selectSpecificDay(Weekday day) {
@@ -576,9 +543,9 @@ class _RoundNumberButton extends StatelessWidget {
         child: Text(
           '$number',
           style: TextStyle(
-            color: selected ? Colors.white : AppColors.blue,
+            color: selected ? Colors.white : AppColors.blueText,
             fontSize: 13,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
@@ -615,7 +582,7 @@ class _TimePreferenceStepState extends State<_TimePreferenceStep> {
     return _StepChrome(
       step: 3,
       title: '오전 수업, 오후 수업 중\n언제가 좋으세요?',
-      description: '오후 1시 전에 시작하면 오전 수업이에요.',
+      description: '13시 전에 시작하면 오전 수업이에요.',
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -664,7 +631,7 @@ class _MajorRatioStepState extends State<_MajorRatioStep> {
   static const _labelStyle = TextStyle(
     color: AppColors.textStrong,
     fontSize: 13,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
   );
 
   /// 복수전공 스위치. 처음에는 고른 학과가 있으면 켜진 채로 시작한다.
@@ -726,8 +693,8 @@ class _MajorRatioStepState extends State<_MajorRatioStep> {
                                     TextSpan(
                                       text: '${answers.majorRatio.round()}%',
                                       style: const TextStyle(
-                                        color: AppColors.blue,
-                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.blueText,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ],
@@ -834,7 +801,7 @@ class _SecondMajorCard extends StatelessWidget {
                       style: TextStyle(
                         color: AppColors.textStrong,
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     SizedBox(height: 4),
@@ -842,7 +809,7 @@ class _SecondMajorCard extends StatelessWidget {
                       '복수전공 학과의 전공 과목도 함께 담아요',
                       style: TextStyle(
                         color: AppColors.textSub,
-                        fontSize: 12,
+                        fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -884,7 +851,7 @@ class _SecondMajorCard extends StatelessWidget {
                       '복수전공 학과',
                       style: TextStyle(
                         color: AppColors.textStrong,
-                        fontSize: 12,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -894,9 +861,9 @@ class _SecondMajorCard extends StatelessWidget {
                     style: TextStyle(
                       color: second == null
                           ? AppColors.textSub
-                          : AppColors.blue,
+                          : AppColors.blueText,
                       fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const Icon(

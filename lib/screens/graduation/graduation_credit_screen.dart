@@ -1,32 +1,25 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
+import '../../utils/course_type_name.dart';
 import '../../utils/text_scale.dart';
 import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/app_card.dart';
 import '../../services/graduation_credit_service.dart';
 import 'models/graduation_credit.dart';
 
-// v7 디자인(46 graduation)에만 있는 색. 나머지는 AppColors의 v7 값을 쓴다.
-/// 회색 배지 바탕 rgb(238, 240, 243)과 글자색 rgb(63, 69, 88).
-const Color _badgeBackground = Color(0xFFEEF0F3);
-const Color _badgeText = Color(0xFF3F4558);
+/// 배지 바탕.
+const Color _badgeBackground = AppColors.blueSoft;
 
-/// 도넛과 졸업평점 줄 사이 점선 rgb(221, 224, 228).
-const Color _dashedLine = Color(0xFFDDE0E4);
-
-/// 아래 시트 위쪽 그림자(검정 6%, 위로 4, 번짐 20).
-const List<BoxShadow> _sheetShadow = [
-  BoxShadow(color: Color(0x0F000000), offset: Offset(0, -4), blurRadius: 20),
-];
+/// 도넛과 졸업평점 줄 사이 점선.
+const Color _dashedLine = AppColors.checkLine;
 
 /// "졸업학점" 화면.
 ///
-/// v7 디자인 — 거의 흰 바탕 위에 회색 배지 + 큰 제목 + 마스코트, 그 아래
-/// 연회색 시트 안에 흰 카드(옅은 그림자)가 쌓인다. 숫자와 과목은 학교 "이수구분표"([GraduationCreditService])에서
+/// 맨 위에 남은 학점을 크게 쓰고, 그 아래에 카드가 쌓인다. 숫자와 과목은 학교 "이수구분표"([GraduationCreditService])에서
 /// 읽은 실제 값이고, 응답에 없는 칸은 숨긴다.
 class GraduationCreditScreen extends StatefulWidget {
   const GraduationCreditScreen({super.key, this.userId2, this.service});
@@ -41,7 +34,6 @@ class GraduationCreditScreen extends StatefulWidget {
   /// 교필·교선 등)의 학점·기준·과목을 묶음별로 더한다. 복수전공은 기준도 과목도
   /// 없으면(복수전공을 안 하는 학생) 뺀다. 어느 묶음에도 없는 구분(예: 일선)은
   /// 칩으로 보여주지 않는다(총 이수학점에는 들어 있다).
-  @visibleForTesting
   static List<GraduationCreditCategory> groupCategories(
     List<GraduationCreditCategory> categories,
   ) {
@@ -142,7 +134,7 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
         GraduationCreditNetworkException() => '인터넷 연결을 확인해 주세요.',
         GraduationCreditServerException() =>
           '학교 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.',
-        GraduationCreditParseException() => '학교 이수구분표를 읽지 못했어요.',
+        GraduationCreditParseException() => '학교에서 받은 학점 기록을 읽지 못했어요.',
       };
       setState(() {
         _loading = false;
@@ -178,85 +170,72 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
     final summary = _summary;
     final selected = _selected;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return AppScaffold(
+      body: Stack(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: RefreshIndicator(
+              color: AppColors.blue,
+              backgroundColor: Colors.white,
+              onRefresh: () => _load(forceRefresh: true),
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(child: _Header(title: _title(summary))),
 
-    // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: Stack(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: RefreshIndicator(
-                color: AppColors.blue,
-                backgroundColor: Colors.white,
-                onRefresh: () => _load(forceRefresh: true),
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverToBoxAdapter(child: _Header(title: _title(summary))),
-                    // 연회색 시트는 내용이 짧아도 화면 아래 끝까지 깔린다.
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Container(
-                        margin: const EdgeInsets.only(top: 18),
-                        padding: EdgeInsets.fromLTRB(
-                          18,
-                          20,
-                          18,
-                          32 + bottomInset,
-                        ),
-                        decoration: const BoxDecoration(
-                          color: AppColors.fill,
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(36),
-                          ),
-                          boxShadow: _sheetShadow,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: summary == null || _isEmpty(summary)
-                              ? [
-                                  _StatusCard(
-                                    loading: _loading,
-                                    message:
-                                        _error ??
-                                        (summary == null
-                                            ? null
-                                            : '이수구분표에 표시할 학점이 아직 없어요.'),
-                                    onRetry: () => _load(forceRefresh: true),
-                                  ),
-                                ]
-                              : _content(summary),
-                        ),
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Container(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        24,
+                        16,
+                        32 + bottomInset,
+                      ),
+
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: summary == null || _isEmpty(summary)
+                            ? [
+                                _StatusCard(
+                                  loading: _loading,
+                                  message:
+                                      _error ??
+                                      (summary == null
+                                          ? null
+                                          : '학교에 등록된 학점이 아직 없어요.'),
+                                  onRetry: () => _load(forceRefresh: true),
+                                ),
+                              ]
+                            : _content(summary),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            if (selected != null) ...[
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _closeDetail,
-                  child: Container(color: Colors.black.withValues(alpha: 0.6)),
-                ),
+          ),
+          if (selected != null) ...[
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _closeDetail,
+                child: Container(color: Colors.black.withValues(alpha: 0.6)),
               ),
-              Positioned.fill(
-                child: SafeArea(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: _CourseDetailCard(category: selected),
-                    ),
+            ),
+            Positioned.fill(
+              child: SafeArea(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _CourseDetailCard(category: selected),
                   ),
                 ),
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -317,9 +296,9 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
       const SizedBox(height: 12),
       if (kinds.isNotEmpty || summary.areas.isNotEmpty) ...[
         _AreaProgressCard(
-          title: '영역별 이수현황',
+          title: '영역별로 들은 학점',
           rows: [
-            if (kinds.isNotEmpty) ('이수구분', kinds),
+            if (kinds.isNotEmpty) ('과목 종류', kinds),
             if (summary.areas.isNotEmpty) ('교양 영역', summary.areas),
           ],
         ),
@@ -331,11 +310,7 @@ class _GraduationCreditScreenState extends State<GraduationCreditScreen> {
 }
 
 /// 흰 카드 공통 모양(v7: 둥글기 16, 옅은 그림자).
-BoxDecoration _cardDecoration() => BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(16),
-  boxShadow: AppColors.cardShadow,
-);
+BoxDecoration _cardDecoration() => appCardBox();
 
 /// 불러오는 중 / 실패(다시 시도) / 표시할 값 없음을 보여주는 흰 카드.
 class _StatusCard extends StatelessWidget {
@@ -361,7 +336,7 @@ class _StatusCard extends StatelessWidget {
                 CircularProgressIndicator(color: AppColors.blue),
                 SizedBox(height: 16),
                 Text(
-                  '학교에서 이수구분표를 불러오고 있어요',
+                  '학교에서 학점 기록을 불러오고 있어요',
                   style: TextStyle(color: AppColors.textSub, fontSize: 13),
                 ),
               ],
@@ -382,7 +357,7 @@ class _StatusCard extends StatelessWidget {
                 Pressable.effect(
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.blue,
+                      backgroundColor: AppColors.ink,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -391,7 +366,7 @@ class _StatusCard extends StatelessWidget {
                     onPressed: onRetry,
                     child: const Text(
                       '다시 시도',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -401,8 +376,7 @@ class _StatusCard extends StatelessWidget {
   }
 }
 
-/// 헤더: 흰 네모 뒤로가기 버튼, 회색 "졸업학점" 배지, 큰 제목, 오른쪽 위
-/// 마스코트 스티커.
+/// 맨 위: 뒤로가기, 큰 제목, 오른쪽의 우진이.
 class _Header extends StatelessWidget {
   const _Header({required this.title});
 
@@ -414,73 +388,22 @@ class _Header extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         const Positioned(
-          right: 9,
-          top: 25,
-          child: IgnorePointer(child: MascotSticker(width: 97, angle: 0.14)),
+          right: 14,
+          top: 20,
+          child: IgnorePointer(child: MascotSticker(width: 110, angle: 0.1)),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const AppPageBar(title: ''),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-              child: Pressable.icon(
-                onTap: () => Navigator.of(context).pop(),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: AppColors.cardShadow,
-                  ),
-                  child: const Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.textStrong,
-                    size: 15,
-                    semanticLabel: '뒤로',
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _badgeBackground,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text(
-                      '졸업학점',
-                      style: TextStyle(
-                        color: _badgeText,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Padding(
-                    // 오른쪽 마스코트와 겹치지 않게 비워 둔다.
-                    padding: const EdgeInsets.only(right: 80),
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        color: AppColors.textStrong,
-                        fontSize: 26,
-                        height: 1.4,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -1.04,
-                      ),
-                    ),
-                  ),
-                ],
+              // 오른쪽 마스코트와 겹치지 않게 비워 둔다.
+              padding: const EdgeInsets.fromLTRB(24, 14, 120, 0),
+              // 글자를 키워도 두 줄을 지키게, 폭을 넘으면 줄인다.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(title, style: headlineStyle),
               ),
             ),
           ],
@@ -490,9 +413,9 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// 상세 카드에서 쓰는 값 색 규칙 — 이수 학점이 0이면 회색, 아니면 진한 남색.
+/// 상세 카드에서 쓰는 값 색 규칙 — 이수 학점이 0이면 회색, 아니면 진한 글자색.
 Color _categoryValueColor(GraduationCreditCategory category) =>
-    category.earned == 0 ? AppColors.textMuted : AppColors.inkNavy;
+    category.earned == 0 ? AppColors.textMuted : AppColors.inkDark;
 
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
@@ -537,11 +460,11 @@ class _SummaryCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
-                      '총 이수학점',
+                      '지금까지 들은 학점',
                       style: TextStyle(
                         color: AppColors.textSub,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text.rich(
@@ -550,9 +473,9 @@ class _SummaryCard extends StatelessWidget {
                           TextSpan(
                             text: '$totalEarned',
                             style: const TextStyle(
-                              color: AppColors.blue,
-                              fontSize: 30,
-                              fontWeight: FontWeight.w800,
+                              color: AppColors.blueText,
+                              fontSize: 38,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: -1.5,
                             ),
                           ),
@@ -562,7 +485,7 @@ class _SummaryCard extends StatelessWidget {
                               style: const TextStyle(
                                 color: AppColors.textSub,
                                 fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                         ],
@@ -582,9 +505,9 @@ class _SummaryCard extends StatelessWidget {
                         child: Text(
                           '${(ratio * 100).round()}%',
                           style: const TextStyle(
-                            color: AppColors.blue,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
+                            color: AppColors.blueText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -607,29 +530,29 @@ class _SummaryCard extends StatelessWidget {
               spacing: 8,
               children: [
                 const Text(
-                  '졸업평점',
+                  '내 평점',
                   style: TextStyle(
                     color: AppColors.textBody,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   gpa.toStringAsFixed(2),
                   style: const TextStyle(
-                    color: AppColors.blue,
+                    color: AppColors.blueText,
                     fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.51,
                   ),
                 ),
                 if (gpaMinimum != null) ...[
                   Text(
-                    '/ ${gpaMinimum.toStringAsFixed(2)}',
+                    '졸업 기준 ${gpaMinimum.toStringAsFixed(2)}',
                     style: const TextStyle(
                       color: AppColors.textSub,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   Container(
@@ -642,11 +565,11 @@ class _SummaryCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      gpa >= gpaMinimum ? '충족' : '미충족',
+                      gpa >= gpaMinimum ? '기준을 넘었어요' : '기준보다 낮아요',
                       style: const TextStyle(
-                        color: AppColors.inkNavy,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        color: AppColors.inkDark,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -660,7 +583,7 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
-/// 도넛 링(총 이수학점 진행률)을 그리는 페인터. 연한 파랑 트랙 위에 끝이
+/// 도넛 링(총 이수학점 진행률)을 그리는 페인터. 옅은 파란 트랙 위에 끝이
 /// 둥근 파란 호를 12시 방향부터 시계방향으로 그린다.
 class _DonutPainter extends CustomPainter {
   const _DonutPainter({required this.ratio});
@@ -740,7 +663,7 @@ class _CategoryChip extends StatelessWidget {
       onTap: () => onTap(category),
       enabled: category.courses.isNotEmpty,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         decoration: _cardDecoration(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -752,8 +675,8 @@ class _CategoryChip extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppColors.textStrong.withValues(alpha: 0.6),
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
               ),
             ),
             FittedBox(
@@ -765,9 +688,9 @@ class _CategoryChip extends StatelessWidget {
                     TextSpan(
                       text: '${category.earned}',
                       style: const TextStyle(
-                        color: AppColors.inkNavy,
+                        color: AppColors.inkDark,
                         fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.88,
                       ),
                     ),
@@ -779,7 +702,7 @@ class _CategoryChip extends StatelessWidget {
               '${category.courseCount}과목',
               style: TextStyle(
                 color: faded,
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -834,7 +757,7 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -847,7 +770,7 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
                 style: const TextStyle(
                   color: AppColors.textStrong,
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const Spacer(),
@@ -856,7 +779,7 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
                   style: const TextStyle(
                     color: AppColors.textSub,
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                   children: [
                     TextSpan(
@@ -894,8 +817,8 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
               '${courses.fold<int>(0, (sum, c) => sum + c.credit)}학점',
               style: const TextStyle(
                 color: AppColors.textSub,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -934,13 +857,14 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
                                 const SizedBox(height: 2),
                                 Text(
                                   [
-                                    if (course.area.isNotEmpty) course.area,
+                                    if (course.area.isNotEmpty)
+                                      courseTypeName(course.area),
                                     course.semester,
                                     '${course.credit}학점',
                                   ].join(' · '),
                                   style: const TextStyle(
                                     color: AppColors.textSub,
-                                    fontSize: 12,
+                                    fontSize: 13,
                                   ),
                                 ),
                               ],
@@ -952,9 +876,9 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
                             style: TextStyle(
                               color: course.grade.isEmpty
                                   ? AppColors.textMuted
-                                  : AppColors.blue,
+                                  : AppColors.blueText,
                               fontSize: course.grade.isEmpty ? 12 : 14,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -969,7 +893,7 @@ class _CourseDetailCardState extends State<_CourseDetailCard> {
 }
 
 /// 상세 카드의 필터 한 줄 — "전체" 칩 뒤에 고를 값 칩이 가로로 늘어서고, 넘치면
-/// 옆으로 민다. 고른 칩은 파랑 바탕에 흰 글자.
+/// 옆으로 민다. 고른 칩은 파란 바탕에 흰 글자.
 class _FilterRow extends StatelessWidget {
   const _FilterRow({
     required this.allLabel,
@@ -999,8 +923,8 @@ class _FilterRow extends StatelessWidget {
             label,
             style: TextStyle(
               color: on ? Colors.white : AppColors.textSub,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -1012,14 +936,17 @@ class _FilterRow extends StatelessWidget {
       child: Row(
         children: [
           chip(allLabel, null),
-          for (final o in options) ...[const SizedBox(width: 6), chip(o, o)],
+          for (final o in options) ...[
+            const SizedBox(width: 6),
+            chip(courseTypeName(o), o),
+          ],
         ],
       ),
     );
   }
 }
 
-/// "영역별 이수현황" — 이수구분(교필·교선·전필·전선) 줄과 교양영역 줄에 칸을
+/// "영역별로 들은 학점" — 이수구분(교필·교선·전필·전선) 줄과 교양영역 줄에 칸을
 /// 늘어놓고, 넘치면 줄마다 옆으로 민다. 칸에는 "들은/기준" 학점만 보여주고, 기준을 채우면
 /// 회색, 모자라면 진한 글자로 쓴다.
 class _AreaProgressCard extends StatelessWidget {
@@ -1046,7 +973,7 @@ class _AreaProgressCard extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
               ),
             ),
@@ -1060,8 +987,8 @@ class _AreaProgressCard extends StatelessWidget {
                   rowTitle,
                   style: const TextStyle(
                     color: AppColors.textSub,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -1096,20 +1023,22 @@ class _AreaTile extends StatelessWidget {
     // 학교 표의 영역 이름은 "1"~"9", "A"처럼 짧아서 숫자만 "N영역"으로 늘린다.
     final label = RegExp(r'^\d+$').hasMatch(area.label)
         ? '${area.label}영역'
-        : area.label;
+        : courseTypeName(area.label);
     final required = area.required;
     final done = required != null && area.earned >= required;
 
     return Column(
       children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppColors.textSub,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: const TextStyle(
+              color: AppColors.textSub,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -1127,7 +1056,7 @@ class _AreaTile extends StatelessWidget {
               style: TextStyle(
                 color: done ? AppColors.textMuted : AppColors.textStrong,
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.45,
               ),
             ),
@@ -1159,18 +1088,18 @@ class _GraduationRuleNotice extends StatelessWidget {
               rules.join('\n'),
               style: const TextStyle(
                 color: AppColors.textSub,
-                fontSize: 12,
+                fontSize: 13,
                 height: 1.6,
               ),
             ),
             const SizedBox(height: 10),
           ],
           const Text(
-            '학교 이수구분표 기준이며, 취득 학점에는 이번 학기 수강 중인 과목도 '
-            '들어 있어요. 정확한 사정 결과는 학사정보시스템에서 확인해 주세요.',
+            '학교의 학점 기록(이수구분표) 기준이에요. 들은 학점에는 이번 학기 수강 중인 과목도 '
+            '들어 있어요. 졸업할 수 있는지는 학사정보시스템에서 확인해 주세요.',
             style: TextStyle(
               color: AppColors.textSub,
-              fontSize: 12,
+              fontSize: 13,
               height: 1.5,
               fontStyle: FontStyle.italic,
             ),

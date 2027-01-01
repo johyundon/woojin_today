@@ -1,721 +1,429 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../services/screen_view_observer.dart';
-import '../theme/app_colors.dart';
-import '../utils/text_scale.dart';
+import '../services/graduation_credit_service.dart';
+import '../services/student_info_service.dart';
+import '../theme/ui_colors.dart';
 import '../utils/wide_layout.dart';
-import 'home/widgets/home_bottom_nav.dart';
-import 'home/widgets/home_notice_banner.dart';
-import 'home/widgets/home_top_icon_button.dart';
-import 'home_placeholder_screen.dart';
-import 'search/app_features.dart';
-import 'search/feature_usage_store.dart';
-import 'search/search_screen.dart';
+import '../widgets/app_card.dart';
+import '../widgets/color_tile.dart';
+import '../widgets/field_row.dart';
 import '../widgets/pressable.dart';
+import '../widgets/word_text.dart';
+import 'graduation/graduation_credit_screen.dart';
+import 'graduation/models/graduation_credit.dart';
+import 'home/widgets/home_bottom_nav.dart';
+import 'home/widgets/home_object.dart';
+import 'home/widgets/home_top_icon_button.dart';
+import 'search/app_features.dart';
 
-/// "모아보기" 화면 (Figma "04 모아보기", node 2140:2).
-///
-/// 홈 화면의 "모아보기" 탭에서 진입한다. 위에서부터 "자주 찾는 메뉴" 가로 카드
-/// 3장(모아보기·검색에서 많이 연 기능 순, 기록이 없으면 시간표·학식·캘린더)과 "모든 메뉴" 목록 카드를 세로로 스크롤해서 보여준다.
-/// 시안에 없는 찾기 버튼·공지 배너·"캠퍼스 · 도구" 아이콘 칸은 지우지 않고
-/// 숨겨 두었고, 도구 4개는 "모든 메뉴" 목록 아래쪽 줄로 옮겼다. 구현되지 않은 항목이 생기면
-/// [HomePlaceholderScreen]으로 이동한다.
-class CollectionScreen extends StatelessWidget {
-  const CollectionScreen({this.userId2, this.onTabTap, super.key});
-
-  /// 하단 탭 바의 시간표/캘린더/MY 탭 동작. 홈 화면이 쓰는 핸들러를 그대로
-  /// 받는다(MY 메뉴가 홈의 학생 정보 상태에 의존하기 때문). 홈(2) 탭은 이
-  /// 화면을 닫고 홈으로 돌아가는 것으로 여기서 직접 처리한다.
-  final ValueChanged<int>? onTabTap;
-
-  /// 포털 로그인으로 얻은 본인 SSO uid. "지도교수 상담" 카드가 지도교수
-  /// 조회에 써야 해서 홈 화면에서 그대로 전달받는다.
-  final String? userId2;
-
-  /// 기능 화면을 여는 데 필요한 값. 여는 동작은 검색 화면과 같은 [AppFeatures]를 쓴다.
-  FeatureLinks get _links => FeatureLinks(userId2: userId2, onTabTap: onTabTap);
-
-  void Function(BuildContext context) _opener(AppFeature feature) =>
-      (context) => feature.openAndRecord(context, _links);
-
-  /// 시안에 없어 숨긴 요소. 다시 보이려면 true로 바꾼다.
-  static const _showSearchButton = false;
-  static const _showNoticeBanner = false;
-  static const _showToolGrid = false;
-
-  /// "자주 찾는 메뉴" 기본 카드(기록이 없을 때, 횟수가 같을 때 앞에 온다).
-  List<_DailyItem> get _dailyItems => [
-    _DailyItem(
-      feature: AppFeatures.timetable,
-      button: '바로가기',
-      headerColor: _CollectionColors.blueHeader,
-      iconColor: _CollectionColors.blueIcon,
-      onTap: _opener(AppFeatures.timetable),
-    ),
-    _DailyItem(
-      feature: AppFeatures.cafeteria,
-      button: '바로가기',
-      headerColor: _CollectionColors.greenHeader,
-      iconColor: _CollectionColors.greenIcon,
-      onTap: _opener(AppFeatures.cafeteria),
-    ),
-    _DailyItem(
-      feature: AppFeatures.calendar,
-      button: '바로가기',
-      headerColor: _CollectionColors.orangeHeader,
-      iconColor: _CollectionColors.orangeIcon,
-      onTap: _opener(AppFeatures.calendar),
-    ),
-  ];
-
-  /// "자주 찾는 메뉴" 후보: 기본 3장 + "모든 메뉴" 목록 기능을 카드 모양으로.
-  List<_DailyItem> get _frequentCandidates => [
-    ..._dailyItems,
-    for (final item in _schoolItems)
-      _DailyItem(
-        feature: item.feature,
-        button: '바로가기',
-        headerColor: _CollectionColors.headerFor(item.iconColor),
-        iconColor: item.iconColor,
-        onTap: item.onTap,
-      ),
-  ];
-
-  /// "모든 메뉴" 목록. 아래 네 줄은 예전 "캠퍼스 · 도구" 칸에서 옮겨 왔다.
-  List<_ListItem> get _schoolItems => [
-    _ListItem(
-      feature: AppFeatures.notice,
-      boxColor: _CollectionColors.blueBox,
-      iconColor: _CollectionColors.blueIcon,
-      onTap: _opener(AppFeatures.notice),
-    ),
-    _ListItem(
-      feature: AppFeatures.departmentRank,
-      boxColor: _CollectionColors.greenBox,
-      iconColor: _CollectionColors.greenIcon,
-      onTap: _opener(AppFeatures.departmentRank),
-    ),
-    _ListItem(
-      feature: AppFeatures.graduationCredit,
-      boxColor: _CollectionColors.purpleBox,
-      iconColor: _CollectionColors.purpleIcon,
-      onTap: _opener(AppFeatures.graduationCredit),
-    ),
-    _ListItem(
-      feature: AppFeatures.mileage,
-      boxColor: _CollectionColors.orangeBox,
-      iconColor: _CollectionColors.orangeIcon,
-      onTap: _opener(AppFeatures.mileage),
-    ),
-    // "연강"은 캠퍼스 지도와 같은 화면을 열어 중복이라 목록에서 뺐다
-    // (정의는 [AppFeatures.consecutiveClasses]에 남겨 둠).
-    _ListItem(
-      feature: AppFeatures.weather,
-      boxColor: _CollectionColors.orangeBox,
-      iconColor: _CollectionColors.orangeIcon,
-      onTap: _opener(AppFeatures.weather),
-    ),
-    _ListItem(
-      feature: AppFeatures.campusMap,
-      boxColor: _CollectionColors.greenBox,
-      iconColor: _CollectionColors.greenIcon,
-      onTap: _opener(AppFeatures.campusMap),
-    ),
-    if (AppFeatures.fileShareReady)
-      _ListItem(
-        feature: AppFeatures.fileShare,
-        boxColor: _CollectionColors.blueBox,
-        iconColor: _CollectionColors.blueIcon,
-        onTap: _opener(AppFeatures.fileShare),
-      ),
-    if (AppFeatures.advisorReady)
-      _ListItem(
-        feature: AppFeatures.advisor,
-        boxColor: _CollectionColors.purpleBox,
-        iconColor: _CollectionColors.purpleIcon,
-        onTap: _opener(AppFeatures.advisor),
-      ),
-  ];
-
-  /// "캠퍼스 · 도구" 아이콘 칸(숨김, [_showToolGrid]).
-  List<_ToolItem> get _toolItems => [
-    _ToolItem(
-      feature: AppFeatures.weather,
-      onTap: _opener(AppFeatures.weather),
-    ),
-    _ToolItem(
-      feature: AppFeatures.campusMap,
-      onTap: _opener(AppFeatures.campusMap),
-    ),
-    if (AppFeatures.fileShareReady)
-      _ToolItem(
-        feature: AppFeatures.fileShare,
-        onTap: _opener(AppFeatures.fileShare),
-      ),
-    if (AppFeatures.advisorReady)
-      _ToolItem(
-        feature: AppFeatures.advisor,
-        onTap: _opener(AppFeatures.advisor),
-      ),
-  ];
-
-  /// 통합 검색 화면. 홈의 돋보기와 같은 화면을 같은 값으로 연다.
-  void _openSearch(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        settings: const RouteSettings(name: ScreenNames.search),
-        builder: (_) => SearchScreen(links: _links),
-      ),
-    );
-  }
-
-  void _openPlaceholder(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        settings: const RouteSettings(name: ScreenNames.comingSoon),
-        builder: (_) => const HomePlaceholderScreen(),
-      ),
-    );
-  }
-
-  /// "모든 메뉴" 흰 카드 하나(줄 사이 구분선 포함).
-  Widget _listCard(BuildContext context, List<_ListItem> items) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: Column(
-        children: [
-          for (final (i, item) in items.indexed)
-            _ListRow(
-              item: item,
-              showDivider: i < items.length - 1,
-              onTap: _handler(context, item.onTap),
-            ),
-        ],
-      ),
-    );
-  }
-
-  /// [onTap]이 null인(아직 구현되지 않은) 항목은 준비 중 화면으로 보낸다.
-  VoidCallback _handler(
-    BuildContext context,
-    void Function(BuildContext context)? onTap,
-  ) =>
-      () => (onTap ?? _openPlaceholder)(context);
-
-  /// 하단 탭 바. 1(모아보기)은 이미 이 화면이라 아무것도 하지 않는다. 다른 탭은 홈이
-  /// 넘겨준 [onTabTap]이 그 탭 화면으로 바꿔 준다(홈 탭은 홈으로 돌아감). 콜백이
-  /// 없으면 홈 탭만 이전 화면으로 돌아간다.
-  void _onTabTap(BuildContext context, int index) {
-    if (index == 1) return;
-    final callback = onTabTap;
-    if (callback != null) {
-      callback(index);
-    } else if (index == 2) {
-      Navigator.of(context).pop();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bottomInset = 120 + MediaQuery.of(context).padding.bottom;
-    final school = _schoolItems;
-    // 흰 바탕이라 상태 표시줄 글자(시계·배터리)를 어둡게 그린다.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        extendBody: true,
-        bottomNavigationBar: HomeBottomNav(
-          selectedIndex: 1,
-          onTap: (i) => _onTabTap(context, i),
-        ),
-        body: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.only(bottom: bottomInset),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 22, 0),
-                  child: Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          '모아보기',
-                          style: TextStyle(
-                            color: AppColors.textStrong,
-                            fontSize: 17,
-                            height: 1.4,
-                            letterSpacing: -0.34,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      // 예전 시안의 찾기 버튼. 홈 위쪽 검색 버튼과 같다(숨김).
-                      if (_showSearchButton)
-                        HomeV7IconButton(
-                          asset: HomeV7IconButton.searchAsset,
-                          semanticLabel: '검색',
-                          onTap: () => _openSearch(context),
-                        ),
-                    ],
-                  ),
-                ),
-                if (_showNoticeBanner)
-                  HomeNoticeBanner(
-                    onOpenCalendar: () => _onTabTap(context, 3),
-                    padding: const EdgeInsets.fromLTRB(22, 14, 22, 2),
-                  ),
-                const SizedBox(height: 35),
-                const _SectionHeading(
-                  title: '자주 찾는 메뉴',
-                  padding: EdgeInsets.symmetric(horizontal: 22),
-                ),
-                const SizedBox(height: 22),
-                _FrequentCards(
-                  candidates: _frequentCandidates,
-                  onTapOf: (item) => _handler(context, item.onTap),
-                ),
-                const SizedBox(height: 32),
-                const _SectionHeading(
-                  title: '모든 메뉴',
-                  padding: EdgeInsets.symmetric(horizontal: 18),
-                ),
-                const SizedBox(height: 11),
-                // 넓은 화면(펼친 듀오 등)에서는 목록을 두 줄로 나눠 나란히 둔다
-                // (사용자 요청, 2026-11-28).
-                if (isWideLayout(context))
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (final (i, half) in [
-                          school.sublist(0, (school.length + 1) ~/ 2),
-                          school.sublist((school.length + 1) ~/ 2),
-                        ].indexed) ...[
-                          if (i > 0) const SizedBox(width: 16),
-                          Expanded(child: _listCard(context, half)),
-                        ],
-                      ],
-                    ),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    child: _listCard(context, school),
-                  ),
-                if (_showToolGrid) ...[
-                  const SizedBox(height: 38),
-                  const _SectionHeading(title: '캠퍼스 · 도구'),
-                  const SizedBox(height: 14),
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 18),
-                    padding: const EdgeInsets.fromLTRB(8, 18, 8, 16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: AppColors.cardShadow,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (final item in _toolItems)
-                          Expanded(
-                            child: _ToolCell(
-                              item: item,
-                              onTap: _handler(context, item.onTap),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 모아보기 화면에만 쓰는 색. 공통 팔레트(AppColors)에 없는 값만 모았고, 디자인
-/// 요소 트리(14_collection)의 oklch 값을 sRGB로 바꿔 옮겼다.
-class _CollectionColors {
-  _CollectionColors._();
-
-  // "매일 쓰는 기능" 카드 윗부분 색.
-  static const Color blueHeader = Color(0xFF5376EA);
-  static const Color greenHeader = Color(0xFF4BC680);
-  static const Color orangeHeader = Color(0xFFF39E4C);
-
-  // 아이콘 색.
-  static const Color blueIcon = Color(0xFF315DD4);
-  static const Color greenIcon = Color(0xFF00793D);
-  static const Color orangeIcon = Color(0xFFD4771A);
-  static const Color purpleIcon = Color(0xFF5D4DBE);
-
-  // 목록 아이콘 상자 바탕.
-  static const Color blueBox = Color(0xFFDEEBFF);
-  static const Color greenBox = Color(0xFFD2F6DD);
-  static const Color purpleBox = Color(0xFFE8E8FF);
-  static const Color orangeBox = Color(0xFFFFEED6);
-
-  /// 졸업학점·지도교수 상담이 "자주 찾는 메뉴" 카드로 올라올 때의 윗부분 색.
-  /// 시안에 보라 카드가 없어 보라 아이콘 색을 파랑·초록 카드와 같은 정도로
-  /// 밝게 맞춘 값이다.
-  static const Color purpleHeader = Color(0xFF7A6BDB);
-
-  /// 아이콘 색에 맞는 카드 윗부분 색.
-  static Color headerFor(Color iconColor) => switch (iconColor) {
-    greenIcon => greenHeader,
-    orangeIcon => orangeHeader,
-    purpleIcon => purpleHeader,
-    _ => blueHeader,
-  };
-
-  /// 목록 줄 사이 구분선.
-  static const Color divider = Color(0xFFE8EAEE);
-}
-
-/// 남색 굵은 글자 한 줄로 된 구역 머리말.
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({
-    required this.title,
-    this.padding = const EdgeInsets.symmetric(horizontal: 22),
+/// "전체" 화면. 졸업까지 남은 학점을 크게 보여주고, 그 아래에 다른 탭에 없는 기능과
+/// 내 정보, 이용약관·로그아웃을 한 줄씩 둔다. 기능을 여는 동작은 검색 화면과 같은
+/// [AppFeatures]를 쓴다.
+class CollectionScreen extends StatefulWidget {
+  const CollectionScreen({
+    this.userId2,
+    this.onTabTap,
+    this.student,
+    this.onMyInfo,
+    this.onTerms,
+    this.onLogout,
+    this.onSearch,
+    this.creditService,
+    super.key,
   });
 
-  final String title;
-  final EdgeInsetsGeometry padding;
+  /// 하단 탭 바의 다른 탭으로 가는 동작. 홈 화면이 쓰는 핸들러를 그대로 받는다.
+  final ValueChanged<int>? onTabTap;
+
+  /// 포털 로그인으로 얻은 본인 SSO uid. "지도교수 상담"과 졸업학점 조회에 써야
+  /// 해서 홈 화면에서 그대로 전달받는다.
+  final String? userId2;
+
+  /// 홈이 받아 온 내 정보. 아직 못 받았으면 값이 null이다.
+  final ValueListenable<StudentInfoResponse?>? student;
+
+  final VoidCallback? onMyInfo;
+  final VoidCallback? onTerms;
+  final VoidCallback? onLogout;
+  final VoidCallback? onSearch;
+
+  /// 테스트용. 졸업학점을 읽는 서비스를 가짜로 바꾼다.
+  final GraduationCreditServiceBase? creditService;
+
+  /// 졸업학점을 못 받았을 때, 이만큼 지나기 전에는 화면을 다시 열어도 학교에
+  /// 또 묻지 않는다.
+  static const creditRetryAfter = Duration(minutes: 10);
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: padding,
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: AppColors.inkNavy,
-          fontSize: 17,
-          height: 1.4,
-          letterSpacing: -0.34,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
+  State<CollectionScreen> createState() => _CollectionScreenState();
 }
 
-/// "자주 찾는 메뉴" 가로 카드 줄. 연 횟수 기록을 읽어 [candidates] 중 많이 연
-/// 3개를 보여 주고, 기록이 바뀌면([FeatureUsageStore.changes]) 다시 고른다.
-class _FrequentCards extends StatefulWidget {
-  const _FrequentCards({required this.candidates, required this.onTapOf});
+class _CollectionScreenState extends State<CollectionScreen> {
+  /// 마지막으로 못 받은 사람과 시각.
+  static (String, DateTime)? _failed;
 
-  final List<_DailyItem> candidates;
-  final VoidCallback Function(_DailyItem item) onTapOf;
-
-  @override
-  State<_FrequentCards> createState() => _FrequentCardsState();
-}
-
-class _FrequentCardsState extends State<_FrequentCards> {
-  Map<String, int> _counts = const {};
+  GraduationCreditSummary? _credit;
+  bool _loadingCredit = false;
 
   @override
   void initState() {
     super.initState();
-    _load();
-    FeatureUsageStore.changes.addListener(_load);
+    _loadCredit();
   }
 
-  @override
-  void dispose() {
-    FeatureUsageStore.changes.removeListener(_load);
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    final counts = await const FeatureUsageStore().load();
-    if (mounted) setState(() => _counts = counts);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final items = pickFrequent(widget.candidates, (i) => i.label, _counts);
-    // 넓은 화면에서는 가로로 밀지 않고 카드들이 폭을 나눠 꽉 채운다.
-    if (isWideLayout(context)) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 22),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (i, item) in items.indexed) ...[
-              if (i > 0) const SizedBox(width: 16),
-              Expanded(
-                child: _DailyCard(
-                  item: item,
-                  onTap: widget.onTapOf(item),
-                  width: double.infinity,
-                ),
-              ),
-            ],
-          ],
-        ),
-      );
+  /// 7일 안에 저장해 둔 값이 있으면 그것을 쓴다([GraduationCreditService]). 못
+  /// 받으면 조용히 두고, 졸업학점 화면에서 이유를 보여준다.
+  Future<void> _loadCredit() async {
+    final userId2 = widget.userId2;
+    if (userId2 == null || userId2.isEmpty) return;
+    final failed = _failed;
+    if (failed != null &&
+        failed.$1 == userId2 &&
+        DateTime.now().difference(failed.$2) <
+            CollectionScreen.creditRetryAfter) {
+      return;
     }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 22),
-      // 카드 그림자가 잘리지 않도록 위아래로 여유를 둔다.
-      clipBehavior: Clip.none,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (i, item) in items.indexed) ...[
-            if (i > 0) const SizedBox(width: 12),
-            _DailyCard(item: item, onTap: widget.onTapOf(item)),
-          ],
-        ],
-      ),
+    _loadingCredit = true;
+    try {
+      final credit = await (widget.creditService ?? GraduationCreditService())
+          .fetchSummary(userId2: userId2);
+      _failed = null;
+      if (mounted) setState(() => _credit = credit);
+    } catch (e) {
+      debugPrint('[Me] 졸업학점 조회 실패: $e');
+      _failed = (userId2, DateTime.now());
+    } finally {
+      _loadingCredit = false;
+      if (mounted) setState(() {});
+    }
+  }
+
+  /// 하단 탭 바. 나 탭은 이미 이 화면이라 아무것도 하지 않는다. 다른 탭은 홈이
+  /// 넘겨준 [CollectionScreen.onTabTap]이 그 탭 화면으로 바꿔 준다(오늘 탭은 홈으로
+  /// 돌아감). 콜백이 없으면 오늘 탭만 이전 화면으로 돌아간다.
+  void _onTabTap(int index) {
+    if (index == HomeTab.me) return;
+    final callback = widget.onTabTap;
+    if (callback != null) {
+      callback(index);
+    } else if (index == HomeTab.today) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _open(AppFeature feature) => feature.openAndRecord(
+    context,
+    FeatureLinks(userId2: widget.userId2, onTabTap: widget.onTabTap),
+  );
+
+  static final _campus = [
+    (AppFeatures.campusMap, HomeObject.map),
+    (AppFeatures.notice, HomeObject.megaphone),
+    if (AppFeatures.advisorReady) (AppFeatures.advisor, HomeObject.speech),
+    (AppFeatures.weather, HomeObject.weather),
+    if (AppFeatures.fileShareReady) (AppFeatures.fileShare, HomeObject.folder),
+  ];
+  static final _records = [
+    (AppFeatures.graduationCredit, HomeObject.books),
+    (AppFeatures.departmentRank, HomeObject.trophy),
+    (AppFeatures.mileage, HomeObject.coin),
+  ];
+
+  /// 이름이 붙은 카드 하나에 기능들을 한 줄씩 넣는다.
+  Widget _group(
+    String title,
+    List<(AppFeature, HomeObject)> features, {
+    Widget? last,
+  }) {
+    final rows = [
+      for (final (feature, object) in features)
+        FieldRow(
+          leading: _picture(object),
+          title: feature.label,
+          subtitle: feature.description,
+          trailing: _chevron,
+          onTap: () => _open(feature),
+        ),
+      ?last,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 24, 10, 10),
+          child: Text(title, style: cardTitleStyle),
+        ),
+        AppCard(
+          child: Column(
+            children: [
+              for (final (i, row) in rows.indexed)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: i == 0
+                      ? null
+                      : const BoxDecoration(
+                          border: Border(top: BorderSide(color: UiColors.line)),
+                        ),
+                  child: row,
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
-}
 
-class _DailyItem {
-  const _DailyItem({
-    required this.feature,
-    required this.button,
-    required this.headerColor,
-    required this.iconColor,
-    this.onTap,
-  });
+  static Widget _picture(HomeObject object) => SizedBox(
+    width: 40,
+    height: 44,
+    child: Center(child: HomeObjectImage(object, size: 38)),
+  );
 
-  final AppFeature feature;
-  String get label => feature.label;
-  String get description => feature.description;
-  IconData get icon => feature.icon;
-  final String button;
-  final Color headerColor;
-  final Color iconColor;
-  final void Function(BuildContext context)? onTap;
-}
-
-/// "자주 찾는 메뉴" 카드 한 장(150x183). 색 띠 위에 흰 아이콘 상자가 걸쳐 있고,
-/// 아래 흰 카드에 이름·설명·버튼 모양이 있다. 카드 전체가 눌린다.
-class _DailyCard extends StatelessWidget {
-  const _DailyCard({required this.item, required this.onTap, this.width = 150});
-
-  final _DailyItem item;
-  final VoidCallback onTap;
-
-  /// 카드 폭. 보통 150, 넓은 화면에서는 나눠 받은 폭을 꽉 채운다.
-  final double width;
+  static const _chevron = Icon(
+    Icons.chevron_right_rounded,
+    color: UiColors.navOff,
+  );
 
   @override
   Widget build(BuildContext context) {
-    return Pressable(
-      onTap: onTap,
-      child: SizedBox(
-        // 글자를 키우면 설명이 "…"로 줄지 않게 폭과 높이를 같이 늘린다.
-        width: width * textGrowth(context),
-        height: 183 + extraTextHeight(context, 41),
-        child: Stack(
-          children: [
-            Container(
-              height: 104,
-              decoration: BoxDecoration(
-                color: item.headerColor,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(16),
-                ),
+    final campus = _group('학교생활', _campus);
+    final records = _group(
+      '내 기록',
+      _records,
+      last: _MyInfoRow(
+        key: const ValueKey('my-info-card'),
+        student: widget.student,
+        onTap: () => widget.onMyInfo?.call(),
+      ),
+    );
+    // 밝은 바탕이라 상태 표시줄 글자(시계·배터리)를 어둡게 그린다.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: UiColors.page,
+        bottomNavigationBar: HomeBottomNav(
+          selectedIndex: HomeTab.me,
+          onTap: _onTabTap,
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _CreditHero(
+                credit: _credit,
+                loading: _loadingCredit,
+                onTap: () => _open(AppFeatures.graduationCredit),
+                onSearch: () => widget.onSearch?.call(),
               ),
-            ),
-            Positioned(
-              top: 52,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: AppColors.cardShadow,
-                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textStrong,
-                        fontSize: 16,
-                        height: 1.4,
-                        letterSpacing: -0.48,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      item.description,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textBody,
-                        fontSize: 13,
-                        height: 1.4,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.blueSoft,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        item.button,
-                        style: const TextStyle(
-                          color: AppColors.blueText,
-                          fontSize: 14,
-                          height: 1.4,
-                          fontWeight: FontWeight.w700,
+                    // 넓은 화면(펼친 듀오 등)에서는 나란히 둔다.
+                    if (isWideLayout(context))
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: campus),
+                          const SizedBox(width: 20),
+                          Expanded(child: records),
+                        ],
+                      )
+                    else ...[
+                      campus,
+                      records,
+                    ],
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _TextLink(
+                          label: '이용약관',
+                          onTap: () => widget.onTerms?.call(),
                         ),
-                      ),
+                        _TextLink(
+                          label: '로그아웃',
+                          onTap: () => widget.onLogout?.call(),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-            ),
-            // 카드 폭이 달라져도(넓은 화면) 아이콘 상자가 가운데에 오도록
-            // 좌우를 채우고 가운데 정렬한다. 폭 150일 때 왼쪽 49와 같다.
-            Positioned(
-              top: 14,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: AppColors.cardShadow,
-                  ),
-                  child: Icon(item.icon, color: item.iconColor, size: 28),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _ListItem {
-  const _ListItem({
-    required this.feature,
-    required this.boxColor,
-    required this.iconColor,
-    this.onTap,
-  });
+int _earnedOf(GraduationCreditSummary credit) =>
+    credit.totalEarned ??
+    credit.categories.fold<int>(0, (sum, c) => sum + c.earned);
 
-  final AppFeature feature;
-  String get label => feature.label;
-  String get description => feature.description;
-  IconData get icon => feature.icon;
-  final Color boxColor;
-  final Color iconColor;
-  final void Function(BuildContext context)? onTap;
-}
-
-/// "모든 메뉴" 목록 한 줄: 색 아이콘 상자 + 이름·설명 + 오른쪽 화살표.
-class _ListRow extends StatelessWidget {
-  const _ListRow({
-    required this.item,
-    required this.showDivider,
+/// 제목 줄과 졸업학점 칸. 노란 큰 칸에 남은 학점을, 그 아래 작은 칸에 구분별로
+/// 남은 학점을 보여준다. 누르면 졸업학점 화면으로 간다.
+class _CreditHero extends StatelessWidget {
+  const _CreditHero({
+    required this.credit,
+    required this.loading,
     required this.onTap,
+    required this.onSearch,
   });
 
-  final _ListItem item;
-  final bool showDivider;
+  final GraduationCreditSummary? credit;
+  final bool loading;
   final VoidCallback onTap;
+  final VoidCallback onSearch;
+
+  static const double _gap = 12;
 
   @override
   Widget build(BuildContext context) {
-    return Pressable(
-      onTap: onTap,
-      pressedScale: 0.97,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          border: showDivider
-              ? const Border(
-                  bottom: BorderSide(color: _CollectionColors.divider),
-                )
-              : null,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: item.boxColor,
-                borderRadius: BorderRadius.circular(10),
+    final credit = this.credit;
+    // 학교 표에 기준이 없는 구분은 비교할 수 없어 뺀다.
+    final areas = [
+      if (credit != null)
+        for (final c in GraduationCreditScreen.groupCategories(
+          credit.categories,
+        ))
+          if ((c.required ?? 0) > 0) c,
+    ];
+    final hero = _hero(areas);
+    final tiles = _areaTiles(areas);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        MediaQuery.paddingOf(context).top + 4,
+        16,
+        0,
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const SizedBox(width: 10),
+              const Expanded(child: Text('전체', style: tabTitleStyle)),
+              HomeV7IconButton(
+                icon: HomeV7IconButton.searchIcon,
+                semanticLabel: '검색',
+                color: UiColors.ink,
+                onTap: onSearch,
               ),
-              child: Icon(item.icon, color: item.iconColor, size: 24),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (areas.isEmpty)
+            hero
+          else if (isWideLayout(context))
+            Row(
+              children: [
+                Expanded(child: hero),
+                const SizedBox(width: _gap),
+                Expanded(child: tiles),
+              ],
+            )
+          else ...[
+            hero,
+            const SizedBox(height: _gap),
+            tiles,
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// 구분별 작은 칸을 두 개씩 놓는다.
+  Widget _areaTiles(List<GraduationCreditCategory> areas) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < areas.length; i += 2) ...[
+        if (i > 0) const SizedBox(height: _gap),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (k, area) in areas.skip(i).take(2).indexed) ...[
+                if (k > 0) const SizedBox(width: _gap),
+                Expanded(child: _AreaTile(area, onTap: onTap)),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ],
+  );
+
+  Widget _hero(List<GraduationCreditCategory> areas) {
+    final credit = this.credit;
+    final earned = credit == null ? 0 : _earnedOf(credit);
+    final required = credit?.totalRequired;
+    final hasTotal = required != null && required > 0;
+    // 총 학점은 찼어도 전공이나 교양이 모자라면 다 채운 것이 아니다.
+    final left = [
+      for (final a in areas)
+        if (!a.isDone) a,
+    ];
+    final areaLeft = left.fold<int>(0, (sum, a) => sum + a.remaining);
+    final (label, headline) = switch (credit) {
+      null when loading => ('졸업 학점', '불러오고 있어요'),
+      null => ('졸업까지', '남은 학점 확인하기'),
+      _ when !hasTotal => ('지금까지', '$earned학점 들었어요'),
+      _ when earned < required => ('졸업까지', '${required - earned}학점 남았어요'),
+      _ when areaLeft > 0 => (
+        '${left.map((a) => a.label).join(', ')}에서',
+        '$areaLeft학점 남았어요',
+      ),
+      _ => ('졸업 학점을', '모두 채웠어요'),
+    };
+    final detail = hasTotal
+        ? '$required학점 중 $earned학점'
+        : loading
+        ? '잠시만 기다려 주세요'
+        : '눌러서 졸업학점을 봐요';
+    return ColorTile(
+      key: const ValueKey('credit-card'),
+      onTap: onTap,
+      object: HomeObject.cap,
+      objectSize: 112,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 126),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: tileLabelStyle),
+            const SizedBox(height: 2),
+            // 큰 글자에서도 숫자와 단위가 갈리지 않게 한 줄에 맞춘다.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(headline, style: tileTitleStyle),
             ),
-            const SizedBox(width: 14),
-            Expanded(
+            const SizedBox(height: 18),
+            Padding(
+              padding: const EdgeInsets.only(right: 122),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textStrong,
-                      fontSize: 16,
-                      height: 1.4,
-                      letterSpacing: -0.32,
-                      fontWeight: FontWeight.w700,
+                  if (hasTotal) ...[
+                    _Bar(
+                      value: earned / required,
+                      color: UiColors.ink,
+                      track: const Color(0x3317150C),
                     ),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    item.description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textBody,
-                      fontSize: 13,
-                      height: 1.4,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    const SizedBox(height: 7),
+                  ],
+                  WordText(
+                    detail,
+                    style: rowSubStyle.copyWith(color: onYellowSoft),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 14),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textBody,
-              size: 22,
-            ),
           ],
         ),
       ),
@@ -723,51 +431,127 @@ class _ListRow extends StatelessWidget {
   }
 }
 
-class _ToolItem {
-  const _ToolItem({required this.feature, this.onTap});
+/// 채운 만큼을 보여 주는 막대.
+class _Bar extends StatelessWidget {
+  const _Bar({required this.value, required this.color, required this.track});
 
-  final AppFeature feature;
-  String get label => feature.label;
-  IconData get icon => feature.icon;
-  final void Function(BuildContext context)? onTap;
+  final double value;
+  final Color color;
+  final Color track;
+
+  @override
+  Widget build(BuildContext context) => LinearProgressIndicator(
+    value: value.clamp(0.0, 1.0),
+    minHeight: 8,
+    borderRadius: BorderRadius.circular(4),
+    color: color,
+    backgroundColor: track,
+  );
 }
 
-/// "캠퍼스 · 도구" 아이콘 칸 하나.
-class _ToolCell extends StatelessWidget {
-  const _ToolCell({required this.item, required this.onTap});
+/// 주전공, 교양 같은 구분 하나의 남은 학점.
+class _AreaTile extends StatelessWidget {
+  const _AreaTile(this.area, {required this.onTap});
 
-  final _ToolItem item;
+  final GraduationCreditCategory area;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: Pressable(
+      onTap: onTap,
+      pressedScale: 0.97,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+        decoration: appCardBox(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            WordText(area.label, style: rowSubStyle),
+            const SizedBox(height: 1),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                area.isDone ? '다 채웠어요' : '${area.remaining}학점 남음',
+                style: cardTitleStyle,
+              ),
+            ),
+            const Spacer(),
+            const SizedBox(height: 12),
+            _Bar(
+              value: area.earned / area.required!,
+              color: UiColors.blue,
+              track: const Color(0xFFD9DBE2),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${area.earned} / ${area.required}',
+              style: rowSubStyle.copyWith(fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// 내 정보 줄. 이름을 아직 못 받았으면 "내 정보"라고만 보여준다.
+class _MyInfoRow extends StatelessWidget {
+  const _MyInfoRow({super.key, required this.student, required this.onTap});
+
+  final ValueListenable<StudentInfoResponse?>? student;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final student = this.student;
+    return student == null
+        ? _row(null)
+        : ValueListenableBuilder(
+            valueListenable: student,
+            builder: (_, info, _) => _row(info),
+          );
+  }
+
+  Widget _row(StudentInfoResponse? info) {
+    final name = info?.name?.trim() ?? '';
+    final detail = [
+      for (final v in [info?.department, info?.grade])
+        if (v != null && v.trim().isNotEmpty) v.trim(),
+    ].join(' ');
+    return FieldRow(
+      leading: _CollectionScreenState._picture(HomeObject.idCard),
+      title: name.isEmpty ? '내 정보' : name,
+      subtitle: detail.isEmpty ? '눌러서 확인해요' : detail,
+      trailing: _CollectionScreenState._chevron,
+      onTap: onTap,
+    );
+  }
+}
+
+/// 화면 맨 아래의 작은 글자 버튼.
+class _TextLink extends StatelessWidget {
+  const _TextLink({required this.label, required this.onTap});
+
+  final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Pressable(
       onTap: onTap,
-      pressedScale: 0.9,
-      child: Column(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.blueSoft,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(item.icon, color: AppColors.blueText, size: 26),
+      child: Container(
+        color: Colors.transparent,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: UiColors.sub,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
-          const SizedBox(height: 8),
-          Text(
-            item.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textStrong,
-              fontSize: 13,
-              height: 1.4,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

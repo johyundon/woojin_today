@@ -34,7 +34,7 @@ void main() {
       tester,
       CourseResultCard(course: _course(), onAdd: () {}, onViewDetail: () {}),
     );
-    expect(find.text('담은 인원 21/32명'), findsOneWidget);
+    expect(find.text('담은 학생 21명 / 정원 32명'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
   });
 
@@ -50,7 +50,7 @@ void main() {
         onViewSyllabus: () {},
       ),
     );
-    expect(find.text('담은 인원 21/32명'), findsOneWidget);
+    expect(find.text('담은 학생 21명 / 정원 32명'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
   });
 
@@ -66,6 +66,6 @@ void main() {
         onViewSyllabus: () {},
       ),
     );
-    expect(find.textContaining('담은 인원'), findsNothing);
+    expect(find.textContaining('담은 학생'), findsNothing);
   });
 }

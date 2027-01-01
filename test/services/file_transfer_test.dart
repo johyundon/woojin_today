@@ -14,9 +14,7 @@ void main() {
     saveDir = Directory('${tmp.path}/inbox');
     source = File('${tmp.path}/자료구조_3주차.pdf');
     // 여러 조각으로 나뉘어 오도록 충분히 큰 내용(약 300KB).
-    await source.writeAsBytes(
-      List<int>.generate(300 * 1024, (i) => i % 251),
-    );
+    await source.writeAsBytes(List<int>.generate(300 * 1024, (i) => i % 251));
   });
 
   tearDown(() async {
@@ -67,10 +65,7 @@ void main() {
     expect(lastProgress, 300 * 1024);
     expect(received, isNotNull);
     expect(received!.file.path, '${saveDir.path}/자료구조_3주차.pdf');
-    expect(
-      await received!.file.readAsBytes(),
-      await source.readAsBytes(),
-    );
+    expect(await received!.file.readAsBytes(), await source.readAsBytes());
     // 임시 조각 파일이 남지 않는다.
     final leftovers = saveDir
         .listSync()

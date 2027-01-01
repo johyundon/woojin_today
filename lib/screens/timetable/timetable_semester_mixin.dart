@@ -48,7 +48,7 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
   }
 
   // v7 디자인 24: 학기 버튼 바로 아래(왼쪽으로 6 비켜서)에 폭 206 흰 상자로
-  // 뜬다. 지금 보고 있는 학기 줄만 연파랑 바탕 + 파란 굵은 글자.
+  // 뜬다. 지금 보고 있는 학기 줄만 옅은 파란 바탕 + 파란 굵은 글자.
   static const double _semesterMenuWidth = 206;
 
   Future<void> _openSemesterMenu() async {
@@ -84,10 +84,15 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
         for (final option in options)
           PopupMenuItem(
             value: option,
-            height: 44,
+            height: 48,
             padding: EdgeInsets.zero,
             child: _semesterMenuRow(
               '${option.year}년 ${option.semester}학기',
+              note: switch (options.indexOf(option)) {
+                0 => '다음 학기',
+                1 => '이번 학기',
+                _ => null,
+              },
               selected: option.year == _year && option.semester == _semester,
             ),
           ),
@@ -133,9 +138,13 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
     _loadInitialTimetable();
   }
 
-  Widget _semesterMenuRow(String label, {required bool selected}) {
+  Widget _semesterMenuRow(
+    String label, {
+    required bool selected,
+    String? note,
+  }) {
     return Container(
-      height: 44,
+      height: 48,
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.centerLeft,
@@ -143,13 +152,32 @@ mixin TimetableSemesterMixin on TimetableDataLoadingMixin {
         color: selected ? AppColors.blueSoft : null,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: selected ? AppColors.blue : AppColors.textStrong,
-          fontSize: 14,
-          fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-          height: 1.4,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                color: selected ? AppColors.blueText : AppColors.textStrong,
+                fontSize: 15,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                height: 1.4,
+              ),
+            ),
+            if (note != null) ...[
+              const SizedBox(width: 8),
+              Text(
+                note,
+                style: const TextStyle(
+                  color: UiColors.sub,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

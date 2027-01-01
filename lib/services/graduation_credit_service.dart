@@ -182,7 +182,11 @@ class GraduationCreditService implements GraduationCreditServiceBase {
   static final _cellPattern = RegExp(r'<TL\b([^>]*)>(.*?)</TL>', dotAll: true);
   static final _attrPattern = RegExp(r'(\w+)="([^"]*)"');
   static final _semesterPattern = RegExp(r'^\d{4}-\S+$');
-  static final _courseCodePattern = RegExp(r'^[0-9A-Za-z]{4,}-\d+$');
+
+  /// 과목코드-분반. 재수강 표시(®) 같은 기호가 앞에 붙어도 읽는다.
+  static final _courseCodePattern = RegExp(
+    r'^[^0-9A-Za-z가-힣]*([0-9A-Za-z]{4,})-\d+$',
+  );
   static final _subtotalPattern = RegExp(r'^(.+?)\s*취득학점\s*계\s*:\s*(\d+)');
   static final _grandTotalPattern = RegExp(r'취득학점\s*총계\s*:\s*(\d+)');
   static final _rulePattern = RegExp(r'^[①-⑳]');
@@ -424,6 +428,7 @@ class GraduationCreditService implements GraduationCreditServiceBase {
 
     int? credit;
     var grade = '';
+    var code = '';
     final name = <String>[];
     for (final c in cells.skip(semesterIndex + 1)) {
       final text = c.text.trim();
@@ -432,7 +437,10 @@ class GraduationCreditService implements GraduationCreditServiceBase {
       } else if (near(c, gradeAt)) {
         grade = text;
       } else if (creditAt != null && c.left < creditAt - 150) {
-        if (!_courseCodePattern.hasMatch(text) && text.isNotEmpty) {
+        final codeMatch = _courseCodePattern.firstMatch(text);
+        if (codeMatch != null) {
+          code = codeMatch.group(1)!;
+        } else if (text.isNotEmpty) {
           name.add(text);
         }
       }
@@ -451,6 +459,7 @@ class GraduationCreditService implements GraduationCreditServiceBase {
         credit: credit,
         grade: grade,
         area: area,
+        code: code,
       ),
     );
   }

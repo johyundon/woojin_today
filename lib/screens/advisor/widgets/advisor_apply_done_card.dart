@@ -21,7 +21,7 @@ class AdvisorDoneCard extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 14),
-              // 연파랑 원 + 파란 테두리 안의 체크.
+              // 옅은 파란 원 + 파란 테두리 안의 체크.
               Container(
                 width: 64,
                 height: 64,
@@ -43,7 +43,7 @@ class AdvisorDoneCard extends StatelessWidget {
                 style: TextStyle(
                   color: AppColors.textStrong,
                   fontSize: 17,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 8),

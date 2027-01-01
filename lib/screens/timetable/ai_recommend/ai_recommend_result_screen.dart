@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
+import '../../../widgets/app_card.dart';
 
 import '../../../services/class_schedule_parser.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/ui_colors.dart';
 import '../../../utils/text_scale.dart';
 import '../../../utils/time_format.dart';
+import '../../campus_map/models/room_building.dart';
 import '../../../utils/weekday_labels.dart';
-import '../../../widgets/mascot_sticker.dart';
 import '../../../widgets/pressable.dart';
 import '../grid_layout.dart';
 import '../models/ai_recommend_answers.dart';
@@ -27,20 +29,20 @@ const double _labelOverhang = 8;
 
 const TextStyle _dayLabelStyle = TextStyle(
   color: AppColors.textSub,
-  fontSize: 12,
-  fontWeight: FontWeight.w800,
+  fontSize: 14,
+  fontWeight: FontWeight.w600,
   height: 1.4,
 );
 const TextStyle _freeDayLabelStyle = TextStyle(
-  color: AppColors.blue,
-  fontSize: 12,
-  fontWeight: FontWeight.w800,
+  color: AppColors.blueText,
+  fontSize: 14,
+  fontWeight: FontWeight.w600,
   height: 1.4,
 );
 const TextStyle _hourLabelStyle = TextStyle(
   color: AppColors.textSub,
   fontSize: 12,
-  fontWeight: FontWeight.w700,
+  fontWeight: FontWeight.w600,
   height: 1.4,
 );
 
@@ -169,144 +171,118 @@ class _AiRecommendResultScreenState extends State<AiRecommendResultScreen> {
   @override
   Widget build(BuildContext context) {
     final hasCandidates = _candidates.isNotEmpty;
-
-    // 밝은 바탕이라 상태 표시줄 글자를 어둡게 한다(앱 테마는 아직 어두운 테마).
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: AppColors.canvas,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-                child: _TopBar(
-                  hasCandidates: _candidates.isNotEmpty,
-                  regenerating: _regenerating,
-                  onRegenerate: _onRegenerate,
-                ),
+    return AppScaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              child: _TopBar(
+                hasCandidates: _candidates.isNotEmpty,
+                regenerating: _regenerating,
+                onRegenerate: _onRegenerate,
               ),
-              if (!hasCandidates)
-                const Expanded(
-                  child: Center(
-                    child: Text(
-                      '조건에 맞는 시간표를 찾지 못했어요',
-                      style: TextStyle(
-                        color: AppColors.textSub,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
+            ),
+            if (!hasCandidates)
+              const Expanded(
+                child: Center(
+                  child: Text(
+                    '조건에 맞는 시간표를 찾지 못했어요',
+                    style: TextStyle(
+                      color: AppColors.textSub,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                )
-              else ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
-                  child: Stack(
-                    clipBehavior: Clip.none,
+                ),
+              )
+            else ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('이 시간표 어때?', style: headlineStyle),
+                    const SizedBox(height: 2),
+                    Text(
+                      '총 ${_formatCredit(_totalCredit(_candidates[_currentIndex]))}학점 · '
+                      '${_candidates[_currentIndex].length}과목',
+                      style: const TextStyle(
+                        color: UiColors.sub,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_conditionChips.isNotEmpty)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+                  child: Row(
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _SoftBadge(
-                            '총 ${_formatCredit(_totalCredit(_candidates[_currentIndex]))}학점 · '
-                            '${_candidates[_currentIndex].length}과목',
+                      for (final (i, chip) in _conditionChips.indexed) ...[
+                        if (i > 0) const SizedBox(width: 6),
+                        _ConditionChip(chip),
+                      ],
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    color: Color(0xC7FFFFFF),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(20),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(20),
                           ),
-                          const SizedBox(height: 12),
-                          const Padding(
-                            padding: EdgeInsets.only(right: 100),
-                            child: Text(
-                              '이 시간표\n어때?',
-                              style: TextStyle(
-                                color: AppColors.textStrong,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w800,
-                                height: 1.4,
-                                letterSpacing: -1.04,
-                              ),
+                          child: PageView.builder(
+                            controller: _pageController,
+                            itemCount: _candidates.length,
+                            onPageChanged: (index) =>
+                                setState(() => _currentIndex = index),
+                            itemBuilder: (context, index) => _CandidateGrid(
+                              courses: _candidates[index],
+                              freeDay: _freeDay,
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                      const Positioned(
-                        right: -13,
-                        top: -13,
-                        child: MascotSticker(width: 97, angle: 0.14),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          24,
+                          12,
+                          24,
+                          16 + MediaQuery.of(context).padding.bottom,
+                        ),
+                        child: Row(
+                          children: [
+                            AiBackButton(
+                              onTap: () => Navigator.of(context).pop(),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(child: _ConfirmButton(onTap: _onConfirm)),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-                if (_conditionChips.isNotEmpty)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    // 칩 그림자가 잘리지 않도록 위아래로 여유를 둔다.
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
-                    child: Row(
-                      children: [
-                        for (final (i, chip) in _conditionChips.indexed) ...[
-                          if (i > 0) const SizedBox(width: 6),
-                          _ConditionChip(chip),
-                        ],
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: 25),
-                Expanded(
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(36),
-                      ),
-                      boxShadow: TimetableColors.sheetShadow,
-                    ),
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(36),
-                            ),
-                            child: PageView.builder(
-                              controller: _pageController,
-                              itemCount: _candidates.length,
-                              onPageChanged: (index) =>
-                                  setState(() => _currentIndex = index),
-                              itemBuilder: (context, index) => _CandidateGrid(
-                                courses: _candidates[index],
-                                freeDay: _freeDay,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            24,
-                            12,
-                            24,
-                            16 + MediaQuery.of(context).padding.bottom,
-                          ),
-                          child: Row(
-                            children: [
-                              AiBackButton(
-                                onTap: () => Navigator.of(context).pop(),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _ConfirmButton(onTap: _onConfirm),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -370,11 +346,11 @@ class _RegenerateButton extends StatelessWidget {
       pressedScale: 0.93,
       onTap: loading ? null : onTap,
       child: Container(
-        height: 35,
-        padding: const EdgeInsets.symmetric(horizontal: 13),
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: AppColors.blueSoft,
-          borderRadius: BorderRadius.circular(8),
+          color: UiColors.card,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -398,39 +374,12 @@ class _RegenerateButton extends StatelessWidget {
             Text(
               label,
               style: const TextStyle(
-                color: AppColors.blue,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
+                color: AppColors.blueText,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// "총 N학점 · M과목" 연파랑 배지.
-class _SoftBadge extends StatelessWidget {
-  const _SoftBadge(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: AppColors.blueSoft,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: AppColors.blue,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-          height: 1.4,
         ),
       ),
     );
@@ -448,16 +397,15 @@ class _ConditionChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: AppColors.cardShadow,
+        color: UiColors.card,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         label,
         style: const TextStyle(
           color: AppColors.textStrong,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
           height: 1.4,
         ),
       ),
@@ -465,7 +413,7 @@ class _ConditionChip extends StatelessWidget {
   }
 }
 
-/// "이 시간표 할래요" 파란 그라데이션 버튼(60 높이).
+/// "이 시간표 할래요" 파란 버튼.
 class _ConfirmButton extends StatelessWidget {
   const _ConfirmButton({required this.onTap});
 
@@ -477,19 +425,15 @@ class _ConfirmButton extends StatelessWidget {
       pressedScale: 0.96,
       onTap: onTap,
       child: Container(
-        height: 60,
+        height: 52,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: AiRecommendColors.confirmGradient,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: AppColors.cardShadow,
-        ),
+        decoration: colorBox(UiColors.dark),
         child: const Text(
           '이 시간표 할래요',
           style: TextStyle(
             color: Colors.white,
             fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -533,6 +477,7 @@ class _CandidateGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = assignCourseColors(courses.map((c) => c.key));
     final layouts = buildBlockLayouts(courses);
     final freeDayIndex = freeDay == null ? null : gridColumnIndexOf(freeDay!);
     final (displayStartHour, displayEndHour) = _displayHourRange(layouts);
@@ -546,7 +491,7 @@ class _CandidateGrid extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 34 + extraTextHeight(context, 34),
+            height: 40 + extraTextHeight(context, 40),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -609,6 +554,7 @@ class _CandidateGrid extends StatelessWidget {
                         for (final layout in layouts)
                           _positionedBlock(
                             layout,
+                            colors[layout.course.key]!,
                             columnWidth,
                             displayStartHour,
                             rowHeight,
@@ -645,7 +591,11 @@ class _CandidateGrid extends StatelessWidget {
           left: 0,
           width: _hourLabelColumnWidth,
           top: (hour - startHour) * rowHeight - _labelOverhang,
-          child: Text('$hour', style: _hourLabelStyle),
+          child: Text(
+            '$hour',
+            semanticsLabel: '$hour시',
+            style: _hourLabelStyle,
+          ),
         ),
       ],
     ];
@@ -653,6 +603,7 @@ class _CandidateGrid extends StatelessWidget {
 
   Widget _positionedBlock(
     CourseBlockLayout layout,
+    Color color,
     double columnWidth,
     int startHour,
     double rowHeight,
@@ -665,7 +616,7 @@ class _CandidateGrid extends StatelessWidget {
       top: top,
       width: columnWidth,
       height: height,
-      child: _LockedCourseBlock(layout: layout),
+      child: _LockedCourseBlock(layout: layout, color: color),
     );
   }
 
@@ -678,13 +629,13 @@ class _CandidateGrid extends StatelessWidget {
 /// 달리 삭제(×) 버튼이 없다(탭해도 동작 없음 — 이 화면은 결과를 보여주기만
 /// 할 뿐 편집은 할 수 없다).
 class _LockedCourseBlock extends StatelessWidget {
-  const _LockedCourseBlock({required this.layout});
+  const _LockedCourseBlock({required this.layout, required this.color});
 
   final CourseBlockLayout layout;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final color = colorForCourseKey(layout.course.key);
     final textColor = textColorOnBlock(color);
     final subStyle = TextStyle(
       color: textColor.withValues(alpha: 0.9),
@@ -709,20 +660,19 @@ class _LockedCourseBlock extends StatelessWidget {
         nameStyle: TextStyle(
           color: textColor,
           fontSize: 12,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           height: 1.4,
           letterSpacing: -0.36,
         ),
         below: [
           Text(
-            layout.course.room,
+            shortRoom(layout.course.room),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: subStyle,
           ),
           Text(
-            '${formatMinutesAsTime(layout.startMinutes)}–'
-            '${formatMinutesAsTime(layout.endMinutes)}',
+            timeRange(layout.startMinutes, layout.endMinutes),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: subStyle,

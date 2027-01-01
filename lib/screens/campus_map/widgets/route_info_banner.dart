@@ -39,7 +39,7 @@ class RouteInfoBanner extends StatelessWidget {
               color: CampusMapColors.textPrimary,
               fontSize: 13,
               height: 1.4,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

@@ -88,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('이번 학기 몇 학점\n들으실 건가요?'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
     expect(find.text('이번 학기 몇 학점\n들으실 건가요?'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -119,7 +119,7 @@ void main() {
     const descriptions = [
       '학점은 수업마다 붙은 숫자예요',
       '공강은 수업이 하나도 없는 날이에요',
-      '오후 1시 전에 시작하면 오전 수업이에요',
+      '13시 전에 시작하면 오전 수업이에요',
       '전공은 내 학과 학생이 듣는 수업이에요',
       '꿀강의는 담은 사람이 많은 인기 수업이에요',
     ];

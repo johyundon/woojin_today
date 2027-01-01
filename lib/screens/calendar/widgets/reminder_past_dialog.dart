@@ -25,7 +25,7 @@ Future<void> showReminderPastDialog(
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
         child: Column(
@@ -46,13 +46,13 @@ Future<void> showReminderPastDialog(
               style: TextStyle(
                 color: AppColors.textStrong,
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.51,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              '알림 시각($when)이 이미 지나서\n알림은 걸리지 않았어요. 일정 시간이나\n알림 시점을 바꿔보세요.',
+              '알림 시각($when)이 이미 지나서\n알림을 설정하지 못했어요. 일정 시간이나\n알림 시점을 바꿔보세요.',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.textBody,
@@ -69,10 +69,10 @@ Future<void> showReminderPastDialog(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
+                    backgroundColor: AppColors.ink,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: const Text(
@@ -80,7 +80,7 @@ Future<void> showReminderPastDialog(
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

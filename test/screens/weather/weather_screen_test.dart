@@ -57,7 +57,7 @@ void main() {
   setUpAll(() async {
     // 테스트 기본 글꼴은 글자가 넓어 실제로는 안 넘치는 곳도 넘친다.
     final loader = FontLoader('Pretendard');
-    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    for (final w in ['Medium', 'SemiBold', 'Bold']) {
       loader.addFont(rootBundle.load('assets/fonts/Pretendard-$w.otf'));
     }
     await loader.load();
@@ -74,7 +74,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('오늘 학교 날씨'), findsOneWidget);
     expect(find.text('14'), findsWidgets); // 숫자와 "°"는 따로 그린다
-    expect(find.text('지금 · 구름 많음'), findsOneWidget);
+    expect(find.text('포천 선단동 · 구름 많음'), findsOneWidget);
     expect(find.text('최고 18° · 최저 7° · 체감 12°'), findsOneWidget);
     expect(find.text('20%'), findsNWidgets(2)); // 확률 칸과 일주일 날씨의 오늘
     expect(find.text('미세먼지'), findsOneWidget);
@@ -313,7 +313,7 @@ void main() {
 
     testWidgets('거의 맑은 날은 대체로 맑음과 해 그림이다', (tester) async {
       await pumpNow(tester, code: 1);
-      expect(find.text('지금 · 대체로 맑음'), findsOneWidget);
+      expect(find.text('포천 선단동 · 대체로 맑음'), findsOneWidget);
       expect(find.byIcon(Icons.wb_sunny_rounded), findsWidgets);
     });
 
@@ -323,5 +323,11 @@ void main() {
       await pumpNow(tester, code: 85);
       expect(find.text('지금 눈이 와요, 미끄럼 조심하세요!'), findsOneWidget);
     });
+  });
+
+  test('맑은 밤에는 해 대신 달을 그리고, 흐린 밤은 그대로다', () {
+    expect(weatherIconFor(0), Icons.wb_sunny_rounded);
+    expect(weatherIconFor(0, isDay: false), Icons.nightlight_round);
+    expect(weatherIconFor(3, isDay: false), weatherIconFor(3));
   });
 }

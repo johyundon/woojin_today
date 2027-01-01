@@ -18,6 +18,12 @@ final _detail = SyllabusService.parseDetail(
   ),
 );
 
+/// 표로 된 절이 있는 가상 강의계획서.
+final _tables = SyllabusService.parseDetail(
+  File('test/services/fixtures/syllabus/syllabus_detail_tables.html')
+      .readAsStringSync(),
+);
+
 /// 호출될 때마다 [results]를 앞에서부터 꺼낸다. Exception이면 던진다.
 class _FakeService implements SyllabusServiceBase {
   @override
@@ -180,8 +186,8 @@ void main() {
     expect(find.text('수업의 개요와 유용성'), findsOneWidget);
     expect(find.textContaining('본 교과목은'), findsOneWidget);
     // 강의계획서 값으로 채운 위쪽 정보. 정원(0)과 연구실은 보여주지 않는다.
-    expect(find.text('가상관 310 강의실'), findsOneWidget);
-    expect(find.text('2.0학점 · 1학년'), findsOneWidget);
+    expect(find.text('강의실 가상관 310 강의실'), findsOneWidget);
+    expect(find.text('1학년, 2학점'), findsOneWidget);
     expect(find.text('정원'), findsNothing);
     expect(find.text('연구실'), findsNothing);
     expect(find.text('가상관 101 호'), findsNothing);
@@ -202,10 +208,127 @@ void main() {
     await tester.scrollUntilVisible(find.text('학습 평가방법'), -200);
     await tester.tap(find.text('학습 평가방법'));
     await tester.pumpAndSettle();
-    final evaluation = find.textContaining('출석 20%');
-    expect(evaluation, findsOneWidget);
+    expect(find.text('출석'), findsOneWidget);
+    expect(find.text('20%'), findsNWidgets(5));
+    expect(find.text('학습태도 · 발표'), findsOneWidget);
     // 0% 항목은 빠진다.
     expect(find.textContaining('토의/토론'), findsNothing);
+  });
+
+  group('요일별 시간과 강의실', () {
+    const rooms = '공다A 414 - VR실습실/공다B 412 - 마이크로컴퓨터실습실';
+    Future<void> open(
+      WidgetTester tester, {
+      required String schedule,
+      String room = '',
+      String? time,
+      String? place,
+    }) async {
+      await _pump(
+        tester,
+        _FakeService([
+          SyllabusDetail(
+            topInfo: [
+              if (time != null) (label: '수업시간', value: time),
+              if (place != null) (label: '수업장소', value: place),
+            ],
+            sections: const [],
+          ),
+        ]),
+        course: CourseCatalogItem(
+          seq: 1,
+          courseCode: '565013',
+          section: '01',
+          courseName: '마이크로임베디드프로그래밍',
+          courseType: '전선',
+          credit: 3,
+          targetGrade: '3',
+          professor: '김가상',
+          rawSchedule: schedule,
+          room: room,
+          isClosed: false,
+          capacity: 0,
+          waitlistCount: 0,
+          enrollmentRatio: '',
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('짝을 알면 요일마다 강의실을 붙인다', (tester) async {
+      const time = '월11:30-13:30,수11:30-13:30';
+      await open(tester, schedule: time, time: time, place: rooms);
+      expect(find.text('월요일'), findsOneWidget);
+      expect(find.text('강의실 공다A 414 - VR실습실'), findsOneWidget);
+      expect(find.text('수요일'), findsOneWidget);
+      expect(find.text('강의실 공다B 412 - 마이크로컴퓨터실습실'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('강의실 공다A 414 - VR실습실')).dy,
+        lessThan(tester.getTopLeft(find.text('수요일')).dy),
+      );
+      expect(find.text('강의실'), findsNothing);
+    });
+
+    testWidgets('강의계획서의 요일 순서가 달라도 그 순서로 짝짓는다', (tester) async {
+      await open(
+        tester,
+        schedule: '월11:30-13:30,수11:30-13:30',
+        time: '수11:30-13:30,월11:30-13:30',
+        place: rooms,
+      );
+      expect(
+        tester.getTopLeft(find.text('강의실 공다B 412 - 마이크로컴퓨터실습실')).dy,
+        lessThan(tester.getTopLeft(find.text('수요일')).dy),
+      );
+    });
+
+    testWidgets('짝을 모르면 강의실만 한 줄씩 적는다', (tester) async {
+      const time = '월09:00-10:00,수09:00-10:00,금09:00-10:00';
+      await open(tester, schedule: time, room: rooms, time: time, place: rooms);
+      expect(find.text('월요일, 수요일, 금요일'), findsOneWidget);
+      expect(find.text('강의실'), findsOneWidget);
+      expect(
+        find.text('공다A 414 - VR실습실\n공다B 412 - 마이크로컴퓨터실습실'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('강의계획서에 시간이 없어 순서를 모르면 짝짓지 않는다', (tester) async {
+      await open(tester, schedule: '월11:30-13:30,수11:30-13:30', place: rooms);
+      expect(find.text('강의실'), findsOneWidget);
+      expect(find.textContaining('강의실 공다'), findsNothing);
+    });
+  });
+
+  testWidgets('표로 된 절은 고른 것과 한 건씩만 보여준다', (tester) async {
+    await _pump(tester, _FakeService([_tables]));
+    await tester.pumpAndSettle();
+    Future<void> open(String title) async {
+      await tester.scrollUntilVisible(find.text(title), 200);
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+    }
+
+    await open('수업방법');
+    expect(find.text('강의'), findsOneWidget);
+    expect(find.text('말로 가르치는 방법'), findsOneWidget);
+    expect(find.text('역할극'), findsOneWidget);
+    expect(find.text('역할을 맡아 보는 방법'), findsOneWidget);
+    await open('수업매체');
+    expect(find.text('컴퓨터\n빔프로젝터\n전자칠판\n유인물\n가상 태블릿'), findsOneWidget);
+    await open('교재 및 참고자료(독서물 포함)');
+    expect(find.text('주교재'), findsOneWidget);
+    expect(find.text('가상 자바 프로그래밍'), findsOneWidget);
+    expect(find.text('저자'), findsOneWidget); // 저자가 없는 부교재에는 없다.
+    await open('과제');
+    expect(find.text('기본 과제(중간 과제)'), findsOneWidget);
+    expect(find.text('10월 19일'), findsOneWidget);
+    await open('주별 수업계획');
+    expect(find.text('1주차'), findsOneWidget);
+    // 주제와 내용이 같으면 한 번만 나온다.
+    expect(find.text('반복문과 배열'), findsOneWidget);
+    expect(find.text('필드\n메서드'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('절이 11개를 넘게 와도 11개까지만 보여준다', (tester) async {
@@ -246,7 +369,7 @@ void main() {
     expect(find.text('전공역량 및 수업목표'), findsNothing); // 3번 칸 안으로 합침
     await tester.tap(find.text('핵심역량 및 수업목표'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('[전공역량 및 수업목표]'), findsOneWidget);
+    expect(find.text('전공역량 및 수업목표'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('연계 비교과 프로그램'), 200);
     expect(find.text('연계 비교과 프로그램'), findsOneWidget);

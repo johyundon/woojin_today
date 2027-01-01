@@ -1,17 +1,19 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:daejin_app/widgets/app_card.dart';
 
 import '../../../../theme/app_colors.dart';
+import '../../../../theme/ui_colors.dart';
 import '../models/department_rank.dart';
 
 const _binCount = 20;
 
-/// "등" 글자색(v7 디자인 값 rgb(63, 69, 88)).
-const _rankUnit = Color(0xFF3F4558);
+/// "등" 글자색.
+const _rankUnit = UiColors.ink;
 
 /// 나보다 점수가 높은 칸의 막대색(v7 디자인 oklch(0.82 0.1 265)).
-const _aboveMeBar = Color(0xFFA4C3FF);
+const _aboveMeBar = Color(0xFFD5DAE0);
 
 /// "학과 N명 중 / 12등 / 상위 14%" + 점수 분포 막대그래프가 든 흰 카드.
 class RankHeroCard extends StatelessWidget {
@@ -26,12 +28,8 @@ class RankHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.cardShadow,
-      ),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+      decoration: appCardBox(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -47,8 +45,8 @@ class RankHeroCard extends StatelessWidget {
                 '학과 ${data.totalCount}명 중',
                 style: const TextStyle(
                   color: AppColors.textBody,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -61,9 +59,9 @@ class RankHeroCard extends StatelessWidget {
               Text(
                 '${data.myRank}',
                 style: const TextStyle(
-                  color: AppColors.blue,
-                  fontSize: 61,
-                  fontWeight: FontWeight.w800,
+                  color: AppColors.blueText,
+                  fontSize: 72,
+                  fontWeight: FontWeight.w700,
                   height: 1.4,
                   letterSpacing: -3.66,
                 ),
@@ -73,8 +71,8 @@ class RankHeroCard extends StatelessWidget {
                 '등',
                 style: TextStyle(
                   color: _rankUnit,
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -84,7 +82,7 @@ class RankHeroCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
             decoration: BoxDecoration(
               color: AppColors.blueSoft,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -98,9 +96,9 @@ class RankHeroCard extends StatelessWidget {
                 Text(
                   '상위 ${topPercent(data)}%',
                   style: const TextStyle(
-                    color: AppColors.blue,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    color: AppColors.blueText,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -125,8 +123,8 @@ class RankHeroCard extends StatelessWidget {
 
 const _axisLabel = TextStyle(
   color: AppColors.textSub,
-  fontSize: 12,
-  fontWeight: FontWeight.w700,
+  fontSize: 14,
+  fontWeight: FontWeight.w600,
 );
 
 /// 종 모양 그래프의 가로축 범위(표준점수 -[_zRange] ~ +[_zRange]).
@@ -211,7 +209,7 @@ class _ScoreHistogram extends StatelessWidget {
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               height: 1.2,
                             ),
                           ),

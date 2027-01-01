@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
+import '../../theme/ui_colors.dart';
 import '../../utils/weekday_labels.dart';
-import '../../widgets/mascot_sticker.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/primary_button.dart';
 import 'models/calendar_event.dart';
 import 'widgets/calendar_colors.dart';
@@ -139,309 +139,196 @@ class _EventEditScreenState extends State<EventEditScreen> {
   @override
   Widget build(BuildContext context) {
     final error = _rangeError;
-
-    // 거의 흰 바탕이라 상태 표시줄 글자를 어둡게 둔다(앱 테마는 아직 어두운 테마).
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        // 키보드 양옆 둥근 모서리 틈으로 Scaffold 바탕이 비쳐도 어색하지 않게
-        // 바탕은 흰색으로 두고, 위쪽 연한 바탕은 body 영역에만 깐다.
-        backgroundColor: Colors.white,
-        // 앱 테마가 어두운 테마라 글자 선택 손잡이·선택 영역 색을 직접 정한다.
-        body: Theme(
-          data: Theme.of(context).copyWith(
-            textSelectionTheme: const TextSelectionThemeData(
-              cursorColor: AppColors.blue,
-              selectionColor: AppColors.blueSoftLine,
-              selectionHandleColor: AppColors.blue,
-            ),
+    return AppScaffold(
+      // 앱 테마가 어두운 테마라 글자 선택 손잡이·선택 영역 색을 직접 정한다.
+      body: Theme(
+        data: Theme.of(context).copyWith(
+          textSelectionTheme: const TextSelectionThemeData(
+            cursorColor: AppColors.blueText,
+            selectionColor: AppColors.blueSoftLine,
+            selectionHandleColor: AppColors.blueText,
           ),
-          child: ColoredBox(
-            color: AppColors.canvas,
-            child: SafeArea(
-              bottom: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      // 마스코트를 오른쪽 끝에 붙이려고 머리 영역을 화면 폭만큼 넓힌다.
-                      const SizedBox(width: double.infinity),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-                        child: Pressable.icon(
-                          onTap: () => Navigator.of(context).pop(),
-                          child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: AppColors.cardShadow,
-                            ),
-                            child: const Icon(
-                              Icons.close_rounded,
-                              color: AppColors.textStrong,
-                              size: 15,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 64, 24, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.blueSoft,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                widget.event?.label ?? '내 일정',
-                                style: const TextStyle(
-                                  color: AppColors.blue,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              _isEdit ? '일정 수정' : '새 일정',
-                              style: const TextStyle(
-                                color: AppColors.textStrong,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -1.04,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Positioned(
-                        right: 10,
-                        top: 13,
-                        child: MascotSticker(width: 93, angle: 0.14),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      clipBehavior: Clip.antiAlias,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(36),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0x0F000000),
-                            offset: Offset(0, -4),
-                            blurRadius: 20,
-                          ),
-                        ],
-                      ),
-                      child: Column(
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppPageBar(
+                title: _isEdit ? '일정 수정' : '새 일정',
+                icon: Icons.close_rounded,
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
                         children: [
-                          Expanded(
-                            child: ListView(
-                              padding: const EdgeInsets.fromLTRB(
-                                20,
-                                24,
-                                20,
-                                16,
+                          _Section(
+                            label: '제목',
+                            child: _InputBox(
+                              focused: _titleFocus.hasFocus,
+                              child: TextField(
+                                controller: _titleController,
+                                focusNode: _titleFocus,
+                                onChanged: (_) => setState(() {}),
+                                cursorColor: AppColors.blue,
+                                style: _valueStyle,
+                                decoration: _inputDecoration('일정 제목'),
                               ),
+                            ),
+                          ),
+                          _Section(
+                            label: '날짜',
+                            child: Row(
                               children: [
-                                _Section(
-                                  label: '제목',
-                                  child: _InputBox(
-                                    focused: _titleFocus.hasFocus,
-                                    child: TextField(
-                                      controller: _titleController,
-                                      focusNode: _titleFocus,
-                                      onChanged: (_) => setState(() {}),
-                                      cursorColor: AppColors.blue,
-                                      style: _valueStyle,
-                                      decoration: _inputDecoration('일정 제목'),
-                                    ),
+                                Expanded(
+                                  child: _ValueBox(
+                                    icon: Icons.calendar_today_rounded,
+                                    text: _dateLabel(_startDate),
+                                    onTap: _pickDates,
                                   ),
                                 ),
-                                _Section(
-                                  label: '날짜',
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: _ValueBox(
-                                          icon: Icons.calendar_today_rounded,
-                                          text: _dateLabel(_startDate),
-                                          onTap: _pickDates,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: _ValueBox(
-                                          icon: Icons.calendar_today_rounded,
-                                          text: _dateLabel(_endDate),
-                                          onTap: _pickDates,
-                                        ),
-                                      ),
-                                    ],
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _ValueBox(
+                                    icon: Icons.calendar_today_rounded,
+                                    text: _dateLabel(_endDate),
+                                    onTap: _pickDates,
                                   ),
                                 ),
-                                if (error != null)
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      4,
-                                      0,
-                                      4,
-                                      16,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.error_outline_rounded,
-                                          size: 14,
-                                          color: CalendarColors.deleteRed,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Expanded(
-                                          child: Text(
-                                            error,
-                                            style: const TextStyle(
-                                              color: CalendarColors.deleteRed,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    4,
-                                    0,
-                                    4,
-                                    16,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      const Expanded(
-                                        child: Text(
-                                          '종일',
-                                          style: TextStyle(
-                                            color: AppColors.textStrong,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(
-                                        width: 48,
-                                        height: 28,
-                                        child: FittedBox(
-                                          child: Switch(
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            value: _allDay,
-                                            onChanged: (v) =>
-                                                setState(() => _allDay = v),
-                                            activeThumbColor: Colors.white,
-                                            activeTrackColor: AppColors.inkNavy,
-                                            inactiveThumbColor: Colors.white,
-                                            inactiveTrackColor:
-                                                AppColors.checkLine,
-                                            trackOutlineColor:
-                                                const WidgetStatePropertyAll(
-                                                  Colors.transparent,
-                                                ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // 시간은 하나만 고른다(끝나는 시간 칸 없음).
-                                if (!_allDay)
-                                  _Section(
-                                    label: '시간',
-                                    child: _ValueBox(
-                                      icon: Icons.watch_later_rounded,
-                                      text: _timeLabel(_time),
-                                      onTap: _pickTime,
-                                    ),
-                                  ),
-                                _Section(
-                                  label: '장소',
-                                  child: _InputBox(
-                                    focused: _locationFocus.hasFocus,
-                                    icon: Icons.location_on_rounded,
-                                    child: TextField(
-                                      controller: _locationController,
-                                      focusNode: _locationFocus,
-                                      cursorColor: AppColors.blue,
-                                      style: _valueStyle,
-                                      decoration: _inputDecoration('장소 (선택)'),
-                                    ),
-                                  ),
-                                ),
-                                if (_showReminderChips)
-                                  _Section(
-                                    label: '알림',
-                                    child: Wrap(
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        _OffsetChip(
-                                          label: '없음',
-                                          selected: _offset == null,
-                                          onTap: () =>
-                                              setState(() => _offset = null),
-                                        ),
-                                        for (final offset
-                                            in ReminderOffset.values)
-                                          _OffsetChip(
-                                            label: offset.label,
-                                            selected: _offset == offset,
-                                            onTap: () => setState(
-                                              () => _offset = offset,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
                               ],
                             ),
                           ),
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              24,
-                              4,
-                              24,
-                              16 + MediaQuery.of(context).padding.bottom,
+                          if (error != null)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.error_outline_rounded,
+                                    size: 14,
+                                    color: CalendarColors.deleteRed,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      error,
+                                      style: const TextStyle(
+                                        color: CalendarColors.deleteRed,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: PrimaryButton(
-                              label: '저장하기',
-                              enabled: _canSave,
-                              onPressed: _save,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+                            child: Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    '종일',
+                                    style: TextStyle(
+                                      color: AppColors.textStrong,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 48,
+                                  height: 28,
+                                  child: FittedBox(
+                                    child: Switch(
+                                      materialTapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                      value: _allDay,
+                                      onChanged: (v) =>
+                                          setState(() => _allDay = v),
+                                      activeThumbColor: Colors.white,
+                                      activeTrackColor: AppColors.blue,
+                                      inactiveThumbColor: Colors.white,
+                                      inactiveTrackColor: AppColors.checkLine,
+                                      trackOutlineColor:
+                                          const WidgetStatePropertyAll(
+                                            Colors.transparent,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
+                          // 시간은 하나만 고른다(끝나는 시간 칸 없음).
+                          if (!_allDay)
+                            _Section(
+                              label: '시간',
+                              child: _ValueBox(
+                                icon: Icons.watch_later_rounded,
+                                text: _timeLabel(_time),
+                                onTap: _pickTime,
+                              ),
+                            ),
+                          _Section(
+                            label: '장소',
+                            child: _InputBox(
+                              focused: _locationFocus.hasFocus,
+                              icon: Icons.location_on_rounded,
+                              child: TextField(
+                                controller: _locationController,
+                                focusNode: _locationFocus,
+                                cursorColor: AppColors.blue,
+                                style: _valueStyle,
+                                decoration: _inputDecoration('장소 (선택)'),
+                              ),
+                            ),
+                          ),
+                          if (_showReminderChips)
+                            _Section(
+                              label: '알림',
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  _OffsetChip(
+                                    label: '없음',
+                                    selected: _offset == null,
+                                    onTap: () => setState(() => _offset = null),
+                                  ),
+                                  for (final offset in ReminderOffset.values)
+                                    _OffsetChip(
+                                      label: offset.label,
+                                      selected: _offset == offset,
+                                      onTap: () =>
+                                          setState(() => _offset = offset),
+                                    ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                     ),
-                  ),
-                ],
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        24,
+                        4,
+                        24,
+                        16 + MediaQuery.of(context).padding.bottom,
+                      ),
+                      child: PrimaryButton(
+                        label: '저장하기',
+                        enabled: _canSave,
+                        onPressed: _save,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -450,8 +337,8 @@ class _EventEditScreenState extends State<EventEditScreen> {
 
   static const TextStyle _valueStyle = TextStyle(
     color: AppColors.textStrong,
-    fontSize: 15,
-    fontWeight: FontWeight.w700,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
   );
 
   /// 칸 모양은 [_InputBox]가 그리므로 입력칸 자체는 테두리·바탕 없이 둔다
@@ -460,8 +347,8 @@ class _EventEditScreenState extends State<EventEditScreen> {
     hintText: hint,
     hintStyle: const TextStyle(
       color: AppColors.textMuted,
-      fontSize: 15,
-      fontWeight: FontWeight.w700,
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
     ),
     isDense: true,
     filled: false,
@@ -498,8 +385,8 @@ class _Section extends StatelessWidget {
               label,
               style: const TextStyle(
                 color: AppColors.textSub,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -511,7 +398,7 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// 글자를 입력하는 칸(높이 58). 평소엔 연회색, 입력 중엔 흰 바탕 + 파란 테두리.
+/// 글자를 입력하는 칸(높이 58). 평소엔 흰색, 입력 중엔 흰 바탕 + 파란 테두리.
 class _InputBox extends StatelessWidget {
   const _InputBox({required this.focused, required this.child, this.icon});
 
@@ -524,14 +411,7 @@ class _InputBox extends StatelessWidget {
     return Container(
       height: 58,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: focused ? Colors.white : AppColors.fill,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: focused ? AppColors.blue : Colors.transparent,
-          width: 2,
-        ),
-      ),
+      decoration: fieldBox(focused: focused),
       child: Row(
         children: [
           if (icon != null) ...[
@@ -545,7 +425,7 @@ class _InputBox extends StatelessWidget {
   }
 }
 
-/// 눌러서 고르는 값(날짜/시간) 칸. 연회색 바탕에 파란 아이콘과 값.
+/// 눌러서 고르는 값(날짜/시간) 칸. 흰 바탕에 파란 아이콘과 값.
 class _ValueBox extends StatelessWidget {
   const _ValueBox({
     required this.icon,
@@ -565,11 +445,7 @@ class _ValueBox extends StatelessWidget {
       child: Container(
         height: 58,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: AppColors.fill,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.transparent, width: 2),
-        ),
+        decoration: fieldBox(),
         child: Row(
           children: [
             Icon(icon, size: 17, color: AppColors.blue),
@@ -593,7 +469,7 @@ class _ValueBox extends StatelessWidget {
   }
 }
 
-/// 알림 시점 칩. 고른 칩은 남색 바탕 + 흰 글자.
+/// 알림 시점 칩. 고른 칩은 진한 색 바탕 + 흰 글자.
 class _OffsetChip extends StatelessWidget {
   const _OffsetChip({
     required this.label,
@@ -614,15 +490,15 @@ class _OffsetChip extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? AppColors.inkNavy : AppColors.fill,
-          borderRadius: BorderRadius.circular(8),
+          color: selected ? UiColors.ink : UiColors.card,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: selected ? Colors.white : AppColors.textStrong,
             fontSize: 13,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
