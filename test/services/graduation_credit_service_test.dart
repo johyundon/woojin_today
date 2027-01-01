@@ -68,6 +68,7 @@ void main() {
       expect(first.credit, 2);
       expect(first.grade, 'A+');
       expect(first.area, '교필');
+      expect(first.code, '900001');
       final liberal = summary.categories.firstWhere((c) => c.label == '교선');
       expect(liberal.courses.map((c) => c.area), contains('교선4균형'));
 

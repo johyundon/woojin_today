@@ -46,6 +46,7 @@ class CourseResultTile extends StatelessWidget {
     this.onShowOnMap,
     this.highlighted = false,
     this.hasConflict = false,
+    this.takenSemester,
     this.area,
   });
 
@@ -71,6 +72,18 @@ class CourseResultTile extends StatelessWidget {
   /// 붙이고 "담기"를 "바꿔 담기"로 쓴다(사용자 결정, 2026-12-03).
   final bool hasConflict;
 
+  /// 이미 들은 과목이면 들은 학기(예: "2024-1"). 담을 수 없게 막고 이유를 적는다
+  /// (사용자 요청, 2027-01-01).
+  final String? takenSemester;
+
+  /// "2024-1" → "2024년 1학기". 숫자가 아닌 학기(계절학기)는 그대로 붙인다.
+  String get _takenText {
+    final parts = takenSemester!.split('-');
+    final last = parts.last;
+    final term = int.tryParse(last) != null ? '$last학기' : last;
+    return '${parts.first}년 $term에 들은 과목이라 담을 수 없어요.';
+  }
+
   /// 교양선택 영역(예: "1", "A"). 개설과목 자료엔 영역이 없어서 강의계획서
   /// 영역 목록으로 따로 찾아 넘긴다. null이면 이수구분만 보인다.
   final String? area;
@@ -83,6 +96,7 @@ class CourseResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final taken = takenSemester != null;
     const sub = TextStyle(
       color: AppColors.textSub,
       fontSize: 13,
@@ -92,9 +106,10 @@ class CourseResultTile extends StatelessWidget {
     final competition = _competition;
     // 담은 인원은 어디서나 "21/32명"(담은 사람/정원)으로. 정원을 모르면 숨긴다.
     final enrollment = course.capacity > 0 ? enrollmentLabel(course) : null;
+    // 담을 수 없는 과목에는 담은 인원과 경쟁률이 필요 없다.
     final demand = [
-      if (enrollment != null) '담은 학생 $enrollment',
-      if (competition != null) '경쟁률 $competition',
+      if (!taken && enrollment != null) '담은 학생 $enrollment',
+      if (!taken && competition != null) '경쟁률 $competition',
     ];
     // 폰이 좁거나 글자가 크면 과목명이 눌리지 않게 인원을 아래로 내린다.
     final narrow = MediaQuery.sizeOf(context).width < 350 * textGrowth(context);
@@ -148,33 +163,35 @@ class CourseResultTile extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                if (hasConflict) ...[
-                                  const SizedBox(width: 6),
-                                  Container(
-                                    key: const ValueKey(
-                                      'course-tile-conflict-tag',
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: UiColors.dueSoft,
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: const Text(
-                                      '시간 겹침',
-                                      style: TextStyle(
-                                        color: UiColors.dueText,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        height: 1.4,
-                                      ),
-                                    ),
+                                if (taken)
+                                  const _TileTag(
+                                    '이미 들은 과목',
+                                    key: ValueKey('course-tile-taken-tag'),
+                                    color: UiColors.ink,
+                                  )
+                                else if (hasConflict)
+                                  const _TileTag(
+                                    '시간 겹침',
+                                    key: ValueKey('course-tile-conflict-tag'),
+                                    color: UiColors.dueSoft,
                                   ),
-                                ],
                               ],
                             ),
+                            if (taken && expanded)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 3,
+                                ),
+                                child: Text(
+                                  _takenText,
+                                  style: const TextStyle(
+                                    color: UiColors.dueSoft,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
                             const SizedBox(height: 1),
                             Text(
                               [
@@ -224,41 +241,43 @@ class CourseResultTile extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                Pressable(
-                  key: const ValueKey('course-tile-add'),
-                  enabled: !alreadyAdded,
-                  pressedScale: 0.93,
-                  onTap: alreadyAdded ? null : onAdd,
-                  child: Container(
-                    height: 38,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    decoration: alreadyAdded
-                        ? BoxDecoration(
-                            color: AppColors.fillDisabled,
-                            borderRadius: BorderRadius.circular(12),
-                          )
-                        : colorBox(UiColors.dark, radius: 12),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          alreadyAdded
-                              ? '담은 과목'
-                              : hasConflict
-                              ? '바꿔 담기'
-                              : '담기',
-                          style: TextStyle(
-                            color: alreadyAdded
-                                ? AppColors.textSub
-                                : Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                // 들은 과목은 과목명 아래에 이유를 적고 담기 버튼을 두지 않는다.
+                if (!taken)
+                  Pressable(
+                    key: const ValueKey('course-tile-add'),
+                    enabled: !alreadyAdded,
+                    pressedScale: 0.93,
+                    onTap: alreadyAdded ? null : onAdd,
+                    child: Container(
+                      height: 38,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      decoration: alreadyAdded
+                          ? BoxDecoration(
+                              color: AppColors.fillDisabled,
+                              borderRadius: BorderRadius.circular(12),
+                            )
+                          : colorBox(UiColors.dark, radius: 12),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            alreadyAdded
+                                ? '담은 과목'
+                                : hasConflict
+                                ? '바꿔 담기'
+                                : '담기',
+                            style: TextStyle(
+                              color: alreadyAdded
+                                  ? AppColors.textSub
+                                  : Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 Pressable(
                   key: const ValueKey('course-tile-syllabus'),
                   pressedScale: 0.93,
@@ -323,4 +342,31 @@ class CourseResultTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 과목명 옆에 붙는 작은 표시("시간 겹침", "이미 들은 과목").
+class _TileTag extends StatelessWidget {
+  const _TileTag(this.label, {super.key, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(left: 6),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(5),
+    ),
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: UiColors.dueText,
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        height: 1.4,
+      ),
+    ),
+  );
 }
